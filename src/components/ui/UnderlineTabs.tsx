@@ -35,6 +35,12 @@ export interface UnderlineTabsProps {
    * 여백을 12에서 4로 좁혀, 세 칸으로 나눠도 이름이 한 줄에 들어가게 한다.
    */
   compact?: boolean;
+  /**
+   * 'plain'은 일정 편집 화면의 일차 탭과 같은 표현이다. 고른 탭은 검정 굵은
+   * 글자에 파란 밑줄만 긋고, 탭 줄 아래 선은 그리지 않는다. 기본값은 지금처럼
+   * 글자와 밑줄을 함께 파랗게 칠한다.
+   */
+  variant?: 'default' | 'plain';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -45,10 +51,13 @@ export default function UnderlineTabs({
   scrollable = true,
   align = 'fill',
   compact = false,
+  variant = 'default',
   style,
 }: UnderlineTabsProps) {
+  const plain = variant === 'plain';
   const tabs = items.map(item => {
     const isActive = item.key === selectedKey;
+    const activeLabel = plain ? styles.labelActivePlain : styles.labelActive;
     return (
       <TouchableOpacity
         key={item.key}
@@ -68,14 +77,15 @@ export default function UnderlineTabs({
           style={[
             styles.label,
             compact && styles.labelCompact,
-            isActive && styles.labelActive,
+            plain && styles.labelPlain,
+            isActive && activeLabel,
           ]}
           numberOfLines={1}
         >
           {item.label}
         </Text>
         {item.count !== undefined ? (
-          <Text style={[styles.count, isActive && styles.labelActive]}>
+          <Text style={[styles.count, isActive && activeLabel]}>
             {item.count}
           </Text>
         ) : null}
@@ -83,9 +93,15 @@ export default function UnderlineTabs({
     );
   });
 
+  const containerStyle = [
+    styles.container,
+    plain && styles.containerPlain,
+    style,
+  ];
+
   if (!scrollable) {
     return (
-      <View style={[styles.container, style]} accessibilityRole="tablist">
+      <View style={containerStyle} accessibilityRole="tablist">
         {tabs}
       </View>
     );
@@ -95,7 +111,7 @@ export default function UnderlineTabs({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={[styles.container, style]}
+      style={containerStyle}
       contentContainerStyle={styles.scrollContent}
       accessibilityRole="tablist"
     >
@@ -147,6 +163,19 @@ const styles = StyleSheet.create({
   },
   labelActive: {
     color: tokens.colors.primary,
+  },
+  containerPlain: {
+    borderBottomWidth: 0,
+  },
+  // 고르지 않은 탭은 흰 바탕 위라 textMuted로도 대비(4.8:1)가 된다.
+  labelPlain: {
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.medium,
+    color: tokens.colors.textMuted,
+  },
+  labelActivePlain: {
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.text,
   },
   count: {
     fontSize: normalize(tokens.fontSize.xs),

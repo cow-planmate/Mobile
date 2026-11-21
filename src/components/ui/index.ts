@@ -13,3 +13,5 @@ export * from './EmptyState';
 export * from './Skeleton';
 export { default as UnderlineTabs } from './UnderlineTabs';
 export * from './UnderlineTabs';
+export { default as SearchField } from './SearchField';
+export * from './SearchField';
