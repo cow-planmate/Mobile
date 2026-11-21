@@ -9,7 +9,6 @@ import {
   View,
   StyleSheet,
   StatusBar,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   Text,
@@ -24,18 +23,16 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import Search from 'lucide-react-native/dist/esm/icons/search';
-import LayoutGrid from 'lucide-react-native/dist/esm/icons/layout-grid';
-import List from 'lucide-react-native/dist/esm/icons/list';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
-import ArrowDownWideNarrow from 'lucide-react-native/dist/esm/icons/arrow-down-wide-narrow';
-import ArrowUpNarrowWide from 'lucide-react-native/dist/esm/icons/arrow-up-narrow-wide';
-import RotateCcw from 'lucide-react-native/dist/esm/icons/rotate-ccw';
+import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
+import Check from 'lucide-react-native/dist/esm/icons/check';
+import X from 'lucide-react-native/dist/esm/icons/x';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useAlert } from '../../../contexts/AlertContext';
 import { Header, NotificationModal } from '../../../components/common';
 import SheetModal from '../../../components/common/SheetModal';
+import { SearchField } from '../../../components/ui';
 import TravelFeedList, { TravelFeedItem } from '../components/TravelFeedList';
 import { acceptInvitation, rejectInvitation } from '../../../api/trips';
 import { useQueryClient } from '@tanstack/react-query';
@@ -121,29 +118,29 @@ const TAGS = ['#뚜벅이최적화', '#극한의J', '#여유로운P', '#동선�
 const DURATIONS = [ALL, '1일', '2-3일', '4일 이상'];
 const SORT_OPTIONS = ['최신순', '인기순', '좋아요순', '가져가기순'];
 
-/**
- * 목록 위에 바로 두는 정렬 셋. 웹과 같다.
- *
- * 넷을 다 올리면 좁은 화면에서 줄이 넘치고, 좋아요순은 인기순과 겹쳐 읽힌다.
- * 나머지 하나와 정렬 방향은 상세 필터가 맡는다.
- */
-const QUICK_SORTS = ['최신순', '인기순', '가져가기순'];
-
-/** '가져가기순'은 정렬 이름이고, 탭에서는 웹과 같이 '가져간 순'으로 읽힌다. */
+/** '가져가기순'은 정렬 이름이고, 화면에서는 웹과 같이 '가져간 순'으로 읽힌다. */
 const quickSortLabel = (option: string) =>
   option === '가져가기순' ? '가져간 순' : option;
 
-/** 상세 필터의 선택 버튼. 웹 패널과 같은 라운드 8 사각형이다. */
+/** 목록 위 정렬 단추에 적는 이름. 순서를 뒤집었으면 그것도 함께 적는다. */
+const sortButtonLabel = (sortBy: string, order: 'asc' | 'desc') => {
+  if (order === 'desc') return quickSortLabel(sortBy);
+  const asc = orderLabelsFor(sortBy).asc;
+  return sortBy === '최신순' ? asc : `${quickSortLabel(sortBy)} · ${asc}`;
+};
+
+/**
+ * 시트 안의 선택 칩. 회색 면이 기본이고 고른 것만 검정으로 채운다 —
+ * 파랑은 시트 아래 '적용하기' 하나에만 쓴다.
+ */
 const FilterOption = ({
   label,
   selected,
   onPress,
-  icon,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
-  icon?: React.ReactNode;
 }) => (
   <TouchableOpacity
     style={[styles.option, selected && styles.optionSelected]}
@@ -152,7 +149,6 @@ const FilterOption = ({
     accessibilityRole="button"
     accessibilityState={{ selected }}
   >
-    {icon}
     <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
       {label}
     </Text>
@@ -167,13 +163,13 @@ export default function TravelFeedScreen() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [sortBy, setSortBy] = useState('최신순');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [filterRegion, setFilterRegion] = useState(ALL);
   const [filterDuration, setFilterDuration] = useState(ALL);
 
   const [isFilterModalVisible, setFilterModalVisible] = useState(false);
+  const [isSortModalVisible, setSortModalVisible] = useState(false);
   const [isNotificationModalVisible, setNotificationModalVisible] =
     useState(false);
   const { data: pendingRequests = [] } = usePendingInvitations(!!user);
@@ -198,18 +194,32 @@ export default function TravelFeedScreen() {
     return [ALL, ...FEED_REGIONS, ...extras];
   }, [regionOptions]);
 
+  // 정렬과 순서는 정렬 단추가 맡으므로 필터로 세지 않는다.
   const isFilterApplied =
-    filterDuration !== ALL ||
-    filterRegion !== ALL ||
-    sortOrder !== 'desc' ||
-    !!selectedTag;
-  // 정렬 기준은 목록 위 탭에도 드러나 있으므로 여기서 세지 않는다 — 세면
-  // 탭을 옮겼을 뿐인데 상세 필터에 뱃지가 붙어 뭘 걸었는지 헷갈린다.
+    filterDuration !== ALL || filterRegion !== ALL || !!selectedTag;
   const activeFilterCount =
     (filterDuration !== ALL ? 1 : 0) +
     (filterRegion !== ALL ? 1 : 0) +
-    (sortOrder !== 'desc' ? 1 : 0) +
     (selectedTag ? 1 : 0);
+
+  /** 목록 위에 늘어놓는 걸어 둔 조건. ×를 누르면 그 조건만 푼다. */
+  const appliedChips = [
+    filterRegion !== ALL && {
+      key: 'region',
+      label: filterRegion,
+      clear: () => setFilterRegion(ALL),
+    },
+    filterDuration !== ALL && {
+      key: 'duration',
+      label: filterDuration,
+      clear: () => setFilterDuration(ALL),
+    },
+    selectedTag && {
+      key: 'tag',
+      label: selectedTag,
+      clear: () => setSelectedTag(null),
+    },
+  ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
 
   const [debouncedQuery, setDebouncedQuery] = useState('');
   useEffect(() => {
@@ -310,6 +320,7 @@ export default function TravelFeedScreen() {
   ]);
 
   const feedQuery = useFeedPosts(feedFilters);
+  const totalCount = feedQuery.data?.pages[0]?.totalElements;
 
   const feedItems: TravelFeedItem[] = useMemo(
     () =>
@@ -427,8 +438,6 @@ export default function TravelFeedScreen() {
   };
 
   const openFilterModal = () => {
-    setTempSortBy(sortBy);
-    setTempSortOrder(sortOrder);
     setTempDuration(filterDuration);
     setTempTag(selectedTag);
     setTempRegion(filterRegion);
@@ -436,8 +445,6 @@ export default function TravelFeedScreen() {
   };
 
   const applyFilters = () => {
-    setSortBy(tempSortBy);
-    setSortOrder(tempSortOrder);
     setFilterDuration(tempDuration);
     setSelectedTag(tempTag);
     setFilterRegion(tempRegion);
@@ -445,12 +452,24 @@ export default function TravelFeedScreen() {
   };
 
   const resetFilters = () => {
-    setTempSortBy('최신순');
-    setTempSortOrder('desc');
     setTempDuration(ALL);
     setTempTag(null);
     setTempRegion(ALL);
   };
+
+  const openSortModal = () => {
+    setTempSortBy(sortBy);
+    setTempSortOrder(sortOrder);
+    setSortModalVisible(true);
+  };
+
+  const applySort = () => {
+    setSortBy(tempSortBy);
+    setSortOrder(tempSortOrder);
+    setSortModalVisible(false);
+  };
+
+  const currentSortLabel = sortButtonLabel(sortBy, sortOrder);
 
   return (
     <View style={styles.container}>
@@ -464,121 +483,99 @@ export default function TravelFeedScreen() {
       />
 
       <View style={styles.body}>
-        <View style={styles.controlRowContainer}>
-          <View style={styles.searchBar}>
-            <Search
-              size={18}
-              color={tokens.colors.textTertiary}
-              style={styles.searchIcon}
-            />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="제목, 지역, 작성자로 검색..."
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholderTextColor={tokens.colors.textTertiary}
-              clearButtonMode="while-editing"
-            />
-          </View>
+        <View style={styles.searchRow}>
+          <SearchField
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="제목, 지역, 작성자로 검색"
+            accessibilityLabel="여행기 검색"
+            returnKeyType="search"
+          />
           <TouchableOpacity
-            style={[
-              styles.filterButton,
-              isFilterApplied && styles.filterButtonActive,
-            ]}
+            style={styles.iconButton}
             onPress={openFilterModal}
-            activeOpacity={0.8}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={
               activeFilterCount > 0
-                ? `상세 필터 ${activeFilterCount}개 적용됨`
+                ? `상세 필터, ${activeFilterCount}개 적용됨`
                 : '상세 필터'
             }
           >
             <SlidersHorizontal
-              size={normalize(15)}
-              color={isFilterApplied ? tokens.colors.white : tokens.colors.text}
+              size={normalize(22)}
+              color={tokens.colors.text}
               strokeWidth={1.8}
             />
-            <Text
-              style={[
-                styles.filterButtonText,
-                isFilterApplied && styles.filterButtonTextActive,
-              ]}
-            >
-              {activeFilterCount > 0
-                ? `상세 필터 ${activeFilterCount}`
-                : '상세 필터'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 목록 바로 위는 정렬이 맡는다. 지역은 고를 것이 많아 상세 필터로 옮겼다. */}
-        <View style={styles.sortBarContainer}>
-          <View style={styles.sortTabs}>
-            {QUICK_SORTS.map(option => {
-              const selected = sortBy === option;
-              return (
-                <TouchableOpacity
-                  key={option}
-                  style={[styles.sortTab, selected && styles.sortTabOn]}
-                  onPress={() => setSortBy(option)}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                >
-                  <Text
-                    style={[
-                      styles.sortTabText,
-                      selected && styles.sortTabTextOn,
-                    ]}
-                  >
-                    {quickSortLabel(option)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <TouchableOpacity
-            style={styles.viewToggle}
-            onPress={() => setViewMode(viewMode === 'list' ? 'grid' : 'list')}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel={
-              viewMode === 'list' ? '카드 보기로 전환' : '목록 보기로 전환'
-            }
-            hitSlop={8}
-          >
-            {viewMode === 'list' ? (
-              <LayoutGrid
-                size={normalize(17)}
-                color={tokens.colors.textTertiary}
-                strokeWidth={1.8}
-              />
-            ) : (
-              <List
-                size={normalize(17)}
-                color={tokens.colors.primary}
-                strokeWidth={1.8}
-              />
+            {activeFilterCount > 0 && (
+              <View style={styles.filterBadge}>
+                <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
+              </View>
             )}
           </TouchableOpacity>
         </View>
+
+        {/* 개수와 걸어 둔 조건은 왼쪽, 정렬은 오른쪽 끝. 한 줄로 끝낸다. */}
+        <View style={styles.resultRow}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.resultScroll}
+            contentContainerStyle={styles.resultScrollContent}
+          >
+            {totalCount !== undefined && (
+              <Text style={styles.resultCount}>
+                {`${totalCount.toLocaleString()}개`}
+              </Text>
+            )}
+            {appliedChips.map(chip => (
+              <TouchableOpacity
+                key={chip.key}
+                style={styles.appliedChip}
+                onPress={chip.clear}
+                activeOpacity={0.7}
+                hitSlop={{ top: 8, bottom: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel={`${chip.label} 필터 지우기`}
+              >
+                <Text style={styles.appliedChipText}>{chip.label}</Text>
+                <X
+                  size={normalize(16)}
+                  color={tokens.colors.textLabel}
+                  strokeWidth={2}
+                />
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+          <TouchableOpacity
+            style={styles.sortButton}
+            onPress={openSortModal}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`정렬: ${currentSortLabel}`}
+          >
+            <Text style={styles.sortButtonText}>{currentSortLabel}</Text>
+            <ChevronDown
+              size={normalize(16)}
+              color={tokens.colors.text}
+              strokeWidth={2}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.band} />
 
         <View style={styles.content}>
           <TravelFeedList
             items={feedItems}
             onItemPress={handleFeedItemPress}
-            viewMode={viewMode}
             isLoading={feedQuery.isLoading}
             isError={feedQuery.isError}
             isLoadingMore={feedQuery.isFetchingNextPage}
             isRefreshing={
               feedQuery.isRefetching && !feedQuery.isFetchingNextPage
             }
-            isFiltered={
-              isFilterApplied || !!debouncedQuery || filterRegion !== ALL
-            }
+            isFiltered={isFilterApplied || !!debouncedQuery}
             onRefresh={() => feedQuery.refetch()}
             onLoadMore={handleLoadMore}
             onScrollOffset={handleFeedScroll}
@@ -626,11 +623,6 @@ export default function TravelFeedScreen() {
             accessibilityRole="button"
             accessibilityLabel="필터 초기화"
           >
-            <RotateCcw
-              size={normalize(13)}
-              color={tokens.colors.textSecondary}
-              strokeWidth={1.8}
-            />
             <Text style={styles.resetLinkText}>초기화</Text>
           </TouchableOpacity>
         }
@@ -698,48 +690,68 @@ export default function TravelFeedScreen() {
             </View>
           </View>
 
-          <View style={styles.filterSection}>
-            <Text style={styles.filterSectionLabel}>정렬 기준</Text>
-            <View style={styles.optionsRow}>
-              {SORT_OPTIONS.map(option => (
-                <FilterOption
-                  key={option}
-                  label={option === '최신순' ? '등록일' : option}
-                  selected={tempSortBy === option}
-                  onPress={() => setTempSortBy(option)}
-                />
-              ))}
-            </View>
-
-            <View style={styles.orderRow}>
-              {(['desc', 'asc'] as const).map(order => {
-                const labels = orderLabelsFor(tempSortBy);
-                const selected = tempSortOrder === order;
-                const Icon =
-                  order === 'desc' ? ArrowDownWideNarrow : ArrowUpNarrowWide;
-                return (
-                  <FilterOption
-                    key={order}
-                    label={labels[order]}
-                    selected={selected}
-                    onPress={() => setTempSortOrder(order)}
-                    icon={
-                      <Icon
-                        size={normalize(14)}
-                        color={
-                          selected
-                            ? tokens.colors.white
-                            : tokens.colors.textSecondary
-                        }
-                        strokeWidth={1.8}
-                      />
-                    }
-                  />
-                );
-              })}
-            </View>
-          </View>
         </ScrollView>
+      </SheetModal>
+
+      {/* 정렬 기준 넷과 순서. 상세 필터에서 옮겨 와 목록 위 단추 하나로 연다. */}
+      <SheetModal
+        visible={isSortModalVisible}
+        title="정렬"
+        onClose={() => setSortModalVisible(false)}
+        footer={
+          <TouchableOpacity
+            style={styles.applyButton}
+            onPress={applySort}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="정렬 적용"
+          >
+            <Text style={styles.applyButtonText}>적용하기</Text>
+          </TouchableOpacity>
+        }
+      >
+        <View accessibilityRole="radiogroup" accessibilityLabel="정렬 기준">
+          {SORT_OPTIONS.map(option => {
+            const selected = tempSortBy === option;
+            return (
+              <TouchableOpacity
+                key={option}
+                style={styles.sortRow}
+                onPress={() => setTempSortBy(option)}
+                activeOpacity={0.7}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+              >
+                <Text
+                  style={[styles.sortRowText, selected && styles.sortRowTextOn]}
+                >
+                  {quickSortLabel(option)}
+                </Text>
+                {selected && (
+                  <Check
+                    size={normalize(22)}
+                    color={tokens.colors.text}
+                    strokeWidth={2.2}
+                  />
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        <View style={styles.sortBand} />
+        <View style={styles.sortOrderSection}>
+          <Text style={styles.filterSectionLabel}>순서</Text>
+          <View style={styles.optionsRow}>
+            {(['desc', 'asc'] as const).map(order => (
+              <FilterOption
+                key={order}
+                label={orderLabelsFor(tempSortBy)[order]}
+                selected={tempSortOrder === order}
+                onPress={() => setTempSortOrder(order)}
+              />
+            ))}
+          </View>
+        </View>
       </SheetModal>
 
       <NotificationModal
@@ -781,172 +793,186 @@ const styles = StyleSheet.create({
     fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.bold,
   },
-  controlRowContainer: {
+  // 검색칸 + 필터 아이콘. 테두리 상자 없이 회색 면 하나와 아이콘만 둔다.
+  searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: normalize(tokens.spacing.xs),
+    paddingLeft: normalize(tokens.spacing.m),
+    paddingRight: normalize(tokens.spacing.xs),
+    paddingVertical: normalize(tokens.spacing.xs),
     backgroundColor: tokens.colors.white,
-    paddingHorizontal: normalize(16),
-    paddingVertical: normalize(10),
-    gap: normalize(8),
   },
-  searchBar: {
-    flex: 1,
-    flexDirection: 'row',
+  // 터치 영역 48은 좁은 화면 보정(0.95배)을 받지 않게 숫자 그대로 둔다.
+  iconButton: {
+    width: 48,
+    height: 48,
     alignItems: 'center',
-    backgroundColor: tokens.colors.white,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    borderRadius: tokens.radius.l,
-    paddingHorizontal: normalize(14),
+    justifyContent: 'center',
   },
-
-  // 아이콘만 있는 상자 대신 웹처럼 글자를 붙인 버튼으로 둔다.
-  filterButton: {
-    flexDirection: 'row',
+  // 걸어 둔 조건 수. 경고가 아니라 상태라서 파랑 대신 검정이다.
+  filterBadge: {
+    position: 'absolute',
+    top: 7,
+    right: 6,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: normalize(tokens.spacing.xs),
+    borderRadius: 8,
     alignItems: 'center',
-    gap: normalize(5),
-    height: normalize(48),
-    paddingHorizontal: normalize(11),
-    borderRadius: tokens.radius.l,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    justifyContent: 'center',
+    backgroundColor: tokens.colors.text,
   },
-  filterButtonActive: {
-    backgroundColor: tokens.colors.primary,
-    borderColor: tokens.colors.primary,
-  },
-  filterButtonText: {
-    fontSize: normalize(12.5),
+  filterBadgeText: {
+    fontSize: tokens.fontSize.xxs,
+    lineHeight: 12,
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-  },
-  filterButtonTextActive: {
     color: tokens.colors.white,
+    fontVariant: ['tabular-nums'],
   },
 
-  sortTab: {
-    flex: 1,
-    height: normalize(36),
+  resultRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.radius.m,
-  },
-  sortTabOn: {
+    height: 48,
+    paddingBottom: normalize(tokens.spacing.xs),
     backgroundColor: tokens.colors.white,
-    ...tokens.shadows.sm,
   },
-  sortTabText: {
-    fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
-  },
-  sortTabTextOn: {
-    color: tokens.colors.primary,
-  },
-  viewToggle: {
-    width: normalize(44),
-    height: normalize(44),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    borderRadius: tokens.radius.l,
-  },
-  searchIcon: {
-    marginRight: normalize(8),
-  },
-  searchInput: {
+  resultScroll: {
     flex: 1,
-    height: normalize(48),
+  },
+  resultScrollContent: {
+    alignItems: 'center',
+    gap: normalize(6),
+    paddingLeft: normalize(tokens.spacing.m),
+  },
+  resultCount: {
+    marginRight: normalize(tokens.spacing.xs),
     fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
-    padding: 0,
+    fontVariant: ['tabular-nums'],
   },
-  sortBarContainer: {
+  appliedChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: tokens.colors.white,
-    paddingHorizontal: normalize(16),
-    paddingBottom: normalize(12),
-    gap: normalize(12),
-  },
-  sortTabs: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: normalize(2),
-    padding: normalize(4),
-    borderRadius: tokens.radius.l,
+    gap: 2,
+    height: normalize(32),
+    paddingLeft: normalize(12),
+    paddingRight: normalize(tokens.spacing.s),
+    borderRadius: tokens.radius.round,
     backgroundColor: tokens.colors.pageGround,
   },
+  appliedChipText: {
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.medium,
+    color: tokens.colors.text,
+  },
+  sortButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    height: 48,
+    paddingHorizontal: normalize(12),
+  },
+  sortButtonText: {
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.text,
+  },
+  // 조작부와 목록을 가르는 회색 띠. 선은 긋지 않는다.
+  band: {
+    height: normalize(tokens.spacing.s),
+    backgroundColor: tokens.colors.pageGround,
+  },
+
   bottomSheetBody: {
     flexShrink: 1,
   },
   bottomSheetBodyContent: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(4),
+    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingTop: normalize(tokens.spacing.s),
   },
   filterSection: {
-    marginBottom: normalize(24),
+    marginBottom: normalize(28),
   },
   filterSectionLabel: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
     marginBottom: normalize(12),
   },
   optionsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: normalize(8),
-  },
-  orderRow: {
-    flexDirection: 'row',
-    gap: normalize(8),
-    marginTop: normalize(10),
+    gap: normalize(tokens.spacing.s),
   },
   option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(6),
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(7),
-    borderRadius: normalize(8),
-    backgroundColor: tokens.colors.surface,
+    height: normalize(36),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(14),
+    borderRadius: tokens.radius.round,
+    backgroundColor: tokens.colors.pageGround,
   },
   optionSelected: {
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: tokens.colors.text,
   },
+  // 회색 면 위 글자라 textLabel(6.8:1)을 쓴다.
   optionText: {
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    color: tokens.colors.textLabel,
   },
   optionTextSelected: {
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.white,
   },
   resetLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
+    minHeight: 48,
+    justifyContent: 'center',
   },
   resetLinkText: {
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    color: tokens.colors.textLabel,
   },
   applyButton: {
-    height: normalize(48),
-    borderRadius: normalize(12),
+    height: 56,
+    borderRadius: tokens.radius.xl,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: tokens.colors.primary,
   },
   applyButtonText: {
-    fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.white,
+  },
+
+  sortRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 56,
+    paddingHorizontal: normalize(tokens.spacing.m),
+  },
+  sortRowText: {
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textLabel,
+  },
+  sortRowTextOn: {
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.text,
+  },
+  sortBand: {
+    height: normalize(tokens.spacing.s),
+    marginTop: normalize(tokens.spacing.s),
+    backgroundColor: tokens.colors.pageGround,
+  },
+  sortOrderSection: {
+    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingTop: normalize(20),
+    paddingBottom: normalize(tokens.spacing.s),
   },
 });
