@@ -9,6 +9,7 @@ import {
   StyleProp,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  useWindowDimensions,
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import { FlashList } from '@shopify/flash-list';
@@ -18,6 +19,11 @@ import FallbackImage from '../../../components/common/FallbackImage';
 import { FeedListSkeleton } from './CommunitySkeletons';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
+import {
+  fitRoutePreview,
+  restLabel,
+  ROUTE_PREFIX,
+} from '../utils/routePreview';
 
 export interface TravelFeedItem {
   id: string;
@@ -58,8 +64,9 @@ interface TravelFeedListProps {
   onScrollOffset?: (offsetY: number) => void;
 }
 
-// 화면이 좁아 네 곳까지만 들어간다. 나머지는 "외 N곳"으로 접는다.
-const ROUTE_PREVIEW_MAX = 4;
+// 코스 줄 글자 크기와 카드 좌우 여백. 한 줄에 들어가는 폭을 어림하는 데 쓴다.
+const ROUTE_FONT_SIZE = normalize(12);
+const CARD_PADDING_X = normalize(16);
 
 const FeedAvatar = ({ uri, name }: { uri: string; name: string }) => (
   <FallbackImage
@@ -130,14 +137,20 @@ const FeedKicker = ({ item }: { item: TravelFeedItem }) => {
  * 상세를 따로 부르지 않아도 목록 응답에 이미 들어 있다.
  */
 const FeedRoute = ({ item }: { item: TravelFeedItem }) => {
+  const { width } = useWindowDimensions();
   if (item.routePlaces.length === 0) return null;
 
-  const shown = item.routePlaces.slice(0, ROUTE_PREVIEW_MAX);
-  const rest = Math.max(0, item.placeCount - shown.length);
+  // 두 줄에 "→ 외 N곳"까지 들어가는 만큼 장소를 채운다.
+  const lineWidthEm = (width - CARD_PADDING_X * 2) / ROUTE_FONT_SIZE;
+  const { shown, rest } = fitRoutePreview(
+    item.routePlaces,
+    item.placeCount,
+    lineWidthEm,
+  );
 
   return (
     <Text style={styles.route} numberOfLines={2}>
-      <Text style={styles.routeDay}>DAY 1 </Text>
+      <Text style={styles.routeDay}>{ROUTE_PREFIX}</Text>
       {shown.map((place, index) => (
         <Text key={`${place}-${index}`}>
           {index > 0 ? <Text style={styles.routeArrow}> → </Text> : null}
@@ -147,23 +160,25 @@ const FeedRoute = ({ item }: { item: TravelFeedItem }) => {
       {rest > 0 ? (
         <Text>
           <Text style={styles.routeArrow}> → </Text>
-          <Text style={styles.routeRest}>{`외 ${rest}곳`}</Text>
+          <Text style={styles.routeRest}>{restLabel(rest)}</Text>
         </Text>
       ) : null}
     </Text>
   );
 };
 
-/** 작성자와 반응은 글자로만 두고, 가져간 수만 오른쪽에 세운다. */
+/** 왼쪽은 작성자만, 반응 숫자(추천·댓글·가져감)는 오른쪽에 모은다. */
 const FeedByline = ({ item }: { item: TravelFeedItem }) => (
   <View style={styles.byline}>
     <View style={styles.bylineWho}>
       <FeedAvatar uri={item.authorAvatar} name={item.author} />
-      <Text style={styles.bylineText} numberOfLines={1}>
-        <Text style={styles.bylineAuthor}>{item.author}</Text>
-        {` · 추천 ${item.likes} · 댓글 ${item.comments}`}
+      <Text style={[styles.bylineText, styles.bylineAuthor]} numberOfLines={1}>
+        {item.author}
       </Text>
     </View>
+    <Text style={styles.bylineReactions}>
+      {`추천 ${item.likes} · 댓글 ${item.comments}`}
+    </Text>
     <View style={styles.fork}>
       <Copy
         size={normalize(13)}
@@ -219,6 +234,8 @@ const FeedListItem = React.memo(function FeedListItem({
 
   // 사진을 오른쪽 끝에 두면 키커·제목·설명·코스·바이라인의 왼쪽 끝이 하나로
   // 모인다. 사진을 왼쪽에 두면 코스 줄만 사진 아래에서 시작해 어긋나 보였다.
+  // 사진 옆에는 지역·기간과 제목만 두고, 사실(코스)을 먼저, 작성자 소개(설명)는
+  // 그 아래 전체 폭으로 내려 같은 두 줄에 더 많이 보이게 한다.
   return (
     <Pressable
       style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
@@ -232,13 +249,16 @@ const FeedListItem = React.memo(function FeedListItem({
           <Text style={styles.listTitle} numberOfLines={2}>
             {item.title}
           </Text>
-          <Text style={styles.description} numberOfLines={2}>
-            {item.description.replace(/\s+/g, ' ').trim()}
-          </Text>
         </View>
         <FeedThumbnail uri={item.thumbnailUrl} style={styles.listThumbnail} />
       </View>
       <FeedRoute item={item} />
+      <Text
+        style={[styles.description, styles.listDescription]}
+        numberOfLines={2}
+      >
+        {item.description.replace(/\s+/g, ' ').trim()}
+      </Text>
       <FeedByline item={item} />
     </Pressable>
   );
@@ -421,6 +441,9 @@ const styles = StyleSheet.create({
     minHeight: normalize(19) * 2,
     marginTop: normalize(4),
   },
+  listDescription: {
+    marginTop: normalize(6),
+  },
 
   route: {
     fontSize: normalize(12),
@@ -463,6 +486,12 @@ const styles = StyleSheet.create({
   bylineAuthor: {
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.textSecondary,
+  },
+  bylineReactions: {
+    fontSize: normalize(11.5),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textSecondary,
+    fontVariant: ['tabular-nums'],
   },
   avatar: {
     width: normalize(18),
