@@ -14,156 +14,118 @@ export const COLORS = {
 };
 
 export const styles = StyleSheet.create({
+  // 목록이 짧아도 아래가 회색으로 남지 않게 흰 바탕으로 둔다.
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: tokens.colors.white,
   },
 
   listHeaderContainer: {
     backgroundColor: tokens.colors.white,
   },
 
-  // 글쓰기가 FAB로 빠져 검색칸이 폭 전체를 쓴다. 치수는 웹 SearchBar와 같다.
-  searchBarRow: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(12),
-    backgroundColor: tokens.colors.white,
-  },
-  searchBarContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: tokens.colors.white,
-    borderWidth: 1,
-    borderColor: '#D9DCE2',
-    borderRadius: tokens.radius.l,
-    paddingHorizontal: normalize(14),
-    height: normalize(48),
-  },
-  searchIcon: {
-    marginRight: normalize(10),
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
-    padding: 0,
-  },
-
-  // 웹은 3열 그리드지만 360dp에 세 칸은 못 넣는다. 가로로 굴려 다음 장이 살짝 보이게 한다.
+  // 지금 뜨는 글. 순위 세 줄을 흰 면 위에 바로 늘어놓는다.
   hotSection: {
-    backgroundColor: tokens.colors.white,
-    paddingTop: normalize(16),
-    borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    paddingTop: normalize(tokens.spacing.m),
+    paddingBottom: normalize(tokens.spacing.s),
   },
   hotHead: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: normalize(8),
-    paddingHorizontal: normalize(16),
-    marginBottom: normalize(11),
+    gap: normalize(tokens.spacing.s),
+    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingBottom: normalize(tokens.spacing.s),
   },
   hotHeadTitle: {
-    fontSize: normalize(15),
+    fontSize: normalize(tokens.fontSize.m),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
-    letterSpacing: -0.4,
-  },
-  hotHeadSub: {
-    fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
-  },
-  hotStrip: {
-    paddingHorizontal: normalize(16),
-    paddingBottom: normalize(16),
-    gap: normalize(10),
-  },
-  hotCard: {
-    flexDirection: 'row',
-    gap: normalize(10),
-    width: normalize(290),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    borderRadius: tokens.radius.l,
-    paddingHorizontal: normalize(13),
-    paddingVertical: normalize(12),
-    backgroundColor: tokens.colors.white,
-  },
-  hotCardPressed: {
-    backgroundColor: tokens.colors.surface,
-  },
-  // 1위만 본색, 2·3위는 한 단계 눕힌다 — 웹 HotPostCard와 같다.
-  hotRank: {
-    fontSize: normalize(20),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
-    lineHeight: normalize(22),
-  },
-  hotRankRest: {
-    color: '#7390FF',
-  },
-  hotBody: {
-    flex: 1,
-  },
-  hotCardTitle: {
-    fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-    lineHeight: normalize(19),
     letterSpacing: -0.3,
   },
-  hotMetaRow: {
+  hotHeadSub: {
+    fontSize: normalize(tokens.fontSize.xs),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textMuted,
+  },
+  hotRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(5),
-    marginTop: normalize(8),
+    gap: normalize(12),
+    minHeight: 44,
+    paddingHorizontal: normalize(tokens.spacing.m),
+  },
+  hotRowPressed: {
+    backgroundColor: tokens.colors.surface,
+  },
+  // 순위는 파랑 대신 검정 굵은 숫자. 파랑은 글쓰기 단추에만 쓴다.
+  hotRank: {
+    width: normalize(tokens.spacing.m),
+    textAlign: 'center',
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  hotTitle: {
+    flex: 1,
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.medium,
+    color: tokens.colors.text,
   },
   hotMeta: {
-    flex: 1,
-    fontSize: normalize(11.5),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.regular,
-    color: '#6B7280',
+    color: tokens.colors.textMuted,
+    fontVariant: ['tabular-nums'],
+  },
+  // 지금 뜨는 글과 그 아래 검색·목록을 가르는 회색 띠. 선은 긋지 않는다.
+  band: {
+    height: normalize(tokens.spacing.s),
+    backgroundColor: tokens.colors.pageGround,
   },
 
-  // 게시판 전환은 밑줄, 정렬은 알약. 모양으로 갈려야 둘이 다른 일이라는 게 읽힌다.
-  sortTrack: {
+  // 검색칸과 정렬 단추 한 줄.
+  searchRow: {
     flexDirection: 'row',
-    gap: normalize(2),
-    marginHorizontal: normalize(16),
-    marginTop: normalize(12),
-    // 바로 아래 listHeaderGap이 같은 pageGround라, 여백이 없으면 두 회색이
-    // 한 덩어리로 붙어 트랙의 둥근 아래 모서리가 사라진다. 위(12)보다 조금
-    // 더 벌려 정렬이 목록이 아니라 검색창 쪽에 붙어 보이게 한다.
-    marginBottom: normalize(14),
-    padding: normalize(4),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.pageGround,
-  },
-  sortPill: {
-    flex: 1,
-    height: normalize(36),
     alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.radius.m,
+    gap: normalize(tokens.spacing.xs),
+    paddingLeft: normalize(tokens.spacing.m),
+    paddingRight: normalize(tokens.spacing.xs),
+    paddingTop: normalize(tokens.spacing.s),
+    paddingBottom: normalize(tokens.spacing.xs),
   },
-  sortPillOn: {
-    backgroundColor: tokens.colors.white,
-    ...tokens.shadows.sm,
+  // 터치 영역 48은 좁은 화면 보정을 받지 않게 숫자 그대로 둔다.
+  sortButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    height: 48,
+    paddingHorizontal: normalize(12),
   },
-  sortPillText: {
-    fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: '#454A55',
+  sortButtonText: {
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.text,
   },
-  sortPillTextOn: {
-    color: tokens.colors.primary,
+
+  sortSheetBody: {
+    paddingBottom: normalize(tokens.spacing.s),
   },
-  // 머리와 목록 사이 회색 띠. 흰 덩어리 둘이 맞붙지 않게 한다.
-  listHeaderGap: {
-    height: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+  sortRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 56,
+    paddingHorizontal: normalize(tokens.spacing.m),
+  },
+  sortRowText: {
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textLabel,
+  },
+  sortRowTextOn: {
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.text,
   },
 
   postList: {

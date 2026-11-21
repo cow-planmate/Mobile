@@ -53,7 +53,7 @@ const PostListItem = React.memo(function PostListItem({
         <Text style={styles.title} numberOfLines={2}>
           {item.title}
           {item.comments > 0 ? (
-            <Text style={styles.commentCount}>{` [${item.comments}]`}</Text>
+            <Text style={styles.commentCount}>{` ${item.comments}`}</Text>
           ) : null}
         </Text>
 
@@ -72,15 +72,13 @@ const PostListItem = React.memo(function PostListItem({
       </View>
 
       {item.image ? (
-        <View style={styles.right}>
-          <FallbackImage
-            uri={item.image}
-            style={styles.thumbnail}
-            fallback={
-              <View style={[styles.thumbnail, styles.thumbnailFallback]} />
-            }
-          />
-        </View>
+        <FallbackImage
+          uri={item.image}
+          style={styles.thumbnail}
+          fallback={
+            <View style={[styles.thumbnail, styles.thumbnailFallback]} />
+          }
+        />
       ) : null}
     </Pressable>
   );
@@ -88,14 +86,14 @@ const PostListItem = React.memo(function PostListItem({
 
 export default PostListItem;
 
+// 행 사이 선 없이 여백으로만 나눈다. 글자는 16 / 12 두 단계.
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: normalize(12),
-    paddingHorizontal: normalize(16),
-    paddingVertical: normalize(15),
-    borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.borderLight,
+    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingVertical: normalize(tokens.spacing.m),
     backgroundColor: tokens.colors.white,
   },
   rowPressed: {
@@ -103,44 +101,44 @@ const styles = StyleSheet.create({
   },
   left: {
     flex: 1,
+    minWidth: 0,
   },
   title: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
-    lineHeight: normalize(20),
+    lineHeight: normalize(22),
+    letterSpacing: -0.3,
   },
-  // 웹은 제목 뒤에 [12] 꼴로 댓글 수를 붙인다. 메타 줄에서 빼 자리다.
+  // 제목 뒤 댓글 수. 파랑은 글쓰기 단추에만 쓰므로 회색 숫자로 둔다.
   commentCount: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: tokens.fontFamily.medium,
+    color: tokens.colors.textMuted,
+    fontVariant: ['tabular-nums'],
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(6),
-    marginTop: normalize(7),
+    marginTop: normalize(tokens.spacing.s),
   },
-  // #9CA3AF는 흰 바탕 대비 2.6:1로 본문 기준에 미달이라 웹 값(4.8:1)으로 올렸다.
   meta: {
     flex: 1,
-    fontSize: normalize(11.5),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.regular,
-    color: '#6B7280',
+    color: tokens.colors.textMuted,
+    fontVariant: ['tabular-nums'],
   },
   author: {
     fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.textLabel,
   },
-  right: {
-    marginLeft: normalize(12),
-  },
   thumbnail: {
-    width: normalize(72),
-    height: normalize(72),
+    width: normalize(64),
+    height: normalize(64),
     borderRadius: tokens.radius.m,
   },
   thumbnailFallback: {
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.pageGround,
   },
 });

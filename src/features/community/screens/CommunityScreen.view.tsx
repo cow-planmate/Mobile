@@ -1,69 +1,56 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   Pressable,
-  ScrollView,
   FlatList,
   StatusBar,
   RefreshControl,
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
-import Search from 'lucide-react-native/dist/esm/icons/search';
+import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
+import Check from 'lucide-react-native/dist/esm/icons/check';
 import { styles } from './CommunityScreen.styles';
 import { Header, NotificationModal } from '../../../components/common';
-import { EmptyState, UnderlineTabs } from '../../../components/ui';
+import SheetModal from '../../../components/common/SheetModal';
+import {
+  EmptyState,
+  SearchField,
+  UnderlineTabs,
+} from '../../../components/ui';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
 import { BoardKey, SortKey, SORT_OPTIONS } from '../constants/board';
 import PostListItem from '../components/PostListItem';
 import { PostListSkeleton } from '../components/CommunitySkeletons';
-import PostTypeBadges from '../components/PostTypeBadges';
-import UserAvatar from '../components/UserAvatar';
 
 /**
- * 지금 뜨는 글 카드 — 웹 HotPostCard와 같은 순서로 쌓는다.
- * 순위 → 배지 → 제목 두 줄 → 글쓴이 · 추천 · 댓글.
+ * 지금 뜨는 글 한 줄. 테두리 카드를 가로로 굴리던 것을 순위 줄로 바꿨다 —
+ * 세 줄이 한눈에 들어오고 첫 화면에 목록이 더 올라온다.
  */
-const HotPostCard = ({
+const HotPostRow = ({
   post,
   rank,
-  category,
   onPress,
 }: {
   post: CommunityPostSummary;
   rank: number;
-  category: BoardKey;
   onPress: (postId: string) => void;
 }) => (
   <Pressable
-    style={({ pressed }) => [styles.hotCard, pressed && styles.hotCardPressed]}
+    style={({ pressed }) => [styles.hotRow, pressed && styles.hotRowPressed]}
     onPress={() => onPress(String(post.id))}
     accessibilityRole="button"
-    accessibilityLabel={`${rank}위 ${post.title}`}
+    accessibilityLabel={`${rank}위, ${post.title}, 추천 ${post.likes}`}
   >
-    <Text style={[styles.hotRank, rank > 1 && styles.hotRankRest]}>{rank}</Text>
-    <View style={styles.hotBody}>
-      <PostTypeBadges post={post} category={category} />
-      <Text style={styles.hotCardTitle} numberOfLines={2}>
-        {post.title}
-      </Text>
-      <View style={styles.hotMetaRow}>
-        <UserAvatar
-          name={post.author}
-          imageUrl={post.authorImage}
-          avatarHash={post.authorAvatarHash}
-          size={normalize(18)}
-        />
-        <Text style={styles.hotMeta} numberOfLines={1}>
-          {`${post.author} · 추천 ${post.likes} · 댓글 ${post.comments}`}
-        </Text>
-      </View>
-    </View>
+    <Text style={styles.hotRank}>{rank}</Text>
+    <Text style={styles.hotTitle} numberOfLines={1}>
+      {post.title}
+    </Text>
+    <Text style={styles.hotMeta}>{`추천 ${post.likes}`}</Text>
   </Pressable>
 );
 
@@ -126,6 +113,9 @@ export default function CommunityScreenView({
 }: CommunityScreenViewProps) {
   const selectedLabel =
     boards.find(board => board.key === selectedCategory)?.label ?? '';
+  const sortLabel =
+    SORT_OPTIONS.find(option => option.key === selectedSort)?.label ?? '';
+  const [isSortSheetVisible, setSortSheetVisible] = useState(false);
 
   const tabItems = useMemo(
     () => boards.map(board => ({ key: board.key, label: board.label })),
@@ -150,76 +140,53 @@ export default function CommunityScreenView({
           items={tabItems}
           selectedKey={selectedCategory}
           onSelect={key => onSelectCategory(key as BoardKey)}
+          variant="plain"
         />
 
         {!searchQuery.trim() && hotPosts.length > 0 ? (
-          <View style={styles.hotSection}>
-            <View style={styles.hotHead}>
-              <Text style={styles.hotHeadTitle}>지금 뜨는 글</Text>
-              <Text style={styles.hotHeadSub}>최근 24시간</Text>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.hotStrip}
-            >
+          <>
+            <View style={styles.hotSection}>
+              <View style={styles.hotHead}>
+                <Text style={styles.hotHeadTitle}>지금 뜨는 글</Text>
+                <Text style={styles.hotHeadSub}>최근 24시간</Text>
+              </View>
               {hotPosts.slice(0, 3).map((post, index) => (
-                <HotPostCard
+                <HotPostRow
                   key={post.id}
                   post={post}
                   rank={index + 1}
-                  category={selectedCategory}
                   onPress={onPostPress}
                 />
               ))}
-            </ScrollView>
-          </View>
+            </View>
+            <View style={styles.band} />
+          </>
         ) : null}
 
-        <View style={styles.searchBarRow}>
-          <View style={styles.searchBarContainer}>
-            <Search
-              size={20}
-              color={tokens.colors.textTertiary}
-              style={styles.searchIcon}
+        {/* 검색과 정렬을 한 줄에 둔다. 정렬은 고를 때만 시트로 연다. */}
+        <View style={styles.searchRow}>
+          <SearchField
+            value={searchQuery}
+            onChangeText={onSearchChange}
+            placeholder={`${selectedLabel}에서 검색`}
+            accessibilityLabel={`${selectedLabel} 검색`}
+            returnKeyType="search"
+          />
+          <TouchableOpacity
+            style={styles.sortButton}
+            onPress={() => setSortSheetVisible(true)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`정렬: ${sortLabel}`}
+          >
+            <Text style={styles.sortButtonText}>{sortLabel}</Text>
+            <ChevronDown
+              size={normalize(16)}
+              color={tokens.colors.text}
+              strokeWidth={2}
             />
-            <TextInput
-              style={styles.searchInput}
-              placeholder={`${selectedLabel} 내 검색...`}
-              placeholderTextColor="#A6ABB5"
-              value={searchQuery}
-              onChangeText={onSearchChange}
-              returnKeyType="search"
-            />
-          </View>
+          </TouchableOpacity>
         </View>
-
-        <View style={styles.sortTrack}>
-          {SORT_OPTIONS.map(option => {
-            const selected = selectedSort === option.key;
-            return (
-              <TouchableOpacity
-                key={option.key}
-                style={[styles.sortPill, selected && styles.sortPillOn]}
-                onPress={() => onSelectSort(option.key)}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-              >
-                <Text
-                  style={[
-                    styles.sortPillText,
-                    selected && styles.sortPillTextOn,
-                  ]}
-                >
-                  {option.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <View style={styles.listHeaderGap} />
       </View>
     ),
     [
@@ -227,10 +194,9 @@ export default function CommunityScreenView({
       hotPosts,
       selectedCategory,
       selectedLabel,
-      selectedSort,
+      sortLabel,
       searchQuery,
       onSelectCategory,
-      onSelectSort,
       onSearchChange,
       onPostPress,
     ],
@@ -332,6 +298,49 @@ export default function CommunityScreenView({
         />
         <Text style={styles.fabText}>글쓰기</Text>
       </TouchableOpacity>
+
+      {/* 고르면 바로 적용하고 닫는다. 기준 하나만 고르는 시트라 적용 단추를 두지 않는다. */}
+      <SheetModal
+        visible={isSortSheetVisible}
+        title="정렬"
+        onClose={() => setSortSheetVisible(false)}
+      >
+        <View
+          style={styles.sortSheetBody}
+          accessibilityRole="radiogroup"
+          accessibilityLabel="정렬 기준"
+        >
+          {SORT_OPTIONS.map(option => {
+            const selected = selectedSort === option.key;
+            return (
+              <TouchableOpacity
+                key={option.key}
+                style={styles.sortRow}
+                onPress={() => {
+                  onSelectSort(option.key);
+                  setSortSheetVisible(false);
+                }}
+                activeOpacity={0.7}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+              >
+                <Text
+                  style={[styles.sortRowText, selected && styles.sortRowTextOn]}
+                >
+                  {option.label}
+                </Text>
+                {selected && (
+                  <Check
+                    size={normalize(22)}
+                    color={tokens.colors.text}
+                    strokeWidth={2.2}
+                  />
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </SheetModal>
 
       <NotificationModal
         visible={isNotificationModalVisible}

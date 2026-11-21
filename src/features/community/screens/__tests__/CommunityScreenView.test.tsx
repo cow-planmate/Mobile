@@ -125,37 +125,55 @@ describe('지금 뜨는 글', () => {
   });
 });
 
-describe('정렬 알약', () => {
-  it('고른 알약에만 켜진 배경이 붙는다', () => {
-    const tree = render({ selectedSort: 'likes' });
-
-    const pills = tree.root
+describe('정렬', () => {
+  const sortButton = (tree: renderer.ReactTestRenderer) =>
+    tree.root
       .findAllByType(TouchableOpacity)
-      .filter(
-        node =>
-          Array.isArray(node.props.style) &&
-          node.props.style.includes(styles.sortPill),
+      .find(node =>
+        String(node.props.accessibilityLabel).startsWith('정렬: '),
       );
 
-    expect(pills).toHaveLength(3);
-    const on = pills.filter(node =>
-      (node.props.style as unknown[]).includes(styles.sortPillOn),
-    );
-    expect(on).toHaveLength(1);
-    expect(on[0].props.accessibilityState.selected).toBe(true);
+  it('검색칸 옆 단추에 지금 정렬 이름을 적는다', () => {
+    const tree = render({ selectedSort: 'likes' });
+
+    expect(sortButton(tree)?.props.accessibilityLabel).toBe('정렬: 추천순');
+    expect(allText(tree)).toContain('추천순');
 
     act(() => tree.unmount());
   });
 
-  it('아래 회색 띠와 붙지 않게 흰 여백을 남긴다', () => {
-    // 트랙 바탕과 listHeaderGap이 같은 pageGround라, 여백이 0이면 두 회색이
-    // 한 덩어리로 붙어 트랙의 둥근 아래 모서리가 사라진다.
-    expect(styles.sortTrack.backgroundColor).toBe(
-      styles.listHeaderGap.backgroundColor,
+  it('시트에서 고르면 바로 적용하고 고른 것에만 체크가 붙는다', () => {
+    const onSelectSort = jest.fn();
+    const tree = render({ selectedSort: 'latest', onSelectSort });
+
+    act(() => sortButton(tree)!.props.onPress());
+
+    const radios = tree.root
+      .findAllByType(TouchableOpacity)
+      .filter(node => node.props.accessibilityRole === 'radio');
+    expect(radios).toHaveLength(3);
+    expect(
+      radios.filter(node => node.props.accessibilityState.checked),
+    ).toHaveLength(1);
+
+    const views = radios.find(node =>
+      tree.root
+        .findAllByType(Text)
+        .some(
+          text =>
+            text.props.children === '조회순' &&
+            node.findAllByType(Text).includes(text),
+        ),
     );
-    expect(styles.sortTrack.marginBottom).toBeGreaterThanOrEqual(
-      styles.sortTrack.marginTop as number,
-    );
+    act(() => views!.props.onPress());
+    expect(onSelectSort).toHaveBeenCalledWith('views');
+
+    act(() => tree.unmount());
+  });
+
+  it('지금 뜨는 글과 검색줄 사이는 선 대신 회색 띠로 가른다', () => {
+    expect(styles.band.backgroundColor).toBe('#F1F3F5');
+    expect(styles.searchRow).not.toHaveProperty('borderBottomWidth');
   });
 });
 
