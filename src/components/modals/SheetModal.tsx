@@ -258,8 +258,10 @@ const styles = StyleSheet.create({
   body: {
     flexShrink: 1,
   },
+  // 좌우 여백을 안쪽이 아니라 바깥에 두어, 위 구분선이 화면 끝까지 닿지 않고
+  // 버튼 폭만큼만 그어지게 한다. 버튼 폭과 자리는 그대로다.
   footer: {
-    paddingHorizontal: normalize(16),
+    marginHorizontal: normalize(16),
     paddingTop: normalize(12),
     borderTopWidth: 1,
     borderTopColor: tokens.colors.border,
