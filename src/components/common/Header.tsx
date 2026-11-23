@@ -17,6 +17,7 @@ import UserIcon from 'lucide-react-native/dist/esm/icons/user';
 import Bell from 'lucide-react-native/dist/esm/icons/bell';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { useAuthStore } from '../../store/useAuthStore';
+import { ProfileLoginSheet } from '../../features/auth';
 import { useWebSocket } from '../../contexts/WebSocketContext';
 import { normalize } from '../../utils/normalize';
 import gravatarUrl from '../../utils/gravatarUrl';
@@ -47,6 +48,8 @@ const Header: React.FC<HeaderProps> = ({
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const logout = useAuthStore(state => state.logout);
+  const user = useAuthStore(state => state.user);
+  const [loginSheetVisible, setLoginSheetVisible] = useState(false);
   const { disconnect } = useWebSocket();
   const [menuVisible, setMenuVisible] = useState(false);
   const [menuPosition, setMenuPosition] = useState({
@@ -171,53 +174,68 @@ const Header: React.FC<HeaderProps> = ({
         <Logo width={normalize(95)} height={normalize(21)} />
       </TouchableOpacity>
       <View style={styles.topIcons}>
-        <TouchableOpacity
-          onPress={onNotificationPress}
-          style={styles.bellButton}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          accessibilityRole="button"
-          accessibilityLabel={
-            pendingRequestsCount > 0 ? `알림 ${pendingRequestsCount}건` : '알림'
-          }
-        >
-          <Bell
-            size={24}
-            color={tokens.colors.text}
-            strokeWidth={1.6}
-          />
-          {pendingRequestsCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{pendingRequestsCount}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.profileButton}
-          onPress={handleProfilePress}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel={`${nickname || '사용자'}님 메뉴 열기`}
-          accessibilityState={{ expanded: menuVisible }}
-        >
-          <View
-            ref={profileRef}
-            collapsable={false}
-            style={[styles.userAvatar, menuVisible && styles.userAvatarActive]}
+        {!user ? (
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={() => setLoginSheetVisible(true)}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="로그인"
           >
-            <FallbackImage
-              uri={email ? gravatarUrl(email, 100) : null}
-              style={styles.avatarImage}
-              accessible={false}
-              fallback={
-                <UserIcon
-                  size={normalize(14)}
-                  color={tokens.colors.textTertiary}
-                />
+            <Text style={styles.loginButtonText}>로그인</Text>
+          </TouchableOpacity>
+        ) : (
+          <>
+            <TouchableOpacity
+              onPress={onNotificationPress}
+              style={styles.bellButton}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              accessibilityLabel={
+                pendingRequestsCount > 0 ? `알림 ${pendingRequestsCount}건` : '알림'
               }
-            />
-          </View>
-        </TouchableOpacity>
+            >
+              <Bell
+                size={24}
+                color={tokens.colors.text}
+                strokeWidth={1.6}
+              />
+              {pendingRequestsCount > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{pendingRequestsCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.profileButton}
+              onPress={handleProfilePress}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={`${nickname || '사용자'}님 메뉴 열기`}
+              accessibilityState={{ expanded: menuVisible }}
+            >
+              <View
+                ref={profileRef}
+                collapsable={false}
+                style={[styles.userAvatar, menuVisible && styles.userAvatarActive]}
+              >
+                <FallbackImage
+                  uri={email ? gravatarUrl(email, 100) : null}
+                  style={styles.avatarImage}
+                  accessible={false}
+                  fallback={
+                    <UserIcon
+                      size={normalize(14)}
+                      color={tokens.colors.textTertiary}
+                    />
+                  }
+                />
+              </View>
+            </TouchableOpacity>
+          </>
+        )}
       </View>
 
       <Modal
@@ -328,6 +346,13 @@ const Header: React.FC<HeaderProps> = ({
           </Animated.View>
         </View>
       </Modal>
+
+      {!user && (
+        <ProfileLoginSheet
+          visible={loginSheetVisible}
+          onClose={() => setLoginSheetVisible(false)}
+        />
+      )}
     </View>
   );
 };
@@ -351,6 +376,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  loginButton: {
+    minHeight: TOP_BAR_METRICS.actionSize,
+    paddingHorizontal: normalize(12),
+    justifyContent: 'center',
+  },
+  loginButtonText: {
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.primary,
   },
   profileButton: {
     width: TOP_BAR_METRICS.actionSize,

@@ -11,7 +11,6 @@ import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
-import Svg, { Path } from 'react-native-svg';
 import { styles } from './LoginScreen.styles';
 import { COLORS } from '../authTokens';
 import { sf } from '../../../utils/normalize';
@@ -22,27 +21,7 @@ import AuthSubmitButton from '../components/AuthSubmitButton';
 import AuthFieldBox, { FieldState } from '../components/AuthFieldBox';
 import FormErrorBanner from '../components/FormErrorBanner';
 import SnsLoginModal from '../components/SnsLoginModal';
-
-const GoogleIcon = ({ size = 28 }: { size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 48 48">
-    <Path
-      d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"
-      fill="#FFC107"
-    />
-    <Path
-      d="M5.3 14.7l7.1 5.2C14.1 16.2 18.6 13 24 13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 6.1 29.6 4 24 4 15.4 4 8.1 8.7 5.3 14.7z"
-      fill="#FF3D00"
-    />
-    <Path
-      d="M24 44c5.2 0 9.9-1.8 13.4-4.7l-6.2-5.2c-2 1.6-4.6 2.4-7.2 2.4-6 0-11.1-4-12.8-9.5l-7 5.4C7.2 39.2 14.9 44 24 44z"
-      fill="#4CAF50"
-    />
-    <Path
-      d="M44.5 20H24v8.5h11.8c-1 3.1-3.1 5.6-5.8 7.3l6.2 5.2C40 37.5 46 31.5 46 24c0-1.3-.2-2.7-.5-4z"
-      fill="#1976D2"
-    />
-  </Svg>
-);
+import GoogleIcon from '../components/GoogleIcon';
 
 const InlineError = ({ message }: { message: string }) => (
   <Animated.View
