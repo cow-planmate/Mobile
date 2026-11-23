@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { savePreferredThemes, PreferredThemeVO } from '../api/themes';
 import ThemeSelector, { ThemeSelectorResult } from '../components/common/ThemeSelector';
 import AppStack from './AppStack';
+import LoginPromptSheet from '../components/modals/LoginPromptSheet';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import { useAuthTransitions } from './useAuthTransitions';
 
@@ -50,6 +51,7 @@ export default function AppNavigator() {
   return (
     <ErrorBoundary>
       <AppStack />
+      <LoginPromptSheet />
       <ThemeSelector
         visible={needsThemeSelection && !!user}
         onClose={handleThemeClose}
