@@ -229,32 +229,4 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
 
-  snsContainer: {
-    flex: 1,
-    backgroundColor: COLORS.surfaceRaised,
-  },
-  snsHeader: {
-    height: sf(52),
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingHorizontal: sf(8),
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  snsCloseButton: {
-    width: sf(48),
-    height: sf(48),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  snsLoading: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  snsWebView: {
-    flex: 1,
-    width: '100%',
-  },
 });

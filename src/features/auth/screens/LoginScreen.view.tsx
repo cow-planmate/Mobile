@@ -3,17 +3,10 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
-  Modal,
   ScrollView,
   Pressable,
-  StatusBar,
 } from 'react-native';
-import { Spinner } from '../../../components/common/LoadingSpinner';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
-import { WebView } from 'react-native-webview';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import X from 'lucide-react-native/dist/esm/icons/x';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
@@ -28,6 +21,7 @@ import PressableScale from '../components/PressableScale';
 import AuthSubmitButton from '../components/AuthSubmitButton';
 import AuthFieldBox, { FieldState } from '../components/AuthFieldBox';
 import FormErrorBanner from '../components/FormErrorBanner';
+import SnsLoginModal from '../components/SnsLoginModal';
 
 const GoogleIcon = ({ size = 28 }: { size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 48 48">
@@ -343,43 +337,11 @@ export const LoginScreenView = ({
         </Animated.View>
       </ScrollView>
 
-      {snsAuthUrl && (
-        <Modal
-          visible={true}
-          transparent={false}
-          animationType="slide"
-          onRequestClose={onSnsClose}
-        >
-          <SafeAreaView style={styles.snsContainer} edges={['top']}>
-            <StatusBar
-              barStyle="dark-content"
-              backgroundColor={COLORS.surfaceRaised}
-            />
-            <View style={styles.snsHeader}>
-              <TouchableOpacity
-                onPress={onSnsClose}
-                style={styles.snsCloseButton}
-                accessibilityRole="button"
-                accessibilityLabel="소셜 로그인 취소"
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              >
-                <X size={24} color={COLORS.textSecondary} />
-              </TouchableOpacity>
-            </View>
-            <WebView
-              source={{ uri: snsAuthUrl }}
-              style={styles.snsWebView}
-              onNavigationStateChange={onSnsNavigationStateChange}
-              startInLoadingState={true}
-              renderLoading={() => (
-                <View style={styles.snsLoading}>
-                  <Spinner size="large" color={COLORS.primary} />
-                </View>
-              )}
-            />
-          </SafeAreaView>
-        </Modal>
-      )}
+      <SnsLoginModal
+        url={snsAuthUrl}
+        onClose={onSnsClose}
+        onNavigationStateChange={onSnsNavigationStateChange}
+      />
     </View>
   );
 };
