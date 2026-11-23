@@ -18,6 +18,7 @@ import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage, getResourceLoadError } from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useAlert } from '../../../contexts/AlertContext';
 import { CommunityStackParamList } from '../../../navigation/types';
 import {
@@ -53,7 +54,7 @@ export default function PostDetailScreen() {
 
   const postId = route.params?.postId;
   const user = useAuthStore(state => state.user);
-  const isLoggedIn = !!user;
+  const requireLogin = useRequireLogin();
 
   const { data: post, isLoading, isError, error, refetch, isFetching } = usePost(postId);
   const react = useReactToPost(postId ?? '');
@@ -88,23 +89,20 @@ export default function PostDetailScreen() {
 
   const reactLock = useSubmitLock();
   const postActionLock = useSubmitLock();
-  const handleReact = (type: ReactionType) => {
-    if (!isLoggedIn) {
-      showAlert({ title: '로그인 필요', message: '로그인이 필요합니다.' });
-      return;
-    }
-    return reactLock.runExclusive(async () => {
-      try {
-        await react.mutateAsync(type);
-      } catch (error) {
-        showAlert({
-          title: '반응 등록 실패',
-          message: getBackendErrorMessage(error),
-          type: 'error',
-        });
-      }
-    });
-  };
+  const handleReact = (type: ReactionType) =>
+    requireLogin('react', () =>
+      reactLock.runExclusive(async () => {
+        try {
+          await react.mutateAsync(type);
+        } catch (error) {
+          showAlert({
+            title: '반응 등록 실패',
+            message: getBackendErrorMessage(error),
+            type: 'error',
+          });
+        }
+      }),
+    );
 
   const handleDelete = () => {
     if (!post) return;
@@ -226,7 +224,9 @@ export default function PostDetailScreen() {
 
             <TouchableOpacity
               style={styles.authorTouchable}
-              onPress={() => setAuthorProfileVisible(true)}
+              onPress={() =>
+                requireLogin('profile', () => setAuthorProfileVisible(true))
+              }
               activeOpacity={0.7}
               hitSlop={6}
             >

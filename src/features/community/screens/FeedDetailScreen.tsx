@@ -26,6 +26,7 @@ import {
   getResourceLoadError,
 } from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useAlert } from '../../../contexts/AlertContext';
 import { CalendarModal } from '../../../components/common';
 import BackTopBar from '../../../components/common/BackTopBar';
@@ -72,7 +73,7 @@ export default function FeedDetailScreen() {
 
   const postId = route.params?.postId;
   const user = useAuthStore(state => state.user);
-  const isLoggedIn = !!user;
+  const requireLogin = useRequireLogin();
 
   const [isAuthorProfileVisible, setAuthorProfileVisible] = useState(false);
   const [selectedDay, setSelectedDay] = useState(0);
@@ -111,37 +112,24 @@ export default function FeedDetailScreen() {
   const reactionLock = useSubmitLock();
 
   const handleReact = (type: ReactionType) =>
-    reactionLock.runExclusive(async () => {
-      if (!isLoggedIn) {
-        showAlert({
-          title: '로그인 필요',
-          message: '로그인 후 이용할 수 있어요.',
-        });
-        return;
-      }
-      try {
-        await react.mutateAsync(type);
-      } catch (error) {
-        showAlert({
-          title: '반응 등록 실패',
-          message: getBackendErrorMessage(error),
-          type: 'error',
-        });
-      }
-    });
+    requireLogin('react', () =>
+      reactionLock.runExclusive(async () => {
+        try {
+          await react.mutateAsync(type);
+        } catch (error) {
+          showAlert({
+            title: '반응 등록 실패',
+            message: getBackendErrorMessage(error),
+            type: 'error',
+          });
+        }
+      }),
+    );
 
   const forkLock = useSubmitLock();
 
-  const handleForkPress = () => {
-    if (!isLoggedIn) {
-      showAlert({
-        title: '로그인 필요',
-        message: '가져가려면 로그인이 필요해요.',
-      });
-      return;
-    }
-    setDateModalVisible(true);
-  };
+  const handleForkPress = () =>
+    requireLogin('fork', () => setDateModalVisible(true));
 
   const handleForkConfirm = ({ startDate }: { startDate: Date }) =>
     forkLock.runExclusive(async () => {
@@ -383,7 +371,9 @@ ${WEB_URL}/travel/${post.id}`,
             <View style={styles.metaRow}>
               <TouchableOpacity
                 style={styles.authorTouchable}
-                onPress={() => setAuthorProfileVisible(true)}
+                onPress={() =>
+                  requireLogin('profile', () => setAuthorProfileVisible(true))
+                }
                 activeOpacity={0.7}
                 hitSlop={6}
               >

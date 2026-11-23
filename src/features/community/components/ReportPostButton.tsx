@@ -9,8 +9,7 @@ import {
 import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
-import { useAuthStore } from '../../../store/useAuthStore';
-import { useAlert } from '../../../contexts/AlertContext';
+import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import SheetModal from '../../../components/modals/SheetModal';
 import { tokens } from '../../../theme/tokens';
@@ -30,8 +29,7 @@ interface ReportPostButtonProps {
 }
 
 export default function ReportPostButton({ postId, feed = false }: ReportPostButtonProps) {
-  const { showAlert } = useAlert();
-  const user = useAuthStore(state => state.user);
+  const requireLogin = useRequireLogin();
   const report = useReportPost(postId, feed);
   const submitLock = useSubmitLock();
 
@@ -43,17 +41,14 @@ export default function ReportPostButton({ postId, feed = false }: ReportPostBut
 
   const canSubmit = canSubmitReport(reason, details) && !submitLock.isSubmitting;
 
-  const handleOpen = () => {
-    if (!user) {
-      showAlert({ title: '로그인 필요', message: '로그인 후 신고할 수 있습니다.' });
-      return;
-    }
-    setReason('');
-    setDetails('');
-    setError('');
-    setSubmitted(false);
-    setOpen(true);
-  };
+  const handleOpen = () =>
+    requireLogin('report', () => {
+      setReason('');
+      setDetails('');
+      setError('');
+      setSubmitted(false);
+      setOpen(true);
+    });
 
   // 접수 중에 닫으면 결과를 못 보고 같은 신고를 다시 보내게 되므로 막는다.
   const handleClose = () => {

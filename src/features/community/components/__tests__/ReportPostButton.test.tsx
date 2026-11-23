@@ -2,6 +2,7 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { TextInput, TouchableOpacity } from 'react-native';
 import ReportPostButton from '../ReportPostButton';
+import { useLoginPromptStore } from '../../../../store/useLoginPromptStore';
 
 const mockShowAlert = jest.fn();
 const mockMutateAsync = jest.fn();
@@ -46,18 +47,18 @@ const render = (props: Partial<React.ComponentProps<typeof ReportPostButton>> = 
 beforeEach(() => {
   jest.clearAllMocks();
   mockUser = { userId: 'me' };
+  useLoginPromptStore.getState().dismiss();
 });
 
 describe('ReportPostButton', () => {
-  it('로그인하지 않았으면 신고 창 대신 로그인 안내를 띄운다', () => {
+  it('로그인하지 않았으면 신고 창 대신 로그인 유도 시트를 띄운다', () => {
     mockUser = null;
     const tree = render();
 
     act(() => findButton(tree, '신고').props.onPress());
 
-    expect(mockShowAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ message: '로그인 후 신고할 수 있습니다.' }),
-    );
+    expect(useLoginPromptStore.getState().reason).toBe('report');
+    expect(mockShowAlert).not.toHaveBeenCalled();
     expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
   });
 

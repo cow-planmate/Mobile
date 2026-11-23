@@ -3,6 +3,7 @@ import {
   View,
   Text,
   TextInput,
+  Pressable,
   TouchableOpacity,
   StyleSheet,
   StyleProp,
@@ -16,6 +17,7 @@ import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useAlert } from '../../../contexts/AlertContext';
 import {
   useComments,
@@ -41,6 +43,8 @@ interface CommentComposerProps {
   placeholder: string;
   editable?: boolean;
   submitting?: boolean;
+  /** 입력할 수 없는 상태(비회원)에서 입력칸·등록 버튼을 눌렀을 때. */
+  onLockedPress?: () => void;
 
   containerStyle?: StyleProp<ViewStyle>;
 
@@ -51,12 +55,17 @@ const CommentComposer = React.memo(function CommentComposer({
   placeholder,
   editable = true,
   submitting = false,
+  onLockedPress,
   containerStyle,
   onSubmit,
 }: CommentComposerProps) {
   const [text, setText] = useState('');
 
   const handlePress = async () => {
+    if (!editable) {
+      onLockedPress?.();
+      return;
+    }
     const trimmed = text.trim();
     if (!trimmed) return;
     if (await onSubmit(trimmed)) {
@@ -66,24 +75,37 @@ const CommentComposer = React.memo(function CommentComposer({
 
   return (
     <View style={containerStyle ?? styles.inputRow}>
-      <TextInput
-        style={styles.input}
-        placeholder={placeholder}
-        placeholderTextColor={tokens.colors.textTertiary}
-        value={text}
-        onChangeText={setText}
-        editable={editable}
-        multiline
-        accessibilityLabel={placeholder}
-      />
+      {!editable && onLockedPress ? (
+        <Pressable
+          style={styles.lockedInput}
+          onPress={onLockedPress}
+          accessibilityRole="button"
+          accessibilityLabel={placeholder}
+        >
+          <Text style={styles.lockedInputText}>{placeholder}</Text>
+        </Pressable>
+      ) : (
+        <TextInput
+          style={styles.input}
+          placeholder={placeholder}
+          placeholderTextColor={tokens.colors.textTertiary}
+          value={text}
+          onChangeText={setText}
+          editable={editable}
+          multiline
+          accessibilityLabel={placeholder}
+        />
+      )}
       <TouchableOpacity
         style={[styles.sendButton, !editable && styles.sendButtonDisabled]}
         onPress={handlePress}
-        disabled={!editable || submitting}
+        disabled={(!editable && !onLockedPress) || submitting}
         accessibilityRole="button"
         accessibilityLabel="댓글 등록"
         hitSlop={8}
-        accessibilityState={{ disabled: !editable || submitting }}
+        accessibilityState={{
+          disabled: (!editable && !onLockedPress) || submitting,
+        }}
       >
         <Send size={normalize(15)} color={tokens.colors.white} />
       </TouchableOpacity>
@@ -163,9 +185,7 @@ export default function CommentSection({
     return { topLevel: top, repliesByParent: byParent };
   }, [commentsQuery.data?.pages]);
 
-  const requireLogin = useCallback(() => {
-    showAlert({ title: '로그인 필요', message: '로그인이 필요합니다.' });
-  }, [showAlert]);
+  const requireLogin = useRequireLogin();
 
   const commentLock = useSubmitLock();
   const replyLock = useSubmitLock();
@@ -175,7 +195,7 @@ export default function CommentSection({
   const handleSubmit = useCallback(
     async (text: string) => {
       if (!isLoggedIn) {
-        requireLogin();
+        requireLogin('comment', () => undefined);
         return false;
       }
 
@@ -281,7 +301,9 @@ export default function CommentSection({
             />
           )}
           <TouchableOpacity
-            onPress={() => setProfileTarget(comment)}
+            onPress={() =>
+              requireLogin('profile', () => setProfileTarget(comment))
+            }
             disabled={comment.authorDeleted}
             accessibilityRole="button"
             accessibilityLabel={`${comment.author} 프로필 보기`}
@@ -297,7 +319,12 @@ export default function CommentSection({
             <View style={styles.commentMeta}>
               <Text
                 style={styles.commentAuthor}
-                onPress={comment.authorDeleted ? undefined : () => setProfileTarget(comment)}
+                onPress={
+                  comment.authorDeleted
+                    ? undefined
+                    : () =>
+                        requireLogin('profile', () => setProfileTarget(comment))
+                }
               >
                 {comment.author}
               </Text>
@@ -383,6 +410,7 @@ export default function CommentSection({
           isLoggedIn ? '댓글을 입력하세요' : '댓글을 작성하려면 로그인하세요.'
         }
         editable={isLoggedIn}
+        onLockedPress={() => requireLogin('comment', () => undefined)}
         submitting={createComment.isPending || commentLock.isSubmitting}
         onSubmit={handleSubmit}
       />
@@ -453,6 +481,22 @@ const styles = StyleSheet.create({
     gap: normalize(8),
     marginLeft: normalize(38),
     marginBottom: normalize(12),
+  },
+  // 비회원에게 입력칸 대신 보이는 자리. 눌러서 로그인 유도 시트를 연다.
+  lockedInput: {
+    flex: 1,
+    minHeight: normalize(38),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(12),
+    borderRadius: tokens.radius.l,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+  },
+  lockedInputText: {
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textTertiary,
   },
   input: {
     flex: 1,

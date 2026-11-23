@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAlert } from '../../../contexts/AlertContext';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { acceptInvitation, rejectInvitation } from '../../../api/trips';
@@ -28,6 +29,7 @@ export default function CommunityScreen() {
   const route = useRoute<RouteProp<CommunityStackParamList, 'CommunityMain'>>();
   const queryClient = useQueryClient();
   const user = useAuthStore(state => state.user);
+  const requireLogin = useRequireLogin();
 
   const [category, setCategory] = useState<BoardKey>(
     route.params?.category ?? 'free',
@@ -126,16 +128,13 @@ export default function CommunityScreen() {
     [fetchPendingRequests, findRequestNoun, showAlert],
   );
 
-  const handleWritePost = useCallback(() => {
-    if (!user) {
-      showAlert({
-        title: '로그인 필요',
-        message: '로그인 후 글을 작성할 수 있습니다.',
-      });
-      return;
-    }
-    navigation.navigate('CommunityCreate', { category });
-  }, [user, navigation, category, showAlert]);
+  const handleWritePost = useCallback(
+    () =>
+      requireLogin('writePost', () =>
+        navigation.navigate('CommunityCreate', { category }),
+      ),
+    [requireLogin, navigation, category],
+  );
 
   const handlePostPress = useCallback(
     (postId: string) => {

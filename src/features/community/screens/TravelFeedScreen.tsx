@@ -16,6 +16,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthStore } from '../../../store/useAuthStore';
+import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useAlert } from '../../../contexts/AlertContext';
 import { TravelFeedItem } from '../components/TravelFeedList';
 import { acceptInvitation, rejectInvitation } from '../../../api/trips';
@@ -61,6 +62,7 @@ export default function TravelFeedScreen() {
   const { showAlert } = useAlert();
   const queryClient = useQueryClient();
   const user = useAuthStore(state => state.user);
+  const requireLogin = useRequireLogin();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -339,16 +341,8 @@ export default function TravelFeedScreen() {
     navigation.navigate('FeedDetail', { postId: item.id });
   };
 
-  const handleCreateFeed = () => {
-    if (!user) {
-      showAlert({
-        title: '로그인 필요',
-        message: '여행기를 쓰려면 로그인이 필요해요.',
-      });
-      return;
-    }
-    navigation.navigate('FeedCreate');
-  };
+  const handleCreateFeed = () =>
+    requireLogin('writeFeed', () => navigation.navigate('FeedCreate'));
 
   const openFilterModal = () => {
     setTempDuration(filterDuration);
