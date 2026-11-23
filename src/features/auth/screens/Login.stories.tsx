@@ -19,7 +19,6 @@ const meta = {
     onNavigateToSignup: action('onNavigateToSignup'),
     onNavigateToForgotPassword: action('onNavigateToForgotPassword'),
     onGoogleLogin: action('onGoogleLogin'),
-    onNaverLogin: action('onNaverLogin'),
     lastLoginMethod: null,
     snsAuthUrl: null,
     onSnsClose: action('onSnsClose'),
@@ -87,10 +86,6 @@ function StatefulLoginStory(props: StoryProps) {
       onGoogleLogin={() => {
         action('onGoogleLogin')();
         setSnsAuthUrl('https://accounts.google.com/o/oauth2/v2/auth');
-      }}
-      onNaverLogin={() => {
-        action('onNaverLogin')();
-        setSnsAuthUrl('https://nid.naver.com/oauth2.0/authorize');
       }}
       onSnsClose={() => {
         action('onSnsClose')();
@@ -172,11 +167,6 @@ export const LastLogin_Email: Story = {
 export const LastLogin_Google: Story = {
   name: '최근 로그인: 구글',
   render: () => <StatefulLoginStory lastLoginMethod="google" />,
-};
-
-export const LastLogin_Naver: Story = {
-  name: '최근 로그인: 네이버',
-  render: () => <StatefulLoginStory lastLoginMethod="naver" />,
 };
 
 export const Modal_SnsWebView: Story = {

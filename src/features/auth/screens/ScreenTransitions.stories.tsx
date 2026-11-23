@@ -87,7 +87,6 @@ function LoginPreview({
       onNavigateToSignup={() => navigation.navigate('Signup')}
       onNavigateToForgotPassword={() => {}}
       onGoogleLogin={() => {}}
-      onNaverLogin={() => {}}
       lastLoginMethod={null}
       snsAuthUrl={null}
       onSnsClose={() => {}}

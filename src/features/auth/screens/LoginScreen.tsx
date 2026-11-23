@@ -34,7 +34,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
   const { showAlert } = useAlert();
   const [snsAuthUrl, setSnsAuthUrl] = useState<string | null>(null);
 
-  const [snsProvider, setSnsProvider] = useState<'google' | 'naver' | null>(null);
+  const [snsProvider, setSnsProvider] = useState<'google' | null>(null);
 
   const handledSnsUrlRef = useRef<string | null>(null);
 
@@ -98,15 +98,13 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       }
     });
 
-  const startSnsLogin = (provider: 'google' | 'naver') => {
+  const startSnsLogin = (provider: 'google') => {
     handledSnsUrlRef.current = null;
     setSnsProvider(provider);
     setSnsAuthUrl(resolveApiUrl(`/api/oauth/${provider}`));
   };
 
   const handleGoogleLogin = () => startSnsLogin('google');
-
-  const handleNaverLogin = () => startSnsLogin('naver');
 
   const handleSnsNavigationStateChange = async (navState: any) => {
     const url = navState.url;
@@ -190,7 +188,6 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       onNavigateToSignup={() => navigation.navigate('Signup')}
       onNavigateToForgotPassword={() => navigation.navigate('ForgotPassword')}
       onGoogleLogin={handleGoogleLogin}
-      onNaverLogin={handleNaverLogin}
       lastLoginMethod={lastLoginMethod}
       snsAuthUrl={snsAuthUrl}
       onSnsClose={() => setSnsAuthUrl(null)}

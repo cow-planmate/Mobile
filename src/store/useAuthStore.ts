@@ -25,7 +25,7 @@ export interface User {
   email: string;
 }
 
-export type LoginMethod = 'email' | 'google' | 'naver';
+export type LoginMethod = 'email' | 'google';
 
 interface AuthState {
   user: User | null;
@@ -51,7 +51,7 @@ interface AuthState {
 
   oauthLogin: (
     code: string,
-    provider: 'google' | 'naver' | null,
+    provider: 'google' | null,
   ) => Promise<void>;
 
   oauthComplete: (
@@ -61,7 +61,7 @@ interface AuthState {
       birthdate: string;
       gender: string;
     },
-    provider?: 'google' | 'naver' | null,
+    provider?: 'google' | null,
   ) => Promise<void>;
 }
 
@@ -95,7 +95,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
         set({ user: JSON.parse(userJson) });
       }
-      if (lastMethod === 'email' || lastMethod === 'google' || lastMethod === 'naver') {
+      if (lastMethod === 'email' || lastMethod === 'google') {
         set({ lastLoginMethod: lastMethod });
       }
       if (lastEmail) {

@@ -99,6 +99,6 @@ export type AuthStackParamList = {
     signupId: string;
     needEmail: boolean;
 
-    provider: 'google' | 'naver' | null;
+    provider: 'google' | null;
   };
 };

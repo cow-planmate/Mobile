@@ -17,7 +17,7 @@ import X from 'lucide-react-native/dist/esm/icons/x';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { styles } from './LoginScreen.styles';
 import { COLORS } from '../authTokens';
 import { sf } from '../../../utils/normalize';
@@ -45,16 +45,6 @@ const GoogleIcon = ({ size = 28 }: { size?: number }) => (
     <Path
       d="M44.5 20H24v8.5h11.8c-1 3.1-3.1 5.6-5.8 7.3l6.2 5.2C40 37.5 46 31.5 46 24c0-1.3-.2-2.7-.5-4z"
       fill="#1976D2"
-    />
-  </Svg>
-);
-
-const NaverIcon = ({ size = 28 }: { size?: number }) => (
-  <Svg width={size} height={size} viewBox="0 0 48 48">
-    <Rect width="48" height="48" rx="8" fill="#03C75A" />
-    <Path
-      d="M28.4 25.2L19.2 12H12v24h7.6V22.8L28.8 36H36V12h-7.6v13.2z"
-      fill="white"
     />
   </Svg>
 );
@@ -92,9 +82,8 @@ export interface LoginScreenViewProps {
   onNavigateToSignup: () => void;
   onNavigateToForgotPassword: () => void;
   onGoogleLogin: () => void;
-  onNaverLogin: () => void;
 
-  lastLoginMethod: 'email' | 'google' | 'naver' | null;
+  lastLoginMethod: 'email' | 'google' | null;
   snsAuthUrl: string | null;
   onSnsClose: () => void;
   onSnsNavigationStateChange: (navState: any) => void;
@@ -113,7 +102,6 @@ export const LoginScreenView = ({
   onNavigateToSignup,
   onNavigateToForgotPassword,
   onGoogleLogin,
-  onNaverLogin,
   lastLoginMethod,
   snsAuthUrl,
   onSnsClose,
@@ -136,26 +124,17 @@ export const LoginScreenView = ({
   const fieldState = (invalid: boolean, isFocused: boolean): FieldState =>
     invalid ? 'error' : isFocused ? 'focus' : 'default';
 
-  const socialOptions = useMemo(() => {
-    const options = [
+  const socialOptions = useMemo(
+    () => [
       {
         method: 'google' as const,
         label: 'Google 로그인',
         icon: <GoogleIcon size={20} />,
         onPress: onGoogleLogin,
       },
-      {
-        method: 'naver' as const,
-        label: '네이버 로그인',
-        icon: <NaverIcon size={20} />,
-        onPress: onNaverLogin,
-      },
-    ];
-
-    return options.sort((a, b) =>
-      a.method === lastLoginMethod ? -1 : b.method === lastLoginMethod ? 1 : 0,
-    );
-  }, [lastLoginMethod, onGoogleLogin, onNaverLogin]);
+    ],
+    [onGoogleLogin],
+  );
 
   const emailState = fieldState(
     !!errors.email,
