@@ -5,13 +5,11 @@ import {
   createNativeStackNavigator,
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
-import IntroScreenView from './IntroScreen.view';
 import { LoginScreenView, LoginErrors } from './LoginScreen.view';
 import { SignupScreenView } from './SignupScreen.view';
 
 type PreviewStackParamList = {
   Start: undefined;
-  Intro: undefined;
   Login: undefined;
   Signup: undefined;
 };
@@ -38,28 +36,17 @@ function StartPreview({
     <View style={styles.startContainer}>
       <Text style={styles.startTitle}>Screen Transitions</Text>
       <Text style={styles.startDescription}>
-        인트로는 앱 최초 화면이라 push 전환 없이 바로 뜬다. 버튼을 눌러
-        Intro의 등장 애니메이션을 원할 때마다 다시 확인한다.
+        로그인 화면은 메인 위에 올라오는 화면이다. 버튼을 눌러 로그인 화면의
+        등장 애니메이션을 원할 때마다 다시 확인한다.
       </Text>
       <Pressable
         accessibilityRole="button"
-        onPress={() => navigation.navigate('Intro')}
+        onPress={() => navigation.navigate('Login')}
         style={styles.startButton}
       >
-        <Text style={styles.startButtonText}>인트로로 이동</Text>
+        <Text style={styles.startButtonText}>로그인으로 이동</Text>
       </Pressable>
     </View>
-  );
-}
-
-function IntroPreview({
-  navigation,
-}: NativeStackScreenProps<PreviewStackParamList, 'Intro'>) {
-  return (
-    <IntroScreenView
-      onStart={() => navigation.navigate('Signup')}
-      onLogin={() => navigation.navigate('Login')}
-    />
   );
 }
 
@@ -86,6 +73,7 @@ function LoginPreview({
       onBlur={() => setFocused(null)}
       onNavigateToSignup={() => navigation.navigate('Signup')}
       onNavigateToForgotPassword={() => {}}
+      onBack={() => navigation.goBack()}
       onGoogleLogin={() => {}}
       lastLoginMethod={null}
       snsAuthUrl={null}
@@ -162,7 +150,6 @@ function ScreenTransitionsPreview() {
       }}
     >
       <Stack.Screen name="Start" component={StartPreview} />
-      <Stack.Screen name="Intro" component={IntroPreview} />
       <Stack.Screen name="Login" component={LoginPreview} />
       <Stack.Screen name="Signup" component={SignupPreview} />
     </Stack.Navigator>

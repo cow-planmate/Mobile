@@ -1,22 +1,15 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuthStore } from '../store/useAuthStore';
 import { savePreferredThemes, PreferredThemeVO } from '../api/themes';
 import ThemeSelector, { ThemeSelectorResult } from '../components/common/ThemeSelector';
-import AuthStack from './AuthStack';
 import AppStack from './AppStack';
 import ErrorBoundary from '../components/common/ErrorBoundary';
-
-export type RootStackParamList = {
-  Auth: undefined;
-  App: undefined;
-};
-
-const Stack = createNativeStackNavigator<RootStackParamList>();
+import { useAuthTransitions } from './useAuthTransitions';
 
 export default function AppNavigator() {
+  useAuthTransitions();
   const user = useAuthStore((state) => state.user);
   const isInitializing = useAuthStore((state) => state.isInitializing);
   const needsThemeSelection = useAuthStore((state) => state.needsThemeSelection);
@@ -56,19 +49,7 @@ export default function AppNavigator() {
 
   return (
     <ErrorBoundary>
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          animation: 'fade',
-          animationDuration: 250,
-        }}
-      >
-        {user ? (
-          <Stack.Screen name="App" component={AppStack} />
-        ) : (
-          <Stack.Screen name="Auth" component={AuthStack} />
-        )}
-      </Stack.Navigator>
+      <AppStack />
       <ThemeSelector
         visible={needsThemeSelection && !!user}
         onClose={handleThemeClose}

@@ -67,6 +67,16 @@ export type ScheduleStackParamList = {
     profileImageUrl?: string | null;
     avatarHash?: string | null;
   };
+  // 비회원도 메인을 쓸 수 있으므로 로그인·가입 화면은 메인 스택 위에 올라온다.
+  Login: undefined;
+  Signup: undefined;
+  ForgotPassword: undefined;
+  OAuthAdditionalInfo: {
+    signupId: string;
+    needEmail: boolean;
+
+    provider: 'google' | null;
+  };
 };
 
 export type AppStackParamList = ScheduleStackParamList;
@@ -90,15 +100,7 @@ export type ProfileStackParamList = {
   ChangePassword: undefined;
 };
 
-export type AuthStackParamList = {
-  Intro: undefined;
-  Login: undefined;
-  Signup: undefined;
-  ForgotPassword: undefined;
-  OAuthAdditionalInfo: {
-    signupId: string;
-    needEmail: boolean;
-
-    provider: 'google' | null;
-  };
-};
+export type AuthStackParamList = Pick<
+  AppStackParamList,
+  'Login' | 'Signup' | 'ForgotPassword' | 'OAuthAdditionalInfo'
+>;

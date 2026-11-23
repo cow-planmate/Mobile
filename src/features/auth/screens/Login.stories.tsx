@@ -18,6 +18,7 @@ const meta = {
     onBlur: action('onBlur'),
     onNavigateToSignup: action('onNavigateToSignup'),
     onNavigateToForgotPassword: action('onNavigateToForgotPassword'),
+    onBack: action('onBack'),
     onGoogleLogin: action('onGoogleLogin'),
     lastLoginMethod: null,
     snsAuthUrl: null,

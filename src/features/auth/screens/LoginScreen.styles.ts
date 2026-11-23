@@ -19,6 +19,14 @@ export const styles = StyleSheet.create({
     paddingBottom: sf(24),
   },
 
+  // 메인 위에 올라오는 화면이라 되돌아갈 길을 맨 위에 둔다.
+  backButton: {
+    alignSelf: 'flex-start',
+    marginLeft: -sf(8),
+    marginBottom: sf(12),
+    padding: sf(8),
+  },
+
   title: {
     fontSize: sp(TYPO.display.fontSize),
     fontFamily: TYPO.display.fontFamily,

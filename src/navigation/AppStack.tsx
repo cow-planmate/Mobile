@@ -8,6 +8,10 @@ import ItineraryViewScreen from '../features/itinerary/screens/ItineraryViewScre
 import TravelFeedScreen from '../features/community/screens/TravelFeedScreen';
 import ProfileScreen from '../features/auth/screens/ProfileScreen';
 import ChangePasswordScreen from '../features/auth/screens/ChangePasswordScreen';
+import LoginScreen from '../features/auth/screens/LoginScreen';
+import SignupScreen from '../features/auth/screens/SignupScreen';
+import ForgotPasswordScreen from '../features/auth/screens/ForgotPasswordScreen';
+import OAuthAdditionalInfoScreen from '../features/auth/screens/OAuthAdditionalInfoScreen';
 import SocialScreen from '../features/social/screens/SocialScreen';
 import ChatScreen from '../features/social/screens/ChatScreen';
 import {
@@ -313,6 +317,17 @@ export default function AppStack() {
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
       <Stack.Screen name="Social" component={SocialScreen} />
       <Stack.Screen name="Chat" component={ChatScreen} />
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen
+        name="Signup"
+        component={SignupScreen}
+        options={{ headerTitle: '' }}
+      />
+      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+      <Stack.Screen
+        name="OAuthAdditionalInfo"
+        component={OAuthAdditionalInfoScreen}
+      />
       <Stack.Screen
         name="ItineraryEditor"
         component={ItineraryEditorScreen}

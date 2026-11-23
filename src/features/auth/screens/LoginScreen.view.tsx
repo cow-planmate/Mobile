@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
+import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import Svg, { Path } from 'react-native-svg';
 import { styles } from './LoginScreen.styles';
@@ -81,6 +82,7 @@ export interface LoginScreenViewProps {
   onBlur: () => void;
   onNavigateToSignup: () => void;
   onNavigateToForgotPassword: () => void;
+  onBack: () => void;
   onGoogleLogin: () => void;
 
   lastLoginMethod: 'email' | 'google' | null;
@@ -101,6 +103,7 @@ export const LoginScreenView = ({
   onBlur,
   onNavigateToSignup,
   onNavigateToForgotPassword,
+  onBack,
   onGoogleLogin,
   lastLoginMethod,
   snsAuthUrl,
@@ -158,6 +161,15 @@ export const LoginScreenView = ({
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
+        <Pressable
+          style={styles.backButton}
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="뒤로 가기"
+        >
+          <ChevronLeft size={sf(24)} color={COLORS.text} />
+        </Pressable>
+
         <Animated.Text
           style={styles.title}
           entering={revealStep(0)}

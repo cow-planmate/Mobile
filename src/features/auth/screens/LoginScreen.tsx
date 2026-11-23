@@ -16,7 +16,10 @@ const INVALID_CREDENTIALS_CODE = 'AUTH_003';
 const EMAIL_REGEX = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]+$/;
 
 type LoginScreenProps = {
-  navigation: { navigate: (screen: string, params?: any) => void };
+  navigation: {
+    navigate: (screen: string, params?: any) => void;
+    goBack: () => void;
+  };
 };
 
 export default function LoginScreen({ navigation }: LoginScreenProps) {
@@ -187,6 +190,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       onBlur={() => setFocused(null)}
       onNavigateToSignup={() => navigation.navigate('Signup')}
       onNavigateToForgotPassword={() => navigation.navigate('ForgotPassword')}
+      onBack={() => navigation.goBack()}
       onGoogleLogin={handleGoogleLogin}
       lastLoginMethod={lastLoginMethod}
       snsAuthUrl={snsAuthUrl}
