@@ -109,6 +109,16 @@ const runTokenRefresh = (): Promise<RefreshOutcome> => {
   return refreshPromise;
 };
 
+const isGuestWithoutSession = (refreshToken: string | null): boolean => {
+  if (refreshToken) return false;
+  try {
+    const { useAuthStore } = require('../store/useAuthStore');
+    return !useAuthStore.getState().user;
+  } catch {
+    return false;
+  }
+};
+
 export const refreshAccessToken = async (): Promise<string | null> =>
   (await runTokenRefresh()).token;
 
@@ -226,6 +236,12 @@ if (axios && axios.interceptors && axios.interceptors.request) {
           !originalRequest._retry &&
           !matchesPath(originalRequest.url, NO_AUTH_PATHS)
         ) {
+          // 로그인한 적 없는 비회원의 401은 갱신할 세션도 비울 세션도 없다.
+          // 세션 정리는 쿼리 캐시까지 비워 화면에 보이던 목록을 지운다.
+          if (isGuestWithoutSession(await getRefreshToken())) {
+            return Promise.reject(error);
+          }
+
           originalRequest._retry = true;
 
           const { token: newAccessToken, sessionInvalid } =

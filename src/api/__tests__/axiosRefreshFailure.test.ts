@@ -14,9 +14,12 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 const mockClearSession = jest.fn(() => Promise.resolve());
+let mockUser: { userId: string } | null = { userId: 'me' };
 
 jest.mock('../../store/useAuthStore', () => ({
-  useAuthStore: { getState: () => ({ clearSession: mockClearSession }) },
+  useAuthStore: {
+    getState: () => ({ clearSession: mockClearSession, user: mockUser }),
+  },
 }));
 
 const mockedStorage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
@@ -35,6 +38,7 @@ describe('토큰 갱신 실패 처리', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockUser = { userId: 'me' };
     mockedStorage.getItem.mockResolvedValue(null);
     await setRefreshToken('stored-refresh-token');
     postSpy = jest.spyOn(axios, 'post');
@@ -82,12 +86,22 @@ describe('토큰 갱신 실패 처리', () => {
     },
   );
 
-  it('저장된 갱신 토큰이 없으면 로그아웃한다', async () => {
+  it('로그인한 사용자의 갱신 토큰이 없으면 로그아웃한다', async () => {
     await clearRefreshToken();
 
     const error = make401();
     await expect(responseHandler(error)).rejects.toBe(error);
     expect(postSpy).not.toHaveBeenCalled();
     expect(mockClearSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('갱신 토큰이 없는 비회원이 401을 받으면 갱신·세션 정리를 하지 않는다', async () => {
+    mockUser = null;
+    await clearRefreshToken();
+
+    const error = make401();
+    await expect(responseHandler(error)).rejects.toBe(error);
+    expect(postSpy).not.toHaveBeenCalled();
+    expect(mockClearSession).not.toHaveBeenCalled();
   });
 });
