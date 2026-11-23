@@ -232,7 +232,6 @@ jest.mock('react-native-webview', () => {
 
 const storyModules: Record<string, any> = {
   '01. 공통/01. UI 프리미티브': require('../src/components/ui/UiPrimitives.stories'),
-  '02. 시작 및 인증/01. 인트로': require('../src/features/auth/screens/Intro.stories'),
   '02. 시작 및 인증/02. 로그인': require('../src/features/auth/screens/Login.stories'),
   '02. 시작 및 인증/03. 회원가입': require('../src/features/auth/screens/Signup.stories'),
   '02. 시작 및 인증/05. 비밀번호 찾기': require('../src/features/auth/screens/ForgotPassword.stories'),

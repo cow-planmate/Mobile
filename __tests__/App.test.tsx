@@ -5,6 +5,7 @@ jest.mock('@react-navigation/native', () => {
   const React = require('react');
 
   return {
+    createNavigationContainerRef: () => ({}),
     NavigationContainer: ({ children }: { children?: React.ReactNode }) =>
       React.createElement(React.Fragment, null, children),
   };

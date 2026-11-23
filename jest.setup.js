@@ -130,3 +130,9 @@ jest.mock('@10play/tentap-editor', () => ({
   }),
   useEditorContent: () => undefined,
 }));
+
+// 로그인 화면·프로필 로그인 시트가 쓰는 웹뷰. 네이티브 모듈이라 테스트에서는 빈 View로 대신한다.
+jest.mock('react-native-webview', () => {
+  const { View } = require('react-native');
+  return { WebView: View };
+});
