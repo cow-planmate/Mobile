@@ -1,6 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import Header from '../Header';
+import { useProfileLoginSheetStore } from '../../../store/useProfileLoginSheetStore';
 import { Modal, StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
 
@@ -22,15 +23,6 @@ jest.mock('../../../store/useAuthStore', () => ({
     }),
 }));
 
-jest.mock('../../../features/auth', () => ({
-  ProfileLoginSheet: ({ visible }: { visible: boolean }) => {
-    const { View } = require('react-native');
-    return require('react').createElement(View, {
-      testID: 'profile-login-sheet',
-      visible,
-    });
-  },
-}));
 
 jest.mock('../../../contexts/WebSocketContext', () => ({
   useWebSocket: () => ({ disconnect: mockDisconnect }),
@@ -59,6 +51,7 @@ jest.mock('lucide-react-native', () => {
 describe('Header Component', () => {
   beforeEach(() => {
     mockUser = { userId: 'u1' };
+    useProfileLoginSheetStore.getState().close();
   });
 
   it('비회원이면 알림·아바타 대신 로그인 버튼을 보이고 누르면 시트를 연다', async () => {
@@ -72,15 +65,11 @@ describe('Header Component', () => {
     expect(tree.root.findAllByProps({ accessibilityLabel: '알림' })).toHaveLength(
       0,
     );
-    expect(
-      tree.root.findByProps({ testID: 'profile-login-sheet' }).props.visible,
-    ).toBe(false);
+    expect(useProfileLoginSheetStore.getState().visible).toBe(false);
     act(() =>
       tree.root.findByProps({ accessibilityLabel: '로그인' }).props.onPress(),
     );
-    expect(
-      tree.root.findByProps({ testID: 'profile-login-sheet' }).props.visible,
-    ).toBe(true);
+    expect(useProfileLoginSheetStore.getState().visible).toBe(true);
     act(() => tree.unmount());
   });
 

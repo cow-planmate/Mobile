@@ -17,7 +17,7 @@ import UserIcon from 'lucide-react-native/dist/esm/icons/user';
 import Bell from 'lucide-react-native/dist/esm/icons/bell';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { useAuthStore } from '../../store/useAuthStore';
-import { ProfileLoginSheet } from '../../features/auth';
+import { useProfileLoginSheetStore } from '../../store/useProfileLoginSheetStore';
 import { useWebSocket } from '../../contexts/WebSocketContext';
 import { normalize } from '../../utils/normalize';
 import gravatarUrl from '../../utils/gravatarUrl';
@@ -49,7 +49,7 @@ const Header: React.FC<HeaderProps> = ({
   const navigation = useNavigation<any>();
   const logout = useAuthStore(state => state.logout);
   const user = useAuthStore(state => state.user);
-  const [loginSheetVisible, setLoginSheetVisible] = useState(false);
+  const openLoginSheet = useProfileLoginSheetStore(state => state.open);
   const { disconnect } = useWebSocket();
   const [menuVisible, setMenuVisible] = useState(false);
   const [menuPosition, setMenuPosition] = useState({
@@ -177,7 +177,7 @@ const Header: React.FC<HeaderProps> = ({
         {!user ? (
           <TouchableOpacity
             style={styles.loginButton}
-            onPress={() => setLoginSheetVisible(true)}
+            onPress={openLoginSheet}
             activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
@@ -346,13 +346,6 @@ const Header: React.FC<HeaderProps> = ({
           </Animated.View>
         </View>
       </Modal>
-
-      {!user && (
-        <ProfileLoginSheet
-          visible={loginSheetVisible}
-          onClose={() => setLoginSheetVisible(false)}
-        />
-      )}
     </View>
   );
 };

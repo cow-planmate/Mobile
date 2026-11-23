@@ -6,11 +6,15 @@ import { savePreferredThemes, PreferredThemeVO } from '../api/themes';
 import ThemeSelector, { ThemeSelectorResult } from '../components/common/ThemeSelector';
 import AppStack from './AppStack';
 import LoginPromptSheet from '../components/modals/LoginPromptSheet';
+import { ProfileLoginSheet } from '../features/auth';
+import { useProfileLoginSheetStore } from '../store/useProfileLoginSheetStore';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import { useAuthTransitions } from './useAuthTransitions';
 
 export default function AppNavigator() {
   useAuthTransitions();
+  const profileSheetVisible = useProfileLoginSheetStore(state => state.visible);
+  const closeProfileSheet = useProfileLoginSheetStore(state => state.close);
   const user = useAuthStore((state) => state.user);
   const isInitializing = useAuthStore((state) => state.isInitializing);
   const needsThemeSelection = useAuthStore((state) => state.needsThemeSelection);
@@ -52,6 +56,10 @@ export default function AppNavigator() {
     <ErrorBoundary>
       <AppStack />
       <LoginPromptSheet />
+      <ProfileLoginSheet
+        visible={profileSheetVisible && !user}
+        onClose={closeProfileSheet}
+      />
       <ThemeSelector
         visible={needsThemeSelection && !!user}
         onClose={handleThemeClose}
