@@ -12,6 +12,10 @@ export const AUTH_STORAGE_KEYS = [
 export const LAST_LOGIN_METHOD_KEY = 'lastLoginMethod';
 export const LAST_LOGIN_EMAIL_KEY = 'lastLoginEmail';
 
+// 앱을 한 번이라도 실행했는지. 첫 실행에만 시작 화면을 조금 더 길게 보여 주려고 남긴다.
+// 기기에 대한 기록이라 계정과 무관하므로 로그아웃·탈퇴 정리 대상에 넣지 않는다.
+export const HAS_LAUNCHED_KEY = 'hasLaunchedBefore';
+
 export const FCM_STORAGE_KEYS = ['fcmToken', 'lastSyncedFcmToken'];
 
 // 알림 권한 거부 안내를 이미 보여줬는지. 기기 설정에 대한 안내라
