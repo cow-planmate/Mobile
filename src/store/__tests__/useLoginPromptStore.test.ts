@@ -8,14 +8,14 @@ describe('useLoginPromptStore', () => {
 
   it('open은 시트를 띄우고 행동을 보관만 한다', () => {
     const action = jest.fn();
-    useLoginPromptStore.getState().open('react', action);
-    expect(useLoginPromptStore.getState().reason).toBe('react');
+    useLoginPromptStore.getState().open('fork', action);
+    expect(useLoginPromptStore.getState().reason).toBe('fork');
     expect(useLoginPromptStore.getState().takePendingAction()).toBeNull();
   });
 
   it('confirm하면 시트를 닫고 보관한 행동을 대기시킨다', () => {
     const action = jest.fn();
-    useLoginPromptStore.getState().open('react', action);
+    useLoginPromptStore.getState().open('fork', action);
     useLoginPromptStore.getState().confirm();
     expect(useLoginPromptStore.getState().reason).toBeNull();
     expect(useLoginPromptStore.getState().takePendingAction()).toBe(action);
@@ -31,9 +31,15 @@ describe('useLoginPromptStore', () => {
 
   it('새로 열면 이전에 대기 중이던 행동을 버린다', () => {
     const stale = jest.fn();
-    useLoginPromptStore.getState().open('react', stale);
+    useLoginPromptStore.getState().open('fork', stale);
     useLoginPromptStore.getState().confirm();
     useLoginPromptStore.getState().open('comment');
+    expect(useLoginPromptStore.getState().takePendingAction()).toBeNull();
+  });
+
+  it('좋아요처럼 누를 때마다 뒤집히는 행동은 로그인 뒤에 이어 하지 않는다', () => {
+    useLoginPromptStore.getState().open('react', jest.fn());
+    useLoginPromptStore.getState().confirm();
     expect(useLoginPromptStore.getState().takePendingAction()).toBeNull();
   });
 

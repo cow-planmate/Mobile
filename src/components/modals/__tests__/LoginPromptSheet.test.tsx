@@ -50,7 +50,7 @@ describe('LoginPromptSheet', () => {
 
   it('로그인하기는 행동을 대기시키고 로그인 화면으로 보낸다', () => {
     const action = jest.fn();
-    act(() => useLoginPromptStore.getState().open('react', action));
+    act(() => useLoginPromptStore.getState().open('fork', action));
     const tree = render();
 
     act(() =>

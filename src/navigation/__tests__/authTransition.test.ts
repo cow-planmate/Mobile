@@ -35,6 +35,26 @@ describe('resolveAuthTransition', () => {
     );
   });
 
+  it.each(['FeedCreate', 'CommunityCreate', 'MySchedule'])(
+    '로그아웃 때 탭 안쪽의 로그인 전용 화면(%s)에 있었으면 메인으로 되돌린다',
+    screen => {
+      expect(
+        resolveAuthTransition(true, false, ['MainTabs'], ['FeedMain', screen]),
+      ).toEqual({ type: 'resetToMain' });
+    },
+  );
+
+  it('로그아웃 때 탭 안쪽에서 읽는 화면에 있었으면 그대로 둔다', () => {
+    expect(
+      resolveAuthTransition(
+        true,
+        false,
+        ['MainTabs'],
+        ['FeedMain', 'FeedDetail', 'CommunityMain'],
+      ),
+    ).toEqual({ type: 'none' });
+  });
+
   it('로그아웃 때 메인에 있었으면 그대로 둔다', () => {
     expect(resolveAuthTransition(true, false, ['MainTabs'])).toEqual({
       type: 'none',

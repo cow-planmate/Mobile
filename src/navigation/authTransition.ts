@@ -10,6 +10,13 @@ export type AuthTransition =
   | { type: 'resetToMain' }
   | { type: 'none' };
 
+/** 탭 안쪽 스택에 있으면서 로그인이 있어야 쓸 수 있는 화면. */
+export const LOGIN_ONLY_NESTED_ROUTES = [
+  'FeedCreate',
+  'CommunityCreate',
+  'MySchedule',
+] as const;
+
 const isAuthRoute = (name: string) =>
   (AUTH_ROUTE_NAMES as readonly string[]).includes(name);
 
@@ -23,6 +30,7 @@ export function resolveAuthTransition(
   wasLoggedIn: boolean,
   isLoggedIn: boolean,
   rootRouteNames: string[],
+  nestedRouteNames: string[] = [],
 ): AuthTransition {
   if (wasLoggedIn === isLoggedIn) return { type: 'none' };
 
@@ -35,9 +43,12 @@ export function resolveAuthTransition(
     return count > 0 ? { type: 'popAuth', count } : { type: 'none' };
   }
 
-  return rootRouteNames.some(name => name !== 'MainTabs')
-    ? { type: 'resetToMain' }
-    : { type: 'none' };
+  const onLoginOnlyScreen =
+    rootRouteNames.some(name => name !== 'MainTabs') ||
+    nestedRouteNames.some(name =>
+      (LOGIN_ONLY_NESTED_ROUTES as readonly string[]).includes(name),
+    );
+  return onLoginOnlyScreen ? { type: 'resetToMain' } : { type: 'none' };
 }
 
 /** 비회원이 인증 화면을 모두 벗어났으면 로그인 뒤에 이어 하려던 행동은 더 이상 유효하지 않다. */

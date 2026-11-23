@@ -21,6 +21,12 @@ export const LOGIN_PROMPT_MESSAGES: Record<LoginPromptReason, string> = {
   savePlan: '로그인하면 일정을 저장할 수 있어요',
 };
 
+/**
+ * 로그인 뒤에 이어서 하지 않는 행동. 좋아요는 누를 때마다 켜졌다 꺼지는 토글이라,
+ * 예전에 눌러 둔 글이면 이어서 실행한 결과가 사용자가 누른 것과 반대가 된다.
+ */
+const NOT_RESUMED_REASONS: readonly LoginPromptReason[] = ['react', 'comment'];
+
 type Action = () => void;
 
 interface LoginPromptState {
@@ -44,7 +50,11 @@ export const useLoginPromptStore = create<LoginPromptState>((set, get) => ({
   // 새로 열면 이전에 대기 중이던 행동은 버린다. 로그인을 포기하고 나온 뒤
   // 다른 경로로 로그인했을 때 예전 행동이 뒤늦게 실행되면 안 된다.
   open: (reason, action) =>
-    set({ reason, stashedAction: action ?? null, pendingAction: null }),
+    set({
+      reason,
+      stashedAction: NOT_RESUMED_REASONS.includes(reason) ? null : action ?? null,
+      pendingAction: null,
+    }),
 
   confirm: () =>
     set(state => ({
