@@ -1,7 +1,8 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import Toast from 'react-native-toast-message';
-import { RefreshControl, TouchableOpacity } from 'react-native';
+import { RefreshControl, StyleSheet, TouchableOpacity } from 'react-native';
+import SegmentedTabs from '../../../../../components/ui/SegmentedTabs';
 import ChecklistSheet from '../ChecklistSheet';
 
 const mockRefetch = jest.fn(() => Promise.resolve([]));
@@ -269,5 +270,56 @@ describe('ChecklistSheet', () => {
       mockCreateMutate.mock.calls[0][1].onSuccess();
     });
     expect(input().props.value).toBe('');
+  });
+  it('공동/개인은 분리형 탭으로 보이고 개수를 함께 보여 준다', () => {
+    let component: renderer.ReactTestRenderer;
+    act(() => {
+      component = renderer.create(
+        <ChecklistSheet visible onClose={jest.fn()} planId="plan-id" />,
+      );
+    });
+    const tabs = component!.root.findByType(SegmentedTabs);
+    expect(tabs.props.items).toEqual([
+      { key: 'shared', label: '공동 준비', meta: '0/3' },
+      { key: 'personal', label: '개인 준비', meta: '0/0' },
+    ]);
+  });
+
+  it('영어 머리말 없이 제목만 둔다', () => {
+    let component: renderer.ReactTestRenderer;
+    act(() => {
+      component = renderer.create(
+        <ChecklistSheet visible onClose={jest.fn()} planId="plan-id" />,
+      );
+    });
+    const texts = component!.root
+      .findAll(n => (n.type as unknown) === 'Text')
+      .map(n => n.props.children);
+    expect(texts).not.toContain('TRAVEL CHECKLIST');
+    expect(texts).toContain('여행 준비');
+  });
+
+  it('빈 목록 안내는 남는 높이 가운데에 있다', () => {
+    let component: renderer.ReactTestRenderer;
+    act(() => {
+      component = renderer.create(
+        <ChecklistSheet visible onClose={jest.fn()} planId="plan-id" />,
+      );
+    });
+    act(() => {
+      component!.root.findByType(SegmentedTabs).props.onSelect('personal');
+    });
+    const boxes = component!.root.findAll(
+      n =>
+        (n.type as unknown) === 'View' &&
+        n.findAll(
+          t =>
+            (t.type as unknown) === 'Text' &&
+            t.props.children === '아직 준비 항목이 없어요',
+        ).length > 0,
+    );
+    const style = StyleSheet.flatten(boxes[boxes.length - 1].props.style);
+    expect(style.flex).toBe(1);
+    expect(style.justifyContent).toBe('center');
   });
 });

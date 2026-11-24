@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Spinner } from '../../../../components/common/LoadingSpinner';
+import { SegmentedTabs } from '../../../../components/ui';
 import Toast from 'react-native-toast-message';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
@@ -414,31 +415,15 @@ export default function ChecklistSheet({
         </View>
       }
     >
-      <View style={styles.tabRow}>
-        {SCOPE_TABS.map(tab => {
-          const isActive = tab.scope === scope;
-
-          return (
-            <TouchableOpacity
-              key={tab.scope}
-              style={[styles.tabButton, isActive && styles.tabButtonActive]}
-              onPress={() => handleChangeScope(tab.scope)}
-              activeOpacity={0.8}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: isActive }}
-            >
-              <Text
-                style={[styles.tabLabel, isActive && styles.tabLabelActive]}
-              >
-                {tab.label}
-              </Text>
-              <Text style={styles.tabCount}>
-                {counts[tab.scope].done}/{counts[tab.scope].total}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <SegmentedTabs
+        items={SCOPE_TABS.map(tab => ({
+          key: tab.scope,
+          label: tab.label,
+          meta: `${counts[tab.scope].done}/${counts[tab.scope].total}`,
+        }))}
+        selectedKey={scope}
+        onSelect={key => handleChangeScope(key as ChecklistScope)}
+      />
 
       <Text style={styles.scopeHint}>
         {SCOPE_TABS.find(tab => tab.scope === scope)?.hint}

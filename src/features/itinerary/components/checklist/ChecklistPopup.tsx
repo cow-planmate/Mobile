@@ -92,7 +92,6 @@ export default function ChecklistPopup({
             <Animated.View style={[styles.popup, cardStyle]}>
               <View style={styles.header}>
                 <View style={styles.heading}>
-                  <Text style={styles.eyebrow}>TRAVEL CHECKLIST</Text>
                   <Text style={styles.title} accessibilityRole="header">
                     여행 준비
                   </Text>
