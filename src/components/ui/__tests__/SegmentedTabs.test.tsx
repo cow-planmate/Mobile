@@ -1,10 +1,10 @@
 import React from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
-import SegmentedTabs from '../SegmentedTabs';
+import SegmentedTabs, { SegmentedTabItem } from '../SegmentedTabs';
 import { normalize } from '../../../utils/normalize';
 
-const ITEMS = [
+const ITEMS: SegmentedTabItem[] = [
   { key: 'shared', label: '공동 준비', meta: '2/5' },
   { key: 'personal', label: '개인 준비', meta: '12/30' },
 ];
