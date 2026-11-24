@@ -1329,3 +1329,174 @@ describe('일정 편집기 제스처 및 UI 동작 개선', () => {
     );
   });
 });
+
+describe('ItineraryEditorScreen - 비회원 임시 일정 완료', () => {
+  const { useAuthStore } = require('../../../../store/useAuthStore');
+  const { useLoginPromptStore } = require('../../../../store/useLoginPromptStore');
+  const { loadGuestDraft, clearGuestDraft } = require('../../utils/guestDraft');
+
+  const navigation = () =>
+    ({
+      addListener: jest.fn(() => jest.fn()),
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+      dispatch: jest.fn(),
+      setParams: jest.fn(),
+      isFocused: () => true,
+    }) as any;
+  const draftRoute = {
+    params: {
+      isDraft: true,
+      destination: '제주도',
+      travelId: 3,
+      adults: 2,
+      children: 1,
+      startDate: '2024-08-01',
+      endDate: '2024-08-02',
+    },
+  } as any;
+
+  const mount = async (nav: any) => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ItineraryEditorScreen route={draftRoute} navigation={nav} />,
+      );
+    });
+    return tree;
+  };
+  const view = (tree: renderer.ReactTestRenderer) =>
+    tree.root.findByType(ItineraryEditorScreenView);
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    mockShowAlert.mockClear();
+    mockItineraryEditor.days = mockDays;
+    mockItineraryEditor.selectedDay = mockDays[0];
+    mockPlanOwnership.isOwner = false;
+    mockPlanOwnership.canEdit = false;
+    mockWebSocket.isConnected = false;
+    useAuthStore.setState({ user: null });
+    useLoginPromptStore.getState().dismiss();
+    await clearGuestDraft();
+    (axios.post as jest.Mock).mockResolvedValue({ data: { planId: 'srv-1' } });
+  });
+
+  // 로그인 직후 AppNavigator의 전환 훅이 하는 일: 대기 행동을 꺼내 실행한다.
+  const loginAndResume = async () => {
+    await act(async () => {
+      useLoginPromptStore.getState().confirm();
+      useAuthStore.setState({ user: { userId: 'u1', nickname: 'T', email: 't@t.com' } });
+      useLoginPromptStore.getState().takePendingAction()?.();
+    });
+  };
+
+  it('일정 번호가 없어도 임시 일정이면 안내 없이 편집 화면을 연다', async () => {
+    const tree = await mount(navigation());
+    expect(mockShowAlert).not.toHaveBeenCalled();
+    expect(mockWebSocket.connect).not.toHaveBeenCalled();
+    await act(async () => tree.unmount());
+  });
+
+  it('비회원이 완료를 누르면 서버에 만들지 않고 저장용 로그인 유도 시트를 띄운다', async () => {
+    const tree = await mount(navigation());
+    await act(async () => {
+      await view(tree).props.onComplete();
+    });
+
+    expect(useLoginPromptStore.getState().reason).toBe('savePlan');
+    expect(axios.post).not.toHaveBeenCalled();
+    // 기기에는 바로 저장해 둔다.
+    await expect(loadGuestDraft()).resolves.toMatchObject({ destination: '제주도' });
+    await act(async () => tree.unmount());
+  });
+
+  it('로그인하면 임시 일정을 서버에 한 번 저장하고 일정 보기로 보낸다', async () => {
+    const nav = navigation();
+    const tree = await mount(nav);
+    await act(async () => {
+      await view(tree).props.onComplete();
+    });
+
+    await loginAndResume();
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
+
+    const posts = (axios.post as jest.Mock).mock.calls.filter(call =>
+      String(call[0]).includes('/api/plan/full'),
+    );
+    expect(posts).toHaveLength(1);
+    expect(posts[0][1].planFrame).toEqual({
+      destinationId: 3,
+      adultCount: 2,
+      childCount: 1,
+    });
+    expect(posts[0][1].timetablePlaceBlocks.map((b: any) => b.placeName)).toContain(
+      '제주국제공항',
+    );
+    expect(nav.setParams).toHaveBeenCalledWith(
+      expect.objectContaining({ planId: 'srv-1' }),
+    );
+    expect(nav.navigate).toHaveBeenCalledWith(
+      'ItineraryView',
+      expect.objectContaining({ planId: 'srv-1' }),
+    );
+    await expect(loadGuestDraft()).resolves.toBeNull();
+    await act(async () => tree.unmount());
+  });
+
+  it('저장에 실패하면 알리고 임시 일정은 그대로 둔다', async () => {
+    (axios.post as jest.Mock).mockRejectedValue(new Error('503'));
+    const nav = navigation();
+    const tree = await mount(nav);
+    await act(async () => {
+      await view(tree).props.onComplete();
+    });
+
+    await loginAndResume();
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
+
+    expect(mockShowAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ title: '일정을 저장하지 못했어요' }),
+    );
+    expect(nav.navigate).not.toHaveBeenCalledWith('ItineraryView', expect.anything());
+    await expect(loadGuestDraft()).resolves.not.toBeNull();
+    await act(async () => tree.unmount());
+  });
+
+  it('이미 로그인한 채로 임시 일정을 열면 자동으로 서버에 저장하지만 일정 보기로는 보내지 않는다', async () => {
+    useAuthStore.setState({ user: { userId: 'u1', nickname: 'T', email: 't@t.com' } });
+    const nav = navigation();
+    const tree = await mount(nav);
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
+
+    const posts = (axios.post as jest.Mock).mock.calls.filter(call =>
+      String(call[0]).includes('/api/plan/full'),
+    );
+    expect(posts).toHaveLength(1);
+    expect(nav.setParams).toHaveBeenCalledWith(
+      expect.objectContaining({ planId: 'srv-1' }),
+    );
+    expect(nav.navigate).not.toHaveBeenCalledWith('ItineraryView', expect.anything());
+    await act(async () => tree.unmount());
+  });
+
+  it.each([
+    ['onOpenShare', 'share'],
+    ['onOpenChecklist', 'checklist'],
+    ['onOpenChatbot', 'chatbot'],
+    ['onOpenMap', 'route'],
+  ])('비회원이 %s를 누르면 열지 않고 %s 로그인 유도 시트를 띄운다', async (prop, reason) => {
+    const tree = await mount(navigation());
+    await act(async () => {
+      view(tree).props[prop]();
+    });
+    expect(useLoginPromptStore.getState().reason).toBe(reason);
+    await act(async () => tree.unmount());
+  });
+});

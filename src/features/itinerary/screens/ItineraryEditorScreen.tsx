@@ -23,6 +23,8 @@ import { usePlanOwnership } from '../../../hooks/usePlanOwnership';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import type { LoginPromptReason } from '../../../store/useLoginPromptStore';
 import { useGuestDraftAutosave } from '../hooks/useGuestDraftAutosave';
+import { promoteGuestDraft } from '../utils/promoteGuestDraft';
+import { createFullPlan } from '../../../api/trips';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
 import {
   formatDateLocal,
@@ -103,7 +105,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   } = useItineraryEditor(route, navigation);
 
   // 비회원 임시 일정은 편집할 때마다 기기에 저장한다.
-  useGuestDraftAutosave({
+  const { flush: flushGuestDraft } = useGuestDraftAutosave({
     enabled: isDraft && !isInitialPlanLoading,
     days,
     planName: tripName,
@@ -826,7 +828,86 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     setScheduleEditVisible(false);
   };
 
+  // 임시 일정을 서버 일정으로 올린다. 한 번에 하나만 돌고, 실패하면 기기의 임시 일정을 그대로 둔다.
+  const promotingRef = useRef(false);
+  // 완료를 눌러 로그인한 경우에만 저장 뒤 일정 보기로 보낸다.
+  const completeAfterSaveRef = useRef(false);
+  const promoteDraft = async () => {
+    if (promotingRef.current) return;
+    promotingRef.current = true;
+    setIsSaving(true);
+    try {
+      await flushGuestDraft();
+      const newPlanId = await promoteGuestDraft({
+        createPlan: createFullPlan,
+        renamePlan: async (savedPlanId, name) => {
+          await axios.patch(resolveApiUrl(`/api/plan/${savedPlanId}/name`), {
+            planName: name,
+          });
+        },
+      });
+
+      // 새 일정이 내 일정 목록에 반영돼야 편집 권한이 맞게 판정된다.
+      try {
+        if (queryClient) await invalidatePlanCaches(queryClient);
+      } catch (error) {
+        console.warn('일정 목록 갱신 실패:', error);
+      }
+
+      const goToView = completeAfterSaveRef.current;
+      completeAfterSaveRef.current = false;
+      navigation.setParams({ planId: newPlanId, isDraft: false } as any);
+      if (goToView) {
+        isCompletingRef.current = true;
+        navigation.navigate('ItineraryView', {
+          days,
+          tripName,
+          planId: newPlanId,
+          departure: route.params.departure,
+          destination: route.params.destination,
+          travelId: route.params.travelId,
+          adults: route.params.adults,
+          children: route.params.children,
+          startDate: route.params.startDate,
+          endDate: route.params.endDate,
+        });
+      }
+    } catch (error) {
+      console.error('임시 일정 저장 실패:', error);
+      completeAfterSaveRef.current = false;
+      showAlert({
+        title: '일정을 저장하지 못했어요',
+        message: '작성한 내용은 이 기기에 그대로 있어요. 잠시 후 다시 시도해 주세요.',
+        type: 'error',
+        buttons: [
+          { text: '닫기', style: 'cancel' },
+          { text: '다시 시도', onPress: () => void promoteDraftRef.current() },
+        ],
+      });
+    } finally {
+      promotingRef.current = false;
+      setIsSaving(false);
+    }
+  };
+  const promoteDraftRef = useRef(promoteDraft);
+  promoteDraftRef.current = promoteDraft;
+
+  // 임시 일정을 연 사람이 로그인한 상태라면(완료로 로그인했거나, 로그인한 뒤 이어 열었다면) 바로 올린다.
+  const isLoggedInNow = !!currentUser;
+  useEffect(() => {
+    if (isDraft && isLoggedInNow) void promoteDraftRef.current();
+  }, [isDraft, isLoggedInNow]);
+
   const onComplete = async () => {
+    if (isDraft) {
+      // 기기에는 바로 저장해 두고, 서버에 올리는 것은 로그인한 뒤에 한다.
+      await flushGuestDraft();
+      requireLogin('savePlan', () => {
+        completeAfterSaveRef.current = true;
+        void promoteDraftRef.current();
+      });
+      return;
+    }
     if (isSavingRef.current) return;
     isSavingRef.current = true;
     setIsSaving(true);
