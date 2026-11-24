@@ -20,6 +20,9 @@ import { useAuthStore } from '../../../store/useAuthStore';
 import { useItineraryEditor } from '../hooks/useItineraryEditor';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePlanOwnership } from '../../../hooks/usePlanOwnership';
+import { useRequireLogin } from '../../../hooks/useRequireLogin';
+import type { LoginPromptReason } from '../../../store/useLoginPromptStore';
+import { useGuestDraftAutosave } from '../hooks/useGuestDraftAutosave';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
 import {
   formatDateLocal,
@@ -59,9 +62,26 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   const currentUser = useAuthStore(state => state.user);
   const {
     isOwner: isPlanOwner,
-    canEdit,
+    canEdit: canEditServer,
     isResolved: isMembershipResolved,
   } = usePlanOwnership(route.params.planId);
+  // 로그인하지 않은 사람이 기기에서 짜는 임시 일정. 서버 일정 번호가 없다.
+  // 로그인 여부가 아니라 화면 파라미터로 판단한다 - 로그인하는 순간에도 이 화면이
+  // 일정 정보가 없다고 되돌려 보내면 안 된다.
+  const isDraft = !!route.params.isDraft && !route.params.planId;
+  const canEdit = isDraft || canEditServer;
+  const requireLogin = useRequireLogin();
+  // 저장되지 않은 일정에서는 공유·체크리스트·챗봇·경로를 쓸 수 없다. 누르면 로그인을 권한다.
+  const guestGate = useCallback(
+    (reason: LoginPromptReason, action: () => void) => {
+      if (isDraft) {
+        requireLogin(reason, () => undefined);
+        return;
+      }
+      action();
+    },
+    [isDraft, requireLogin],
+  );
   const queryClient = useQueryClient();
   const {
     days,
@@ -81,6 +101,19 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     fetchPlanDetails,
     isInitialPlanLoading,
   } = useItineraryEditor(route, navigation);
+
+  // 비회원 임시 일정은 편집할 때마다 기기에 저장한다.
+  useGuestDraftAutosave({
+    enabled: isDraft && !isInitialPlanLoading,
+    days,
+    planName: tripName,
+    meta: {
+      destination: route.params.destination ?? '',
+      destinationId: route.params.travelId ?? 0,
+      adults: route.params.adults ?? 1,
+      children: route.params.children ?? 0,
+    },
+  });
 
   const [isSaving, setIsSaving] = useState(false);
   const isSavingRef = useRef(false);
@@ -164,7 +197,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   // 이제 모든 진입 경로가 먼저 일정을 만들어 ID를 넘기므로, 만들지 않고 안내 후 돌아간다.
   const missingPlanAlertedRef = useRef(false);
   useEffect(() => {
-    if (route.params.planId || missingPlanAlertedRef.current) return;
+    if (route.params.planId || isDraft || missingPlanAlertedRef.current) return;
     missingPlanAlertedRef.current = true;
     showAlert({
       title: '일정을 열 수 없어요',
@@ -180,7 +213,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         },
       ],
     });
-  }, [route.params.planId, navigation, showAlert]);
+  }, [route.params.planId, isDraft, navigation, showAlert]);
 
   // 새로 만드는 일정(planId 없음)은 판정 대상이 아니다. 소유/편집 목록 갱신이 끝난
   // 뒤에만 권한 없음으로 단정한다 — 갱신 중에는 직전 목록이 남아 오판이 난다.
@@ -266,7 +299,9 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       // 저장된다. 이미 저장된 일정을 두고 "저장 안 됨"이라 겁줄 이유가 없다.
       showAlert({
         title: '편집을 마칠까요?',
-        message: '바꾼 내용은 그때그때 저장되고 있어요.',
+        message: isDraft
+          ? '작성하던 일정은 이 기기에 저장돼요. 다음에 앱을 열면 이어서 할 수 있어요.'
+          : '바꾼 내용은 그때그때 저장되고 있어요.',
         type: 'confirm',
         // 안심시키는 안내라 경고처럼 보이는 느낌표를 달지 않는다.
         showIcon: false,
@@ -286,7 +321,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
 
               setTimeout(() => {
                 setIsBacking(false);
-                if (route.params.createdFromHome) {
+                if (route.params.createdFromHome && !isDraft) {
                   navigation.replace('Profile', { scrollToItinerary: true });
                 } else {
                   navigation.dispatch(e.data.action);
@@ -306,6 +341,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     days.length,
     disconnect,
     isAccessDenied,
+    isDraft,
     isSaving,
     navigation,
     route.params.createdFromHome,
@@ -731,8 +767,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   ]);
 
   const handleOpenParticipants = useCallback(() => {
-    setParticipantsVisible(true);
-  }, []);
+    guestGate('share', () => setParticipantsVisible(true));
+  }, [guestGate]);
 
   const handleApplyOptimizedOrder = useCallback(
     (orderedPlaceIds: string[]) => {
@@ -748,8 +784,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   );
 
   const handleOpenMap = useCallback(() => {
-    setMapPreviewVisible(true);
-  }, []);
+    guestGate('route', () => setMapPreviewVisible(true));
+  }, [guestGate]);
 
   const handleCloseMap = useCallback(() => {
     setMapPreviewVisible(false);
@@ -956,9 +992,13 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         onComplete={onComplete}
         onOpenParticipants={handleOpenParticipants}
         onOpenMap={handleOpenMap}
-        onOpenShare={() => setShareModalVisible(true)}
-        onOpenChecklist={() => setChecklistVisible(true)}
-        onOpenChatbot={() => setChatbotVisible(current => !current)}
+        onOpenShare={() => guestGate('share', () => setShareModalVisible(true))}
+        onOpenChecklist={() =>
+          guestGate('checklist', () => setChecklistVisible(true))
+        }
+        onOpenChatbot={() =>
+          guestGate('chatbot', () => setChatbotVisible(current => !current))
+        }
         isChatbotOpen={isChatbotVisible}
         onCloseChatbot={() => setChatbotVisible(false)}
         // 반영은 서버에서 일정을 통째로 바꾼다. 지금 화면 것과 어긋나므로

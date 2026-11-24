@@ -136,3 +136,8 @@ jest.mock('react-native-webview', () => {
   const { View } = require('react-native');
   return { WebView: View };
 });
+
+// 기기 저장소. 개별 테스트가 직접 mock하면 그쪽이 우선한다.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

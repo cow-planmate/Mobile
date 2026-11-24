@@ -25,6 +25,7 @@ import {
   DEFAULT_DAY_END,
 } from '../../../utils/timeUtils';
 import { createTempPlaceId } from '../utils/planSyncPayload';
+import { draftToDays, loadGuestDraft } from '../utils/guestDraft';
 import { mergeItinerarySnapshot } from '../utils/mergeItinerarySnapshot';
 import { dropPlanComplete } from '../../../hooks/planCompleteCache';
 import { MINUTE_HEIGHT } from '../screens/ItineraryEditorScreen.styles';
@@ -131,6 +132,16 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
 
   const fetchPlanDetails = useCallback(async (signal?: AbortSignal) => {
     if (!route.params?.planId) {
+      // 로그인하지 않은 사람이 기기에서 짜는 임시 일정이면 보관함의 내용을 불러온다.
+      if (route.params?.isDraft) {
+        const draft = await loadGuestDraft();
+        if (signal?.aborted) return;
+        if (draft) {
+          setDays(draftToDays(draft));
+          if (draft.planName) setTripName(draft.planName);
+          return;
+        }
+      }
       initDaysFromDates();
       return;
     }
@@ -268,7 +279,7 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
       console.error('일정 정보 조회 실패:', error);
       if (!isSamePlan && daysRef.current.length === 0) initDaysFromDates();
     }
-  }, [route.params?.planId, initDaysFromDates, setDays]);
+  }, [route.params?.planId, route.params?.isDraft, initDaysFromDates, setDays]);
 
   useEffect(() => {
     const editingPlanId = route.params?.planId;

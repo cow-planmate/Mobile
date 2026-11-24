@@ -45,6 +45,8 @@ export function usePlanOwnership(planId?: string | null) {
   const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: OWNED_PLAN_IDS_QUERY_KEY,
     queryFn: ({ signal }) => fetchPlanMembership(signal),
+    // 일정 번호가 없으면(저장 전의 임시 일정) 묻지 않는다. 비회원이면 로그인 오류만 돌아온다.
+    enabled: !!planId,
 
     staleTime: 1000 * 60 * 10,
   });

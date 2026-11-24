@@ -8,7 +8,11 @@ export type LoginPromptReason =
   | 'report'
   | 'fork'
   | 'profile'
-  | 'savePlan';
+  | 'savePlan'
+  | 'share'
+  | 'checklist'
+  | 'chatbot'
+  | 'route';
 
 export const LOGIN_PROMPT_MESSAGES: Record<LoginPromptReason, string> = {
   react: '로그인하면 좋아요를 누를 수 있어요',
@@ -19,13 +23,26 @@ export const LOGIN_PROMPT_MESSAGES: Record<LoginPromptReason, string> = {
   fork: '로그인하면 이 일정을 내 일정으로 가져올 수 있어요',
   profile: '로그인하면 다른 여행자의 프로필을 볼 수 있어요',
   savePlan: '로그인하면 일정을 저장할 수 있어요',
+  share: '로그인하면 일정을 공유할 수 있어요',
+  checklist: '로그인하면 체크리스트를 쓸 수 있어요',
+  chatbot: '로그인하면 AI 챗봇을 쓸 수 있어요',
+  route: '로그인하면 이동 경로를 볼 수 있어요',
 };
 
 /**
  * 로그인 뒤에 이어서 하지 않는 행동. 좋아요는 누를 때마다 켜졌다 꺼지는 토글이라,
  * 예전에 눌러 둔 글이면 이어서 실행한 결과가 사용자가 누른 것과 반대가 된다.
  */
-const NOT_RESUMED_REASONS: readonly LoginPromptReason[] = ['react', 'comment'];
+const NOT_RESUMED_REASONS: readonly LoginPromptReason[] = [
+  'react',
+  'comment',
+  // 저장되지 않은 일정에는 공유·체크리스트·챗봇·경로를 쓸 수 없다. 로그인하면 일정이
+  // 서버에 저장되므로, 그 뒤에 사용자가 다시 눌러 쓰게 한다.
+  'share',
+  'checklist',
+  'chatbot',
+  'route',
+];
 
 type Action = () => void;
 

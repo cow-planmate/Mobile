@@ -43,6 +43,21 @@ describe('useLoginPromptStore', () => {
     expect(useLoginPromptStore.getState().takePendingAction()).toBeNull();
   });
 
+  it.each([
+    ['share', '로그인하면 일정을 공유할 수 있어요'],
+    ['checklist', '로그인하면 체크리스트를 쓸 수 있어요'],
+    ['chatbot', '로그인하면 AI 챗봇을 쓸 수 있어요'],
+    ['route', '로그인하면 이동 경로를 볼 수 있어요'],
+  ] as const)(
+    '편집 화면의 %s는 문구가 있고 로그인 뒤에 이어 하지 않는다',
+    (reason, message) => {
+      expect(LOGIN_PROMPT_MESSAGES[reason]).toBe(message);
+      useLoginPromptStore.getState().open(reason, jest.fn());
+      useLoginPromptStore.getState().confirm();
+      expect(useLoginPromptStore.getState().takePendingAction()).toBeNull();
+    },
+  );
+
   it('모든 이유에 문구가 있다', () => {
     expect(LOGIN_PROMPT_MESSAGES.savePlan).toBe(
       '로그인하면 일정을 저장할 수 있어요',
