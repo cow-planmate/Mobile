@@ -40,6 +40,12 @@ import { useDoublePressExit } from '../../../hooks/useDoublePressExit';
 import { DESTINATIONS_28 } from '../../../constants/regions';
 import { isRegionMatch } from '../../../utils/regionMatcher';
 import { RegionSpot } from '../constants/regionSpots';
+import {
+  countDraftPlaces,
+  createGuestDraft,
+  loadGuestDraft,
+  saveGuestDraft,
+} from '../../itinerary';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
 // 시트가 닫히고 다음 시트가 올라오기까지의 간격.
@@ -314,6 +320,62 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     return formatPeriod(startDate, endDate);
   };
 
+  // 로그인하지 않은 사람은 서버에 만들지 않고 기기에 임시 일정을 두고 편집 화면을 연다.
+  const startGuestDraft = async () => {
+    try {
+      await saveGuestDraft(
+        createGuestDraft({
+          destination,
+          destinationId: travelId,
+          startDate: startDate as Date,
+          endDate: endDate as Date,
+          adults: adults ?? 1,
+          children: children ?? 0,
+        }),
+      );
+      navigation.navigate('ItineraryEditor', {
+        isDraft: true,
+        departure: 'SEOUL',
+        destination,
+        travelId,
+        startDate: (startDate as Date).toISOString(),
+        endDate: (endDate as Date).toISOString(),
+        adults: adults ?? 1,
+        children: children ?? 0,
+      });
+    } catch (error) {
+      console.error('임시 일정 시작 실패:', error);
+      showAlert({
+        title: '일정을 시작하지 못했어요',
+        message: '잠시 후 다시 시도해 주세요.',
+        type: 'error',
+      });
+    }
+  };
+
+  const handleGuestCreate = () =>
+    runCreateExclusive(async () => {
+      const existing = await loadGuestDraft();
+      // 장소가 담긴 일정이 있으면 새로 만들면서 지워지기 전에 한 번 묻는다.
+      if (existing && countDraftPlaces(existing) > 0) {
+        showAlert({
+          title: '작성하던 일정이 지워져요',
+          message: '새로 만들면 지금 작성하던 일정은 사라져요.',
+          type: 'confirm',
+          buttons: [
+            { text: '취소', style: 'cancel' },
+            {
+              text: '새로 만들기',
+              style: 'destructive',
+              onPress: () => void startGuestDraft(),
+            },
+          ],
+        });
+        return;
+      }
+      await startGuestDraft();
+    });
+
   const handleCreateItinerary = () => {
     if (!destination || travelId <= 0) {
       showAlert({
@@ -340,6 +402,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       });
       setPaxModalVisible(true);
       return;
+    }
+
+    if (!user) {
+      return handleGuestCreate();
     }
 
     return runCreateExclusive(async () => {
