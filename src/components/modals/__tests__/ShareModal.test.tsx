@@ -3,6 +3,9 @@ import renderer, { act } from 'react-test-renderer';
 import { StyleSheet, Switch, TouchableOpacity } from 'react-native';
 import { SectionHeader } from '../../ui';
 import { WEB_URL } from '@env';
+
+// 설정값이 슬래시로 끝나도 링크에는 슬래시가 한 번만 있어야 한다.
+const WEB_BASE = WEB_URL.trim().replace(/\/+$/, '');
 import ShareModal from '../ShareModal';
 import {
   getEditors,
@@ -107,7 +110,7 @@ describe('ShareModal', () => {
       );
     });
     expect(tree!.root.findByProps({ accessibilityLabel: '공유 링크' }).props.children).toBe(
-      `${WEB_URL}/complete?id=plan-1`,
+      `${WEB_BASE}/complete?id=plan-1`,
     );
     act(() => tree!.unmount());
   });
@@ -138,10 +141,10 @@ describe('ShareModal', () => {
     });
 
     expect(
-      tree!.root.findAllByProps({ children: `${WEB_URL}/complete?id=plan-1` }),
+      tree!.root.findAllByProps({ children: `${WEB_BASE}/complete?id=plan-1` }),
     ).toHaveLength(0);
     expect(tree!.root.findByProps({ accessibilityLabel: '공유 링크' }).props.children).toBe(
-      `${WEB_URL}/complete?id=plan-2`,
+      `${WEB_BASE}/complete?id=plan-2`,
     );
     expect(
       tree!.root.findAllByProps({ children: '이전 편집자' }),
@@ -295,7 +298,7 @@ describe('ShareModal', () => {
 
   it('공유가 꺼진 일정은 링크와 복사·공유 버튼을 숨긴다', async () => {
     mockGetShareUrl.mockResolvedValueOnce({
-      shareUrl: `${WEB_URL}/complete?id=plan-1`,
+      shareUrl: `${WEB_BASE}/complete?id=plan-1`,
       isShared: false,
     });
     let tree: renderer.ReactTestRenderer;
@@ -315,7 +318,7 @@ describe('ShareModal', () => {
       tree!.root.findByType(Switch).props.onValueChange(true);
     });
     expect(tree!.root.findByProps({ accessibilityLabel: '공유 링크' }).props.children).toBe(
-      `${WEB_URL}/complete?id=plan-1`,
+      `${WEB_BASE}/complete?id=plan-1`,
     );
     act(() => tree!.unmount());
   });

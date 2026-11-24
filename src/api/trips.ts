@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { WEB_URL } from '@env';
+import { buildWebUrl } from '../utils/webUrl';
 import { resolveApiUrl } from '../utils/apiUrl';
 import { toSecureImageUrl } from '../utils/imageUrl';
 import {
@@ -291,7 +291,7 @@ export async function updateShareStatus(planId: string, isShared: boolean): Prom
 // 웹 ShareModal과 같은 보기 페이지로 보낸다. 편집 페이지(/create)는 멤버가 아니면
 // 일정 대신 '편집 권한이 없습니다'만 보여 줘서, 공유를 켜도 받은 사람이 볼 수 없다.
 export function buildShareUrl(planId: string): string {
-  return `${WEB_URL}/complete?id=${encodeURIComponent(planId)}`;
+  return buildWebUrl(`complete?id=${encodeURIComponent(planId)}`);
 }
 
 export async function getShareUrl(

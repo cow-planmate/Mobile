@@ -19,7 +19,7 @@ import Share2 from 'lucide-react-native/dist/esm/icons/share-2';
 import ThumbsDown from 'lucide-react-native/dist/esm/icons/thumbs-down';
 import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
 import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
-import { WEB_URL } from '@env';
+import { buildWebUrl } from '../../../utils/webUrl';
 import { normalize } from '../../../utils/normalize';
 import {
   getBackendErrorMessage,
@@ -205,7 +205,7 @@ export default function FeedDetailScreen() {
     try {
       await Share.share({
         message: `[PlanMate] ${post.title}
-${WEB_URL}/travel/${post.id}`,
+${buildWebUrl(`travel/${post.id}`)}`,
       });
     } catch (shareError) {
       console.error('Share failed:', shareError);
