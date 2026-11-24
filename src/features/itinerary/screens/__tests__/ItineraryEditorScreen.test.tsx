@@ -1486,6 +1486,63 @@ describe('ItineraryEditorScreen - 비회원 임시 일정 완료', () => {
     await act(async () => tree.unmount());
   });
 
+  it('저장에 성공한 뒤 화면을 나가도 자동 저장이 지운 임시 일정을 되살리지 않는다', async () => {
+    // 서버 저장이 진행되는 동안 일정이 화면에 불러와져 자동 저장이 켜지는 경우를 재현한다.
+    // 보관함에 이미 있는 임시 일정을 불러와 연 경우다(앱을 다시 켜고 '불러오기').
+    const { saveGuestDraft, createGuestDraft } = require('../../utils/guestDraft');
+    const stored = createGuestDraft({
+      destination: '제주도',
+      destinationId: 3,
+      startDate: new Date(2024, 7, 1),
+      endDate: new Date(2024, 7, 1),
+      adults: 2,
+      children: 1,
+    });
+    stored.days[0].places = [
+      {
+        id: 'temp_1',
+        name: '제주국제공항',
+        type: '기타',
+        startTime: '09:30',
+        endTime: '10:30',
+        address: '',
+        imageUrl: '',
+        latitude: 0,
+        longitude: 0,
+      },
+    ];
+    await saveGuestDraft(stored);
+    (mockItineraryEditor as any).isInitialPlanLoading = true;
+    let release!: () => void;
+    (axios.post as jest.Mock).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          release = () => resolve({ data: { planId: 'srv-1' } });
+        }),
+    );
+    useAuthStore.setState({ user: { userId: 'u1', nickname: 'T', email: 't@t.com' } });
+    const nav = navigation();
+    const tree = await mount(nav);
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    });
+
+    (mockItineraryEditor as any).isInitialPlanLoading = false;
+    await act(async () => {
+      tree.update(<ItineraryEditorScreen route={draftRoute} navigation={nav} />);
+    });
+    await act(async () => {
+      release();
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
+    await expect(loadGuestDraft()).resolves.toBeNull();
+
+    // 화면이 닫히며 대기 중이던 변경을 저장하는 정리 단계가 돌아도 보관함은 비어 있어야 한다.
+    await act(async () => tree.unmount());
+    await expect(loadGuestDraft()).resolves.toBeNull();
+    delete (mockItineraryEditor as any).isInitialPlanLoading;
+  });
+
   it.each([
     ['onOpenShare', 'share'],
     ['onOpenChecklist', 'checklist'],

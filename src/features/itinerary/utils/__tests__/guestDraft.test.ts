@@ -194,4 +194,38 @@ describe('guestDraft', () => {
       }),
     ]);
   });
+
+  it('같은 날 시작 시각이 같은 장소가 있어도 서버가 받을 수 있게 시작 시각을 겹치지 않게 맞춘다', () => {
+    const draft = baseDraft();
+    draft.days[0].places = [
+      place({ id: 'a', name: 'A', startTime: '19:45', endTime: '20:00' }),
+      place({ id: 'b', name: 'B', startTime: '19:45', endTime: '20:00' }),
+      place({ id: 'c', name: 'C', startTime: '19:45', endTime: '20:00' }),
+    ];
+    // 다른 날의 같은 시각은 겹치는 것이 아니다.
+    draft.days[1].places = [place({ id: 'd', name: 'D', startTime: '19:45', endTime: '20:00' })];
+
+    const blocks = toFullPlanPayload(draft).timetablePlaceBlocks;
+    const keys = blocks.map((b: any) => `${b.date}|${b.blockStartTime}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(blocks[0].blockStartTime).toBe('19:45:00');
+    expect(blocks[3].date).toBe('2026-12-02');
+    expect(blocks[3].blockStartTime).toBe('19:45:00');
+    blocks.forEach((b: any) => {
+      expect(b.blockStartTime <= b.blockEndTime).toBe(true);
+    });
+  });
+
+  it('하루의 끝(24:00)에 몰린 장소도 시작 시각이 겹치지 않는다', () => {
+    const draft = baseDraft();
+    draft.days[0].places = [
+      place({ id: 'a', startTime: '23:45', endTime: '24:00' }),
+      place({ id: 'b', startTime: '23:45', endTime: '24:00' }),
+    ];
+    const blocks = toFullPlanPayload(draft).timetablePlaceBlocks;
+    expect(new Set(blocks.map((b: any) => b.blockStartTime)).size).toBe(2);
+    blocks.forEach((b: any) => {
+      expect(b.blockStartTime <= b.blockEndTime).toBe(true);
+    });
+  });
 });

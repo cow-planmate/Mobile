@@ -105,7 +105,11 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   } = useItineraryEditor(route, navigation);
 
   // 비회원 임시 일정은 편집할 때마다 기기에 저장한다.
-  const { flush: flushGuestDraft } = useGuestDraftAutosave({
+  const {
+    flush: flushGuestDraft,
+    suspend: suspendGuestDraft,
+    resume: resumeGuestDraft,
+  } = useGuestDraftAutosave({
     enabled: isDraft && !isInitialPlanLoading,
     days,
     planName: tripName,
@@ -833,11 +837,14 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   // 완료를 눌러 로그인한 경우에만 저장 뒤 일정 보기로 보낸다.
   const completeAfterSaveRef = useRef(false);
   const promoteDraft = async () => {
-    if (promotingRef.current) return;
+    // 이미 서버 일정으로 바뀐 화면에서는 올릴 임시 일정이 없다.
+    if (!isDraft || promotingRef.current) return;
     promotingRef.current = true;
     setIsSaving(true);
     try {
       await flushGuestDraft();
+      // 올리는 동안 자동 저장이 지운 보관함을 다시 만들지 못하게 멈춘다.
+      suspendGuestDraft();
       const newPlanId = await promoteGuestDraft({
         createPlan: createFullPlan,
         renamePlan: async (savedPlanId, name) => {
@@ -874,6 +881,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       }
     } catch (error) {
       console.error('임시 일정 저장 실패:', error);
+      resumeGuestDraft();
       completeAfterSaveRef.current = false;
       showAlert({
         title: '일정을 저장하지 못했어요',

@@ -9,6 +9,7 @@ import {
   DEFAULT_DAY_START,
   formatDateLocal,
   parseLocalDate,
+  timeToMinutes,
   toWireTime,
 } from '../../../utils/timeUtils';
 
@@ -41,6 +42,40 @@ interface CreateGuestDraftInput {
   children: number;
   planName?: string;
 }
+
+const LAST_MINUTE = 23 * 60 + 59;
+
+const toClock = (minutes: number): string =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00`;
+
+/**
+ * 서버는 같은 날 시작 시각이 같은 장소를 받지 않는다(편집 화면의 실시간 저장에는 없는 검사).
+ * 하루가 가득 차면 편집기가 밀려난 장소를 같은 시각에 몰아 두므로, 저장할 때만 겹친
+ * 시작 시각을 1분씩 비켜 놓는다. 끝 시각이 시작보다 앞서지 않게 함께 맞춘다.
+ */
+const spreadStartTimes = (places: Place[]) => {
+  const used = new Set<number>();
+  return places.map(place => {
+    const startWire = toWireTime(place.startTime);
+    const endWire = toWireTime(place.endTime);
+    let start = timeToMinutes(startWire);
+    let end = timeToMinutes(endWire);
+    if (used.has(start)) {
+      let next = start;
+      while (next <= LAST_MINUTE && used.has(next)) next += 1;
+      if (next > LAST_MINUTE) {
+        next = start;
+        while (next >= 0 && used.has(next)) next -= 1;
+      }
+      start = Math.max(next, 0);
+      if (end < start) end = start;
+      used.add(start);
+      return { place, startWire: toClock(start), endWire: toClock(end) };
+    }
+    used.add(start);
+    return { place, startWire, endWire };
+  });
+};
 
 const BLOCK_CATEGORIES = ['ATTRACTION', 'ACCOMMODATION', 'RESTAURANT', 'FREE', 'SEARCH'];
 
@@ -143,7 +178,7 @@ export function toFullPlanPayload(draft: GuestDraft): FullPlanPayload {
       timeTableEndTime: toWireTime(day.endTime ?? DEFAULT_DAY_END),
     })),
     timetablePlaceBlocks: draft.days.flatMap(day =>
-      day.places.map(place => ({
+      spreadStartTimes(day.places).map(({ place, startWire, endWire }) => ({
         date: day.date,
         blockCategory:
           BLOCK_CATEGORIES[normalizeCategoryId(place.categoryId, place.type)] ??
@@ -156,8 +191,8 @@ export function toFullPlanPayload(draft: GuestDraft): FullPlanPayload {
         placeCopyrightDivCd: place.copyrightDivCd || null,
         latitude: place.latitude,
         longitude: place.longitude,
-        blockStartTime: toWireTime(place.startTime),
-        blockEndTime: toWireTime(place.endTime),
+        blockStartTime: startWire,
+        blockEndTime: endWire,
         memo: place.memo || '',
       })),
     ),

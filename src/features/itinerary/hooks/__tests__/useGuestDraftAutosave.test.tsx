@@ -1,4 +1,5 @@
 import React from 'react';
+import { AppState } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import { useGuestDraftAutosave } from '../useGuestDraftAutosave';
 import type { Day } from '../../contexts/ItineraryContext';
@@ -36,7 +37,11 @@ const day = (placeNames: string[]): Day => ({
   })),
 });
 
-let latest: { flush: () => Promise<void> };
+let latest: {
+  flush: () => Promise<void>;
+  suspend: () => void;
+  resume: () => void;
+};
 const Probe = ({
   enabled = true,
   days,
@@ -162,5 +167,66 @@ describe('useGuestDraftAutosave', () => {
     });
     expect(mockSave).not.toHaveBeenCalled();
     act(() => tree.unmount());
+  });
+
+  it('중단하면 대기 중이던 변경과 이후 변경, 화면을 나갈 때의 저장을 모두 하지 않는다', async () => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<Probe days={[day(['A'])]} />);
+    });
+    act(() => latest.suspend());
+    await act(async () => {
+      tree.update(<Probe days={[day(['A', 'B'])]} />);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+      await latest.flush();
+    });
+    await act(async () => {
+      tree.unmount();
+    });
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+
+  it('다시 시작하면 그 뒤의 변경부터 저장한다', async () => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<Probe days={[day(['A'])]} />);
+    });
+    act(() => latest.suspend());
+    act(() => latest.resume());
+    await act(async () => {
+      tree.update(<Probe days={[day(['A', 'B'])]} />);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    expect(lastSavedPlaceNames()).toEqual(['A', 'B']);
+    act(() => tree.unmount());
+  });
+
+  it('앱이 백그라운드로 가면 기다리지 않고 바로 저장한다', async () => {
+    let listener: ((state: string) => void) | undefined;
+    const remove = jest.fn();
+    jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation(((_event: string, handler: (state: string) => void) => {
+        listener = handler;
+        return { remove };
+      }) as never);
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<Probe days={[day(['A'])]} />);
+    });
+    expect(mockSave).not.toHaveBeenCalled();
+    await act(async () => {
+      listener?.('background');
+    });
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+    expect(remove).toHaveBeenCalled();
+    jest.restoreAllMocks();
   });
 });
