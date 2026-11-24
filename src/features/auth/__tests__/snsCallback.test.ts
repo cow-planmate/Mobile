@@ -46,4 +46,29 @@ describe('isTrustedSnsCallbackUrl', () => {
     expect(isTrustedSnsCallbackUrl(`${API}/cb`, '')).toBe(false);
     expect(isTrustedSnsCallbackUrl(null, API)).toBe(false);
   });
+  describe('웹 프론트 콜백도 함께 신뢰할 때', () => {
+    const WEB = 'https://web.planmate.example/oauth/callback';
+
+    it('서버가 돌려보내는 웹 프론트 출처를 받는다', () => {
+      expect(
+        isTrustedSnsCallbackUrl(`${WEB}?status=FAIL&reason=INVALID_STATE`, [API, WEB]),
+      ).toBe(true);
+      expect(
+        isTrustedSnsCallbackUrl(`${API}/cb?status=SUCCESS&code=a`, [API, WEB]),
+      ).toBe(true);
+    });
+
+    it('목록에 없는 출처는 여전히 거른다', () => {
+      expect(
+        isTrustedSnsCallbackUrl('https://evil.example/cb?status=SUCCESS&code=x', [API, WEB]),
+      ).toBe(false);
+    });
+
+    it('목록에 빈 값이 섞여 있어도 나머지로 판별한다', () => {
+      expect(
+        isTrustedSnsCallbackUrl(`${WEB}?status=FAIL`, [API, undefined, '']),
+      ).toBe(false);
+      expect(isTrustedSnsCallbackUrl(`${API}/cb`, [undefined, API])).toBe(true);
+    });
+  });
 });

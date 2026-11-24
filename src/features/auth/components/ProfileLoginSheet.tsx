@@ -24,10 +24,15 @@ export default function ProfileLoginSheet({
   const navigation =
     useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { showAlert } = useAlert();
-  const { snsAuthUrl, startGoogleLogin, closeSns, handleSnsNavigationStateChange } =
-    useGoogleLogin({
-      onError: message => showAlert({ title: '로그인 실패', message }),
-    });
+  const {
+    snsAuthUrl,
+    startGoogleLogin,
+    closeSns,
+    handleSnsNavigationStateChange,
+    handleSnsShouldStartLoad,
+  } = useGoogleLogin({
+    onError: message => showAlert({ title: '로그인 실패', message }),
+  });
 
   const handleGoogle = () => {
     onClose();
@@ -83,6 +88,7 @@ export default function ProfileLoginSheet({
         url={snsAuthUrl}
         onClose={closeSns}
         onNavigationStateChange={handleSnsNavigationStateChange}
+        onShouldStartLoadWithRequest={handleSnsShouldStartLoad}
       />
     </>
   );

@@ -35,6 +35,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
     startGoogleLogin,
     closeSns,
     handleSnsNavigationStateChange,
+    handleSnsShouldStartLoad,
   } = useGoogleLogin({ onError: message => setErrors({ form: message }) });
 
   React.useEffect(() => {
@@ -116,6 +117,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       snsAuthUrl={snsAuthUrl}
       onSnsClose={closeSns}
       onSnsNavigationStateChange={handleSnsNavigationStateChange}
+      onSnsShouldStartLoad={handleSnsShouldStartLoad}
     />
   );
 }

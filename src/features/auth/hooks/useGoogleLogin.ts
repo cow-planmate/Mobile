@@ -7,6 +7,7 @@ import { resolveApiUrl } from '../../../utils/apiUrl';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
 import { resolveSnsFailMessage } from '../snsFailMessage';
 import { isTrustedSnsCallbackUrl } from '../snsCallback';
+import { getTrustedSnsOrigins } from '../snsCallbackConfig';
 import type { AppStackParamList } from '../../../navigation/types';
 
 type SnsProvider = 'google';
@@ -35,18 +36,18 @@ export function useGoogleLogin({ onError }: UseGoogleLoginOptions) {
 
   const closeSns = () => setSnsAuthUrl(null);
 
+  // code는 토큰으로 교환되는 자격 증명이므로 우리 API와, 서버가 결과를 돌려보내는
+  // 웹 프론트 콜백 출처에서 온 주소만 결과로 읽는다.
+  const isSnsResultUrl = (url: string) =>
+    isTrustedSnsCallbackUrl(url, getTrustedSnsOrigins()) &&
+    (url.includes('status=SUCCESS') ||
+      url.includes('status=NEED_ADDITIONAL_INFO') ||
+      url.includes('status=FAIL'));
+
   const handleSnsNavigationStateChange = async (navState: { url: string }) => {
     const url = navState.url;
 
-    // code는 토큰으로 교환되는 자격 증명이므로 우리 API와 같은 출처에서 온
-    // 콜백만 처리한다.
-    if (!isTrustedSnsCallbackUrl(url, resolveApiUrl(''))) return;
-
-    if (
-      url.includes('status=SUCCESS') ||
-      url.includes('status=NEED_ADDITIONAL_INFO') ||
-      url.includes('status=FAIL')
-    ) {
+    if (isSnsResultUrl(url)) {
       if (handledSnsUrlRef.current === url) return;
       handledSnsUrlRef.current = url;
 
@@ -100,10 +101,21 @@ export function useGoogleLogin({ onError }: UseGoogleLoginOptions) {
     }
   };
 
+  /**
+   * 결과 주소로 이동하려는 순간 가로채 앱이 처리한다. 웹 프론트 페이지를 열면
+   * 그 페이지가 화면에 보이고, 일회용 code를 먼저 써 버릴 수도 있다.
+   */
+  const handleSnsShouldStartLoad = (request: { url: string }): boolean => {
+    if (!isSnsResultUrl(request.url)) return true;
+    void handleSnsNavigationStateChange({ url: request.url });
+    return false;
+  };
+
   return {
     snsAuthUrl,
     startGoogleLogin,
     closeSns,
     handleSnsNavigationStateChange,
+    handleSnsShouldStartLoad,
   };
 }

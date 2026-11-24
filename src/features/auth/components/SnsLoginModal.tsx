@@ -12,6 +12,8 @@ interface SnsLoginModalProps {
   url: string | null;
   onClose: () => void;
   onNavigationStateChange: (navState: { url: string }) => void;
+  /** false를 돌려주면 그 주소를 열지 않는다. 결과 주소를 열기 전에 앱이 가로챌 때 쓴다. */
+  onShouldStartLoadWithRequest?: (request: { url: string }) => boolean;
 }
 
 /** 소셜 로그인 페이지를 전체 화면 창으로 보여 준다. */
@@ -19,6 +21,7 @@ export default function SnsLoginModal({
   url,
   onClose,
   onNavigationStateChange,
+  onShouldStartLoadWithRequest,
 }: SnsLoginModalProps) {
   if (!url) return null;
 
@@ -46,6 +49,7 @@ export default function SnsLoginModal({
           source={{ uri: url }}
           style={styles.webView}
           onNavigationStateChange={onNavigationStateChange}
+          onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
           startInLoadingState={true}
           renderLoading={() => (
             <View style={styles.loading}>

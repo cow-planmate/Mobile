@@ -62,6 +62,7 @@ export interface LoginScreenViewProps {
   snsAuthUrl: string | null;
   onSnsClose: () => void;
   onSnsNavigationStateChange: (navState: any) => void;
+  onSnsShouldStartLoad?: (request: { url: string }) => boolean;
 }
 
 export const LoginScreenView = ({
@@ -82,6 +83,7 @@ export const LoginScreenView = ({
   snsAuthUrl,
   onSnsClose,
   onSnsNavigationStateChange,
+  onSnsShouldStartLoad,
 }: LoginScreenViewProps) => {
   const insets = useSafeAreaInsets();
   const [isPasswordVisible, setPasswordVisible] = useState(false);
@@ -320,6 +322,7 @@ export const LoginScreenView = ({
         url={snsAuthUrl}
         onClose={onSnsClose}
         onNavigationStateChange={onSnsNavigationStateChange}
+        onShouldStartLoadWithRequest={onSnsShouldStartLoad}
       />
     </View>
   );
