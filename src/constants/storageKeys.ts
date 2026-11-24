@@ -16,6 +16,10 @@ export const LAST_LOGIN_EMAIL_KEY = 'lastLoginEmail';
 // 기기에 대한 기록이라 계정과 무관하므로 로그아웃·탈퇴 정리 대상에 넣지 않는다.
 export const HAS_LAUNCHED_KEY = 'hasLaunchedBefore';
 
+// 로그인하지 않은 사람이 기기에서 짜던 일정. 기기에 속한 기록이라 로그아웃·탈퇴 정리 대상에 넣지 않는다.
+// 로그인해서 서버에 저장하거나 '버리기'를 눌렀을 때만 지운다.
+export const GUEST_DRAFT_KEY = 'guestPlanDraft';
+
 export const FCM_STORAGE_KEYS = ['fcmToken', 'lastSyncedFcmToken'];
 
 // 알림 권한 거부 안내를 이미 보여줬는지. 기기 설정에 대한 안내라
