@@ -46,6 +46,7 @@ import {
   loadGuestDraft,
   saveGuestDraft,
 } from '../../itinerary';
+import { useGuestDraftPrompt } from '../hooks/useGuestDraftPrompt';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
 // 시트가 닫히고 다음 시트가 올라오기까지의 간격.
@@ -56,6 +57,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { showAlert } = useAlert();
   const queryClient = useQueryClient();
   const createFullPlanMutation = useCreateFullPlan();
+
+  // 비회원이 기기에 두고 간 임시 일정이 있으면 앱을 켠 뒤 한 번 이어 할지 묻는다.
+  useGuestDraftPrompt(navigation);
 
   const { isSubmitting: isCreating, runExclusive: runCreateExclusive } =
     useSubmitLock();
