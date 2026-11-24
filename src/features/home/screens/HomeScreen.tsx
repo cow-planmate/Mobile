@@ -380,30 +380,19 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       await startGuestDraft();
     });
 
+  // 빈 칸은 해당 시트가 빈 값을 그대로 보여 주므로 안내 창 없이 시트를 바로 연다.
   const handleCreateItinerary = () => {
     if (!destination || travelId <= 0) {
-      showAlert({
-        title: '알림',
-        message: '여행지를 먼저 선택해 주세요.',
-      });
       setSearchModalVisible(true);
       return;
     }
 
     if (!startDate || !endDate) {
-      showAlert({
-        title: '알림',
-        message: '여행 기간을 선택해 주세요.',
-      });
       setCalendarVisible(true);
       return;
     }
 
     if (adults === null) {
-      showAlert({
-        title: '알림',
-        message: '인원을 선택해 주세요.',
-      });
       setPaxModalVisible(true);
       return;
     }

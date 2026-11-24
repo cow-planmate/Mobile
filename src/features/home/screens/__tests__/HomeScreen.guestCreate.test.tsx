@@ -226,6 +226,63 @@ describe('HomeScreen - 비회원 일정 만들기', () => {
     expect(mockSaveGuestDraft).toHaveBeenCalledTimes(1);
   });
 
+  describe('빈 칸이 있을 때', () => {
+    const press = async () => {
+      await ReactTestRenderer.act(async () => {
+        await view().props.onCreateItinerary();
+      });
+    };
+
+    it('아무것도 채우지 않으면 안내 창 없이 여행지 시트를 연다', async () => {
+      await press();
+
+      expect(mockShowAlert).not.toHaveBeenCalled();
+      expect(view().props.isSearchModalVisible).toBe(true);
+      expect(mockSaveGuestDraft).not.toHaveBeenCalled();
+      expect(mockMutateAsync).not.toHaveBeenCalled();
+    });
+
+    it('여행지만 채웠으면 안내 창 없이 달력 시트를 연다', async () => {
+      await ReactTestRenderer.act(async () => {
+        view().props.onSelectLocation('제주도', 3);
+      });
+      await press();
+
+      expect(mockShowAlert).not.toHaveBeenCalled();
+      expect(view().props.isCalendarVisible).toBe(true);
+    });
+
+    it('여행지와 기간만 채웠으면 안내 창 없이 인원 시트를 연다', async () => {
+      await ReactTestRenderer.act(async () => {
+        view().props.onSelectLocation('제주도', 3);
+        view().props.onConfirmCalendar({
+          startDate: new Date(2026, 11, 1),
+          endDate: new Date(2026, 11, 2),
+        });
+      });
+      await press();
+
+      expect(mockShowAlert).not.toHaveBeenCalled();
+      expect(view().props.isPaxModalVisible).toBe(true);
+    });
+
+    it('로그인한 사용자도 안내 창 없이 시트를 열고 서버에 만들지 않는다', async () => {
+      mockUser = { userId: 'u1', nickname: 'T', email: 't@t.com' };
+      await ReactTestRenderer.act(async () => {
+        tree.update(
+          <QueryClientProvider client={new QueryClient()}>
+            <HomeScreen navigation={mockNavigation} route={{} as any} />
+          </QueryClientProvider>,
+        );
+      });
+      await press();
+
+      expect(mockShowAlert).not.toHaveBeenCalled();
+      expect(view().props.isSearchModalVisible).toBe(true);
+      expect(mockMutateAsync).not.toHaveBeenCalled();
+    });
+  });
+
   it('로그인한 사용자는 기존대로 서버에 만든다', async () => {
     mockUser = { userId: 'u1', nickname: 'T', email: 't@t.com' };
     await ReactTestRenderer.act(async () => {
