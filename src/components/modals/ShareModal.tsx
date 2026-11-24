@@ -24,6 +24,7 @@ import {
   removeEditor,
 } from '../../api/trips';
 import PopupModal from './PopupModal';
+import { SectionHeader } from '../ui';
 import { useAlert } from '../../contexts/AlertContext';
 import { getNicknameLengthError } from '../../utils/nickname';
 import { normalize } from '../../utils/normalize';
@@ -293,13 +294,18 @@ export default function ShareModal({
       title="공유 및 초대"
       onClose={onClose}
       footer={null}
+      size="fixed"
     >
       <ScrollView
         contentContainerStyle={styles.body}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.groupTitle}>링크로 공유</Text>
+        <SectionHeader
+          title="링크로 공유"
+          size="compact"
+          style={styles.headerGap}
+        />
         <View style={styles.sharePanel}>
           <View style={styles.switchRow}>
             <View style={styles.statusBody}>
@@ -370,41 +376,48 @@ export default function ShareModal({
           {/* 공유가 꺼지면 받은 사람이 열어도 볼 수 없으므로 웹처럼 링크를 감춘다. */}
           {isShared && (
             <>
-              <View style={styles.linkRow}>
+              <View style={styles.linkBox}>
                 <Text
-                  style={styles.linkInput}
+                  style={styles.linkText}
                   numberOfLines={1}
                   ellipsizeMode="tail"
                   accessibilityLabel="공유 링크"
                 >
                   {shareLink}
                 </Text>
+              </View>
+
+              <View style={styles.actionRow}>
                 <TouchableOpacity
-                  style={styles.copyButton}
+                  style={[styles.actionButton, styles.copyButton]}
                   onPress={handleCopyLink}
                   activeOpacity={0.85}
                   accessibilityRole="button"
                   accessibilityLabel="공유 링크 복사"
                 >
-                  <Text style={styles.copyText}>복사</Text>
+                  <Text style={styles.copyText}>링크 복사</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.actionButton, styles.shareButton]}
+                  onPress={handleShareLink}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="공유 링크 보내기"
+                >
+                  <Share2 size={normalize(16)} color={tokens.colors.white} />
+                  <Text style={styles.shareText}>공유하기</Text>
                 </TouchableOpacity>
               </View>
-
-              <TouchableOpacity
-                style={styles.shareButton}
-                onPress={handleShareLink}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel="공유 링크 보내기"
-              >
-                <Share2 size={normalize(16)} color={tokens.colors.text} />
-                <Text style={styles.shareText}>다른 앱으로 보내기</Text>
-              </TouchableOpacity>
             </>
           )}
         </View>
 
-        <Text style={styles.sectionLabel}>일정 편집 초대</Text>
+        <SectionHeader
+          title="일정 편집 초대"
+          size="compact"
+          divider
+          style={styles.headerGap}
+        />
         <View style={styles.inviteRow}>
           <TextInput
             style={styles.input}
@@ -435,9 +448,12 @@ export default function ShareModal({
 
         {editors.length > 0 && (
           <>
-            <Text style={styles.sectionLabel}>
-              편집 권한이 있는 사용자 · {editors.length}명
-            </Text>
+            <SectionHeader
+              title={`편집 권한이 있는 사용자 · ${editors.length}명`}
+              size="compact"
+              divider
+              style={styles.headerGap}
+            />
             {editors.map((editor: any) => (
               <View key={editor.userId} style={styles.editorRow}>
                 <View style={styles.editorInfo}>
@@ -474,10 +490,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(4),
   },
-  groupTitle: {
-    fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+  headerGap: {
     marginBottom: normalize(10),
   },
   // 카드로 감싸지 않는다. 구역 제목과 구분선만으로 나눈다.
@@ -527,64 +540,51 @@ const styles = StyleSheet.create({
     height: 0,
     overflow: 'hidden',
   },
-  // 주소와 복사 단추를 회색 면 하나에 넣어 둘이 한 덩이로 읽히게 한다. 테두리는 두지 않는다.
-  linkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  // 주소는 회색 면 하나에 한 줄로 두고, 그 아래 같은 크기의 두 동작을 나란히 놓는다.
+  linkBox: {
+    height: normalize(44),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(12),
     backgroundColor: tokens.colors.pageGround,
-    borderRadius: normalize(12),
-    padding: normalize(4),
+    borderRadius: normalize(tokens.radius.l),
   },
-  linkInput: {
-    flex: 1,
-    paddingHorizontal: normalize(10),
-    paddingVertical: normalize(9),
-    fontSize: normalize(13),
+  linkText: {
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textSecondary,
     textAlign: 'left',
   },
-  copyButton: {
-    minHeight: normalize(44),
-    paddingHorizontal: normalize(10),
+  actionRow: {
     flexDirection: 'row',
-    gap: normalize(5),
-    borderRadius: normalize(9),
-    backgroundColor: tokens.colors.white,
+    gap: normalize(8),
+    marginTop: normalize(8),
+  },
+  actionButton: {
+    flex: 1,
+    height: normalize(44),
+    flexDirection: 'row',
+    gap: normalize(6),
+    borderRadius: normalize(tokens.radius.l),
     alignItems: 'center',
     justifyContent: 'center',
   },
+  copyButton: {
+    backgroundColor: tokens.colors.white,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderStrong,
+  },
   copyText: {
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
   },
-  // 파란 채운 버튼은 "초대" 하나만 남기고, 링크 보내기는 회색 면으로 낮춘다.
   shareButton: {
-    marginTop: normalize(8),
-    height: normalize(48),
-    flexDirection: 'row',
-    gap: normalize(6),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: tokens.colors.primary,
   },
   shareText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
-  },
-  // 이름표가 곧 칸막이다. 위에 실선을 얹어 따로 divider를 두지 않는다.
-  sectionLabel: {
-    marginTop: normalize(16),
-    paddingTop: normalize(14),
-    marginBottom: normalize(8),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-    fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.white,
   },
   inviteRow: {
     flexDirection: 'row',

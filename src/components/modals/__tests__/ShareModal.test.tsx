@@ -1,6 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Switch } from 'react-native';
+import { StyleSheet, Switch, TouchableOpacity } from 'react-native';
+import { SectionHeader } from '../../ui';
 import { WEB_URL } from '@env';
 import ShareModal from '../ShareModal';
 import {
@@ -317,5 +318,64 @@ describe('ShareModal', () => {
       `${WEB_URL}/complete?id=plan-1`,
     );
     act(() => tree!.unmount());
+  });
+  const mountShare = async () => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ShareModal visible onClose={jest.fn()} planId="plan-1" isOwner />,
+      );
+      await Promise.resolve();
+    });
+    return tree;
+  };
+
+  const button = (tree: renderer.ReactTestRenderer, label: string) =>
+    tree.root.findAll(
+      n => n.type === TouchableOpacity && n.props.accessibilityLabel === label,
+    )[0];
+
+  it('링크 아래에 복사와 공유 버튼이 같은 폭으로 나란히 있다', async () => {
+    const tree = await mountShare();
+    const copy = button(tree, '공유 링크 복사');
+    const share = button(tree, '공유 링크 보내기');
+    expect(StyleSheet.flatten(copy.props.style).flex).toBe(1);
+    expect(StyleSheet.flatten(share.props.style).flex).toBe(1);
+    expect(copy.parent).toBe(share.parent);
+    expect(StyleSheet.flatten(copy.parent!.props.style).flexDirection).toBe('row');
+    act(() => tree.unmount());
+  });
+
+  it('버튼 글자는 링크 복사와 공유하기다', async () => {
+    const tree = await mountShare();
+    const textsOf = (label: string) =>
+      button(tree, label)
+        .findAll(n => (n.type as unknown) === 'Text')
+        .map(n => n.props.children);
+    expect(textsOf('공유 링크 복사')).toEqual(['링크 복사']);
+    expect(textsOf('공유 링크 보내기')).toEqual(['공유하기']);
+    act(() => tree.unmount());
+  });
+
+  it('공유를 꺼서 링크가 사라져도 창 크기는 그대로다', async () => {
+    mockGetShareUrl.mockResolvedValueOnce({ shareUrl: 'https://example.com', isShared: false });
+    const tree = await mountShare();
+    expect(
+      StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height,
+    ).toBe('80%');
+    act(() => tree.unmount());
+  });
+
+  it('섹션은 머릿줄로 나뉜다', async () => {
+    mockGetEditors.mockResolvedValue([{ userId: 1, nickname: '홍길동' }] as any);
+    const tree = await mountShare();
+    const headers = tree.root.findAllByType(SectionHeader);
+    expect(headers.map(h => h.props.title)).toEqual([
+      '링크로 공유',
+      '일정 편집 초대',
+      '편집 권한이 있는 사용자 · 1명',
+    ]);
+    expect(headers.map(h => Boolean(h.props.divider))).toEqual([false, true, true]);
+    act(() => tree.unmount());
   });
 });
