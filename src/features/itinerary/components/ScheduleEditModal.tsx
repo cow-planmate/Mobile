@@ -10,6 +10,7 @@ import DatePicker from 'react-native-date-picker';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Minus from 'lucide-react-native/dist/esm/icons/minus';
 import PopupModal from '../../../components/common/PopupModal';
+import { SectionHeader } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
 import { tokens } from '../../../theme/tokens';
 import { useAlert } from '../../../contexts/AlertContext';
@@ -224,52 +225,65 @@ export default function ScheduleEditModal({
       title="일정 변경"
       onClose={onClose}
       footer={null}
+      size="fixed"
     >
-      {/* 확인 단추가 없고 고르는 즉시 일정에 반영된다. 모르고 닫아도 괜찮다는 것을 알린다. */}
-      <Text style={styles.hint}>바꾸면 바로 저장돼요</Text>
+      <View style={styles.section}>
+        <SectionHeader
+          title="여행 일수"
+          size="compact"
+          right={
+            <View style={styles.counterControls}>
+              <TouchableOpacity
+                style={[
+                  styles.counterButton,
+                  days.length <= 1 && styles.counterButtonOff,
+                ]}
+                onPress={handleRemoveDay}
+                disabled={days.length <= 1}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="일수 줄이기"
+                accessibilityState={{ disabled: days.length <= 1 }}
+                hitSlop={8}
+              >
+                <Minus
+                  size={normalize(15)}
+                  color={
+                    days.length <= 1
+                      ? tokens.colors.textTertiary
+                      : tokens.colors.text
+                  }
+                  strokeWidth={2}
+                />
+              </TouchableOpacity>
+              <Text style={styles.counterValue}>{days.length}일</Text>
+              <TouchableOpacity
+                style={styles.counterButton}
+                onPress={handleAddDay}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="일수 늘리기"
+                hitSlop={8}
+              >
+                <Plus
+                  size={normalize(15)}
+                  color={tokens.colors.text}
+                  strokeWidth={2}
+                />
+              </TouchableOpacity>
+            </View>
+          }
+        />
+      </View>
 
-      <View style={styles.counterRow}>
-        <Text style={styles.counterLabel}>여행 일수</Text>
-        <View style={styles.counterControls}>
-          <TouchableOpacity
-            style={[
-              styles.counterButton,
-              days.length <= 1 && styles.counterButtonOff,
-            ]}
-            onPress={handleRemoveDay}
-            disabled={days.length <= 1}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="일수 줄이기"
-            accessibilityState={{ disabled: days.length <= 1 }}
-            hitSlop={8}
-          >
-            <Minus
-              size={normalize(15)}
-              color={
-                days.length <= 1
-                  ? tokens.colors.textTertiary
-                  : tokens.colors.text
-              }
-              strokeWidth={2}
-            />
-          </TouchableOpacity>
-          <Text style={styles.counterValue}>{days.length}일</Text>
-          <TouchableOpacity
-            style={styles.counterButton}
-            onPress={handleAddDay}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="일수 늘리기"
-            hitSlop={8}
-          >
-            <Plus
-              size={normalize(15)}
-              color={tokens.colors.text}
-              strokeWidth={2}
-            />
-          </TouchableOpacity>
-        </View>
+      {/* 확인 단추가 없고 고르는 즉시 일정에 반영된다. 모르고 닫아도 괜찮다는 것을 알린다. */}
+      <View style={styles.section}>
+        <SectionHeader
+          title="날짜와 시간"
+          description="바꾸면 바로 저장돼요"
+          size="compact"
+          divider
+        />
       </View>
 
       <ScrollView
@@ -277,7 +291,10 @@ export default function ScheduleEditModal({
         showsVerticalScrollIndicator={false}
       >
         {days.map((day, index) => (
-          <View key={index} style={styles.dayRow}>
+          <View
+            key={index}
+            style={[styles.dayRow, index > 0 && styles.dayRowDivider]}
+          >
             <Text style={styles.dayLabel}>{day.dayNumber}일차</Text>
 
             <View style={styles.dayBody}>
@@ -349,24 +366,9 @@ export default function ScheduleEditModal({
 }
 
 const styles = StyleSheet.create({
-  hint: {
+  section: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(12),
-    fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
-  },
-  counterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: normalize(16),
-    paddingBottom: normalize(12),
-  },
-  counterLabel: {
-    fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    paddingBottom: normalize(4),
   },
   counterControls: {
     flexDirection: 'row',
@@ -395,13 +397,15 @@ const styles = StyleSheet.create({
 
   list: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(20),
+    paddingBottom: normalize(8),
   },
   dayRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: normalize(12),
     paddingVertical: normalize(12),
+  },
+  dayRowDivider: {
     borderTopWidth: 1,
     borderTopColor: tokens.colors.borderLight,
   },
@@ -445,18 +449,5 @@ const styles = StyleSheet.create({
   timeDash: {
     fontSize: normalize(13),
     color: tokens.colors.textMuted,
-  },
-
-  confirmButton: {
-    height: normalize(48),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  confirmText: {
-    fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
   },
 });
