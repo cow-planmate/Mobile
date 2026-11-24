@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { tokens } from '../../../../theme/tokens';
 import { normalize } from '../../../../utils/normalize';
+import { sheetTitle } from '../../../../theme/typography';
 
 export const COLORS = tokens.colors;
 export const DANGER = tokens.tones.danger.fg;
@@ -51,12 +52,7 @@ export const styles = StyleSheet.create({
     opacity: 0.7,
     marginBottom: normalize(6),
   },
-  title: {
-    fontSize: normalize(23),
-    fontFamily: tokens.fontFamily.bold,
-    letterSpacing: -0.7,
-    color: COLORS.text,
-  },
+  title: sheetTitle,
   closeButton: {
     width: normalize(44),
     height: normalize(44),

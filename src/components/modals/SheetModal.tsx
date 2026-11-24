@@ -24,6 +24,7 @@ import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { normalize } from '../../utils/normalize';
 import { tokens } from '../../theme/tokens';
+import { sheetTitle } from '../../theme/typography';
 
 type Props = {
   visible: boolean;
@@ -46,6 +47,11 @@ type Props = {
   avoidKeyboard?: boolean;
   /** 밑줄에 고정으로 둘 것. 없으면 밑줄 자체를 그리지 않는다. */
   footer?: React.ReactNode;
+  /**
+   * 'fit'은 내용만큼(기본), 'fixed'는 내용과 상관없이 최대 높이 비율만큼으로 고정한다.
+   * 탭·검색·토글로 내용이 바뀌는 시트는 'fixed'로 두어 크기가 출렁이지 않게 한다.
+   */
+  size?: 'fit' | 'fixed';
   children: React.ReactNode;
 };
 
@@ -73,6 +79,7 @@ export default function SheetModal({
   maxHeightRatio = 0.85,
   avoidKeyboard = false,
   footer,
+  size = 'fit',
   children,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -135,6 +142,7 @@ export default function SheetModal({
         </Animated.View>
 
         <Animated.View
+          testID="sheet-panel"
           onLayout={event => {
             sheetHeight.value = event.nativeEvent.layout.height;
           }}
@@ -143,6 +151,9 @@ export default function SheetModal({
             sheetStyle,
             {
               maxHeight: `${Math.round(maxHeightRatio * 100)}%`,
+              ...(size === 'fixed'
+                ? { height: `${Math.round(maxHeightRatio * 100)}%` as const }
+                : null),
               // 제스처 바 높이만큼 더 깔아야 내용이 그 아래로 들어가지 않는다.
               paddingBottom: normalize(10) + insets.bottom,
             },
@@ -181,7 +192,12 @@ export default function SheetModal({
             </View>
           </View>
 
-          <View style={styles.body}>{children}</View>
+          <View
+            testID="sheet-body"
+            style={[styles.body, size === 'fixed' && styles.bodyFixed]}
+          >
+            {children}
+          </View>
 
           {footer === undefined ? null : (
             <View style={styles.footer}>{footer}</View>
@@ -247,16 +263,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(14),
   },
-  title: {
-    fontSize: normalize(14.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-    letterSpacing: -0.3,
-  },
+  title: sheetTitle,
   // 내용이 길면 여기가 줄어들면서 안쪽 스크롤을 내준다.
   // 밑줄과 머릿줄은 줄어들지 않아 항상 보인다.
   body: {
     flexShrink: 1,
+  },
+  bodyFixed: {
+    flex: 1,
   },
   // 좌우 여백을 안쪽이 아니라 바깥에 두어, 위 구분선이 화면 끝까지 닿지 않고
   // 버튼 폭만큼만 그어지게 한다. 버튼 폭과 자리는 그대로다.

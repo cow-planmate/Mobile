@@ -1,0 +1,40 @@
+import React from 'react';
+import { StyleSheet, Text } from 'react-native';
+import renderer, { act } from 'react-test-renderer';
+import PopupModal from '../PopupModal';
+import { normalize } from '../../../utils/normalize';
+
+const render = (props: Partial<React.ComponentProps<typeof PopupModal>> = {}) => {
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(
+      <PopupModal visible title="여행지 선택" onClose={jest.fn()} {...props}>
+        <Text>내용</Text>
+      </PopupModal>,
+    );
+  });
+  return tree;
+};
+
+const style = (tree: renderer.ReactTestRenderer, testID: string) =>
+  StyleSheet.flatten(tree.root.findByProps({ testID }).props.style);
+
+describe('PopupModal', () => {
+  it('제목은 창 제목 스타일(18)을 쓴다', () => {
+    const tree = render();
+    const title = tree.root.findAll(
+      n => (n.type as unknown) === 'Text' && n.props.children === '여행지 선택',
+    )[0];
+    expect(StyleSheet.flatten(title.props.style).fontSize).toBe(normalize(18));
+  });
+
+  it('기본 크기는 내용만큼이라 높이를 정하지 않는다', () => {
+    expect(style(render(), 'popup-card').height).toBeUndefined();
+  });
+
+  it("size='fixed'면 내용과 상관없이 높이가 80%로 고정된다", () => {
+    const tree = render({ size: 'fixed' });
+    expect(style(tree, 'popup-card').height).toBe('80%');
+    expect(style(tree, 'popup-body').flex).toBe(1);
+  });
+});

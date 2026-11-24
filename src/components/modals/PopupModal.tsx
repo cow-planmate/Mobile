@@ -21,6 +21,7 @@ import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { normalize } from '../../utils/normalize';
 import { tokens } from '../../theme/tokens';
+import { sheetTitle } from '../../theme/typography';
 
 type Props = {
   visible: boolean;
@@ -47,6 +48,11 @@ type Props = {
    * 나란히 놓아야 하는 곳도 있다. 그런 곳은 이 자리를 직접 채운다.
    */
   footer?: React.ReactNode;
+  /**
+   * 'fit'은 내용만큼(기본), 'fixed'는 내용과 상관없이 같은 크기다.
+   * 탭·검색·토글로 내용이 바뀌는 창은 'fixed'로 두어 크기가 출렁이지 않게 한다.
+   */
+  size?: 'fit' | 'fixed';
   children: React.ReactNode;
 };
 
@@ -70,6 +76,7 @@ export default function PopupModal({
   doneLabel,
   doneDisabled = false,
   footer,
+  size = 'fit',
   children,
 }: Props) {
   const [mounted, setMounted] = useState(visible);
@@ -132,7 +139,10 @@ export default function PopupModal({
           />
         </Animated.View>
 
-        <Animated.View style={[styles.card, cardStyle]}>
+        <Animated.View
+          testID="popup-card"
+          style={[styles.card, size === 'fixed' && styles.cardFixed, cardStyle]}
+        >
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
             <TouchableOpacity
@@ -149,7 +159,12 @@ export default function PopupModal({
             </TouchableOpacity>
           </View>
 
-          <View style={styles.body}>{children}</View>
+          <View
+            testID="popup-body"
+            style={[styles.body, size === 'fixed' && styles.bodyFixed]}
+          >
+            {children}
+          </View>
 
           {footer !== null && (
             <View style={styles.footer}>
@@ -234,6 +249,12 @@ const styles = StyleSheet.create({
   body: {
     flexShrink: 1,
   },
+  cardFixed: {
+    height: '80%',
+  },
+  bodyFixed: {
+    flex: 1,
+  },
   // 고른 뒤 눈과 손이 머무는 아래쪽에 둔다. 헤더 구석의 글자보다 겨냥하기 쉽다.
   footer: {
     marginHorizontal: normalize(16),
@@ -262,10 +283,5 @@ const styles = StyleSheet.create({
   doneButtonTextDisabled: {
     color: tokens.colors.textSecondary,
   },
-  title: {
-    fontSize: normalize(14.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-    letterSpacing: -0.3,
-  },
+  title: sheetTitle,
 });
