@@ -9,6 +9,10 @@ export interface SectionHeaderProps {
   count?: number | string;
   description?: string;
   right?: React.ReactNode;
+  /** 'compact'는 창 안 섹션용으로 제목 14·설명 12다. */
+  size?: 'default' | 'compact';
+  /** 위에 선을 그어 앞 섹션과 가른다. */
+  divider?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -18,15 +22,21 @@ export default function SectionHeader({
   count,
   description,
   right,
+  size = 'default',
+  divider = false,
   style,
 }: SectionHeaderProps) {
+  const compact = size === 'compact';
   return (
-    <View style={[styles.container, style]}>
+    <View
+      testID="section-header"
+      style={[styles.container, divider && styles.divider, style]}
+    >
       <View style={styles.left}>
         <View style={styles.titleRow}>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
           <Text
-            style={styles.title}
+            style={[styles.title, compact && styles.titleCompact]}
             numberOfLines={1}
             accessibilityRole="header"
           >
@@ -39,7 +49,10 @@ export default function SectionHeader({
           ) : null}
         </View>
         {description ? (
-          <Text style={styles.description} numberOfLines={2}>
+          <Text
+            style={[styles.description, compact && styles.descriptionCompact]}
+            numberOfLines={2}
+          >
             {description}
           </Text>
         ) : null}
@@ -74,6 +87,18 @@ const styles = StyleSheet.create({
     fontSize: normalize(tokens.fontSize.ml),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
+  },
+  divider: {
+    marginTop: normalize(14),
+    paddingTop: normalize(14),
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.border,
+  },
+  titleCompact: {
+    fontSize: normalize(tokens.fontSize.s),
+  },
+  descriptionCompact: {
+    fontSize: normalize(tokens.fontSize.xs),
   },
   countBadge: {
     paddingHorizontal: normalize(7),

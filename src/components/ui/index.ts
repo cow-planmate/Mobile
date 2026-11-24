@@ -11,6 +11,8 @@ export * from './StatRow';
 export { default as EmptyState } from './EmptyState';
 export * from './EmptyState';
 export * from './Skeleton';
+export { default as SegmentedTabs } from './SegmentedTabs';
+export * from './SegmentedTabs';
 export { default as UnderlineTabs } from './UnderlineTabs';
 export * from './UnderlineTabs';
 export { default as SearchField } from './SearchField';

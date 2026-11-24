@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(5),
     paddingHorizontal: normalize(12),
-    paddingVertical: normalize(13),
+    paddingVertical: normalize(10),
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
