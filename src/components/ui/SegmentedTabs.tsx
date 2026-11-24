@@ -45,6 +45,8 @@ export default function SegmentedTabs({
             key={item.key}
             style={[styles.tab, isActive && styles.tabActive]}
             onPress={() => onSelect(item.key)}
+            // 보이는 높이는 36이지만 누르는 영역은 위아래 4씩 넓혀 44로 맞춘다.
+            hitSlop={{ top: 4, bottom: 4 }}
             activeOpacity={0.8}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}

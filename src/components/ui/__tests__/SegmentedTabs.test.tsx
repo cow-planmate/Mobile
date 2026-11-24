@@ -46,6 +46,13 @@ describe('SegmentedTabs', () => {
     expect(StyleSheet.flatten(meta.props.style).fontVariant).toContain('tabular-nums');
   });
 
+  it('보이는 높이는 36이지만 누를 수 있는 높이는 44 이상이다', () => {
+    const [shared] = tabs(render());
+    const slop = shared.props.hitSlop as { top: number; bottom: number };
+    const visible = StyleSheet.flatten(shared.props.style).height as number;
+    expect(visible + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
+  });
+
   it('보조 숫자가 없으면 그리지 않는다', () => {
     const [only] = tabs(render(jest.fn(), 'a', [{ key: 'a', label: '전체' }]));
     expect(hostTexts(only)).toHaveLength(1);

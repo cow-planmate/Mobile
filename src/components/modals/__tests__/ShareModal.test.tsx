@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { StyleSheet, Switch, TouchableOpacity } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, Switch, TouchableOpacity } from 'react-native';
 import { SectionHeader } from '../../ui';
 import { WEB_URL } from '@env';
 
@@ -366,6 +366,12 @@ describe('ShareModal', () => {
     expect(
       StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height,
     ).toBe('60%');
+    act(() => tree.unmount());
+  });
+
+  it('닉네임을 적을 때 자판에 가려지지 않게 자판을 피한다', async () => {
+    const tree = await mountShare();
+    expect(tree.root.findAllByType(KeyboardAvoidingView)).toHaveLength(1);
     act(() => tree.unmount());
   });
 

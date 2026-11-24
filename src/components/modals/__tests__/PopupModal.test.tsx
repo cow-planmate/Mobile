@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, Text } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import PopupModal from '../PopupModal';
 import { normalize } from '../../../utils/normalize';
@@ -30,6 +30,14 @@ describe('PopupModal', () => {
 
   it('기본 크기는 내용만큼이라 높이를 정하지 않는다', () => {
     expect(style(render(), 'popup-card').height).toBeUndefined();
+  });
+
+  it('글을 적는 창은 avoidKeyboard로 자판을 피한다', () => {
+    expect(render({ avoidKeyboard: true }).root.findAllByType(KeyboardAvoidingView)).toHaveLength(1);
+  });
+
+  it('기본은 자판 회피 없이 그린다', () => {
+    expect(render().root.findAllByType(KeyboardAvoidingView)).toHaveLength(0);
   });
 
   it("fixedHeightRatio로 고정 높이 비율을 정한다", () => {

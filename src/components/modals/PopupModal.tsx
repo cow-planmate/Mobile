@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -55,6 +57,11 @@ type Props = {
   size?: 'fit' | 'fixed';
   /** 'fixed'일 때 화면 높이에서 차지할 비율(0~1). 창마다 내용에 알맞게 정한다. 기본 0.8. */
   fixedHeightRatio?: number;
+  /**
+   * 글을 적는 칸이 있는 창은 켠다. 이 창은 화면 끝까지 그려져 자판이 올라와도
+   * 창 크기가 줄지 않으므로, 자판 높이만큼 줄여 입력칸이 가려지지 않게 한다.
+   */
+  avoidKeyboard?: boolean;
   children: React.ReactNode;
 };
 
@@ -80,6 +87,7 @@ export default function PopupModal({
   footer,
   size = 'fit',
   fixedHeightRatio = 0.8,
+  avoidKeyboard = false,
   children,
 }: Props) {
   const [mounted, setMounted] = useState(visible);
@@ -115,6 +123,11 @@ export default function PopupModal({
 
   const isNext = doneAction === 'next';
 
+  const Root = avoidKeyboard ? KeyboardAvoidingView : View;
+  const rootProps = avoidKeyboard
+    ? { behavior: Platform.OS === 'ios' ? ('padding' as const) : ('height' as const) }
+    : {};
+
   const handleDone = () => {
     if (doneDisabled) return;
     onDone?.();
@@ -130,7 +143,7 @@ export default function PopupModal({
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={styles.root} accessibilityViewIsModal>
+      <Root style={styles.root} accessibilityViewIsModal {...rootProps}>
         <StatusBar barStyle="dark-content" backgroundColor="transparent" />
         <Animated.View style={[styles.backdrop, backdropStyle]}>
           <Pressable
@@ -216,7 +229,7 @@ export default function PopupModal({
             </View>
           )}
         </Animated.View>
-      </View>
+      </Root>
     </Modal>
   );
 }

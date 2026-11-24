@@ -296,6 +296,7 @@ export default function ShareModal({
       footer={null}
       size="fixed"
       fixedHeightRatio={0.6}
+      avoidKeyboard
     >
       <ScrollView
         contentContainerStyle={styles.body}
