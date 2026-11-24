@@ -65,11 +65,15 @@ export default function BlockActionSheet({
       onClose={onClose}
     >
       <View style={styles.list}>
-        {actions.map(action => (
+        {actions.map((action, index) => (
           <React.Fragment key={action.key}>
             {action.destructive ? <View style={styles.divider} /> : null}
             <TouchableOpacity
-              style={[styles.row, action.disabled && styles.rowDisabled]}
+              style={[
+                styles.row,
+                index > 0 && !action.destructive && styles.rowDivider,
+                action.disabled && styles.rowDisabled,
+              ]}
               onPress={action.disabled ? undefined : action.onPress}
               disabled={action.disabled}
               activeOpacity={0.6}
@@ -106,13 +110,18 @@ const styles = StyleSheet.create({
   photoEmpty: {
     backgroundColor: colors.borderLight,
   },
+  // 줄 높이 48은 터치 최소 크기(44) 위라 숫자 그대로 둔다.
   row: {
-    minHeight: normalize(50),
-    paddingVertical: normalize(8),
+    minHeight: 48,
+    paddingVertical: normalize(6),
     justifyContent: 'center',
   },
+  rowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
   description: {
-    marginTop: normalize(2),
+    marginTop: normalize(1),
     fontFamily: fontFamily.regular,
     fontSize: normalize(13),
     color: colors.textMuted,

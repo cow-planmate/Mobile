@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import CommunityScreenView, {
   CommunityScreenViewProps,
 } from '../CommunityScreen.view';
@@ -140,6 +140,21 @@ describe('정렬', () => {
     expect(sortButton(tree)?.props.accessibilityLabel).toBe('정렬: 추천순');
     expect(allText(tree)).toContain('추천순');
 
+    act(() => tree.unmount());
+  });
+
+  it('정렬 줄 사이는 선으로 나누고 줄 높이는 52 이하다', () => {
+    const tree = render({});
+    act(() => sortButton(tree)!.props.onPress());
+    const radios = tree.root
+      .findAllByType(TouchableOpacity)
+      .filter(node => node.props.accessibilityRole === 'radio')
+      .map(node => StyleSheet.flatten(node.props.style));
+    expect(radios[0].borderTopWidth).toBeUndefined();
+    expect(radios[1].borderTopWidth).toBe(1);
+    expect(radios[2].borderTopWidth).toBe(1);
+    expect(radios[0].height).toBeLessThanOrEqual(52);
+    expect(radios[0].height).toBeGreaterThanOrEqual(44);
     act(() => tree.unmount());
   });
 

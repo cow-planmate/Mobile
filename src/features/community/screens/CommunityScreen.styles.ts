@@ -110,14 +110,19 @@ export const styles = StyleSheet.create({
   },
 
   sortSheetBody: {
+    paddingHorizontal: normalize(tokens.spacing.m),
     paddingBottom: normalize(tokens.spacing.s),
   },
+  // 줄 높이 52는 터치 최소 크기(44) 위라 숫자 그대로 둔다.
   sortRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 56,
-    paddingHorizontal: normalize(tokens.spacing.m),
+    height: 52,
+  },
+  sortRowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.border,
   },
   sortRowText: {
     fontSize: normalize(tokens.fontSize.m),

@@ -310,12 +310,12 @@ export default function CommunityScreenView({
           accessibilityRole="radiogroup"
           accessibilityLabel="정렬 기준"
         >
-          {SORT_OPTIONS.map(option => {
+          {SORT_OPTIONS.map((option, index) => {
             const selected = selectedSort === option.key;
             return (
               <TouchableOpacity
                 key={option.key}
-                style={styles.sortRow}
+                style={[styles.sortRow, index > 0 && styles.sortRowDivider]}
                 onPress={() => {
                   onSelectSort(option.key);
                   setSortSheetVisible(false);
