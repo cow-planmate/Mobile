@@ -5,6 +5,7 @@ import CommunityScreenView, {
   CommunityScreenViewProps,
 } from '../CommunityScreen.view';
 import { styles } from '../CommunityScreen.styles';
+import { normalize } from '../../../../utils/normalize';
 import { BOARDS } from '../../constants/board';
 import { CommunityPostSummary } from '../../types';
 
@@ -169,6 +170,13 @@ describe('정렬', () => {
     expect(onSelectSort).toHaveBeenCalledWith('views');
 
     act(() => tree.unmount());
+  });
+
+  it('뜨는 글 줄은 터치 높이 44를 지키고 위아래 여백만 줄였다', () => {
+    expect(styles.hotRow.minHeight).toBeGreaterThanOrEqual(44);
+    expect(styles.hotSection.paddingTop).toBeLessThanOrEqual(normalize(8));
+    expect(styles.hotSection.paddingBottom).toBe(0);
+    expect(styles.hotHead.paddingBottom).toBeLessThanOrEqual(normalize(4));
   });
 
   it('지금 뜨는 글과 검색줄 사이는 선 대신 회색 띠로 가른다', () => {

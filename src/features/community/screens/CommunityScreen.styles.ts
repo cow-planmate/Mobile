@@ -25,16 +25,17 @@ export const styles = StyleSheet.create({
   },
 
   // 지금 뜨는 글. 순위 세 줄을 흰 면 위에 바로 늘어놓는다.
+  // 줄 높이 44는 터치 최소 크기라 그대로 두고, 위아래 여백만 줄여 목록에 자리를 넘긴다.
   hotSection: {
-    paddingTop: normalize(tokens.spacing.m),
-    paddingBottom: normalize(tokens.spacing.s),
+    paddingTop: normalize(tokens.spacing.s),
+    paddingBottom: 0,
   },
   hotHead: {
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: normalize(tokens.spacing.s),
     paddingHorizontal: normalize(tokens.spacing.m),
-    paddingBottom: normalize(tokens.spacing.s),
+    paddingBottom: normalize(tokens.spacing.xs),
   },
   hotHeadTitle: {
     fontSize: normalize(tokens.fontSize.m),
