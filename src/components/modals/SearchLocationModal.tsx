@@ -60,6 +60,10 @@ const FALLBACK_DESTINATIONS: TravelVO[] = DESTINATIONS_28.map(d => ({
   region: d.region,
 }));
 
+/** 이름을 한국어 가나다 순으로 놓는다. 받은 배열은 건드리지 않는다. */
+export const sortDestinations = (list: TravelVO[]): TravelVO[] =>
+  [...list].sort((a, b) => a.travelName.localeCompare(b.travelName, 'ko'));
+
 const fetchDestinations = async (signal?: AbortSignal): Promise<TravelVO[]> => {
   try {
     const response = await axios.get(resolveApiUrl('/api/destination'), { signal });
@@ -68,11 +72,11 @@ const fetchDestinations = async (signal?: AbortSignal): Promise<TravelVO[]> => {
 
     const serverData = rawList.map(toTravelVO);
 
-    return serverData.length > 0 ? serverData : FALLBACK_DESTINATIONS;
+    return sortDestinations(serverData.length > 0 ? serverData : FALLBACK_DESTINATIONS);
   } catch (error) {
     if (axios.isCancel(error)) throw error;
     console.error('Failed to fetch destinations:', error);
-    return FALLBACK_DESTINATIONS;
+    return sortDestinations(FALLBACK_DESTINATIONS);
   }
 };
 
@@ -142,6 +146,7 @@ export default function SearchLocationModal({
       onDone={handleDone}
       doneAction="next"
       doneDisabled={!selectedDestination}
+      size="fixed"
     >
       {isLoading ? (
         <View style={styles.inlineLoaderContainer}>

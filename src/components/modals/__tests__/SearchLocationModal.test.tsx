@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TextInput } from 'react-native';
 import axios from 'axios';
 
-import SearchLocationModal from '../SearchLocationModal';
+import { StyleSheet } from 'react-native';
+import SearchLocationModal, { sortDestinations } from '../SearchLocationModal';
 
 jest.mock('axios');
 
@@ -86,7 +87,7 @@ describe('SearchLocationModal 검색', () => {
   it('지역 칩을 누르면 그 지역 도시만 보인다', async () => {
     const tree = await mount();
     pressRegion(tree, '제주');
-    expect(cellNames(tree)).toEqual(['제주', '서귀포']);
+    expect(cellNames(tree)).toEqual(['서귀포', '제주']);
   });
 
   it('지역 칩과 검색어를 함께 적용한다', async () => {
@@ -129,5 +130,45 @@ describe('SearchLocationModal 검색', () => {
       cell.props.onPress();
     });
     expect(onSelect).toHaveBeenCalledWith('속초', 6);
+  });
+  it('가나다 순으로 정렬하고 원본은 바꾸지 않는다', () => {
+    const input = [{ travelName: '서울' }, { travelName: '가평' }, { travelName: '강릉' }, { travelName: '기타 섬' }] as any[];
+    const copy = [...input];
+    expect(sortDestinations(input).map(d => d.travelName)).toEqual(['가평', '강릉', '기타 섬', '서울']);
+    expect(input).toEqual(copy);
+  });
+
+  it('영문이 섞인 이름도 빠지거나 오류 없이 함께 정렬된다', () => {
+    const names = sortDestinations([{ travelName: '서울' }, { travelName: 'K-타운' }, { travelName: '가평' }] as any[]).map(d => d.travelName);
+    expect(names).toHaveLength(3);
+    expect(names.indexOf('가평')).toBeLessThan(names.indexOf('서울'));
+  });
+
+  it('전체 탭과 지역 탭 모두 가나다 순으로 보인다', async () => {
+    const tree = await mount();
+    const isSorted = (names: string[]) =>
+      names.every((n, i) => i === 0 || names[i - 1].localeCompare(n, 'ko') <= 0);
+    expect(cellNames(tree)[0]).toBe('가평');
+    expect(isSorted(cellNames(tree))).toBe(true);
+    pressRegion(tree, '수도권');
+    expect(cellNames(tree)).toEqual(['가평', '서울', '수원', '인천']);
+  });
+
+  it('창은 고정 크기로 열린다', async () => {
+    const tree = await mount();
+    expect(StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height).toBe('80%');
+  });
+
+  it('검색 결과가 없을 때 안내는 남는 높이 가운데에 있다', async () => {
+    const tree = await mount();
+    type(tree, '없는곳');
+    const empty = tree.root.findAll(
+      n =>
+        (n.type as unknown) === 'View' &&
+        n.findAll(t => isHostText(t) && t.props.children === '검색 결과가 없어요').length > 0,
+    );
+    const style = StyleSheet.flatten(empty[empty.length - 1].props.style);
+    expect(style.flex).toBe(1);
+    expect(style.justifyContent).toBe('center');
   });
 });

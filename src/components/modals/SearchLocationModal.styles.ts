@@ -65,7 +65,8 @@ export const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   emptyContainer: {
-    paddingVertical: normalize(32),
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   gridScroll: {
@@ -107,7 +108,8 @@ export const styles = StyleSheet.create({
   },
 
   inlineLoaderContainer: {
-    paddingVertical: normalize(40),
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
     gap: normalize(8),
   },
