@@ -789,8 +789,8 @@ export default function ItineraryEditorScreenView({
 
       setDropBlocked(false);
       setPreviewStartTime?.(minutesToTime(slot.start));
-      setPreviewEndTime?.(minutesToTime(slot.start + 60));
-      return slot.start;
+      setPreviewEndTime?.(minutesToTime(slot.end));
+      return slot;
     },
     [
       minutesAt,
@@ -917,13 +917,13 @@ export default function ItineraryEditorScreenView({
     (absoluteY: number, absoluteX: number) => {
       dragX.value = absoluteX;
       dragY.value = absoluteY;
-      const minutes = previewAt(absoluteY);
+      const slot = previewAt(absoluteY);
       const place = draggingRef.current;
-      if (minutes === null || !place) {
+      if (slot === null || !place) {
         onCancelPlacement?.();
       } else {
         // handleAddPlace는 pendingPlace만 세우는 자리라 여기서는 쓰지 않는다.
-        onPlaceAt?.(place, minutesToTime(minutes), minutesToTime(minutes + 60));
+        onPlaceAt?.(place, minutesToTime(slot.start), minutesToTime(slot.end));
       }
       restoreSheet();
     },
