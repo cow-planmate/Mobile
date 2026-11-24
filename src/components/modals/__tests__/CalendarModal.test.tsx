@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import CalendarModal from '../CalendarModal';
 
@@ -41,6 +42,26 @@ describe('CalendarModal', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('달마다 주 수가 달라도 창은 같은 높이로 고정된다', () => {
+    const tree = mount(jest.fn());
+    const heightOf = () =>
+      StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height;
+    expect(heightOf()).toBe('60%');
+    press(tree, '다음 달');
+    expect(heightOf()).toBe('60%');
+    act(() => tree.unmount());
+  });
+
+  it('고르기 전 안내는 제목을 되풀이하지 않고 고르는 방법을 알려 준다', () => {
+    const tree = mount(jest.fn());
+    const texts = tree.root
+      .findAll(n => (n.type as unknown) === 'Text')
+      .map(n => [n.props.children].flat().join(''));
+    expect(texts).not.toContain('날짜를 선택하세요');
+    expect(texts).toContain('가는 날과 오는 날을 차례로 눌러요');
+    act(() => tree.unmount());
   });
 
   it('끝 날짜를 고른 순간 확인 버튼 없이 반영한다', () => {

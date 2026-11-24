@@ -226,6 +226,7 @@ export default function ScheduleEditModal({
       onClose={onClose}
       footer={null}
       size="fixed"
+      fixedHeightRatio={0.7}
     >
       <View style={styles.section}>
         <SectionHeader

@@ -32,6 +32,11 @@ describe('PopupModal', () => {
     expect(style(render(), 'popup-card').height).toBeUndefined();
   });
 
+  it("fixedHeightRatio로 고정 높이 비율을 정한다", () => {
+    const tree = render({ size: 'fixed', fixedHeightRatio: 0.6 });
+    expect(style(tree, 'popup-card').height).toBe('60%');
+  });
+
   it("size='fixed'면 내용과 상관없이 높이가 80%로 고정된다", () => {
     const tree = render({ size: 'fixed' });
     expect(style(tree, 'popup-card').height).toBe('80%');

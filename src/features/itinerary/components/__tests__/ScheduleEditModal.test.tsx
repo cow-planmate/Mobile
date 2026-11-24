@@ -57,7 +57,7 @@ describe('ScheduleEditModal', () => {
 
   it('창은 고정 크기로 열린다', () => {
     const card = mount().root.findByProps({ testID: 'popup-card' });
-    expect(StyleSheet.flatten(card.props.style).height).toBe('80%');
+    expect(StyleSheet.flatten(card.props.style).height).toBe('70%');
   });
 
   it('일수를 늘리고 줄이는 기존 동작은 그대로다', () => {

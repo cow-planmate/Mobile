@@ -362,7 +362,7 @@ describe('ShareModal', () => {
     const tree = await mountShare();
     expect(
       StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height,
-    ).toBe('80%');
+    ).toBe('60%');
     act(() => tree.unmount());
   });
 

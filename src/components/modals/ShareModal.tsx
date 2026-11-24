@@ -295,6 +295,7 @@ export default function ShareModal({
       onClose={onClose}
       footer={null}
       size="fixed"
+      fixedHeightRatio={0.6}
     >
       <ScrollView
         contentContainerStyle={styles.body}

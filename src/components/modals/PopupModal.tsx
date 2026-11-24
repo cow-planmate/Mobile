@@ -53,6 +53,8 @@ type Props = {
    * 탭·검색·토글로 내용이 바뀌는 창은 'fixed'로 두어 크기가 출렁이지 않게 한다.
    */
   size?: 'fit' | 'fixed';
+  /** 'fixed'일 때 화면 높이에서 차지할 비율(0~1). 창마다 내용에 알맞게 정한다. 기본 0.8. */
+  fixedHeightRatio?: number;
   children: React.ReactNode;
 };
 
@@ -77,6 +79,7 @@ export default function PopupModal({
   doneDisabled = false,
   footer,
   size = 'fit',
+  fixedHeightRatio = 0.8,
   children,
 }: Props) {
   const [mounted, setMounted] = useState(visible);
@@ -141,7 +144,13 @@ export default function PopupModal({
 
         <Animated.View
           testID="popup-card"
-          style={[styles.card, size === 'fixed' && styles.cardFixed, cardStyle]}
+          style={[
+            styles.card,
+            size === 'fixed' && {
+              height: `${Math.round(fixedHeightRatio * 100)}%` as const,
+            },
+            cardStyle,
+          ]}
         >
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
@@ -248,9 +257,6 @@ const styles = StyleSheet.create({
   // 밑줄과 머릿줄은 줄어들지 않아 항상 보인다.
   body: {
     flexShrink: 1,
-  },
-  cardFixed: {
-    height: '80%',
   },
   bodyFixed: {
     flex: 1,

@@ -185,7 +185,7 @@ export default function CalendarModal({
   };
 
   const formatSelectedRange = () => {
-    if (!startDate) return '날짜를 선택하세요';
+    if (!startDate) return '가는 날과 오는 날을 차례로 눌러요';
     const fmt = (d: Date) => {
       const m = d.getMonth() + 1;
       const day = d.getDate();
@@ -216,6 +216,8 @@ export default function CalendarModal({
       // 때(done)는 여기서 끝난다. 버튼 문구도 그에 맞춘다.
       doneAction={applyOn === 'select' ? 'next' : 'last'}
       doneDisabled={!startDate}
+      size="fixed"
+      fixedHeightRatio={0.6}
     >
       <Text
         style={[
