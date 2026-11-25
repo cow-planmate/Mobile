@@ -10,6 +10,8 @@ import { useProfileLoginSheetStore } from '../store/useProfileLoginSheetStore';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import { useAuthTransitions } from './useAuthTransitions';
 import BrandSplash from '../components/common/BrandSplash';
+import SplashReveal from '../components/common/SplashReveal';
+import { useSplashReveal } from '../components/common/useSplashReveal';
 import { useSplashGate } from '../hooks/useSplashGate';
 
 export default function AppNavigator() {
@@ -19,6 +21,7 @@ export default function AppNavigator() {
   const user = useAuthStore((state) => state.user);
   const isInitializing = useAuthStore((state) => state.isInitializing);
   const { visible: splashVisible } = useSplashGate(isInitializing);
+  const { progress, splashMounted } = useSplashReveal(splashVisible);
   const needsThemeSelection = useAuthStore((state) => state.needsThemeSelection);
   const setNeedsThemeSelection = useAuthStore((state) => state.setNeedsThemeSelection);
 
@@ -53,7 +56,7 @@ export default function AppNavigator() {
     <ErrorBoundary>
       {/* 로그인 정보를 읽기 전에는 비회원 화면이 번쩍이지 않도록 메인을 그리지 않는다. */}
       {!isInitializing && (
-        <>
+        <SplashReveal progress={progress}>
           <AppStack />
           <LoginPromptSheet />
           <ProfileLoginSheet
@@ -65,9 +68,9 @@ export default function AppNavigator() {
             onClose={handleThemeClose}
             onComplete={handleThemeComplete}
           />
-        </>
+        </SplashReveal>
       )}
-      <BrandSplash visible={splashVisible} />
+      <BrandSplash progress={progress} mounted={splashMounted} />
     </ErrorBoundary>
   );
 }
