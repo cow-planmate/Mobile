@@ -161,6 +161,7 @@ export default function PopupModal({
             styles.card,
             size === 'fixed' && {
               height: `${Math.round(fixedHeightRatio * 100)}%` as const,
+              maxHeight: `${Math.round(fixedHeightRatio * 100)}%` as const,
             },
             cardStyle,
           ]}

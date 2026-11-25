@@ -406,7 +406,7 @@ export default function ShareModal({
                   accessibilityRole="button"
                   accessibilityLabel="공유 링크 보내기"
                 >
-                  <Share2 size={normalize(16)} color={tokens.colors.white} />
+                  <Share2 size={normalize(16)} color={tokens.colors.text} />
                   <Text style={styles.shareText}>공유하기</Text>
                 </TouchableOpacity>
               </View>
@@ -570,10 +570,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // 복사와 공유는 같은 무게의 짝이라 같은 흰 면과 선을 쓴다. 파란 채운 버튼은 초대 하나다.
   copyButton: {
     backgroundColor: tokens.colors.white,
     borderWidth: 1,
-    borderColor: tokens.colors.borderStrong,
+    borderColor: tokens.colors.border,
   },
   copyText: {
     fontSize: normalize(tokens.fontSize.s),
@@ -581,12 +582,14 @@ const styles = StyleSheet.create({
     color: tokens.colors.text,
   },
   shareButton: {
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: tokens.colors.white,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
   },
   shareText: {
     fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    color: tokens.colors.text,
   },
   inviteRow: {
     flexDirection: 'row',

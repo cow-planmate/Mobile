@@ -33,6 +33,13 @@ describe('SectionHeader', () => {
     expect(container.borderTopColor).toBe(tokens.colors.border);
   });
 
+  it('testID를 바꿀 수 있어 한 화면에 여럿 있어도 찾을 수 있다', () => {
+    const tree = render({ testID: 'schedule-section' });
+    expect(
+      tree.root.findAll(n => (n.type as unknown) === 'View' && n.props.testID === 'schedule-section'),
+    ).toHaveLength(1);
+  });
+
   it('기본값은 지금과 같다(제목 18, 선 없음)', () => {
     const tree = render();
     expect(StyleSheet.flatten(title(tree).props.style).fontSize).toBe(normalize(18));

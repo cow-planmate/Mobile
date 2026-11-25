@@ -55,6 +55,18 @@ describe('ScheduleEditModal', () => {
     expect(textsOf(tree).filter(t => t === '바꾸면 바로 저장돼요')).toHaveLength(1);
   });
 
+  it('섹션 선과 날짜 줄 사이 선이 같은 색이다', () => {
+    const tree = mount();
+    const section = StyleSheet.flatten(
+      tree.root.findAllByType(SectionHeader)[1].findByProps({ testID: 'section-header' }).props.style,
+    );
+    const rows = tree.root
+      .findAll(n => (n.type as unknown) === 'View' && StyleSheet.flatten(n.props.style)?.borderTopWidth === 1 && n.props.testID === undefined)
+      .map(n => StyleSheet.flatten(n.props.style).borderTopColor);
+    expect(rows.length).toBeGreaterThan(0);
+    rows.forEach(c => expect(c).toBe(section.borderTopColor));
+  });
+
   it('창은 고정 크기로 열린다', () => {
     const card = mount().root.findByProps({ testID: 'popup-card' });
     expect(StyleSheet.flatten(card.props.style).height).toBe('70%');

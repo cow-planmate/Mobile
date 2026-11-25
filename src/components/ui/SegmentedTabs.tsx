@@ -90,6 +90,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.white,
   },
   label: {
+    flexShrink: 1,
     fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.textMuted,
@@ -99,6 +100,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.text,
   },
   meta: {
+    flexShrink: 0,
     fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textMuted,

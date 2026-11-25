@@ -13,6 +13,7 @@ export interface SectionHeaderProps {
   size?: 'default' | 'compact';
   /** 위에 선을 그어 앞 섹션과 가른다. */
   divider?: boolean;
+  testID?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -24,12 +25,13 @@ export default function SectionHeader({
   right,
   size = 'default',
   divider = false,
+  testID = 'section-header',
   style,
 }: SectionHeaderProps) {
   const compact = size === 'compact';
   return (
     <View
-      testID="section-header"
+      testID={testID}
       style={[styles.container, divider && styles.divider, style]}
     >
       <View style={styles.left}>

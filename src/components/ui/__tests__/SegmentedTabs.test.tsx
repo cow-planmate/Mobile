@@ -53,6 +53,13 @@ describe('SegmentedTabs', () => {
     expect(visible + slop.top + slop.bottom).toBeGreaterThanOrEqual(44);
   });
 
+  it('좁아지면 라벨이 줄어들고 숫자는 그대로 보인다', () => {
+    const [shared] = tabs(render());
+    const texts = hostTexts(shared);
+    expect(StyleSheet.flatten(texts[0].props.style).flexShrink).toBe(1);
+    expect(StyleSheet.flatten(texts[1].props.style).flexShrink).toBe(0);
+  });
+
   it('보조 숫자가 없으면 그리지 않는다', () => {
     const [only] = tabs(render(jest.fn(), 'a', [{ key: 'a', label: '전체' }]));
     expect(hostTexts(only)).toHaveLength(1);

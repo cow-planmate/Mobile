@@ -40,6 +40,12 @@ describe('PopupModal', () => {
     expect(render().root.findAllByType(KeyboardAvoidingView)).toHaveLength(0);
   });
 
+  it('0.8보다 큰 비율도 창 최대 높이에 잘리지 않는다', () => {
+    const card = style(render({ size: 'fixed', fixedHeightRatio: 0.9 }), 'popup-card');
+    expect(card.height).toBe('90%');
+    expect(card.maxHeight).toBe('90%');
+  });
+
   it("fixedHeightRatio로 고정 높이 비율을 정한다", () => {
     const tree = render({ size: 'fixed', fixedHeightRatio: 0.6 });
     expect(style(tree, 'popup-card').height).toBe('60%');

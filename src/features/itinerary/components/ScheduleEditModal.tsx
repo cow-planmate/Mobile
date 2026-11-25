@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   },
   dayRowDivider: {
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    borderTopColor: tokens.colors.border,
   },
   dayLabel: {
     width: normalize(46),

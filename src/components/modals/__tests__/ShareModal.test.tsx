@@ -349,6 +349,16 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
+  it('채운 파란 버튼은 초대 하나이고 복사·공유는 같은 흰 면에 border 선이다', async () => {
+    const tree = await mountShare();
+    const copy = StyleSheet.flatten(button(tree, '공유 링크 복사').props.style);
+    const share = StyleSheet.flatten(button(tree, '공유 링크 보내기').props.style);
+    expect(share.backgroundColor).toBe(copy.backgroundColor);
+    expect(copy.borderColor).toBe(share.borderColor);
+    expect(copy.borderColor).toBe('#E5E7EB');
+    act(() => tree.unmount());
+  });
+
   it('버튼 글자는 링크 복사와 공유하기다', async () => {
     const tree = await mountShare();
     const textsOf = (label: string) =>

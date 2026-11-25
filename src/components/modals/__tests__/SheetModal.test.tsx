@@ -32,9 +32,9 @@ describe('SheetModal', () => {
     expect(style(render(), 'sheet-panel').height).toBeUndefined();
   });
 
-  it("size='fixed'면 최대 높이 비율만큼으로 고정된다", () => {
-    const tree = render({ size: 'fixed', maxHeightRatio: 0.7 });
-    expect(style(tree, 'sheet-panel').height).toBe('70%');
-    expect(style(tree, 'sheet-body').flex).toBe(1);
+  it('높이는 내용만큼이고 최대 높이 비율만 정한다', () => {
+    const tree = render({ maxHeightRatio: 0.7 });
+    expect(style(tree, 'sheet-panel').maxHeight).toBe('70%');
+    expect(style(tree, 'sheet-panel').height).toBeUndefined();
   });
 });
