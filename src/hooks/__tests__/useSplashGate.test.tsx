@@ -3,6 +3,7 @@ import renderer, { act } from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   FIRST_LAUNCH_SPLASH_MS,
+  RELAUNCH_SPLASH_MS,
   getSplashMinDurationMs,
   readIsFirstLaunch,
   useSplashGate,
@@ -18,10 +19,11 @@ const mockedStorage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
 describe('시작 화면 표시 시간', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('첫 실행은 1800ms, 이후는 0ms', () => {
+  it('첫 실행은 1800ms, 이후는 900ms', () => {
     expect(FIRST_LAUNCH_SPLASH_MS).toBe(1800);
     expect(getSplashMinDurationMs(true)).toBe(1800);
-    expect(getSplashMinDurationMs(false)).toBe(0);
+    expect(RELAUNCH_SPLASH_MS).toBe(900);
+    expect(getSplashMinDurationMs(false)).toBe(900);
   });
 
   it('기록이 없으면 첫 실행이고 기록을 남긴다', async () => {
@@ -81,18 +83,21 @@ describe('useSplashGate', () => {
     expect(latest.visible).toBe(false);
   });
 
-  it('이후 실행은 로그인 정보 읽기가 끝나는 즉시 사라진다', async () => {
+  it('이후 실행도 로그인 정보 읽기가 끝나도 900ms까지 보인다', async () => {
     mockedStorage.getItem.mockResolvedValue('1');
     let tree!: renderer.ReactTestRenderer;
     await act(async () => {
       tree = renderer.create(<Probe initializing />);
     });
-    expect(latest.visible).toBe(true);
     await act(async () => {
       tree.update(<Probe initializing={false} />);
     });
     await act(async () => {
-      jest.advanceTimersByTime(0);
+      jest.advanceTimersByTime(899);
+    });
+    expect(latest.visible).toBe(true);
+    await act(async () => {
+      jest.advanceTimersByTime(1);
     });
     expect(latest.visible).toBe(false);
   });

@@ -5,8 +5,11 @@ import { HAS_LAUNCHED_KEY } from '../constants/storageKeys';
 /** 설치 뒤 첫 실행에서 시작 화면을 최소한 보여 주는 시간. */
 export const FIRST_LAUNCH_SPLASH_MS = 1800;
 
+/** 이후 실행에서도 모션이 보이도록 최소한 보여 주는 시간. */
+export const RELAUNCH_SPLASH_MS = 900;
+
 export const getSplashMinDurationMs = (isFirstLaunch: boolean): number =>
-  isFirstLaunch ? FIRST_LAUNCH_SPLASH_MS : 0;
+  isFirstLaunch ? FIRST_LAUNCH_SPLASH_MS : RELAUNCH_SPLASH_MS;
 
 /**
  * 이 기기에서 처음 실행하는지 읽고, 처음이면 기록을 남긴다.
