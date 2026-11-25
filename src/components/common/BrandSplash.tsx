@@ -25,13 +25,15 @@ interface BrandSplashProps {
   progress: Animated.Value;
   /** false면 그리지 않는다. */
   mounted: boolean;
+  /** true인 동안은 터치를 받아 아래 메인이 눌리지 않게 한다. 걷히기 시작하면 false. */
+  blocking?: boolean;
 }
 
 /**
  * 앱을 켜면 메인 화면 앞에 보이는 시작 화면. 시스템 시작 화면(메인색 바탕) 위에서
  * 로고가 떠오르며 나타나고, 진행값이 오르면 커튼처럼 위로 걷히며 메인이 올라온다.
  */
-export default function BrandSplash({ progress, mounted }: BrandSplashProps) {
+export default function BrandSplash({ progress, mounted, blocking = false }: BrandSplashProps) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const logoIn = useRef(new Animated.Value(0)).current;
@@ -40,6 +42,7 @@ export default function BrandSplash({ progress, mounted }: BrandSplashProps) {
   useEffect(() => {
     if (!mounted) return;
     let cancelled = false;
+    let intro: Animated.CompositeAnimation | undefined;
     AccessibilityInfo.isReduceMotionEnabled()
       .catch(() => false)
       .then(reduceMotion => {
@@ -57,10 +60,12 @@ export default function BrandSplash({ progress, mounted }: BrandSplashProps) {
             easing: Easing.out(Easing.cubic),
             useNativeDriver: true,
           });
-        Animated.parallel([run(logoIn, 0), run(taglineIn, TAGLINE_DELAY_MS)]).start();
+        intro = Animated.parallel([run(logoIn, 0), run(taglineIn, TAGLINE_DELAY_MS)]);
+        intro.start();
       });
     return () => {
       cancelled = true;
+      intro?.stop();
     };
   }, [mounted, logoIn, taglineIn]);
 
@@ -89,8 +94,8 @@ export default function BrandSplash({ progress, mounted }: BrandSplashProps) {
           ],
         },
       ]}
-      // 아래 메인이 눌려야 하므로 시작 화면은 터치를 받지 않는다.
-      pointerEvents="none"
+      // 유지하는 동안은 보이지 않는 메인이 눌리지 않게 막고, 걷히기 시작하면 통과시킨다.
+      pointerEvents={blocking ? 'auto' : 'none'}
       accessibilityLabel="planMate"
     >
       <StatusBar barStyle="light-content" />

@@ -5,11 +5,13 @@ import BrandSplash from '../BrandSplash';
 
 jest.mock('../Logo', () => 'Logo');
 
-const mount = async (mounted: boolean, progress = new Animated.Value(0)) => {
+let trees: renderer.ReactTestRenderer[] = [];
+const mount = async (mounted: boolean, progress = new Animated.Value(0), blocking = false) => {
   let tree!: renderer.ReactTestRenderer;
   await act(async () => {
-    tree = renderer.create(<BrandSplash progress={progress} mounted={mounted} />);
+    tree = renderer.create(<BrandSplash progress={progress} mounted={mounted} blocking={blocking} />);
   });
+  trees.push(tree);
   return tree;
 };
 
@@ -17,7 +19,12 @@ describe('BrandSplash', () => {
   beforeEach(() => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
   });
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    // 남은 애니메이션이 테스트가 끝난 뒤 돌지 않게 화면을 내린다.
+    trees.forEach(t => act(() => t.unmount()));
+    trees = [];
+    jest.restoreAllMocks();
+  });
 
   it('mounted가 false면 아무것도 그리지 않는다', async () => {
     const tree = await mount(false);
@@ -31,11 +38,17 @@ describe('BrandSplash', () => {
     expect(texts).toContain('함께 계획하고 떠나는 여행');
   });
 
-  it('진행값에 따라 위로 걷히고 터치는 가로채지 않는다', async () => {
+  it('유지하는 동안은 아래 메인이 눌리지 않게 터치를 막고 걷히면 통과시킨다', async () => {
+    const blocked = await mount(true, new Animated.Value(0), true);
+    expect(blocked.root.findByProps({ accessibilityLabel: 'planMate' }).props.pointerEvents).toBe('auto');
+    const open = await mount(true, new Animated.Value(0), false);
+    expect(open.root.findByProps({ accessibilityLabel: 'planMate' }).props.pointerEvents).toBe('none');
+  });
+
+  it('진행값에 따라 위로 걷힌다', async () => {
     const progress = new Animated.Value(0);
     const tree = await mount(true, progress);
     const container = tree.root.findByProps({ accessibilityLabel: 'planMate' });
-    expect(container.props.pointerEvents).toBe('none');
     const translate = () =>
       (StyleSheet.flatten(container.props.style).transform![0] as { translateY: Animated.AnimatedInterpolation<number> })
         .translateY as unknown as { __getValue: () => number };

@@ -65,6 +65,20 @@ describe('AppNavigator 시작 화면', () => {
     expect(hasSplash(tree)).toBe(true);
   });
 
+  it('게이트가 닫혀 있는 동안은 시작 화면이 터치를 막고 열리면 통과시킨다', async () => {
+    mockInitializing = false;
+    mockGateVisible = true;
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    const tree = await render();
+    expect(tree.root.findByProps({ accessibilityLabel: 'planMate' }).props.pointerEvents).toBe('auto');
+    mockGateVisible = false;
+    await act(async () => {
+      tree.update(<AppNavigator />);
+    });
+    expect(tree.root.findByProps({ accessibilityLabel: 'planMate' }).props.pointerEvents).toBe('none');
+    act(() => tree.unmount());
+  });
+
   it('게이트가 열리면 시작 화면이 사라지고 메인이 남는다', async () => {
     mockInitializing = false;
     mockGateVisible = false;

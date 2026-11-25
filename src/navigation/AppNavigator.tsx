@@ -70,7 +70,7 @@ export default function AppNavigator() {
           />
         </SplashReveal>
       )}
-      <BrandSplash progress={progress} mounted={splashMounted} />
+      <BrandSplash progress={progress} mounted={splashMounted} blocking={splashVisible} />
     </ErrorBoundary>
   );
 }
