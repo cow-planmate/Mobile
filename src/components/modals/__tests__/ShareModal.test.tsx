@@ -370,6 +370,17 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
+  it('공유가 꺼지면 링크가 있던 자리에 안내를 두어 아래 영역이 움직이지 않는다', async () => {
+    mockGetShareUrl.mockResolvedValueOnce({ shareUrl: 'https://example.com', isShared: false });
+    const tree = await mountShare();
+    expect(
+      tree.root.findAll(
+        node => node.props.children === '공유를 켜면 링크가 여기에 나와요',
+      ).length,
+    ).toBeGreaterThan(0);
+    act(() => tree.unmount());
+  });
+
   it('공유를 꺼서 링크가 사라져도 창 크기는 그대로다', async () => {
     mockGetShareUrl.mockResolvedValueOnce({ shareUrl: 'https://example.com', isShared: false });
     const tree = await mountShare();

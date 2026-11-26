@@ -203,17 +203,21 @@ export default function ShareModal({
             ...prev,
             { userId: String(Date.now()), nickname: receiverNickname },
           ]);
-          showAlert({
-            title: '성공',
-            message: '초대를 보냈습니다.',
+          Toast.show({
+            type: 'success',
+            text1: '초대를 보냈습니다.',
+            position: 'top',
+            visibilityTime: 1500,
           });
           setNickname('');
         } else {
           await inviteEditor(targetPlanId, receiverNickname);
           if (currentPlanIdRef.current !== targetPlanId) return;
-          showAlert({
-            title: '성공',
-            message: '초대를 보냈습니다.',
+          Toast.show({
+            type: 'success',
+            text1: '초대를 보냈습니다.',
+            position: 'top',
+            visibilityTime: 1500,
           });
           setNickname('');
           fetchEditors();
@@ -330,6 +334,7 @@ export default function ShareModal({
                 }}
                 disabled={shareStatusLock.isSubmitting}
                 onPress={() => handleToggleShare(!isShared)}
+                hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
                 style={[
                   styles.switchTrack,
                   {
@@ -411,6 +416,13 @@ export default function ShareModal({
                 </TouchableOpacity>
               </View>
             </>
+          )}
+          {!isShared && (
+            <View style={styles.linkPlaceholder}>
+              <Text style={styles.linkPlaceholderText}>
+                공유를 켜면 링크가 여기에 나와요
+              </Text>
+            </View>
           )}
         </View>
 
@@ -556,6 +568,21 @@ const styles = StyleSheet.create({
     color: tokens.colors.textSecondary,
     textAlign: 'left',
   },
+  // 공유를 꺼도 링크 상자와 두 버튼이 있던 높이(44 + 8 + 44)를 그대로 비워 아래 초대 영역이 움직이지 않게 한다.
+  linkPlaceholder: {
+    height: normalize(96),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: tokens.colors.borderStrong,
+    borderRadius: normalize(tokens.radius.l),
+  },
+  linkPlaceholderText: {
+    fontSize: normalize(tokens.fontSize.xs),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textTertiary,
+  },
   actionRow: {
     flexDirection: 'row',
     gap: normalize(8),
@@ -658,8 +685,11 @@ const styles = StyleSheet.create({
     color: tokens.colors.text,
   },
   removeButton: {
-    paddingVertical: normalize(8),
+    minHeight: normalize(44),
+    minWidth: normalize(44),
     paddingLeft: normalize(12),
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   removeText: {
     fontSize: normalize(12.5),
