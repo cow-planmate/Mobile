@@ -3,6 +3,7 @@ import { StyleSheet, TouchableOpacity } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import ScheduleEditModal from '../ScheduleEditModal';
 import { SectionHeader } from '../../../../components/ui';
+import { normalize } from '../../../../utils/normalize';
 
 jest.mock('react-native-date-picker', () => {
   const ReactModule = require('react');
@@ -65,6 +66,36 @@ describe('ScheduleEditModal', () => {
       .map(n => StyleSheet.flatten(n.props.style).borderTopColor);
     expect(rows.length).toBeGreaterThan(0);
     rows.forEach(c => expect(c).toBe(section.borderTopColor));
+  });
+
+  it('날짜 칸과 시간 칸은 눌러서 여는 같은 44 높이 면이다', () => {
+    const tree = mount();
+    const buttons = tree.root.findAll(
+      n =>
+        n.type === TouchableOpacity &&
+        /^1일차 (날짜|시작 시간|종료 시간)/.test(n.props.accessibilityLabel ?? ''),
+    );
+    expect(buttons).toHaveLength(3);
+    buttons.forEach(button => {
+      const style = StyleSheet.flatten(button.props.style);
+      expect(style.height).toBe(normalize(44));
+      expect(style.backgroundColor).toBeDefined();
+    });
+  });
+
+  it('검증에 걸린 시간은 저장하지 않고 화면에도 남기지 않는다', () => {
+    const onConfirm = jest.fn();
+    const tree = mount(onConfirm);
+    press(tree, '1일차 시작 시간');
+    act(() => {
+      tree.root
+        .findAll(n => n.props.mode === 'time')[0]
+        .props.onConfirm(new Date(2026, 11, 1, 21, 0));
+    });
+    expect(onConfirm).not.toHaveBeenCalled();
+    const texts = textsOf(tree);
+    expect(texts).not.toContain('21:00');
+    expect(texts).toContain('09:00');
   });
 
   it('창은 고정 크기로 열린다', () => {

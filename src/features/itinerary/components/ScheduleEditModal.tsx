@@ -9,6 +9,7 @@ import {
 import DatePicker from 'react-native-date-picker';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Minus from 'lucide-react-native/dist/esm/icons/minus';
+import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import PopupModal from '../../../components/common/PopupModal';
 import { SectionHeader } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
@@ -189,7 +190,8 @@ export default function ScheduleEditModal({
   const handleConfirm = (date: Date) => {
     if (targetIndex === null) return;
 
-    const newDays = [...days];
+    // 검증이 통과하기 전에는 화면의 값을 건드리지 않도록 일차마다 복사해서 고친다.
+    const newDays = days.map(day => ({ ...day }));
 
     if (pickerType === 'date') {
       newDays[targetIndex].date = date;
@@ -210,7 +212,6 @@ export default function ScheduleEditModal({
       }
     }
 
-    setDays(newDays);
     setDatePickerOpen(false);
     setTimePickerOpen(false);
     validateAndApply(newDays);
@@ -300,6 +301,7 @@ export default function ScheduleEditModal({
 
             <View style={styles.dayBody}>
               <TouchableOpacity
+                style={styles.dateButton}
                 onPress={() => openDatePicker(index)}
                 activeOpacity={0.7}
                 accessibilityRole="button"
@@ -310,6 +312,11 @@ export default function ScheduleEditModal({
                 <Text style={styles.dateText}>
                   {formatCompactDate(day.date)}
                 </Text>
+                <ChevronRight
+                  size={normalize(16)}
+                  color={tokens.colors.textMuted}
+                  strokeWidth={2}
+                />
               </TouchableOpacity>
 
               <View style={styles.timeRow}>
@@ -422,6 +429,16 @@ const styles = StyleSheet.create({
     minWidth: 0,
     gap: normalize(7),
   },
+  // 날짜도 시간 칸처럼 눌러서 여는 칸이라 같은 면과 높이(44)로 둔다.
+  dateButton: {
+    height: normalize(44),
+    paddingHorizontal: normalize(12),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   // 날짜는 시간보다 먼저 눈에 들어오지 않게 회색 보통 글자로 둔다.
   dateText: {
     fontSize: normalize(14),
@@ -435,7 +452,7 @@ const styles = StyleSheet.create({
   },
   timeButton: {
     flex: 1,
-    height: normalize(42),
+    height: normalize(44),
     borderRadius: normalize(12),
     backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
