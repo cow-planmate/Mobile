@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(4),
   },
   headerGap: {
-    marginBottom: normalize(10),
+    marginBottom: normalize(8),
   },
   // 카드로 감싸지 않는다. 구역 제목과 구분선만으로 나눈다.
   sharePanel: {},
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    height: normalize(48),
+    height: normalize(44),
     backgroundColor: tokens.colors.pageGround,
     borderRadius: normalize(12),
     paddingHorizontal: normalize(14),
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     color: tokens.colors.text,
   },
   inviteButton: {
-    height: normalize(48),
+    height: normalize(44),
     minWidth: normalize(72),
     paddingHorizontal: normalize(18),
     borderRadius: normalize(12),
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     padding: normalize(10),
     marginBottom: normalize(6),
     borderRadius: normalize(10),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.pageGround,
   },
   editorInfo: {
     flexShrink: 1,

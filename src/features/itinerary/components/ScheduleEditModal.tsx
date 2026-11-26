@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   dayBody: {
     flex: 1,
     minWidth: 0,
-    gap: normalize(7),
+    gap: normalize(8),
   },
   // 날짜도 시간 칸처럼 눌러서 여는 칸이라 같은 면과 높이(44)로 둔다.
   dateButton: {

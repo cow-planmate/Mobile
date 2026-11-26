@@ -302,40 +302,42 @@ export default function PlaceEditModal({
           </View>
         )}
 
-        {(dayStartTime || dayEndTime) && (
-          <Text style={styles.timeRangeHint}>
-            설정 가능한 시간 {dayStartTime?.slice(0, 5) || '00:00'}–{dayEndTime?.slice(0, 5) || '24:00'}
-          </Text>
-        )}
-        <View style={styles.timeRow}>
-          <View style={styles.timeCell}>
-            <Text style={styles.label}>시작</Text>
-            <TouchableOpacity
-              onPress={() => setOpenStartPicker(true)}
-              style={styles.timeButton}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={`시작 시간 ${dateToTime(startTime)}`}
-            >
-              <Text style={styles.timeText}>{dateToTime(startTime)}</Text>
-            </TouchableOpacity>
-          </View>
+        <View style={styles.timeSection}>
+          {(dayStartTime || dayEndTime) && (
+            <Text style={styles.timeRangeHint}>
+              설정 가능한 시간 {dayStartTime?.slice(0, 5) || '00:00'}–{dayEndTime?.slice(0, 5) || '24:00'}
+            </Text>
+          )}
+          <View style={styles.timeRow}>
+            <View style={styles.timeCell}>
+              <Text style={styles.label}>시작</Text>
+              <TouchableOpacity
+                onPress={() => setOpenStartPicker(true)}
+                style={styles.timeButton}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={`시작 시간 ${dateToTime(startTime)}`}
+              >
+                <Text style={styles.timeText}>{dateToTime(startTime)}</Text>
+              </TouchableOpacity>
+            </View>
 
-          <View style={styles.timeCell}>
-            <Text style={styles.label}>종료</Text>
-            <TouchableOpacity
-              onPress={() => setOpenEndPicker(true)}
-              style={styles.timeButton}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={`종료 시간 ${dateToTime(endTime)}`}
-            >
-              <Text style={styles.timeText}>{dateToTime(endTime)}</Text>
-            </TouchableOpacity>
+            <View style={styles.timeCell}>
+              <Text style={styles.label}>종료</Text>
+              <TouchableOpacity
+                onPress={() => setOpenEndPicker(true)}
+                style={styles.timeButton}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={`종료 시간 ${dateToTime(endTime)}`}
+              >
+                <Text style={styles.timeText}>{dateToTime(endTime)}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
-        <View>
+        <View style={styles.memoSection}>
           <TextInput
             style={styles.input}
             accessibilityLabel="메모"
@@ -384,7 +386,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(6),
-    gap: normalize(18),
+    gap: normalize(16),
   },
 
   head: {
@@ -431,7 +433,7 @@ const styles = StyleSheet.create({
     paddingVertical: normalize(12),
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: tokens.colors.borderLight,
+    borderColor: tokens.colors.border,
   },
   linkPill: {
     height: normalize(36),
@@ -447,6 +449,14 @@ const styles = StyleSheet.create({
     color: tokens.colors.text,
   },
 
+  // 허용 시간 안내는 바로 아래 시간 칸을 설명하므로 칸과 붙여 둔다.
+  timeSection: { gap: normalize(8) },
+  // 메모 구역은 선으로 시간 구역과 가른다.
+  memoSection: {
+    paddingTop: normalize(16),
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.border,
+  },
   timeRow: {
     flexDirection: 'row',
     gap: normalize(10),
@@ -462,9 +472,8 @@ const styles = StyleSheet.create({
   },
   timeButton: {
     height: normalize(44),
-    borderRadius: normalize(8),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -478,9 +487,8 @@ const styles = StyleSheet.create({
     minHeight: normalize(84),
     // 메모가 길어져도 창이 커지지 않고 칸 안에서 스크롤한다.
     maxHeight: normalize(140),
-    borderRadius: normalize(8),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
     paddingHorizontal: normalize(12),
     paddingTop: normalize(10),
     paddingBottom: normalize(10),
