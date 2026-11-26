@@ -406,9 +406,10 @@ const styles = StyleSheet.create({
   counterValue: {
     minWidth: normalize(38),
     textAlign: 'center',
-    fontSize: normalize(14),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
+    fontVariant: ['tabular-nums'],
   },
 
   list: {
@@ -425,12 +426,13 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: tokens.colors.border,
   },
+  // 값이 아니라 이름표라 날짜보다 작고 옅게 둔다.
   dayLabel: {
     width: normalize(46),
     paddingTop: normalize(1),
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    color: tokens.colors.textMuted,
   },
   dayBody: {
     flex: 1,
@@ -449,7 +451,7 @@ const styles = StyleSheet.create({
   },
   // 날짜는 시간보다 먼저 눈에 들어오지 않게 회색 보통 글자로 둔다.
   dateText: {
-    fontSize: normalize(14),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.textLabel,
   },
@@ -467,13 +469,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timeText: {
-    fontSize: normalize(15),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
     fontVariant: ['tabular-nums'],
   },
   timeDash: {
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.xs),
     color: tokens.colors.textMuted,
   },
 });

@@ -376,8 +376,9 @@ export default function PlaceEditModal({
 
 const styles = StyleSheet.create({
   timeRangeHint: {
+    fontVariant: ['tabular-nums'],
     color: tokens.colors.textSecondary,
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.regular,
   },
   content: {
@@ -404,19 +405,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   category: {
-    fontSize: normalize(11),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.semibold,
     marginBottom: normalize(2),
   },
   placeName: {
-    fontSize: normalize(15),
+    fontSize: normalize(tokens.fontSize.m),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
     letterSpacing: -0.2,
   },
   address: {
     marginTop: normalize(3),
-    fontSize: normalize(12),
+    fontSize: normalize(tokens.fontSize.xs),
     lineHeight: normalize(17),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textSecondary,
@@ -441,8 +442,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   linkPillText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.text,
   },
 
@@ -455,7 +456,7 @@ const styles = StyleSheet.create({
   },
   label: {
     marginBottom: normalize(6),
-    fontSize: normalize(12),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.textTertiary,
   },
@@ -468,9 +469,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   timeText: {
-    fontSize: normalize(15),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
+    fontVariant: ['tabular-nums'],
   },
   input: {
     minHeight: normalize(84),
@@ -482,7 +484,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(12),
     paddingTop: normalize(10),
     paddingBottom: normalize(10),
-    fontSize: normalize(13.5),
+    fontSize: normalize(tokens.fontSize.s),
     lineHeight: normalize(20),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
@@ -502,8 +504,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.danger,
   },
   saveButton: {
@@ -515,7 +517,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   saveText: {
-    fontSize: normalize(15),
+    fontSize: normalize(tokens.fontSize.m),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
   },

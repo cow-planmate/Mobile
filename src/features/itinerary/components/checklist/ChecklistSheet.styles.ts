@@ -111,7 +111,7 @@ export const styles = StyleSheet.create({
   itemText: {
     flex: 1,
     marginLeft: normalize(11),
-    fontSize: normalize(14),
+    fontSize: normalize(tokens.fontSize.s),
     lineHeight: normalize(21),
     fontFamily: tokens.fontFamily.regular,
     color: COLORS.text,
@@ -139,7 +139,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     minHeight: normalize(44),
     paddingVertical: normalize(4),
-    fontSize: normalize(14),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.regular,
     color: COLORS.text,
     borderBottomWidth: 1,
@@ -152,7 +152,7 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(12),
   },
   emptyTitle: {
-    fontSize: normalize(14),
+    fontSize: normalize(tokens.fontSize.s),
     lineHeight: normalize(20),
     fontFamily: tokens.fontFamily.regular,
     color: COLORS.textSecondary,
@@ -160,7 +160,7 @@ export const styles = StyleSheet.create({
   stateText: {
     marginTop: normalize(10),
     textAlign: 'center',
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.s),
     lineHeight: normalize(20),
     fontFamily: tokens.fontFamily.regular,
     color: COLORS.textSecondary,
@@ -174,7 +174,7 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   retryLabel: {
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.medium,
     color: COLORS.text,
   },
@@ -186,7 +186,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     borderWidth: 1,
     borderColor: COLORS.border,
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.regular,
     color: COLORS.text,
   },

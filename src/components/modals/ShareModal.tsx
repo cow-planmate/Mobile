@@ -621,7 +621,7 @@ const styles = StyleSheet.create({
     borderRadius: normalize(12),
     paddingHorizontal: normalize(14),
     paddingVertical: 0,
-    fontSize: normalize(13.5),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
   },
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   inviteText: {
-    fontSize: normalize(13.5),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
   },
@@ -666,13 +666,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: normalize(13),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.primary,
   },
   editorName: {
     flexShrink: 1,
-    fontSize: normalize(13.5),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.text,
   },
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   removeText: {
-    fontSize: normalize(12.5),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.danger,
   },
