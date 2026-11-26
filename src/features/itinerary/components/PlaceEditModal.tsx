@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   deleteText: {
     fontSize: normalize(14),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.tones.danger.fg,
+    color: tokens.colors.danger,
   },
   saveButton: {
     flex: 1,

@@ -26,6 +26,8 @@ export const colors = {
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
+  /** 삭제처럼 되돌릴 수 없는 동작의 글자·아이콘. 배지 배경과 짝인 색은 tones.danger다. */
+  danger: '#DC2626',
 };
 
 export const tones = {

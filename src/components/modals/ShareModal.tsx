@@ -694,6 +694,6 @@ const styles = StyleSheet.create({
   removeText: {
     fontSize: normalize(12.5),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.tones.danger.fg,
+    color: tokens.colors.danger,
   },
 });

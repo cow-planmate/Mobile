@@ -4,7 +4,7 @@ import { normalize } from '../../../../utils/normalize';
 import { sheetTitle } from '../../../../theme/typography';
 
 export const COLORS = tokens.colors;
-export const DANGER = tokens.tones.danger.fg;
+export const DANGER = tokens.colors.danger;
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1 },
