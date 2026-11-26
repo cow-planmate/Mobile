@@ -43,23 +43,23 @@ const press = (tree: renderer.ReactTestRenderer, label: string) =>
   });
 
 describe('ScheduleEditModal', () => {
-  it('여행 일수와 날짜와 시간 두 섹션으로 나뉜다', () => {
-    const headers = mount().root.findAllByType(SectionHeader);
-    expect(headers.map(h => h.props.title)).toEqual(['여행 일수', '날짜와 시간']);
-    expect(headers.map(h => Boolean(h.props.divider))).toEqual([false, true]);
-  });
-
-  it('바로 저장된다는 안내는 날짜와 시간 섹션 설명에 한 번만 있다', () => {
+  it('머릿줄은 여행 일수 하나이고 날짜와 시간 구역은 글자 없이 선으로만 나뉜다', () => {
     const tree = mount();
     const headers = tree.root.findAllByType(SectionHeader);
-    expect(headers[1].props.description).toBe('바꾸면 바로 저장돼요');
+    expect(headers.map(h => h.props.title)).toEqual(['여행 일수']);
+    expect(tree.root.findAllByProps({ testID: 'section-divider' }).length).toBeGreaterThan(0);
+    expect(textsOf(tree)).not.toContain('날짜와 시간');
+  });
+
+  it('바로 저장된다는 안내는 창 전체에 한 번만 있다', () => {
+    const tree = mount();
     expect(textsOf(tree).filter(t => t === '바꾸면 바로 저장돼요')).toHaveLength(1);
   });
 
-  it('섹션 선과 날짜 줄 사이 선이 같은 색이다', () => {
+  it('구역 선과 날짜 줄 사이 선이 같은 색이다', () => {
     const tree = mount();
     const section = StyleSheet.flatten(
-      tree.root.findAllByType(SectionHeader)[1].findByProps({ testID: 'section-header' }).props.style,
+      tree.root.findAllByProps({ testID: 'section-divider' })[0].props.style,
     );
     const rows = tree.root
       .findAll(n => (n.type as unknown) === 'View' && StyleSheet.flatten(n.props.style)?.borderTopWidth === 1 && n.props.testID === undefined)

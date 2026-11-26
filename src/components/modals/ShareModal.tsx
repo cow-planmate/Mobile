@@ -315,9 +315,6 @@ export default function ShareModal({
         <View style={styles.sharePanel}>
           <View style={styles.switchRow}>
             <View style={styles.statusBody}>
-              <Text style={styles.switchLabel}>
-                {isShared ? '링크가 있는 모든 사용자' : '제한됨'}
-              </Text>
               <Text style={styles.statusDescription}>
                 {isShared
                   ? '링크를 아는 사람은 일정을 볼 수 있어요.'
@@ -427,7 +424,7 @@ export default function ShareModal({
         </View>
 
         <SectionHeader
-          title="일정 편집 초대"
+          title="편집자 초대"
           size="compact"
           divider
           style={styles.headerGap}
@@ -463,7 +460,7 @@ export default function ShareModal({
         {editors.length > 0 && (
           <>
             <SectionHeader
-              title={`편집 권한이 있는 사용자 · ${editors.length}명`}
+              title={`편집자 · ${editors.length}명`}
               size="compact"
               divider
               style={styles.headerGap}
@@ -512,12 +509,12 @@ const styles = StyleSheet.create({
   statusBody: {
     flex: 1,
   },
+  // 켜짐·꺼짐은 스위치가 보여 주므로 그 결과를 알리는 이 한 줄만 둔다.
   statusDescription: {
-    marginTop: normalize(4),
-    fontSize: normalize(12),
-    lineHeight: normalize(18),
+    fontSize: normalize(tokens.fontSize.s),
+    lineHeight: normalize(20),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    color: tokens.colors.text,
   },
   switchRow: {
     flexDirection: 'row',
@@ -525,11 +522,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: normalize(12),
     gap: normalize(8),
-  },
-  switchLabel: {
-    fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
   },
   switchTrack: {
     width: normalize(44),

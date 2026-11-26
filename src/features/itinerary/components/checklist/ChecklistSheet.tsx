@@ -31,20 +31,19 @@ import { styles, COLORS, DANGER } from './ChecklistSheet.styles';
 const SCOPE_TABS: { scope: ChecklistScope; label: string; hint: string }[] = [
   {
     scope: 'shared',
-    label: '공동 준비',
+    label: '공동',
     hint: '여행 멤버 모두가 함께 관리해요.',
   },
   {
     scope: 'personal',
-    label: '개인 준비',
+    label: '개인',
     hint: '나에게만 보이는 개인 목록이에요.',
   },
 ];
 
-// 무엇이 공동이고 무엇이 개인인지는 탭 밑 한 줄이 이미 말한다. 비었을 때는
-// 다음에 할 일만 남긴다.
-const EMPTY_TITLE = '아직 준비 항목이 없어요';
-const EMPTY_HINT = '첫 번째 여행 준비를 추가해 보세요.';
+// 무엇이 공동이고 무엇이 개인인지는 탭 밑 한 줄이 이미 말하고, 무엇을 할지는
+// 바로 아래 입력칸이 말한다. 비었을 때는 비었다는 사실만 한 줄로 둔다.
+const EMPTY_TITLE = '아직 항목이 없어요';
 
 interface ChecklistSheetProps {
   visible: boolean;
@@ -227,7 +226,6 @@ export default function ChecklistSheet({
       return (
         <View style={styles.stateBox}>
           <Text style={styles.emptyTitle}>{EMPTY_TITLE}</Text>
-          <Text style={styles.stateText}>{EMPTY_HINT}</Text>
         </View>
       );
     }
@@ -384,9 +382,7 @@ export default function ChecklistSheet({
             accessibilityLabel={`${
               SCOPE_TABS.find(tab => tab.scope === scope)?.label
             } 항목 추가`}
-            placeholder={`${
-              SCOPE_TABS.find(tab => tab.scope === scope)?.label
-            } 항목 추가`}
+            placeholder="항목 추가"
             placeholderTextColor={COLORS.textSecondary}
             maxLength={CHECKLIST_CONTENT_MAX_LENGTH}
             returnKeyType="done"

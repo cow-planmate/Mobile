@@ -402,8 +402,8 @@ describe('ShareModal', () => {
     const headers = tree.root.findAllByType(SectionHeader);
     expect(headers.map(h => h.props.title)).toEqual([
       '링크로 공유',
-      '일정 편집 초대',
-      '편집 권한이 있는 사용자 · 1명',
+      '편집자 초대',
+      '편집자 · 1명',
     ]);
     expect(headers.map(h => Boolean(h.props.divider))).toEqual([false, true, true]);
     act(() => tree.unmount());

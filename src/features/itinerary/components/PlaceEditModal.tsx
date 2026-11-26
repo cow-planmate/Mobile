@@ -336,9 +336,9 @@ export default function PlaceEditModal({
         </View>
 
         <View>
-          <Text style={styles.label}>메모</Text>
           <TextInput
             style={styles.input}
+            accessibilityLabel="메모"
             value={memo}
             onChangeText={setMemo}
             placeholder="일정에 대한 메모를 남겨보세요."

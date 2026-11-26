@@ -229,7 +229,7 @@ describe('ChecklistSheet', () => {
     ).toHaveLength(0);
     expect(
       component!.root.findByProps({
-        accessibilityLabel: '개인 준비 항목 추가',
+        accessibilityLabel: '개인 항목 추가',
       }),
     ).toBeTruthy();
   });
@@ -243,7 +243,7 @@ describe('ChecklistSheet', () => {
     });
     const input = () =>
       component!.root.findByProps({
-        accessibilityLabel: '공동 준비 항목 추가',
+        accessibilityLabel: '공동 항목 추가',
       });
     act(() => {
       input().props.onChangeText('   ');
@@ -280,8 +280,8 @@ describe('ChecklistSheet', () => {
     });
     const tabs = component!.root.findByType(SegmentedTabs);
     expect(tabs.props.items).toEqual([
-      { key: 'shared', label: '공동 준비', meta: '0/3' },
-      { key: 'personal', label: '개인 준비', meta: '0/0' },
+      { key: 'shared', label: '공동', meta: '0/3' },
+      { key: 'personal', label: '개인', meta: '0/0' },
     ]);
   });
 
@@ -315,7 +315,7 @@ describe('ChecklistSheet', () => {
         n.findAll(
           t =>
             (t.type as unknown) === 'Text' &&
-            t.props.children === '아직 준비 항목이 없어요',
+            t.props.children === '아직 항목이 없어요',
         ).length > 0,
     );
     const style = StyleSheet.flatten(boxes[boxes.length - 1].props.style);

@@ -154,8 +154,8 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: normalize(14),
     lineHeight: normalize(20),
-    fontFamily: tokens.fontFamily.bold,
-    color: COLORS.text,
+    fontFamily: tokens.fontFamily.regular,
+    color: COLORS.textSecondary,
   },
   stateText: {
     marginTop: normalize(10),

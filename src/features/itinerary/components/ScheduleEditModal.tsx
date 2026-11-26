@@ -230,6 +230,7 @@ export default function ScheduleEditModal({
       fixedHeightRatio={0.7}
     >
       <View style={styles.section}>
+        <Text style={styles.notice}>바꾸면 바로 저장돼요</Text>
         <SectionHeader
           title="여행 일수"
           size="compact"
@@ -280,12 +281,7 @@ export default function ScheduleEditModal({
 
       {/* 확인 단추가 없고 고르는 즉시 일정에 반영된다. 모르고 닫아도 괜찮다는 것을 알린다. */}
       <View style={styles.section}>
-        <SectionHeader
-          title="날짜와 시간"
-          description="바꾸면 바로 저장돼요"
-          size="compact"
-          divider
-        />
+        <View testID="section-divider" style={styles.sectionDivider} />
       </View>
 
       <ScrollView
@@ -377,6 +373,18 @@ const styles = StyleSheet.create({
   section: {
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(4),
+  },
+  // 창 전체에 해당하는 안내라 제목 바로 아래에 한 번만 둔다.
+  notice: {
+    marginBottom: normalize(10),
+    fontSize: normalize(tokens.fontSize.xs),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textSecondary,
+  },
+  sectionDivider: {
+    marginTop: normalize(10),
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.border,
   },
   counterControls: {
     flexDirection: 'row',
