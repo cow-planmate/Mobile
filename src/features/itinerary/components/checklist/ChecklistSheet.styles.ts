@@ -127,7 +127,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dragHandle: {
-    width: normalize(32),
+    width: normalize(44),
     minHeight: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',

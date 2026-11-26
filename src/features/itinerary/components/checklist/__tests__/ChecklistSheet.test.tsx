@@ -323,3 +323,12 @@ describe('ChecklistSheet', () => {
     expect(style.justifyContent).toBe('center');
   });
 });
+
+describe('ChecklistSheet 터치 영역', () => {
+  it('순서 변경 손잡이는 가로세로 44 이상이다', () => {
+    const { styles } = require('../ChecklistSheet.styles');
+    const { normalize } = require('../../../../../utils/normalize');
+    expect(styles.dragHandle.width).toBeGreaterThanOrEqual(normalize(44));
+    expect(styles.dragHandle.minHeight).toBeGreaterThanOrEqual(normalize(44));
+  });
+});
