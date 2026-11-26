@@ -222,6 +222,8 @@ export default function PlaceEditModal({
       visible={visible}
       title="시간·메모 수정"
       onClose={handleClose}
+      size="fixed"
+      fixedHeightRatio={0.72}
       footer={
         <View style={styles.footer}>
           <TouchableOpacity
@@ -276,6 +278,7 @@ export default function PlaceEditModal({
             {!!onShowDetail && (
               <TouchableOpacity
                 style={styles.linkPill}
+                hitSlop={{ top: 4, bottom: 4 }}
                 onPress={onShowDetail}
                 activeOpacity={0.7}
                 accessibilityRole="button"
@@ -287,6 +290,7 @@ export default function PlaceEditModal({
             {canOpenMap && (
               <TouchableOpacity
                 style={styles.linkPill}
+                hitSlop={{ top: 4, bottom: 4 }}
                 onPress={handleOpenMap}
                 activeOpacity={0.7}
                 accessibilityRole="link"
@@ -470,6 +474,8 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: normalize(84),
+    // 메모가 길어져도 창이 커지지 않고 칸 안에서 스크롤한다.
+    maxHeight: normalize(140),
     borderRadius: normalize(8),
     borderWidth: 1,
     borderColor: tokens.colors.border,

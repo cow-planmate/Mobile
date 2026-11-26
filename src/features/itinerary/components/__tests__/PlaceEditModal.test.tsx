@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { TextInput } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 import DatePicker from 'react-native-date-picker';
 import PopupModal from '../../../../components/common/PopupModal';
 import PlaceEditModal from '../PlaceEditModal';
@@ -70,5 +70,13 @@ it('실제로 변경한 메모만 닫기 전에 보호한다', () => {
   act(() => tree.root.findByType(TextInput).props.onChangeText(''));
   act(() => tree.root.findByType(PopupModal).props.onClose());
   expect(onClose).toHaveBeenCalledTimes(2);
+  act(() => tree.unmount());
+});
+
+it('창은 고정 크기이고 메모가 길어도 칸 안에서 스크롤한다', () => {
+  const { tree } = render();
+  expect(tree.root.findByType(PopupModal).props.size).toBe('fixed');
+  const style = StyleSheet.flatten(tree.root.findByType(TextInput).props.style);
+  expect(style.maxHeight).toBeGreaterThan(style.minHeight);
   act(() => tree.unmount());
 });
