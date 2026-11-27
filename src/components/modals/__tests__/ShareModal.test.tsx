@@ -408,4 +408,35 @@ describe('ShareModal', () => {
     expect(headers.map(h => Boolean(h.props.divider))).toEqual([false, true, true]);
     act(() => tree.unmount());
   });
+
+  it('복사와 공유 버튼은 둘 다 아이콘과 글자를 한 짝으로 둔다', async () => {
+    const tree = await mountShare();
+    const copy = button(tree, '공유 링크 복사');
+    const share = button(tree, '공유 링크 보내기');
+    expect(React.Children.count(copy.props.children)).toBe(2);
+    expect(React.Children.count(share.props.children)).toBe(2);
+    act(() => tree.unmount());
+  });
+
+  it('편집자 목록은 회색 상자 없이 줄 사이 선으로 나뉘고 삭제는 차분한 색이다', async () => {
+    mockGetEditors.mockResolvedValue([
+      { userId: 1, nickname: '홍길동' },
+      { userId: 2, nickname: '김철수' },
+    ] as any);
+    const tree = await mountShare();
+    const rows = ['홍길동', '김철수'].map(name =>
+      StyleSheet.flatten(
+        button(tree, `${name} 편집 권한 삭제`).parent!.props.style,
+      ),
+    );
+    expect(rows[0].backgroundColor).toBeUndefined();
+    expect(rows[0].borderTopWidth).toBeUndefined();
+    expect(rows[1].borderTopWidth).toBe(1);
+    expect(rows[1].borderTopColor).toBe('#E5E7EB');
+    const removeText = button(tree, '홍길동 편집 권한 삭제').findByType(
+      'Text' as any,
+    );
+    expect(StyleSheet.flatten(removeText.props.style).color).not.toBe('#DC2626');
+    act(() => tree.unmount());
+  });
 });

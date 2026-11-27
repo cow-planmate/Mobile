@@ -15,6 +15,7 @@ import {
 import { Spinner } from '../common/LoadingSpinner';
 import Toast from 'react-native-toast-message';
 import Share2 from 'lucide-react-native/dist/esm/icons/share-2';
+import Copy from 'lucide-react-native/dist/esm/icons/copy';
 import {
   getShareUrl,
   buildShareUrl,
@@ -399,6 +400,7 @@ export default function ShareModal({
                   accessibilityRole="button"
                   accessibilityLabel="공유 링크 복사"
                 >
+                  <Copy size={normalize(16)} color={tokens.colors.text} />
                   <Text style={styles.copyText}>링크 복사</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -465,8 +467,11 @@ export default function ShareModal({
               divider
               style={styles.headerGap}
             />
-            {editors.map((editor: any) => (
-              <View key={editor.userId} style={styles.editorRow}>
+            {editors.map((editor: any, index: number) => (
+              <View
+                key={editor.userId}
+                style={[styles.editorRow, index > 0 && styles.editorRowDivider]}
+              >
                 <View style={styles.editorInfo}>
                   <View style={styles.avatar}>
                     <Text style={styles.avatarText}>
@@ -642,20 +647,22 @@ const styles = StyleSheet.create({
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
   },
+  // 사람 한 줄마다 회색 상자를 두면 입력칸처럼 보이므로, 면 없이 줄 사이 선으로만 나눈다.
   editorRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: normalize(10),
-    marginBottom: normalize(6),
-    borderRadius: normalize(10),
-    backgroundColor: tokens.colors.pageGround,
+    minHeight: normalize(52),
+  },
+  editorRowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.border,
   },
   editorInfo: {
     flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(10),
+    gap: normalize(12),
   },
   avatar: {
     width: normalize(32),
@@ -683,9 +690,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'center',
   },
+  // 줄마다 붉은 글자가 반복되면 시선을 끌므로 평소엔 차분한 색으로 두고, 위험은 확인 창에서 드러낸다.
   removeText: {
     fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.danger,
+    fontFamily: tokens.fontFamily.medium,
+    color: tokens.colors.textSecondary,
   },
 });
