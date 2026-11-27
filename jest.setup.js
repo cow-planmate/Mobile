@@ -19,6 +19,7 @@ jest.mock('@env', () => ({
   KAKAO_APP_KEY: 'test-kakao-app-key',
   WEB_URL: 'http://localhost:3000',
   OAUTH_CALLBACK_URL: 'https://web.planmate.example/oauth/callback',
+  GOOGLE_WEB_CLIENT_ID: 'test-web-client-id.apps.googleusercontent.com',
 }), { virtual: true });
 
 // 암호화 저장소. 서비스 이름별로 메모리에 담아 저장·삭제 흐름을 그대로 검증한다.

@@ -54,6 +54,9 @@ interface AuthState {
     provider: 'google' | null,
   ) => Promise<void>;
 
+  /** 네이티브 구글 로그인으로 받은 ID 토큰을 서버에 보낸다. 신규 회원이면 가입에 필요한 정보를 돌려준다. */
+  googleIdTokenLogin: (idToken: string) => Promise<GoogleIdTokenLoginResult>;
+
   oauthComplete: (
     data: {
       signupId: string;
@@ -64,6 +67,10 @@ interface AuthState {
     provider?: 'google' | null,
   ) => Promise<void>;
 }
+
+export type GoogleIdTokenLoginResult =
+  | { status: 'SUCCESS' }
+  | { status: 'NEED_ADDITIONAL_INFO'; signupId: string; needEmail: boolean };
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
@@ -199,6 +206,59 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ user: userData, ...(provider ? { lastLoginMethod: provider } : {}) });
     } catch (error) {
       console.error('OAuth Login error:', error);
+      throw error;
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  googleIdTokenLogin: async idToken => {
+    set({ isLoading: true });
+
+    try {
+      const response = await axios.post(
+        resolveApiUrl('/api/oauth/google/id-token'),
+        { idToken },
+      );
+      const { status, login, signupId, needEmail } = response.data ?? {};
+
+      if (status === 'NEED_ADDITIONAL_INFO' && signupId) {
+        return {
+          status: 'NEED_ADDITIONAL_INFO',
+          signupId,
+          needEmail: needEmail === true,
+        };
+      }
+
+      if (
+        status !== 'SUCCESS' ||
+        !login?.accessToken ||
+        !login?.refreshToken ||
+        !login?.userId
+      ) {
+        throw new Error('서버 응답 형식이 올바르지 않아요.');
+      }
+
+      const userData: User = {
+        userId: login.userId,
+        nickname: login.nickname || '사용자',
+        email: login.email || '',
+      };
+
+      const receivedAtMs = Date.now();
+      await setRefreshToken(login.refreshToken);
+      await AsyncStorage.multiSet([
+        ['user', JSON.stringify(userData)],
+        ['accessToken', login.accessToken],
+        [ACCESS_TOKEN_RECEIVED_AT_KEY, String(receivedAtMs)],
+        [LAST_LOGIN_METHOD_KEY, 'google'],
+      ]);
+      observeAccessToken(login.accessToken, receivedAtMs);
+
+      set({ user: userData, lastLoginMethod: 'google' });
+      return { status: 'SUCCESS' };
+    } catch (error) {
+      console.error('Google ID token login error:', error);
       throw error;
     } finally {
       set({ isLoading: false });

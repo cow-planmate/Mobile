@@ -48,6 +48,8 @@ export const BACKEND_ERROR_MESSAGES: Record<string, string> = {
   OAUTH_002: '가입 세션이 만료됐거나 존재하지 않아요.',
   OAUTH_003: '이메일 정보가 필요해요.',
   OAUTH_004: '이미 가입된 계정이에요.',
+  OAUTH_005: '다른 방식으로 가입된 이메일이에요.',
+  OAUTH_006: '구글 로그인 정보를 확인하지 못했어요. 다시 시도해 주세요.',
 
   PLACE_001: '외부 관광정보를 불러오지 못했어요.',
 

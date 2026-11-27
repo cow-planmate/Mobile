@@ -72,6 +72,68 @@ describe('Auth Store - Social Login & Complete', () => {
     expect(AsyncStorage.multiSet).not.toHaveBeenCalled();
   });
 
+  it('구글 ID 토큰 로그인은 기존 회원이면 바로 로그인한다', async () => {
+    mockedAxios.post.mockResolvedValueOnce({
+      data: {
+        status: 'SUCCESS',
+        login: {
+          accessToken: 'mock-access-token',
+          refreshToken: 'mock-refresh-token',
+          userId: 'user-1',
+          nickname: '구글회원',
+          email: 'google@example.com',
+        },
+      },
+    });
+
+    const result = await useAuthStore.getState().googleIdTokenLogin('id-token');
+
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      expect.stringContaining('/api/oauth/google/id-token'),
+      { idToken: 'id-token' },
+    );
+    expect(result).toEqual({ status: 'SUCCESS' });
+    expect(useAuthStore.getState().user).toEqual({
+      userId: 'user-1',
+      nickname: '구글회원',
+      email: 'google@example.com',
+    });
+    expect(useAuthStore.getState().lastLoginMethod).toBe('google');
+    expect(AsyncStorage.multiSet).toHaveBeenCalled();
+  });
+
+  it('구글 ID 토큰 로그인은 신규 회원이면 가입 정보를 돌려주고 로그인하지 않는다', async () => {
+    mockedAxios.post.mockResolvedValueOnce({
+      data: {
+        status: 'NEED_ADDITIONAL_INFO',
+        signupId: 'signup-1',
+        needEmail: true,
+      },
+    });
+
+    const result = await useAuthStore.getState().googleIdTokenLogin('id-token');
+
+    expect(result).toEqual({
+      status: 'NEED_ADDITIONAL_INFO',
+      signupId: 'signup-1',
+      needEmail: true,
+    });
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(AsyncStorage.multiSet).not.toHaveBeenCalled();
+  });
+
+  it('구글 ID 토큰 로그인은 토큰이 빠진 SUCCESS 응답을 거절한다', async () => {
+    mockedAxios.post.mockResolvedValueOnce({
+      data: { status: 'SUCCESS', login: { nickname: '구글회원' } },
+    });
+
+    await expect(
+      useAuthStore.getState().googleIdTokenLogin('id-token'),
+    ).rejects.toThrow('서버 응답 형식이 올바르지 않아요.');
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(useAuthStore.getState().isLoading).toBe(false);
+  });
+
   it('should successfully complete oauth registration', async () => {
     const mockCompleteResponse = {
       data: {

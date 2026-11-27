@@ -1,10 +1,15 @@
 import { useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useAlert } from '../../../contexts/AlertContext';
 import { resolveApiUrl } from '../../../utils/apiUrl';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
+import {
+  GoogleSignInCanceledError,
+  requestGoogleIdToken,
+} from '../../../utils/googleSignIn';
 import { resolveSnsFailMessage } from '../snsFailMessage';
 import { isTrustedSnsCallbackUrl } from '../snsCallback';
 import { getTrustedSnsOrigins } from '../snsCallbackConfig';
@@ -17,18 +22,56 @@ interface UseGoogleLoginOptions {
   onError: (message: string) => void;
 }
 
-/** 구글 로그인 창을 열고, 서버가 돌려주는 콜백 주소를 읽어 로그인·가입을 이어 간다. */
+/**
+ * 구글 로그인을 시작해 로그인·가입을 이어 간다.
+ * 안드로이드는 기기에서 구글 ID 토큰을 받아 서버에 보내고, 그 밖의 플랫폼은 웹뷰로 로그인 창을 열어
+ * 서버가 돌려주는 콜백 주소를 읽는다.
+ */
 export function useGoogleLogin({ onError }: UseGoogleLoginOptions) {
   const navigation =
     useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const oauthLogin = useAuthStore(state => state.oauthLogin);
+  const googleIdTokenLogin = useAuthStore(state => state.googleIdTokenLogin);
   const { showAlert } = useAlert();
 
   const [snsAuthUrl, setSnsAuthUrl] = useState<string | null>(null);
   const [snsProvider, setSnsProvider] = useState<SnsProvider | null>(null);
   const handledSnsUrlRef = useRef<string | null>(null);
+  const nativeInFlightRef = useRef(false);
+
+  const startNativeGoogleLogin = async () => {
+    if (nativeInFlightRef.current) return;
+    nativeInFlightRef.current = true;
+    try {
+      const idToken = await requestGoogleIdToken();
+      const result = await googleIdTokenLogin(idToken);
+      if (result.status === 'NEED_ADDITIONAL_INFO') {
+        navigation.navigate('OAuthAdditionalInfo', {
+          signupId: result.signupId,
+          needEmail: result.needEmail,
+          provider: 'google',
+        });
+      }
+    } catch (e) {
+      if (e instanceof GoogleSignInCanceledError) return;
+      onError(
+        getDisplayErrorMessage(
+          e,
+          e instanceof Error && e.message
+            ? e.message
+            : '소셜 로그인에 실패했어요. 다시 시도해 주세요.',
+        ),
+      );
+    } finally {
+      nativeInFlightRef.current = false;
+    }
+  };
 
   const startGoogleLogin = () => {
+    if (Platform.OS === 'android') {
+      void startNativeGoogleLogin();
+      return;
+    }
     handledSnsUrlRef.current = null;
     setSnsProvider('google');
     setSnsAuthUrl(resolveApiUrl('/api/oauth/google'));

@@ -28,6 +28,7 @@ const NO_AUTH_PATHS = [
   '/api/auth/password/email',
   '/api/oauth/exchange',
   '/api/oauth/complete',
+  '/api/oauth/google/id-token',
 ];
 
 const TOKEN_REFRESH_LEEWAY_MS = 60 * 1000;

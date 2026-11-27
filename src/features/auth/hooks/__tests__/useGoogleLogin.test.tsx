@@ -1,6 +1,8 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { useGoogleLogin } from '../useGoogleLogin';
+import { GoogleSignInCanceledError } from '../../../../utils/googleSignIn';
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
@@ -8,9 +10,23 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 const mockOauthLogin = jest.fn(() => Promise.resolve());
+const mockGoogleIdTokenLogin = jest.fn();
 jest.mock('../../../../store/useAuthStore', () => ({
-  useAuthStore: (selector: any) => selector({ oauthLogin: mockOauthLogin }),
+  useAuthStore: (selector: any) =>
+    selector({
+      oauthLogin: mockOauthLogin,
+      googleIdTokenLogin: mockGoogleIdTokenLogin,
+    }),
 }));
+
+const mockRequestGoogleIdToken = jest.fn();
+jest.mock('../../../../utils/googleSignIn', () => {
+  const actual = jest.requireActual('../../../../utils/googleSignIn');
+  return {
+    ...actual,
+    requestGoogleIdToken: () => mockRequestGoogleIdToken(),
+  };
+});
 
 const mockShowAlert = jest.fn();
 jest.mock('../../../../contexts/AlertContext', () => ({
@@ -113,5 +129,105 @@ describe('useGoogleLogin - 웹뷰 이동 가로채기', () => {
     });
     expect(allowed).toBe(true);
     expect(mockOauthLogin).not.toHaveBeenCalled();
+  });
+});
+
+describe('useGoogleLogin - 안드로이드 네이티브 로그인', () => {
+  const originalOS = Platform.OS;
+  let tree: ReactTestRenderer.ReactTestRenderer;
+  const onError = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    Platform.OS = 'android';
+    ReactTestRenderer.act(() => {
+      tree = ReactTestRenderer.create(<Probe onError={onError} />);
+    });
+  });
+
+  afterEach(() => {
+    Platform.OS = originalOS;
+    ReactTestRenderer.act(() => tree.unmount());
+  });
+
+  it('웹뷰를 열지 않고 ID 토큰을 서버에 보낸다', async () => {
+    mockRequestGoogleIdToken.mockResolvedValueOnce('id-token');
+    mockGoogleIdTokenLogin.mockResolvedValueOnce({ status: 'SUCCESS' });
+
+    await ReactTestRenderer.act(async () => hook.startGoogleLogin());
+
+    expect(hook.snsAuthUrl).toBeNull();
+    expect(mockGoogleIdTokenLogin).toHaveBeenCalledWith('id-token');
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('신규 회원이면 가입 화면으로 보낸다', async () => {
+    mockRequestGoogleIdToken.mockResolvedValueOnce('id-token');
+    mockGoogleIdTokenLogin.mockResolvedValueOnce({
+      status: 'NEED_ADDITIONAL_INFO',
+      signupId: 's9',
+      needEmail: false,
+    });
+
+    await ReactTestRenderer.act(async () => hook.startGoogleLogin());
+
+    expect(mockNavigate).toHaveBeenCalledWith('OAuthAdditionalInfo', {
+      signupId: 's9',
+      needEmail: false,
+      provider: 'google',
+    });
+  });
+
+  it('사용자가 계정 선택을 닫으면 안내하지 않는다', async () => {
+    mockRequestGoogleIdToken.mockRejectedValueOnce(
+      new GoogleSignInCanceledError(),
+    );
+
+    await ReactTestRenderer.act(async () => hook.startGoogleLogin());
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(mockGoogleIdTokenLogin).not.toHaveBeenCalled();
+  });
+
+  it('서버가 거절하면 서버 문구로 안내한다', async () => {
+    mockRequestGoogleIdToken.mockResolvedValueOnce('id-token');
+    mockGoogleIdTokenLogin.mockRejectedValueOnce({
+      response: {
+        status: 409,
+        data: { code: 'OAUTH_005', message: '다른 방식으로 가입된 이메일이에요.' },
+      },
+    });
+
+    await ReactTestRenderer.act(async () => hook.startGoogleLogin());
+
+    expect(onError).toHaveBeenCalledWith('다른 방식으로 가입된 이메일이에요.');
+  });
+
+  it('기기 오류는 기기가 알려 준 문구로 안내한다', async () => {
+    mockRequestGoogleIdToken.mockRejectedValueOnce(
+      new Error('기기에 로그인할 구글 계정이 없어요.'),
+    );
+
+    await ReactTestRenderer.act(async () => hook.startGoogleLogin());
+
+    expect(onError).toHaveBeenCalledWith('기기에 로그인할 구글 계정이 없어요.');
+  });
+
+  it('로그인 중에 다시 눌러도 한 번만 요청한다', async () => {
+    let resolveToken: (v: string) => void = () => {};
+    mockRequestGoogleIdToken.mockReturnValueOnce(
+      new Promise<string>(resolve => {
+        resolveToken = resolve;
+      }),
+    );
+    mockGoogleIdTokenLogin.mockResolvedValueOnce({ status: 'SUCCESS' });
+
+    await ReactTestRenderer.act(async () => {
+      hook.startGoogleLogin();
+      hook.startGoogleLogin();
+      resolveToken('id-token');
+    });
+
+    expect(mockRequestGoogleIdToken).toHaveBeenCalledTimes(1);
   });
 });

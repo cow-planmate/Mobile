@@ -45,7 +45,11 @@ describe('인증 없이 호출하는 경로의 토큰 처리', () => {
     observeAccessToken('invalid-token');
   });
 
-  it.each(['/api/oauth/exchange', '/api/oauth/complete'])(
+  it.each([
+    '/api/oauth/exchange',
+    '/api/oauth/complete',
+    '/api/oauth/google/id-token',
+  ])(
     '%s 요청에는 저장된 토큰을 붙이지 않는다',
     async path => {
       mockedStorage.getItem.mockResolvedValue('stored-access-token');
