@@ -111,16 +111,8 @@ export const styles = StyleSheet.create({
   toolbarToolsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'flex-end',
     marginTop: -normalize(6),
-  },
-  toolbarSubtitle: {
-    flex: 1,
-    // 뒤로 가기 단추 폭만큼 들여 제목 글자와 왼쪽 끝을 맞춘다.
-    marginLeft: normalize(40),
-    marginRight: normalize(8),
-    fontSize: normalize(12.5),
-    fontFamily: FONTS.medium,
-    color: COLORS.textMuted,
   },
   toolbarRightGroup: {
     flexDirection: 'row',

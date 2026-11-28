@@ -221,13 +221,6 @@ export default function ItineraryEditorScreenView({
   const dayPeriodTarget = useCoachmarkTarget('dayPeriod');
   const placeSheetTarget = useCoachmarkTarget('placeSheet');
   const tutorialNudge = useTutorialNudge();
-  // 제목 아래 부제. 일차 탭에 이미 날짜가 있어 목적지와 기간만 적는다.
-  const tripSubtitle = [
-    destination,
-    days.length > 1 ? `${days.length - 1}박 ${days.length}일` : '당일',
-  ]
-    .filter(Boolean)
-    .join(' · ');
   const undoTarget = useCoachmarkTarget('undo');
   const redoTarget = useCoachmarkTarget('redo');
 
@@ -1126,12 +1119,9 @@ export default function ItineraryEditorScreenView({
           )}
         </View>
 
-        <View style={styles.toolbarToolsRow}>
-          <Text style={styles.toolbarSubtitle} numberOfLines={1}>
-            {isEditingTripName ? '이름을 바꾸는 중' : tripSubtitle}
-          </Text>
-          {!inlineTools && toolbarTools}
-        </View>
+        {!inlineTools && (
+          <View style={styles.toolbarToolsRow}>{toolbarTools}</View>
+        )}
       </View>
 
       <View style={styles.dayTabsWrapper}>

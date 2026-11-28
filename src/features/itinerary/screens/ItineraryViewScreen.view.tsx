@@ -131,7 +131,6 @@ export default function ItineraryViewScreenView({
   planId,
   weatherMap,
   tripName,
-  destination,
   isWaitingWeather,
   loadError,
   onRetryLoad,
@@ -188,13 +187,6 @@ export default function ItineraryViewScreenView({
     ],
   );
   const screenInsets = useScreenInsets(true);
-  // 편집 화면 제목 아래 부제와 같은 규칙. 날짜는 일차 탭에 이미 있어 적지 않는다.
-  const tripSubtitle = [
-    destination,
-    days.length > 1 ? `${days.length - 1}박 ${days.length}일` : '당일',
-  ]
-    .filter(Boolean)
-    .join(' · ');
   const mapPlaces = useMemo(
     () =>
       selectedDay?.places.map(place => ({
@@ -252,7 +244,7 @@ export default function ItineraryViewScreenView({
   return (
     <View style={[styles.container, screenInsets]}>
       {/* 편집 화면과 같은 머리줄. 위 줄은 뒤로 가기와 일정 이름, 아래 줄은
-          부제와 도구다. 편집만 이 화면의 주된 동작이라 글자 단추로 둔다. */}
+          도구다. 편집만 이 화면의 주된 동작이라 글자 단추로 둔다. */}
       <View style={styles.topToolbar}>
         <View style={styles.toolbarTitleRow} onLayout={onRowLayout}>
           <TitleMeasure
@@ -279,12 +271,9 @@ export default function ItineraryViewScreenView({
           {inlineTools && toolbarTools}
         </View>
 
-        <View style={styles.toolbarToolsRow}>
-          <Text style={styles.toolbarSubtitle} numberOfLines={1}>
-            {tripSubtitle}
-          </Text>
-          {!inlineTools && toolbarTools}
-        </View>
+        {!inlineTools && (
+          <View style={styles.toolbarToolsRow}>{toolbarTools}</View>
+        )}
       </View>
 
       <View style={styles.dayTabsWrapper}>
