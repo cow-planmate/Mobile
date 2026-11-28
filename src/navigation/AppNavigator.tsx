@@ -21,7 +21,7 @@ export default function AppNavigator() {
   const user = useAuthStore((state) => state.user);
   const isInitializing = useAuthStore((state) => state.isInitializing);
   const { visible: splashVisible } = useSplashGate(isInitializing);
-  const { progress, splashMounted } = useSplashReveal(splashVisible);
+  const { progress, mainProgress, splashMounted } = useSplashReveal(splashVisible);
   const needsThemeSelection = useAuthStore((state) => state.needsThemeSelection);
   const setNeedsThemeSelection = useAuthStore((state) => state.setNeedsThemeSelection);
 
@@ -56,7 +56,7 @@ export default function AppNavigator() {
     <ErrorBoundary>
       {/* 로그인 정보를 읽기 전에는 비회원 화면이 번쩍이지 않도록 메인을 그리지 않는다. */}
       {!isInitializing && (
-        <SplashReveal progress={progress}>
+        <SplashReveal progress={mainProgress} rasterize={splashMounted}>
           <AppStack />
           <LoginPromptSheet />
           <ProfileLoginSheet

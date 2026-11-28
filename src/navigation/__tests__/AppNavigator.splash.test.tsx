@@ -69,6 +69,9 @@ describe('AppNavigator 시작 화면', () => {
     mockInitializing = false;
     mockGateVisible = true;
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    jest
+      .spyOn(require('react-native-reanimated'), 'withTiming')
+      .mockImplementation((toValue: unknown) => toValue);
     const tree = await render();
     expect(tree.root.findByProps({ accessibilityLabel: 'planMate' }).props.pointerEvents).toBe('auto');
     mockGateVisible = false;

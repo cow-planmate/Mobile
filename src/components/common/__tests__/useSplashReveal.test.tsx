@@ -1,14 +1,18 @@
 import React from 'react';
-import { AccessibilityInfo, Animated } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import renderer, { act } from 'react-test-renderer';
-import { REVEAL_MS, useSplashReveal } from '../useSplashReveal';
+import { MAIN_EASING, REVEAL_EASING, REVEAL_MS, useSplashReveal } from '../useSplashReveal';
 
-let latest: { progress: Animated.Value; splashMounted: boolean };
+let latest: {
+  progress: Reanimated.SharedValue<number>;
+  mainProgress: Reanimated.SharedValue<number>;
+  splashMounted: boolean;
+};
 const Probe = ({ visible }: { visible: boolean }) => {
   latest = useSplashReveal(visible);
   return null;
 };
-const valueOf = () => (latest.progress as unknown as { __getValue: () => number }).__getValue();
 
 const mount = async (visible: boolean) => {
   let tree!: renderer.ReactTestRenderer;
@@ -34,38 +38,42 @@ describe('useSplashReveal', () => {
 
   it('보이는 동안은 진행값 0이고 시작 화면을 그린다', async () => {
     await mount(true);
-    expect(valueOf()).toBe(0);
+    expect(latest.progress.value).toBe(0);
+    expect(latest.mainProgress.value).toBe(0);
     expect(latest.splashMounted).toBe(true);
   });
 
   it('움직임 줄이기가 켜져 있으면 모션 없이 바로 끝난다', async () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const withTiming = jest.spyOn(Reanimated, 'withTiming');
     const tree = await mount(true);
     await setVisible(tree, false);
-    expect(valueOf()).toBe(1);
+    expect(withTiming).not.toHaveBeenCalled();
     expect(latest.splashMounted).toBe(false);
   });
 
-  it('걷힘은 REVEAL_MS 동안 네이티브로 돌고, 끝나야 시작 화면이 사라진다', async () => {
-    let done: ((r: { finished: boolean }) => void) | undefined;
-    const timing = jest.spyOn(Animated, 'timing').mockImplementation(
-      () =>
-        ({
-          start: (cb: (r: { finished: boolean }) => void) => {
-            done = cb;
-          },
-          stop: jest.fn(),
-        }) as unknown as Animated.CompositeAnimation,
+  it('걷힘은 REVEAL_MS 동안 커튼과 메인 각각 Reanimated로 돌고, 끝나야 시작 화면이 사라진다', async () => {
+    let done: ((finished?: boolean) => void) | undefined;
+    const withTiming = jest.spyOn(Reanimated, 'withTiming').mockImplementation(
+      ((toValue: number, _config: unknown, cb?: (finished?: boolean) => void) => {
+        if (cb) done = cb;
+        return toValue;
+      }) as typeof Reanimated.withTiming,
     );
     const tree = await mount(true);
     await setVisible(tree, false);
-    expect(timing).toHaveBeenCalledWith(
-      latest.progress,
-      expect.objectContaining({ toValue: 1, duration: REVEAL_MS, useNativeDriver: true }),
+    expect(withTiming).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ duration: REVEAL_MS, easing: REVEAL_EASING }),
+      expect.any(Function),
+    );
+    expect(withTiming).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ duration: REVEAL_MS, easing: MAIN_EASING }),
     );
     expect(latest.splashMounted).toBe(true);
     await act(async () => {
-      done!({ finished: true });
+      done!(true);
     });
     expect(latest.splashMounted).toBe(false);
   });
@@ -77,7 +85,8 @@ describe('useSplashReveal', () => {
       jest.advanceTimersByTime(REVEAL_MS + 100);
     });
     await setVisible(tree, true);
-    expect(valueOf()).toBe(0);
+    expect(latest.progress.value).toBe(0);
+    expect(latest.mainProgress.value).toBe(0);
     expect(latest.splashMounted).toBe(true);
   });
 });
