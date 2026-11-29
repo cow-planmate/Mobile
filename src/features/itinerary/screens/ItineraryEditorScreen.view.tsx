@@ -977,6 +977,18 @@ export default function ItineraryEditorScreenView({
 
   const toolbarTools = (
     <View style={styles.toolbarRightGroup} onLayout={onToolsLayout}>
+      {/* 보기 화면과 같은 순서로 둔다. 동선, 체크리스트, (접속자), 공유 */}
+      <ToolbarIconButton
+        onPress={onOpenMap}
+        label="여행 동선"
+        targetRef={mapTarget}
+      >
+        <MapOutlineIcon
+          color={COLORS.textLabel}
+          size={22}
+          strokeWidth={1.75}
+        />
+      </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenChecklist}
         label="체크리스트"
@@ -991,17 +1003,6 @@ export default function ItineraryEditorScreenView({
         targetRef={participantsTarget}
       >
         <UsersIcon color={COLORS.textLabel} size={22} strokeWidth={1.75} />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        onPress={onOpenMap}
-        label="여행 동선"
-        targetRef={mapTarget}
-      >
-        <MapOutlineIcon
-          color={COLORS.textLabel}
-          size={22}
-          strokeWidth={1.75}
-        />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenShare}
