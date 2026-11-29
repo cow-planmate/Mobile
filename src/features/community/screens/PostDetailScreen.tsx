@@ -29,7 +29,7 @@ import {
   useUpdateAnswered,
 } from '../hooks/queries';
 import PostContentView from '../components/PostContentView';
-import PostListItem from '../components/PostListItem';
+import PostListItem, { PostListDivider } from '../components/PostListItem';
 import { DetailSkeleton } from '../components/CommunitySkeletons';
 import CommentSection from '../components/CommentSection';
 import UserAvatar from '../components/UserAvatar';
@@ -399,13 +399,15 @@ export default function PostDetailScreen() {
               <Text style={styles.otherHeading}>
                 {boardLabel(boardCategory)}의 다른 글
               </Text>
-              {otherPosts.map(item => (
-                <PostListItem
-                  key={item.id}
-                  item={item}
-                  category={boardCategory}
-                  onPress={openPost}
-                />
+              {otherPosts.map((item, index) => (
+                <React.Fragment key={item.id}>
+                  {index > 0 && <PostListDivider />}
+                  <PostListItem
+                    item={item}
+                    category={boardCategory}
+                    onPress={openPost}
+                  />
+                </React.Fragment>
               ))}
               <TouchableOpacity
                 style={styles.otherMore}

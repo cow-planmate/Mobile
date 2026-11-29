@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Pressable,
   FlatList,
   StatusBar,
   RefreshControl,
@@ -18,41 +17,16 @@ import SheetModal from '../../../components/common/SheetModal';
 import {
   EmptyState,
   SearchField,
+  SectionHeader,
   UnderlineTabs,
 } from '../../../components/ui';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
 import { BoardKey, SortKey, SORT_OPTIONS } from '../constants/board';
-import PostListItem from '../components/PostListItem';
+import PostListItem, { PostListDivider } from '../components/PostListItem';
 import { PostListSkeleton } from '../components/CommunitySkeletons';
-
-/**
- * 지금 뜨는 글 한 줄. 테두리 카드를 가로로 굴리던 것을 순위 줄로 바꿨다 —
- * 세 줄이 한눈에 들어오고 첫 화면에 목록이 더 올라온다.
- */
-const HotPostRow = ({
-  post,
-  rank,
-  onPress,
-}: {
-  post: CommunityPostSummary;
-  rank: number;
-  onPress: (postId: string) => void;
-}) => (
-  <Pressable
-    style={({ pressed }) => [styles.hotRow, pressed && styles.hotRowPressed]}
-    onPress={() => onPress(String(post.id))}
-    accessibilityRole="button"
-    accessibilityLabel={`${rank}위, ${post.title}, 추천 ${post.likes}`}
-  >
-    <Text style={styles.hotRank}>{rank}</Text>
-    <Text style={styles.hotTitle} numberOfLines={1}>
-      {post.title}
-    </Text>
-    <Text style={styles.hotMeta}>{`추천 ${post.likes}`}</Text>
-  </Pressable>
-);
+import HotPostTicker from '../components/HotPostTicker';
 
 export interface CommunityScreenViewProps {
   posts: CommunityPostSummary[];
@@ -133,37 +107,53 @@ export default function CommunityScreenView({
     [onPostPress, selectedCategory],
   );
 
+  const visibleHotPosts = useMemo(
+    () => hotPosts.filter(post => post.likes > 0).slice(0, 3),
+    [hotPosts],
+  );
+
   const listHeader = useMemo(
     () => (
       <View style={styles.listHeaderContainer}>
+        {/* 게시판 둘이 폭을 반씩 나눈다. 상단바와 한 덩어리로 보이게 위아래 선 없이 둔다. */}
         <UnderlineTabs
           items={tabItems}
           selectedKey={selectedCategory}
           onSelect={key => onSelectCategory(key as BoardKey)}
+          scrollable={false}
           variant="plain"
         />
+        <View style={styles.band} />
 
-        {!searchQuery.trim() && hotPosts.length > 0 ? (
+        {/* 섹션 사이는 회색 띠, 머릿줄 아래는 진한 선. 뜨는 글은 한 줄로 줄여 목록에 자리를 넘긴다. */}
+        {!searchQuery.trim() && visibleHotPosts.length > 0 ? (
           <>
-            <View style={styles.hotSection}>
-              <View style={styles.hotHead}>
-                <Text style={styles.hotHeadTitle}>지금 뜨는 글</Text>
-                <Text style={styles.hotHeadSub}>최근 24시간</Text>
-              </View>
-              {hotPosts.slice(0, 3).map((post, index) => (
-                <HotPostRow
-                  key={post.id}
-                  post={post}
-                  rank={index + 1}
-                  onPress={onPostPress}
-                />
-              ))}
-            </View>
+            <HotPostTicker posts={visibleHotPosts} onPress={onPostPress} />
             <View style={styles.band} />
           </>
         ) : null}
 
-        {/* 검색과 정렬을 한 줄에 둔다. 정렬은 고를 때만 시트로 연다. */}
+        {/* 정렬은 머릿줄 오른쪽에 두고 고를 때만 시트로 연다. */}
+        <SectionHeader
+          title="전체 글"
+          right={
+            <TouchableOpacity
+              style={styles.sortButton}
+              onPress={() => setSortSheetVisible(true)}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`정렬: ${sortLabel}`}
+            >
+              <Text style={styles.sortButtonText}>{sortLabel}</Text>
+              <ChevronDown
+                size={normalize(16)}
+                color={tokens.colors.text}
+                strokeWidth={2}
+              />
+            </TouchableOpacity>
+          }
+          style={[styles.sectionHead, styles.sectionHeadWithAction]}
+        />
         <View style={styles.searchRow}>
           <SearchField
             value={searchQuery}
@@ -172,26 +162,12 @@ export default function CommunityScreenView({
             accessibilityLabel={`${selectedLabel} 검색`}
             returnKeyType="search"
           />
-          <TouchableOpacity
-            style={styles.sortButton}
-            onPress={() => setSortSheetVisible(true)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={`정렬: ${sortLabel}`}
-          >
-            <Text style={styles.sortButtonText}>{sortLabel}</Text>
-            <ChevronDown
-              size={normalize(16)}
-              color={tokens.colors.text}
-              strokeWidth={2}
-            />
-          </TouchableOpacity>
         </View>
       </View>
     ),
     [
       tabItems,
-      hotPosts,
+      visibleHotPosts,
       selectedCategory,
       selectedLabel,
       sortLabel,
@@ -258,11 +234,13 @@ export default function CommunityScreenView({
         pendingRequestsCount={pendingRequests.length}
         onNotificationPress={onNotificationPress}
         onNavigateProfile={onNavigateProfile}
+        showDivider={false}
       />
 
       <FlatList
         data={posts}
         renderItem={renderPostItem}
+        ItemSeparatorComponent={PostListDivider}
         keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.postList}
         showsVerticalScrollIndicator={false}
@@ -292,7 +270,7 @@ export default function CommunityScreenView({
         accessibilityLabel="글쓰기"
       >
         <Plus
-          size={normalize(18)}
+          size={normalize(20)}
           color={tokens.colors.white}
           strokeWidth={2.4}
         />

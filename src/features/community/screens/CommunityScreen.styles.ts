@@ -24,83 +24,39 @@ export const styles = StyleSheet.create({
     backgroundColor: tokens.colors.white,
   },
 
-  // 지금 뜨는 글. 순위 세 줄을 흰 면 위에 바로 늘어놓는다.
-  // 줄 높이 44는 터치 최소 크기라 그대로 두고, 위아래 여백만 줄여 목록에 자리를 넘긴다.
-  hotSection: {
-    paddingTop: normalize(tokens.spacing.s),
-    paddingBottom: 0,
-  },
-  hotHead: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: normalize(tokens.spacing.s),
+  // 글자 단계: 섹션 머릿줄 18 / 글 제목·탭 16 / 순위 글 14 / 보조 12.
+  // 화면 이름은 아래 내비바가 이미 보여 주므로 제목을 따로 두지 않는다.
+
+  // 섹션 머릿줄. 높이 52는 숫자 그대로, 아래 진한 선으로 내용과 가른다.
+  sectionHead: {
+    height: 52,
     paddingHorizontal: normalize(tokens.spacing.m),
-    paddingBottom: normalize(tokens.spacing.xs),
+    borderBottomWidth: 1,
+    borderBottomColor: tokens.colors.borderStrong,
   },
-  hotHeadTitle: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-    letterSpacing: -0.3,
+  // 오른쪽 정렬 단추가 자체 여백을 가지므로 바깥 여백을 줄인다.
+  sectionHeadWithAction: {
+    paddingRight: normalize(tokens.spacing.xs),
   },
-  hotHeadSub: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
-  },
-  hotRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(12),
-    minHeight: 44,
-    paddingHorizontal: normalize(tokens.spacing.m),
-  },
-  hotRowPressed: {
-    backgroundColor: tokens.colors.surface,
-  },
-  // 순위는 파랑 대신 검정 굵은 숫자. 파랑은 글쓰기 단추에만 쓴다.
-  hotRank: {
-    width: normalize(tokens.spacing.m),
-    textAlign: 'center',
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-    fontVariant: ['tabular-nums'],
-  },
-  hotTitle: {
-    flex: 1,
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.text,
-  },
-  hotMeta: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
-    fontVariant: ['tabular-nums'],
-  },
-  // 지금 뜨는 글과 그 아래 검색·목록을 가르는 회색 띠. 선은 긋지 않는다.
+  // 섹션과 섹션 사이를 가르는 회색 띠.
   band: {
     height: normalize(tokens.spacing.s),
     backgroundColor: tokens.colors.pageGround,
   },
 
-  // 검색칸과 정렬 단추 한 줄.
+  // 전체 글 머릿줄 아래 검색칸.
   searchRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(tokens.spacing.xs),
-    paddingLeft: normalize(tokens.spacing.m),
-    paddingRight: normalize(tokens.spacing.xs),
-    paddingTop: normalize(tokens.spacing.s),
+    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingTop: normalize(12),
     paddingBottom: normalize(tokens.spacing.xs),
   },
-  // 터치 영역 48은 좁은 화면 보정을 받지 않게 숫자 그대로 둔다.
+  // 터치 영역 44는 좁은 화면 보정을 받지 않게 숫자 그대로 둔다.
   sortButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    height: 48,
+    height: 44,
     paddingHorizontal: normalize(12),
   },
   sortButtonText: {
@@ -138,24 +94,23 @@ export const styles = StyleSheet.create({
     paddingBottom: normalize(96),
   },
 
-  // 여행기 createButton과 같은 값(높이 48 · 오른쪽 20 · 아래 20).
-  // 그림자는 tokens.shadows.md 하나만 쓴다 — 안드로이드는 elevation만 읽는다.
+  // 높이 52 · 오른쪽 16 · 아래 20. 그림자는 tokens.shadows.md 하나만 쓴다 — 안드로이드는 elevation만 읽는다.
   fab: {
     position: 'absolute',
-    right: normalize(20),
+    right: normalize(tokens.spacing.m),
     bottom: normalize(20),
-    height: normalize(48),
-    paddingHorizontal: normalize(20),
+    height: normalize(52),
+    paddingHorizontal: normalize(22),
     borderRadius: tokens.radius.round,
     backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(7),
+    gap: normalize(tokens.spacing.s),
     ...tokens.shadows.md,
   },
   fabText: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(tokens.fontSize.m),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
   },

@@ -98,7 +98,6 @@ describe('지금 뜨는 글', () => {
 
     const texts = allText(tree);
     expect(texts).toContain('지금 뜨는 글');
-    expect(texts).toContain('최근 24시간');
     expect(texts).toContain('제주 3일');
     expect(texts).toContain('1');
     expect(texts).toContain('2');
@@ -114,13 +113,50 @@ describe('지금 뜨는 글', () => {
     act(() => tree.unmount());
   });
 
-  it('네 번째부터는 자르고 세 장만 보여준다', () => {
+  it('네 번째부터는 자르고 세 장만 돌린다', () => {
     const tree = render({
-      hotPosts: [post(1), post(2), post(3), post(4)],
+      hotPosts: [post(1), post(2), post(3), post(4, { title: '넷째 글' })],
     });
 
-    const ranks = allText(tree).filter(text => /^[1-4]$/.test(text));
-    expect(ranks).toEqual(['1', '2', '3']);
+    const texts = allText(tree);
+    expect(texts).not.toContain('4');
+    expect(texts).not.toContain('넷째 글');
+
+    act(() => tree.unmount());
+  });
+
+  it('추천 0인 글은 제외하고 모두 0이면 섹션을 숨긴다', () => {
+    const partial = render({
+      hotPosts: [
+        post(1, { title: '인기글', likes: 3 }),
+        post(2, { title: '무추천글', likes: 0 }),
+      ],
+    });
+    const partialTexts = allText(partial);
+    expect(partialTexts).toContain('인기글');
+    expect(partialTexts).not.toContain('무추천글');
+    act(() => partial.unmount());
+
+    const none = render({
+      hotPosts: [post(1, { likes: 0 }), post(2, { likes: 0 })],
+    });
+    expect(allText(none)).not.toContain('지금 뜨는 글');
+    act(() => none.unmount());
+  });
+});
+
+describe('게시글 한 줄', () => {
+  it('댓글 수는 제목 뒤에 [숫자]로 묶어 보여주고 0개면 생략한다', () => {
+    const tree = render({
+      posts: [
+        post(1, { title: '댓글 있음', comments: 6 }),
+        post(2, { title: '댓글 없음', comments: 0 }),
+      ],
+    });
+
+    const texts = allText(tree);
+    expect(texts).toContain(' [6]');
+    expect(texts).not.toContain(' [0]');
 
     act(() => tree.unmount());
   });
@@ -187,11 +223,10 @@ describe('정렬', () => {
     act(() => tree.unmount());
   });
 
-  it('뜨는 글 줄은 터치 높이 44를 지키고 위아래 여백만 줄였다', () => {
-    expect(styles.hotRow.minHeight).toBeGreaterThanOrEqual(44);
-    expect(styles.hotSection.paddingTop).toBeLessThanOrEqual(normalize(8));
-    expect(styles.hotSection.paddingBottom).toBe(0);
-    expect(styles.hotHead.paddingBottom).toBeLessThanOrEqual(normalize(4));
+  it('섹션 머릿줄은 52에 아래 진한 선을 긋는다', () => {
+    expect(styles.sectionHead.height).toBe(52);
+    expect(styles.sectionHead.borderBottomWidth).toBe(1);
+    expect(styles.sectionHead.borderBottomColor).toBe('#D1D5DB');
   });
 
   it('지금 뜨는 글과 검색줄 사이는 선 대신 회색 띠로 가른다', () => {

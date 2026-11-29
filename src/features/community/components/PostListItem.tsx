@@ -1,7 +1,6 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import FallbackImage from '../../../components/common/FallbackImage';
-import UserAvatar from './UserAvatar';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { BoardKey } from '../constants/board';
@@ -36,9 +35,7 @@ const PostListItem = React.memo(function PostListItem({
     item.createdAt,
     `조회 ${item.views.toLocaleString()}`,
     `추천 ${item.likes.toLocaleString()}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  ].filter(Boolean);
 
   return (
     <Pressable
@@ -53,21 +50,20 @@ const PostListItem = React.memo(function PostListItem({
         <Text style={styles.title} numberOfLines={2}>
           {item.title}
           {item.comments > 0 ? (
-            <Text style={styles.commentCount}>{` ${item.comments}`}</Text>
+            <Text style={styles.commentCount}>{` [${item.comments}]`}</Text>
           ) : null}
         </Text>
 
+        {/* 점 대신 간격으로 나눈다. 글쓴이 이름만 길면 줄여 쓴다. */}
         <View style={styles.metaRow}>
-          <UserAvatar
-            name={item.author}
-            imageUrl={item.authorImage}
-            avatarHash={item.authorAvatarHash}
-            size={normalize(20)}
-          />
-          <Text style={styles.meta} numberOfLines={1}>
-            <Text style={styles.author}>{item.author}</Text>
-            {` · ${meta}`}
+          <Text style={[styles.meta, styles.author]} numberOfLines={1}>
+            {item.author}
           </Text>
+          {meta.map(text => (
+            <Text key={text} style={styles.meta}>
+              {text}
+            </Text>
+          ))}
         </View>
       </View>
 
@@ -84,17 +80,25 @@ const PostListItem = React.memo(function PostListItem({
   );
 });
 
+export const PostListDivider = () => <View style={styles.divider} />;
+
 export default PostListItem;
 
-// 행 사이 선 없이 여백으로만 나눈다. 글자는 16 / 12 두 단계.
+// 글 사이는 양옆 16을 들인 연한 선으로 나눈다. 글자는 16 / 12 두 단계, 줄 높이는 92 이상.
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: normalize(12),
+    alignItems: 'center',
+    gap: normalize(tokens.spacing.m),
+    minHeight: normalize(92),
     paddingHorizontal: normalize(tokens.spacing.m),
-    paddingVertical: normalize(tokens.spacing.m),
+    paddingVertical: normalize(12),
     backgroundColor: tokens.colors.white,
+  },
+  divider: {
+    height: 1,
+    marginHorizontal: normalize(tokens.spacing.m),
+    backgroundColor: tokens.colors.borderLight,
   },
   rowPressed: {
     backgroundColor: tokens.colors.surface,
@@ -110,32 +114,33 @@ const styles = StyleSheet.create({
     lineHeight: normalize(22),
     letterSpacing: -0.3,
   },
-  // 제목 뒤 댓글 수. 파랑은 글쓰기 단추에만 쓰므로 회색 숫자로 둔다.
+  // 제목 뒤 댓글 수. 파랑은 글쓰기 단추에만 쓰므로 회색 대괄호 숫자로 둔다.
   commentCount: {
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.textMuted,
     fontVariant: ['tabular-nums'],
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(6),
-    marginTop: normalize(tokens.spacing.s),
+    gap: normalize(tokens.spacing.s),
+    marginTop: normalize(6),
   },
   meta: {
-    flex: 1,
+    flexShrink: 0,
     fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textMuted,
     fontVariant: ['tabular-nums'],
   },
   author: {
+    flexShrink: 1,
     fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.textLabel,
   },
   thumbnail: {
-    width: normalize(64),
-    height: normalize(64),
+    width: normalize(72),
+    height: normalize(72),
     borderRadius: tokens.radius.m,
   },
   thumbnailFallback: {
