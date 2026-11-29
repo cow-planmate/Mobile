@@ -19,7 +19,7 @@ import {
   timeToMinutes,
   minutesToTime,
   parseLocalDate,
-  formatMonthDayDot,
+  formatMonthDayWeekday,
   normalizeTime,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
@@ -38,7 +38,7 @@ const parseDestinationName = (destination?: string) => {
   return parts.length <= 1 ? normalized : parts.slice(1).join(' ');
 };
 
-const formatDate = formatMonthDayDot;
+const formatDate = formatMonthDayWeekday;
 
 /** 시각을 시 단위로 내림·올림한다. 눈금판이 정시로 끊겨 있어 그에 맞춘다. */
 const floorHour = (minutes: number) => Math.floor(minutes / 60) * 60;

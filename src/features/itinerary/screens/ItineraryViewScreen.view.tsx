@@ -11,21 +11,22 @@ import {
   ShareModal,
   AirplaneLoading,
 } from '../../../components/common';
-import PlanScheduleList, {
-  formatFullDate,
-} from '../components/PlanScheduleList';
+import PlanScheduleList from '../components/PlanScheduleList';
 import PlaceDetailSheet, {
   type PlaceDetailTarget,
 } from '../components/PlaceDetailSheet';
 import { Day } from '../contexts/ItineraryContext';
 import { SimpleWeatherInfo } from '../../../api/trips';
-import { formatDateLocal, formatMonthDayDot } from '../../../utils/timeUtils';
+import {
+  formatDateLocal,
+  formatMonthDayWeekday,
+} from '../../../utils/timeUtils';
 import WeatherHeader from '../components/weather/WeatherHeader';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { styles, COLORS } from './ItineraryViewScreen.styles';
 import { useInlineToolbar, TitleMeasure } from '../components/InlineToolbar';
 
-const formatDate = formatMonthDayDot;
+const formatDate = formatMonthDayWeekday;
 
 type ToolbarButtonVariant =
   | 'plain'
@@ -378,7 +379,6 @@ export default function ItineraryViewScreenView({
               >
                 <PlanScheduleList
                   places={selectedDay.places}
-                  dateLabel={formatFullDate(selectedDay.date)}
                   onShowDetail={place => {
                     if (!place.placeRefId) return;
                     setPlaceDetail({

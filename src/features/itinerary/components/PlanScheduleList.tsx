@@ -17,16 +17,6 @@ import { openExternalUrl } from '../../../utils/externalLink';
 import { Place, resolveCategoryId } from './TimelineItem';
 import { CATEGORY_COLORS } from './TimelineItem.styles';
 
-/** 웹의 완성 화면과 같은 표기. 2026년 9월 5일 (금) */
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-
-export const formatFullDate = (date?: Date | null): string => {
-  if (!date || Number.isNaN(date.getTime())) return '';
-  return `${date.getFullYear()}년 ${
-    date.getMonth() + 1
-  }월 ${date.getDate()}일 (${WEEKDAYS[date.getDay()]})`;
-};
-
 /**
  * 다 짜은 일정을 읽는 목록의 갈래 색. 편집 화면 카드와 같은 값이다.
  *
@@ -267,27 +257,15 @@ const ScheduleRow = React.memo(
  */
 export default function PlanScheduleList({
   places,
-  dateLabel,
   onPressPlace,
   onShowDetail,
 }: {
   places: Place[];
-  dateLabel?: string;
   onPressPlace?: (place: Place) => void;
   onShowDetail?: (place: Place) => void;
 }) {
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerTitleGroup}>
-          <Text style={styles.headerTitle}>상세 일정</Text>
-          {!!dateLabel && <Text style={styles.headerDate}>{dateLabel}</Text>}
-        </View>
-        <Text style={styles.headerCount}>
-          {places.length > 0 ? `${places.length}곳` : ''}
-        </Text>
-      </View>
-
       <ScheduleTimeline
         entries={places.map(placeToEntry)}
         emptyText="이 날에는 아직 일정이 없어요"
@@ -372,35 +350,8 @@ const DOT_TOP = normalize(15);
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: normalize(16),
+    paddingTop: normalize(16),
     paddingBottom: normalize(32),
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    paddingTop: normalize(20),
-    paddingBottom: normalize(14),
-  },
-  headerTitleGroup: {
-    flex: 1,
-    minWidth: 0,
-  },
-  headerTitle: {
-    fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-    letterSpacing: -0.3,
-  },
-  headerDate: {
-    marginTop: normalize(3),
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
-  },
-  headerCount: {
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textTertiary,
   },
 
   row: {

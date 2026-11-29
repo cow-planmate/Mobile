@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import PlanScheduleList, { formatFullDate } from '../PlanScheduleList';
+import PlanScheduleList from '../PlanScheduleList';
 import { Place } from '../TimelineItem';
 
 const place = (over: Partial<Place> = {}): Place => ({
@@ -38,17 +38,6 @@ const textOf = (element: React.ReactElement) => {
   return out.join('').replace(/\s+/g, ' ').trim();
 };
 
-describe('formatFullDate', () => {
-  it('연월일과 요일을 함께 적는다', () => {
-    expect(formatFullDate(new Date(2026, 8, 5))).toBe('2026년 9월 5일 (토)');
-  });
-
-  it('날짜가 없으면 빈 문자열이다', () => {
-    expect(formatFullDate(null)).toBe('');
-    expect(formatFullDate(new Date('무효'))).toBe('');
-  });
-});
-
 describe('PlanScheduleList', () => {
   it('시각과 장소를 차례로 보여준다', () => {
     const text = textOf(
@@ -63,18 +52,6 @@ describe('PlanScheduleList', () => {
     expect(text).toContain('~10:30');
     expect(text).toContain('울산바위');
     expect(text).toContain('속초등대');
-  });
-
-  it('장소 수를 헤아려 적는다', () => {
-    expect(
-      textOf(<PlanScheduleList places={[place({ id: '1' }), place({ id: '2' })]} />),
-    ).toContain('2곳');
-  });
-
-  it('날짜를 받으면 제목 아래 적는다', () => {
-    expect(
-      textOf(<PlanScheduleList places={[place()]} dateLabel="2026년 9월 5일 (토)" />),
-    ).toContain('2026년 9월 5일 (토)');
   });
 
   it('메모가 있으면 함께 보여준다', () => {

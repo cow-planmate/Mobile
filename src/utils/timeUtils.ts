@@ -65,6 +65,17 @@ export const formatMonthDayDot = (
   return `${month}.${day}`;
 };
 
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** `08.22(토)` — 요일까지 필요한 일차 탭 */
+export const formatMonthDayWeekday = (
+  value: Date | string | null | undefined,
+): string => {
+  const date = toDate(value);
+  if (!date) return '';
+  return `${formatMonthDayDot(date)}(${WEEKDAYS[date.getDay()]})`;
+};
+
 /** `2026.08.22 ~ 2026.08.25` — 같은 날이거나 한쪽만 있으면 날짜 하나만 */
 export const formatPeriod = (
   start: Date | string | null | undefined,
