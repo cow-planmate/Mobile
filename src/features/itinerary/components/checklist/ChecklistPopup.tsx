@@ -22,7 +22,7 @@ import { COLORS, styles } from './ChecklistSheet.styles';
 interface Props {
   visible: boolean;
   onClose: () => void;
-  footer: React.ReactNode;
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -111,7 +111,7 @@ export default function ChecklistPopup({
                 </TouchableOpacity>
               </View>
               {children}
-              <View style={styles.footer}>{footer}</View>
+              {footer != null && <View style={styles.footer}>{footer}</View>}
             </Animated.View>
           </View>
         </View>

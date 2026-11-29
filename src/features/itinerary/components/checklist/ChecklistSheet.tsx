@@ -367,50 +367,7 @@ export default function ChecklistSheet({
   ]);
 
   return (
-    <ChecklistPopup
-      visible={visible}
-      onClose={onClose}
-      footer={
-        <View style={styles.inputRow}>
-          <TextInput
-            style={styles.input}
-            value={draft}
-            onChangeText={setDraft}
-            onSubmitEditing={handleAdd}
-            // 완료를 눌러도 키보드를 닫지 않아 연달아 담을 수 있게 한다.
-            submitBehavior="submit"
-            accessibilityLabel={`${
-              SCOPE_TABS.find(tab => tab.scope === scope)?.label
-            } 항목 추가`}
-            placeholder="항목 추가"
-            placeholderTextColor={COLORS.textSecondary}
-            maxLength={CHECKLIST_CONTENT_MAX_LENGTH}
-            returnKeyType="done"
-          />
-          <TouchableOpacity
-            style={[
-              styles.addButton,
-              !canSubmitDraft && styles.addButtonDisabled,
-            ]}
-            onPress={handleAdd}
-            disabled={!canSubmitDraft}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="항목 추가"
-            accessibilityState={{ disabled: !canSubmitDraft }}
-          >
-            {createItem.isPending ? (
-              <Spinner color={COLORS.white} trackColor="transparent" />
-            ) : (
-              <Plus
-                size={normalize(22)}
-                color={canSubmitDraft ? COLORS.white : COLORS.textTertiary}
-              />
-            )}
-          </TouchableOpacity>
-        </View>
-      }
-    >
+    <ChecklistPopup visible={visible} onClose={onClose}>
       <SegmentedTabs
         items={SCOPE_TABS.map(tab => ({
           key: tab.scope,
@@ -424,6 +381,43 @@ export default function ChecklistSheet({
       <Text style={styles.scopeHint}>
         {SCOPE_TABS.find(tab => tab.scope === scope)?.hint}
       </Text>
+
+      {/* 아래에 두면 키보드에 가려 입력하는 글자가 보이지 않아 목록 위로 올린다. */}
+      <View style={styles.inputRow}>
+        <TextInput
+          style={styles.input}
+          value={draft}
+          onChangeText={setDraft}
+          onSubmitEditing={handleAdd}
+          // 완료를 눌러도 키보드를 닫지 않아 연달아 담을 수 있게 한다.
+          submitBehavior="submit"
+          accessibilityLabel={`${
+            SCOPE_TABS.find(tab => tab.scope === scope)?.label
+          } 항목 추가`}
+          placeholder="항목 추가"
+          placeholderTextColor={COLORS.textSecondary}
+          maxLength={CHECKLIST_CONTENT_MAX_LENGTH}
+          returnKeyType="done"
+        />
+        <TouchableOpacity
+          style={[styles.addButton, !canSubmitDraft && styles.addButtonDisabled]}
+          onPress={handleAdd}
+          disabled={!canSubmitDraft}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="항목 추가"
+          accessibilityState={{ disabled: !canSubmitDraft }}
+        >
+          {createItem.isPending ? (
+            <Spinner color={COLORS.white} trackColor="transparent" />
+          ) : (
+            <Plus
+              size={normalize(22)}
+              color={canSubmitDraft ? COLORS.white : COLORS.textTertiary}
+            />
+          )}
+        </TouchableOpacity>
+      </View>
 
       {body}
     </ChecklistPopup>

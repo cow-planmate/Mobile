@@ -45,11 +45,18 @@ export const styles = StyleSheet.create({
     borderBottomColor: COLORS.border,
   },
   heading: { flex: 1 },
-  title: sheetTitle,
+  // 공용 시트 제목보다 한 단계 키운다. 창에 제목 말고 머릿글이 따로 없어서다.
+  title: {
+    ...sheetTitle,
+    fontSize: normalize(tokens.fontSize.l),
+    lineHeight: normalize(26),
+  },
+  // 누르는 자리는 44를 지키되, 위아래를 제목 줄 높이(26)만큼만 차지하게 해서
+  // 단추가 제목 줄을 늘려 구분선이 밀려 내려가지 않게 한다.
   closeButton: {
     width: normalize(44),
     height: normalize(44),
-    marginTop: normalize(-7),
+    marginVertical: normalize(-9),
     marginRight: normalize(-9),
     alignItems: 'center',
     justifyContent: 'center',
@@ -180,7 +187,12 @@ export const styles = StyleSheet.create({
     fontFamily: tokens.fontFamily.medium,
     color: COLORS.text,
   },
-  inputRow: { flexDirection: 'row', alignItems: 'center' },
+  // 키보드가 열려도 가리지 않게 목록 위에 둔다.
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: normalize(12),
+  },
   input: {
     flex: 1,
     height: normalize(44),
