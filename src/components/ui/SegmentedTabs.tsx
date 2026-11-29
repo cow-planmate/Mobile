@@ -27,7 +27,7 @@ export interface SegmentedTabsProps {
 /**
  * 선택지 2~4개를 한 줄로 고르는 작은 분리형 탭.
  *
- * 회색 줄 안에서 고른 칸만 흰 면으로 올라온다. 칸 높이를 36으로 낮춰, 목록이
+ * 회색 줄 안에서 고른 칸만 흰 면으로 올라온다. 칸 높이를 32로 낮춰, 목록이
  * 주인공인 창에서 탭이 자리를 많이 차지하지 않게 한다.
  */
 export default function SegmentedTabs({
@@ -45,8 +45,8 @@ export default function SegmentedTabs({
             key={item.key}
             style={[styles.tab, isActive && styles.tabActive]}
             onPress={() => onSelect(item.key)}
-            // 보이는 높이는 36이지만 누르는 영역은 위아래 4씩 넓혀 44로 맞춘다.
-            hitSlop={{ top: 4, bottom: 4 }}
+            // 보이는 높이는 32이지만 누르는 영역은 위아래 6씩 넓혀 44로 맞춘다.
+            hitSlop={{ top: 6, bottom: 6 }}
             activeOpacity={0.8}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     flex: 1,
-    height: normalize(36),
+    height: normalize(32),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -38,15 +38,15 @@ describe('SegmentedTabs', () => {
     expect(onSelect).toHaveBeenCalledWith('personal');
   });
 
-  it('칸 높이는 36이고 보조 숫자는 고정폭 숫자로 한 줄에 둔다', () => {
+  it('칸 높이는 32이고 보조 숫자는 고정폭 숫자로 한 줄에 둔다', () => {
     const [shared] = tabs(render());
-    expect(StyleSheet.flatten(shared.props.style).minHeight ?? StyleSheet.flatten(shared.props.style).height).toBe(normalize(36));
+    expect(StyleSheet.flatten(shared.props.style).minHeight ?? StyleSheet.flatten(shared.props.style).height).toBe(normalize(32));
     const meta = hostTexts(shared).find(t => t.props.children === '2/5')!;
     expect(meta.props.numberOfLines).toBe(1);
     expect(StyleSheet.flatten(meta.props.style).fontVariant).toContain('tabular-nums');
   });
 
-  it('보이는 높이는 36이지만 누를 수 있는 높이는 44 이상이다', () => {
+  it('보이는 높이는 32이지만 누를 수 있는 높이는 44 이상이다', () => {
     const [shared] = tabs(render());
     const slop = shared.props.hitSlop as { top: number; bottom: number };
     const visible = StyleSheet.flatten(shared.props.style).height as number;
