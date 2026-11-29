@@ -36,6 +36,8 @@ export interface HeaderProps {
   pendingRequestsCount?: number;
   onNotificationPress: () => void;
   onNavigateProfile: () => void;
+  /** 아래 선. 바로 밑 탭과 한 덩어리로 보여야 하는 화면에서만 끈다. */
+  showDivider?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -44,6 +46,7 @@ const Header: React.FC<HeaderProps> = ({
   pendingRequestsCount = 0,
   onNotificationPress,
   onNavigateProfile,
+  showDivider = true,
 }) => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
@@ -157,6 +160,7 @@ const Header: React.FC<HeaderProps> = ({
     <View
       style={[
         styles.topBar,
+        !showDivider && styles.topBarNoDivider,
         {
           height: TOP_BAR_METRICS.height + insets.top,
           paddingTop: insets.top,
@@ -360,6 +364,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: tokens.colors.border,
     zIndex: 10,
+  },
+  topBarNoDivider: {
+    borderBottomWidth: 0,
   },
   logoButton: {
     minHeight: TOP_BAR_METRICS.actionSize,
