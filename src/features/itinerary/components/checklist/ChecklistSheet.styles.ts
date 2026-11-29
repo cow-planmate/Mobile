@@ -4,7 +4,6 @@ import { normalize } from '../../../../utils/normalize';
 import { sheetTitle } from '../../../../theme/typography';
 
 export const COLORS = tokens.colors;
-export const DANGER = tokens.colors.danger;
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1 },
@@ -77,26 +76,34 @@ export const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   listScroll: { flex: 1 },
-  list: { paddingBottom: normalize(2) },
+  // 항목마다 상자를 두르지 않고 목록 전체를 상자 하나로 묶는다. 줄 사이는
+  // 위쪽 선으로만 나눈다. 둥근 모서리 밖으로 줄 배경이 삐져나오지 않게 자른다.
+  list: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: normalize(12),
+    overflow: 'hidden',
+  },
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: normalize(52),
     paddingVertical: normalize(4),
-    paddingLeft: normalize(2),
+    // 삭제 단추의 오른쪽 터치 확장(8)이 줄 안에 들어오게 둔다.
+    paddingRight: normalize(8),
     backgroundColor: COLORS.white,
-    paddingRight: normalize(4),
-    marginBottom: normalize(6),
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: normalize(12),
   },
-  // 웹은 끌고 있는 줄을 파란 면(#EFF6FF)과 반투명 파란 테두리로 알린다.
+  itemRowDivided: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  // 챙긴 항목은 바탕을 한 단계 가라앉혀 남은 항목과 갈라 보이게 한다.
+  itemRowChecked: { backgroundColor: COLORS.surface },
+  // 웹은 끌고 있는 줄을 파란 면(#EFF6FF)으로 알린다.
   // 안드로이드는 elevation만 읽으므로 짙은 그림자 대신 sm 한 단계만 얹는다.
   itemRowActive: {
     ...tokens.shadows.sm,
     backgroundColor: COLORS.primarySurface,
-    borderColor: 'rgba(19, 68, 255, 0.3)',
   },
   itemToggle: {
     flex: 1,
@@ -135,14 +142,21 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // 수정·삭제는 붙여 짝으로 보이게 폭을 줄인다. 모자란 터치 폭은 바깥쪽
+  // hitSlop(8)으로 채워 44를 지키고, 두 단추끼리는 겹치지 않게 한다.
+  itemActionCompact: {
+    width: normalize(36),
+    height: normalize(44),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dragHandle: {
     width: normalize(44),
     minHeight: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // 바깥 껍데기는 쌓임 순서만 맡는다. itemRow의 marginBottom이 이 껍데기 높이에
-  // 들어가서, 여기에 배경을 주면 파란 면이 카드보다 6px 아래로 삐져나온다.
+  // 바깥 껍데기는 쌓임 순서만 맡는다. 끄는 줄의 면 색은 itemRowActive가 맡는다.
   draggedItem: { zIndex: 2 },
   itemEditInput: {
     flex: 1,
@@ -187,11 +201,12 @@ export const styles = StyleSheet.create({
     fontFamily: tokens.fontFamily.medium,
     color: COLORS.text,
   },
-  // 키보드가 열려도 가리지 않게 목록 위에 둔다.
+  // 키보드가 열려도 가리지 않게 목록 위에 둔다. 위(탭·설명과 10씩)보다 아래를
+  // 넓혀 탭·입력은 한 묶음, 목록은 따로로 읽히게 한다.
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: normalize(12),
+    marginBottom: normalize(16),
   },
   input: {
     flex: 1,

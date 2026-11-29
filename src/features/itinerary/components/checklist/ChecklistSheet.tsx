@@ -26,7 +26,7 @@ import ChecklistPopup from './ChecklistPopup';
 import ChecklistDragList from './ChecklistDragList';
 import { normalize } from '../../../../utils/normalize';
 import { useAlert } from '../../../../contexts/AlertContext';
-import { styles, COLORS, DANGER } from './ChecklistSheet.styles';
+import { styles, COLORS } from './ChecklistSheet.styles';
 
 const SCOPE_TABS: { scope: ChecklistScope; label: string; hint: string }[] = [
   {
@@ -240,9 +240,17 @@ export default function ChecklistSheet({
         onReorder={handleReorder}
         renderItem={(item, handle, active) => {
           const isEditing = editingItemId === item.itemId;
+          const isFirst = items[0]?.itemId === item.itemId;
 
           return (
-            <View style={[styles.itemRow, active && styles.itemRowActive]}>
+            <View
+              style={[
+                styles.itemRow,
+                !isFirst && styles.itemRowDivided,
+                item.isChecked && styles.itemRowChecked,
+                active && styles.itemRowActive,
+              ]}
+            >
               {!isEditing && handle}
               {isEditing ? (
                 <>
@@ -317,9 +325,10 @@ export default function ChecklistSheet({
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={styles.itemAction}
+                    style={styles.itemActionCompact}
                     onPress={() => startEditing(item)}
                     disabled={isMutating}
+                    hitSlop={{ left: 8 }}
                     activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={`${item.content} 수정`}
@@ -328,15 +337,17 @@ export default function ChecklistSheet({
                     <Pencil size={normalize(17)} color={COLORS.textSecondary} />
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={styles.itemAction}
+                    style={styles.itemActionCompact}
                     onPress={() => handleDelete(item.itemId, item.content)}
                     disabled={isMutating}
+                    hitSlop={{ right: 8 }}
                     activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={`${item.content} 삭제`}
                     accessibilityState={{ disabled: isMutating }}
                   >
-                    <Trash2 size={normalize(17)} color={DANGER} />
+                    {/* 빨간색은 삭제를 확인하는 창에서만 쓴다. 목록에서는 수정과 같은 무게로 둔다. */}
+                    <Trash2 size={normalize(17)} color={COLORS.textSecondary} />
                   </TouchableOpacity>
                 </>
               )}
