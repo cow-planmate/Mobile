@@ -58,6 +58,11 @@ type Props = {
   /** 'fixed'일 때 화면 높이에서 차지할 비율(0~1). 창마다 내용에 알맞게 정한다. 기본 0.8. */
   fixedHeightRatio?: number;
   /**
+   * 'fixed'일 때 비율 대신 쓸 높이(px). 이 틀을 쓰지 않는 창과 크기를 똑같이
+   * 맞춰야 할 때 쓴다. 화면이 작으면 최대 높이(80%) 안으로 줄어든다.
+   */
+  fixedHeight?: number;
+  /**
    * 글을 적는 칸이 있는 창은 켠다. 이 창은 화면 끝까지 그려져 자판이 올라와도
    * 창 크기가 줄지 않으므로, 자판 높이만큼 줄여 입력칸이 가려지지 않게 한다.
    */
@@ -87,6 +92,7 @@ export default function PopupModal({
   footer,
   size = 'fit',
   fixedHeightRatio = 0.8,
+  fixedHeight,
   avoidKeyboard = false,
   children,
 }: Props) {
@@ -159,10 +165,13 @@ export default function PopupModal({
           testID="popup-card"
           style={[
             styles.card,
-            size === 'fixed' && {
-              height: `${Math.round(fixedHeightRatio * 100)}%` as const,
-              maxHeight: `${Math.round(fixedHeightRatio * 100)}%` as const,
-            },
+            size === 'fixed' &&
+              (fixedHeight !== undefined
+                ? { height: fixedHeight }
+                : {
+                    height: `${Math.round(fixedHeightRatio * 100)}%` as const,
+                    maxHeight: `${Math.round(fixedHeightRatio * 100)}%` as const,
+                  }),
             cardStyle,
           ]}
         >
