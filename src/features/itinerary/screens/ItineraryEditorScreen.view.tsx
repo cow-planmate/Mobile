@@ -998,7 +998,7 @@ export default function ItineraryEditorScreenView({
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenParticipants}
-        label="현재 접속자"
+        label="현재 편집자"
         badgeCount={participantsCount}
         targetRef={participantsTarget}
       >

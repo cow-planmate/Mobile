@@ -4,6 +4,8 @@ import { normalize } from '../../../../utils/normalize';
 import { sheetTitle } from '../../../../theme/typography';
 
 export const COLORS = tokens.colors;
+/** 여행 준비 창 높이. 편집 화면의 다른 창(접속자 등)도 이 높이에 맞춘다. */
+export const CHECKLIST_POPUP_HEIGHT = normalize(560);
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1 },
@@ -24,7 +26,7 @@ export const styles = StyleSheet.create({
   popup: {
     width: '100%',
     maxWidth: normalize(420),
-    height: normalize(560),
+    height: CHECKLIST_POPUP_HEIGHT,
     flexShrink: 1,
     borderRadius: normalize(18),
     borderWidth: 1,

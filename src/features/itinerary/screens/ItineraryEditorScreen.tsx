@@ -1109,6 +1109,10 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         users={onlineUsers}
         currentUserId={currentUser?.userId}
         isPlanOwner={isPlanOwner}
+        onInvite={() => {
+          setParticipantsVisible(false);
+          setShareModalVisible(true);
+        }}
       />
 
       <PlanMapModal
