@@ -380,22 +380,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       await startGuestDraft();
     });
 
-  // 빈 칸은 해당 시트가 빈 값을 그대로 보여 주므로 안내 창 없이 시트를 바로 연다.
+  // 빈 칸이 있으면 아무 창도 띄우지 않고 그대로 둔다. 빈 칸은 각 칸을 눌러 채운다.
   const handleCreateItinerary = () => {
-    if (!destination || travelId <= 0) {
-      setSearchModalVisible(true);
-      return;
-    }
-
-    if (!startDate || !endDate) {
-      setCalendarVisible(true);
-      return;
-    }
-
-    if (adults === null) {
-      setPaxModalVisible(true);
-      return;
-    }
+    if (!isFormValid) return;
 
     if (!user) {
       return handleGuestCreate();

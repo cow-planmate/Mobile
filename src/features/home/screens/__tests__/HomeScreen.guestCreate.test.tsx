@@ -233,26 +233,31 @@ describe('HomeScreen - 비회원 일정 만들기', () => {
       });
     };
 
-    it('아무것도 채우지 않으면 안내 창 없이 여행지 시트를 연다', async () => {
-      await press();
-
+    const expectNothingHappened = () => {
       expect(mockShowAlert).not.toHaveBeenCalled();
-      expect(view().props.isSearchModalVisible).toBe(true);
+      expect(view().props.isSearchModalVisible).toBe(false);
+      expect(view().props.isCalendarVisible).toBe(false);
+      expect(view().props.isPaxModalVisible).toBe(false);
       expect(mockSaveGuestDraft).not.toHaveBeenCalled();
       expect(mockMutateAsync).not.toHaveBeenCalled();
+    };
+
+    it('아무것도 채우지 않으면 안내 창도 시트도 열지 않는다', async () => {
+      await press();
+
+      expectNothingHappened();
     });
 
-    it('여행지만 채웠으면 안내 창 없이 달력 시트를 연다', async () => {
+    it('여행지만 채웠으면 안내 창도 시트도 열지 않는다', async () => {
       await ReactTestRenderer.act(async () => {
         view().props.onSelectLocation('제주도', 3);
       });
       await press();
 
-      expect(mockShowAlert).not.toHaveBeenCalled();
-      expect(view().props.isCalendarVisible).toBe(true);
+      expectNothingHappened();
     });
 
-    it('여행지와 기간만 채웠으면 안내 창 없이 인원 시트를 연다', async () => {
+    it('여행지와 기간만 채웠으면 안내 창도 시트도 열지 않는다', async () => {
       await ReactTestRenderer.act(async () => {
         view().props.onSelectLocation('제주도', 3);
         view().props.onConfirmCalendar({
@@ -262,11 +267,10 @@ describe('HomeScreen - 비회원 일정 만들기', () => {
       });
       await press();
 
-      expect(mockShowAlert).not.toHaveBeenCalled();
-      expect(view().props.isPaxModalVisible).toBe(true);
+      expectNothingHappened();
     });
 
-    it('로그인한 사용자도 안내 창 없이 시트를 열고 서버에 만들지 않는다', async () => {
+    it('로그인한 사용자도 안내 창도 시트도 열지 않고 서버에 만들지 않는다', async () => {
       mockUser = { userId: 'u1', nickname: 'T', email: 't@t.com' };
       await ReactTestRenderer.act(async () => {
         tree.update(
@@ -277,9 +281,7 @@ describe('HomeScreen - 비회원 일정 만들기', () => {
       });
       await press();
 
-      expect(mockShowAlert).not.toHaveBeenCalled();
-      expect(view().props.isSearchModalVisible).toBe(true);
-      expect(mockMutateAsync).not.toHaveBeenCalled();
+      expectNothingHappened();
     });
   });
 
