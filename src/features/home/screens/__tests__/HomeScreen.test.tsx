@@ -570,7 +570,7 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
     expect(view().props.destination).toBe('강릉');
   });
 
-  it('여행지 선택 전에는 이곳으로 일정 만들기 태그가 노출되고, 선택 후에는 노출되지 않는다', async () => {
+  it('여행지 선택 전에는 여기로 정하기 단추가 노출되고, 선택 후에는 노출되지 않는다', async () => {
     let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(
@@ -588,7 +588,7 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
 
     // 여행지 선택 전: 태그 존재
     let tags = renderer!.root.findAllByProps({
-      children: '이곳으로 일정 만들기',
+      children: '여기로 정하기',
     });
     expect(tags.length).toBeGreaterThan(0);
 
@@ -604,7 +604,7 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
 
     // 여행지 선택 후: 태그 제거됨
     tags = renderer!.root.findAllByProps({
-      children: '이곳으로 일정 만들기',
+      children: '여기로 정하기',
     });
     expect(tags.length).toBe(0);
   });

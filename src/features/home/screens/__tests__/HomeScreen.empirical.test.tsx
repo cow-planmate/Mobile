@@ -118,13 +118,15 @@ describe('HomeScreen.view Empirical Edge Case Testing', () => {
       expect(submitBtn!.props.disabled).toBe(false);
       expect(submitBtn!.props.accessibilityState.disabled).toBe(false);
 
-      // Verify placeholders
+      // 빈 칸은 '선택해 주세요'로 보이고, 스크린 리더는 칸마다 풀어 쓴 안내를 읽는다
       const texts = renderer.root
         .findAllByType(Text)
         .map(t => t.props.children);
-      expect(texts).toContain('여행지를 선택해 주세요');
-      expect(texts).toContain('날짜를 선택해 주세요');
-      expect(texts).toContain('인원을 선택해 주세요');
+      expect(texts.filter(t => t === '선택해 주세요')).toHaveLength(3);
+      const labels = touchables.map(t => t.props.accessibilityLabel);
+      expect(labels).toContain('여행지, 여행지를 선택해 주세요');
+      expect(labels).toContain('여행 기간, 날짜를 선택해 주세요');
+      expect(labels).toContain('함께하는 인원, 인원을 선택해 주세요');
       ReactTestRenderer.act(() => renderer.unmount());
     });
 

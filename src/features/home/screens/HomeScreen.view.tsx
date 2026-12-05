@@ -5,10 +5,10 @@ import React, {
   useState,
   useCallback,
 } from 'react';
-import ArrowRight from 'lucide-react-native/dist/esm/icons/arrow-right';
 import CalendarIcon from 'lucide-react-native/dist/esm/icons/calendar';
+import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
-import UserIcon from 'lucide-react-native/dist/esm/icons/user';
+import UsersIcon from 'lucide-react-native/dist/esm/icons/users';
 import {
   View,
   Text,
@@ -16,16 +16,12 @@ import {
   TouchableOpacity,
   StatusBar,
   Dimensions,
-  Animated,
   FlatList,
   AccessibilityInfo,
+  Animated,
+  Easing,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import LinearGradient from 'react-native-linear-gradient';
-
-const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
-const AnimatedTouchableOpacity =
-  Animated.createAnimatedComponent(TouchableOpacity);
 import { CalendarModal, Header, Invitation, NotificationModal, SearchLocationModal } from '../../../components/common';
 import PaxModal from '../components/PaxModal';
 import { normalize } from '../../../utils/normalize';
@@ -41,70 +37,72 @@ import {
 const HERO_ROTATE_MS = 7000;
 const HERO_RESUME_DELAY_MS = 6000;
 
+// 사진이 바뀔 때는 앞 사진이 흐려지며 새 사진이 드러난다. 보는 동안에는 사진이
+// 아주 천천히 커져서 멈춘 화면처럼 보이지 않게 한다. 손으로 밀 때는 쓰지 않는다.
+const HERO_FADE_MS = 600;
+const HERO_ZOOM = 1.06;
+const HERO_NAME_MS = 220;
+
+// 사진 높이는 시안 값(200)이 위쪽 한계다. 화면이 낮으면 '나만의 일정 만들기'가
+// 첫 화면에 보이도록 이 범위 안에서 줄인다.
+const HERO_PHOTO_MAX = 200;
+const HERO_PHOTO_MIN = 140;
+
 type InputRowProps = {
-  stepNumber: number;
+  /** 칸 왼쪽에 보이는 짧은 이름 */
   label: string;
+  /** 스크린 리더가 읽는 이름. 보이는 이름보다 길게 풀어 쓴다. */
+  a11yLabel: string;
   value: string;
-  placeholder?: string;
-  icon: React.ComponentType<{ size?: number; color?: string }>;
+  /** 스크린 리더가 빈 칸을 읽을 때 쓰는 안내 */
+  a11yPlaceholder: string;
+  icon: React.ComponentType<{
+    size?: number;
+    color?: string;
+    strokeWidth?: number;
+  }>;
   onPress?: () => void;
-  isLast?: boolean;
 };
 
+// 선으로 나뉜 한 줄이 한 항목이다. 칸 이름이 이미 무엇을 고를지 말하므로 빈 칸은 '선택해 주세요'만 적는다.
 const InputRow = ({
-  stepNumber,
   label,
+  a11yLabel,
   value,
-  placeholder,
+  a11yPlaceholder,
   icon: Icon,
   onPress,
-  isLast,
 }: InputRowProps) => {
   const hasValue = Boolean(value);
   return (
     <TouchableOpacity
-      style={[styles.timelineRow, isLast && styles.timelineRowLast]}
+      style={styles.formRow}
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={
-        hasValue ? `${label}, ${value}` : `${label}, ${placeholder ?? '미입력'}`
-      }
+      accessibilityLabel={`${a11yLabel}, ${hasValue ? value : a11yPlaceholder}`}
     >
-      <View style={[styles.timelineDot, hasValue && styles.timelineDotFilled]}>
-        <Text
-          style={[
-            styles.timelineDotText,
-            hasValue && styles.timelineDotTextFilled,
-          ]}
-        >
-          {stepNumber}
-        </Text>
+      <View style={styles.formRowLabel}>
+        <Icon
+          size={normalize(18)}
+          color={tokens.colors.textLabel}
+          strokeWidth={1.8}
+        />
+        <Text style={styles.formRowLabelText}>{label}</Text>
       </View>
-      <View
-        style={[styles.timelineContent, isLast && styles.timelineContentLast]}
+      <Text
+        style={hasValue ? styles.formRowValue : styles.formRowPlaceholder}
+        numberOfLines={1}
       >
-        <View style={styles.rowMain}>
-          <View style={styles.textContainer}>
-            <Text style={styles.label}>{label}</Text>
-            {hasValue ? (
-              <Text style={styles.valueText} numberOfLines={1}>
-                {value}
-              </Text>
-            ) : (
-              <Text style={styles.placeholderText}>{placeholder}</Text>
-            )}
-          </View>
-          <View style={[styles.rowIcon, hasValue && styles.rowIconFilled]}>
-            <Icon
-              color={
-                hasValue ? tokens.colors.primary : tokens.colors.textMuted
-              }
-              size={normalize(20)}
-            />
-          </View>
-        </View>
-      </View>
+        {hasValue ? value : '선택해 주세요'}
+      </Text>
+      {/* 화살표 그림은 칸 오른쪽에 빈 공간이 있어, 왼쪽 아이콘과 눈에 보이는 여백이 같도록 당긴다. */}
+      <ChevronRight
+        size={normalize(18)}
+        color={tokens.colors.textMuted}
+        strokeWidth={2}
+        style={{ marginRight: -normalize(4) }}
+      />
     </TouchableOpacity>
   );
 };
@@ -155,6 +153,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   destination,
   dateText,
   paxText,
+  isFormValid,
   isSearchModalVisible,
   isCalendarVisible,
   isPaxModalVisible,
@@ -187,42 +186,139 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   const flatListRef = useRef<FlatList>(null);
   const heroIndexRef = useRef(0);
   const heroPausedUntilRef = useRef(0);
+  const photoHeightRef = useRef(normalize(HERO_PHOTO_MAX));
+  const sizeRef = useRef({ viewport: 0, content: 0 });
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [prevSpot, setPrevSpot] = useState<RegionSpot | null>(null);
+  const fade = useRef(new Animated.Value(0)).current;
+  const zoom = useRef(new Animated.Value(1)).current;
+  const nameAnim = useRef(new Animated.Value(1)).current;
+  const labelAnim = useRef(new Animated.Value(1)).current;
+  // '여기로 정하기'로 고른 명소. 그 지역 목록의 첫 장으로 세워 사진이 바뀌지 않게 한다.
+  const [pinned, setPinned] = useState<RegionSpot | null>(null);
+  const keepMotionRef = useRef(false);
+  const shownSpotRef = useRef<RegionSpot | undefined>(undefined);
+  const prevDestinationRef = useRef(destination);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [photoHeight, setPhotoHeight] = useState(normalize(HERO_PHOTO_MAX));
   const screenWidth = Dimensions.get('window').width;
+  // 사진은 흰 카드 안에 꽉 차게 넣고 한 장씩 넘긴다. 옆 장을 걸쳐 보이지 않는다.
   const cardWidth = screenWidth - normalize(16) * 2;
-  const cardGap = normalize(6);
-  const step = cardWidth + cardGap;
-  const sidePadding = (screenWidth - cardWidth) / 2;
-  const scrollX = useRef(new Animated.Value(0)).current;
+  const step = cardWidth;
 
   // 여행지를 고르기 전에는 전국에서 골라 섞어 보여준다. 빈 화면보다
   // 사진이 먼저 보여야 어디로 갈지 떠올릴 수 있다.
-  const spots = useMemo(
-    () => (destination ? getRegionSpots(destination) : getShowcaseSpots()),
-    [destination],
-  );
+  const spots = useMemo(() => {
+    if (!destination) return getShowcaseSpots();
+    const list = getRegionSpots(destination);
+    if (!pinned || pinned.region !== destination) return list;
+    const rest = list.filter(spot => spot.place !== pinned.place);
+    return [{ ...pinned, region: undefined }, ...rest].slice(0, list.length);
+  }, [destination, pinned]);
   const spotCount = spots.length;
+  const currentSpot = spots[Math.min(heroIndex, spotCount - 1)];
 
-  // 진행바는 사진 개수에 맞춰 썸 너비와 이동 거리가 달라진다.
-  const trackWidth = normalize(50);
-  const thumbWidth = spotCount > 1 ? trackWidth / spotCount : trackWidth;
-  const thumbRange = trackWidth - thumbWidth;
+  // 앞 사진을 새 사진 위에 얹고 흐리게 한다.
+  const startFade = useCallback(
+    (from: RegionSpot) => {
+      fade.stopAnimation();
+      fade.setValue(1);
+      setPrevSpot(from);
+      Animated.timing(fade, {
+        toValue: 0,
+        duration: HERO_FADE_MS,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) setPrevSpot(null);
+      });
+    },
+    [fade],
+  );
 
-  const thumbTranslateX = useMemo(() => {
-    if (spotCount < 2) return new Animated.Value(0);
-    return scrollX.interpolate({
-      inputRange: spots.map((_, i) => i * step),
-      outputRange: spots.map((_, i) => (i / (spotCount - 1)) * thumbRange),
-      extrapolate: 'clamp',
-    });
-  }, [scrollX, spots, spotCount, step, thumbRange]);
+  // animated가 참이면 앞 사진이 흐려지며 바뀐다. 목록은 애니메이션 없이 바로 옮긴다.
+  const goToSpot = useCallback(
+    (index: number, animated = true) => {
+      const from = heroIndexRef.current;
+      if (animated && !reduceMotion && index !== from && spots[from]) {
+        startFade(spots[from]);
+      }
+      heroIndexRef.current = index;
+      setHeroIndex(index);
+      flatListRef.current?.scrollToOffset({ offset: index * step, animated: false });
+    },
+    [step, spots, reduceMotion, startFade],
+  );
 
-  // 여행지가 바뀌면 캐러셀을 첫 장으로 되돌린다.
+  // 사진이 바뀔 때마다 천천히 커지는 움직임과 이름이 떠오르는 움직임을 다시 시작한다.
   useEffect(() => {
-    scrollX.setValue(0);
-    heroIndexRef.current = 0;
-    flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [destination, scrollX]);
+    // '여기로 정하기'로 바뀐 경우: 보던 사진 그대로이므로 확대를 끊지 않고 이어 간다.
+    if (keepMotionRef.current) {
+      keepMotionRef.current = false;
+      nameAnim.stopAnimation();
+      nameAnim.setValue(1);
+      return;
+    }
+    zoom.stopAnimation();
+    zoom.setValue(1);
+    nameAnim.stopAnimation();
+    if (reduceMotion || spotCount < 1) {
+      nameAnim.setValue(1);
+      return;
+    }
+    nameAnim.setValue(0);
+    const nameMotion = Animated.timing(nameAnim, {
+      toValue: 1,
+      duration: HERO_NAME_MS,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: true,
+    });
+    const zoomMotion = Animated.timing(zoom, {
+      toValue: HERO_ZOOM,
+      duration: HERO_ROTATE_MS + HERO_FADE_MS,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    });
+    nameMotion.start();
+    zoomMotion.start();
+    return () => {
+      nameMotion.stop();
+      if (!keepMotionRef.current) zoomMotion.stop();
+    };
+  }, [heroIndex, destination, spotCount, reduceMotion, zoom, nameAnim]);
+
+  // 여행지가 바뀌면 캐러셀을 첫 장으로 되돌린다. 검색으로 고른 경우에는 보던 사진이
+  // 흐려지며 새 지역의 첫 사진이 나타난다. '여기로 정하기'는 사진이 그대로라 바뀌지 않는다.
+  useEffect(() => {
+    if (prevDestinationRef.current === destination) return;
+    prevDestinationRef.current = destination;
+    const from = shownSpotRef.current;
+    goToSpot(0, false);
+    // 사진이 없는 지역은 카드가 문구만 보여 주므로 움직일 대상이 없다.
+    if (reduceMotion || spots.length === 0) return;
+    labelAnim.setValue(0);
+    Animated.timing(labelAnim, {
+      toValue: 1,
+      duration: HERO_NAME_MS,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: true,
+    }).start();
+    if (keepMotionRef.current) return;
+    if (from && spots[0] && from.place !== spots[0].place) startFade(from);
+  }, [destination, goToSpot, spots, reduceMotion, labelAnim, startFade]);
+
+  // 위 효과가 바뀌기 전의 사진을 알 수 있도록 그 뒤에 기록한다.
+  useEffect(() => {
+    shownSpotRef.current = currentSpot;
+  });
+
+  // 고른 명소의 사진을 그대로 두고 지역만 정한다.
+  const handlePickSpot = useCallback(() => {
+    if (!currentSpot?.region) return;
+    keepMotionRef.current = true;
+    setPinned(currentSpot);
+    onSelectSpot?.(currentSpot);
+  }, [currentSpot, onSelectSpot]);
 
   // 손이 닿은 뒤에는 잠시 멈춘다. 사용자가 보고 있는 사진을 뺏지 않기 위해서다.
   const pauseHeroRotation = useCallback(() => {
@@ -250,16 +346,39 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
 
     const timer = setInterval(() => {
       if (Date.now() < heroPausedUntilRef.current) return;
-      const next = (heroIndexRef.current + 1) % spotCount;
-      heroIndexRef.current = next;
-      flatListRef.current?.scrollToOffset({
-        offset: next * step,
-        animated: true,
-      });
+      goToSpot((heroIndexRef.current + 1) % spotCount);
     }, HERO_ROTATE_MS);
 
     return () => clearInterval(timer);
-  }, [spotCount, step, reduceMotion]);
+  }, [spotCount, reduceMotion, goToSpot]);
+
+  // 사진을 누르면 다음 명소로 넘어간다. 여행지 정하기는 아래 단추가 맡는다.
+  const showNextSpot = useCallback(() => {
+    if (spotCount < 2) return;
+    pauseHeroRotation();
+    goToSpot((heroIndexRef.current + 1) % spotCount);
+  }, [spotCount, pauseHeroRotation, goToSpot]);
+
+  // 사진을 뺀 나머지 높이는 사진 높이와 무관하다. 남는 만큼만 사진에 준다.
+  const fitPhotoHeight = useCallback(() => {
+    const { viewport, content } = sizeRef.current;
+    if (!viewport || !content) return;
+    const current = photoHeightRef.current;
+    const fit = viewport - (content - current);
+    const next = Math.round(
+      Math.max(
+        normalize(HERO_PHOTO_MIN),
+        Math.min(normalize(HERO_PHOTO_MAX), fit),
+      ),
+    );
+    if (next === current) return;
+    photoHeightRef.current = next;
+    // 다음 크기 알림이 오기 전에도 계산이 어긋나지 않게 높이 차이를 미리 반영한다.
+    sizeRef.current.content = content + (next - current);
+    setPhotoHeight(next);
+  }, []);
+
+  const isReady = isFormValid && !isCreating;
 
   return (
     <View style={styles.container}>
@@ -271,6 +390,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         pendingRequestsCount={pendingRequestsCount}
         onNotificationPress={onNotificationPress}
         onNavigateProfile={onNavigateProfile}
+        showDivider={false}
       />
 
       <ScrollView
@@ -281,8 +401,17 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onLayout={event => {
+          sizeRef.current.viewport = event.nativeEvent.layout.height;
+          fitPhotoHeight();
+        }}
+        onContentSizeChange={(_, height) => {
+          sizeRef.current.content = height;
+          fitPhotoHeight();
+        }}
       >
-        <View style={styles.heroCarouselSection}>
+        {/* 명소 사진 카드: 사진 아래 흰 줄에 이름과 '여기로 정하기'를 둔다. 사진 위에 글자를 얹지 않는다. */}
+        <View style={styles.heroCard}>
           {spotCount === 0 ? (
             <View style={styles.heroEmpty}>
               <Text style={styles.heroEmptyTitle}>
@@ -298,233 +427,190 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
             </View>
           ) : (
             <>
-              <Animated.FlatList
-                ref={flatListRef}
-                data={spots}
-                keyExtractor={item => `${item.region ?? ''}-${item.place}`}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                snapToInterval={step}
-                decelerationRate="fast"
-                contentContainerStyle={{ paddingHorizontal: sidePadding }}
-                onScroll={Animated.event(
-                  [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-                  { useNativeDriver: true },
-                )}
-                scrollEventThrottle={16}
-                onScrollBeginDrag={pauseHeroRotation}
-                onScrollEndDrag={pauseHeroRotation}
-                onMomentumScrollEnd={event => {
-                  heroIndexRef.current = Math.round(
-                    event.nativeEvent.contentOffset.x / step,
-                  );
-                }}
-                renderItem={({ item, index }) => {
-                  const inputRange = [
-                    (index - 1) * step,
-                    index * step,
-                    (index + 1) * step,
-                  ];
-
-                  const scale = scrollX.interpolate({
-                    inputRange,
-                    outputRange: [0.96, 1, 0.96],
-                    extrapolate: 'clamp',
-                  });
-
-                  const cardTranslateX = scrollX.interpolate({
-                    inputRange,
-                    outputRange: [normalize(6), 0, -normalize(6)],
-                    extrapolate: 'clamp',
-                  });
-
-                  const opacity = scrollX.interpolate({
-                    inputRange,
-                    outputRange: [0.55, 1, 0.55],
-                    extrapolate: 'clamp',
-                  });
-
-                  const imageTranslateX = scrollX.interpolate({
-                    inputRange,
-                    outputRange: [normalize(12), 0, -normalize(12)],
-                    extrapolate: 'clamp',
-                  });
-
-                  const targetRegion = item.region || destination;
-                  const spotLabel = targetRegion
-                    ? `${targetRegion} ${item.place}`
-                    : item.place;
-
-                  const a11yLabel = destination
-                    ? spotLabel
-                    : `${spotLabel}, 이곳으로 일정 만들기`;
-
-                  return (
-                    <AnimatedTouchableOpacity
-                      activeOpacity={destination ? 1 : 0.88}
-                      onPress={
-                        destination ? undefined : () => onSelectSpot?.(item)
+              <View style={[styles.heroPhotoArea, { height: photoHeight }]}>
+                <FlatList
+                  ref={flatListRef}
+                  data={spots}
+                  keyExtractor={item => `${item.region ?? ''}-${item.place}`}
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  getItemLayout={(_, index) => ({
+                    length: step,
+                    offset: step * index,
+                    index,
+                  })}
+                  onScrollBeginDrag={pauseHeroRotation}
+                  onScrollEndDrag={pauseHeroRotation}
+                  onMomentumScrollEnd={event => {
+                    const index = Math.round(
+                      event.nativeEvent.contentOffset.x / step,
+                    );
+                    heroIndexRef.current = index;
+                    setHeroIndex(index);
+                  }}
+                  extraData={heroIndex}
+                  renderItem={({ item, index }) => (
+                    <TouchableOpacity
+                      activeOpacity={spotCount > 1 ? 0.9 : 1}
+                      onPress={showNextSpot}
+                      disabled={spotCount < 2}
+                      accessibilityRole={spotCount > 1 ? 'button' : undefined}
+                      accessibilityLabel={
+                        spotCount > 1
+                          ? `${item.place} 사진, 다음 명소 보기`
+                          : `${item.place} 사진`
                       }
-                      disabled={Boolean(destination)}
-                      accessibilityRole={!destination ? 'button' : undefined}
-                      accessibilityLabel={a11yLabel}
-                      style={[
-                        styles.heroCard,
-                        {
-                          width: cardWidth,
-                          marginRight: index === spotCount - 1 ? 0 : cardGap,
-                          transform: [
-                            { translateX: cardTranslateX },
-                            { scale },
-                          ],
-                          opacity,
-                        },
-                      ]}
+                      style={[styles.heroSlide, { width: cardWidth }]}
                     >
-                      <View style={styles.heroImageWrapper}>
-                        <AnimatedFastImage
+                      <Animated.View
+                        style={[
+                          styles.heroImage,
+                          index === heroIndex && {
+                            transform: [{ scale: zoom }],
+                          },
+                        ]}
+                      >
+                        <FastImage
                           source={item.image}
-                          style={[
-                            styles.heroImage,
-                            { transform: [{ translateX: imageTranslateX }] },
-                          ]}
+                          style={styles.heroImage}
                           resizeMode={FastImage.resizeMode.cover}
                           accessible={false}
                         />
-                      </View>
-                      <LinearGradient
-                        colors={[
-                          'rgba(0, 0, 0, 0)',
-                          'rgba(0, 0, 0, 0.14)',
-                          'rgba(0, 0, 0, 0.58)',
-                        ]}
-                        locations={[0, 0.5, 1]}
-                        style={styles.heroOverlay}
-                      />
-                      <View
-                        style={[
-                          styles.heroInfo,
-                          !destination && styles.heroInfoWithCue,
-                        ]}
-                      >
-                        <Text style={styles.placeAsk}>이런 곳은 어떠세요?</Text>
-                        <Text style={styles.placeTitle} numberOfLines={1}>
-                          {item.place}
-                        </Text>
-                        <Text style={styles.placeCaption} numberOfLines={1}>
-                          {item.region ? `${item.region} · ` : ''}
-                          <Text style={styles.placeRoman}>{item.roman}</Text>
-                        </Text>
-                      </View>
-                      {!destination && (
-                        <View style={styles.touchCueTag} accessible={false}>
-                          <ArrowRight
-                            size={normalize(11)}
-                            color={tokens.colors.white}
-                            strokeWidth={2.2}
-                          />
-                          <Text style={styles.touchCueText}>
-                            이곳으로 일정 만들기
-                          </Text>
-                        </View>
-                      )}
-                    </AnimatedTouchableOpacity>
-                  );
-                }}
-              />
-
-              <View style={styles.relationRow}>
-                <Text style={styles.relationLabel}>
-                  {destination ? (
-                    <>
-                      <Text style={styles.relationRegion}>{destination}</Text>
-                      {`의 대표 명소 ${spotCount}곳`}
-                    </>
-                  ) : (
-                    `전국의 명소 ${spotCount}곳`
+                      </Animated.View>
+                    </TouchableOpacity>
                   )}
-                </Text>
-
-                {spotCount > 1 && (
-                  <View style={[styles.progressTrack, { width: trackWidth }]}>
-                    <Animated.View
+                />
+                {prevSpot && (
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[styles.heroFadeOut, { opacity: fade }]}
+                  >
+                    <FastImage
+                      source={
+                        prevSpot.image as React.ComponentProps<
+                          typeof FastImage
+                        >['source']
+                      }
                       style={[
-                        styles.progressThumb,
-                        {
-                          width: thumbWidth,
-                          transform: [{ translateX: thumbTranslateX }],
-                        },
+                        styles.heroImage,
+                        { transform: [{ scale: HERO_ZOOM }] },
                       ]}
+                      resizeMode={FastImage.resizeMode.cover}
+                      accessible={false}
                     />
-                  </View>
+                  </Animated.View>
+                )}
+                {spotCount > 1 && (
+                  <Animated.View
+                    style={[styles.heroCounter, { opacity: labelAnim }]}
+                    pointerEvents="none"
+                  >
+                    <Text style={styles.heroCounterText}>
+                      {`${heroIndex + 1} / ${spotCount}`}
+                    </Text>
+                  </Animated.View>
+                )}
+              </View>
+
+              <View style={styles.heroInfoRow}>
+                <View style={styles.heroInfoText}>
+                  <Animated.Text
+                    style={[styles.placeAsk, { opacity: labelAnim }]}
+                    numberOfLines={1}
+                  >
+                    {destination
+                      ? `${destination}의 대표 명소`
+                      : '이런 곳은 어떠세요?'}
+                  </Animated.Text>
+                  <Animated.Text
+                    style={[
+                      styles.placeTitle,
+                      {
+                        opacity: nameAnim,
+                        transform: [
+                          {
+                            translateY: nameAnim.interpolate({
+                              inputRange: [0, 1],
+                              outputRange: [normalize(6), 0],
+                            }),
+                          },
+                        ],
+                      },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {currentSpot?.place}
+                  </Animated.Text>
+                </View>
+                {!destination && currentSpot && (
+                  <TouchableOpacity
+                    style={styles.pickButton}
+                    onPress={handlePickSpot}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`여기로 정하기, ${
+                      currentSpot.region ?? ''
+                    } ${currentSpot.place}`}
+                  >
+                    <Text style={styles.pickButtonText}>여기로 정하기</Text>
+                  </TouchableOpacity>
                 )}
               </View>
             </>
           )}
         </View>
 
-        <View style={styles.actionContainer}>
-          <View style={styles.cardWrapper}>
-            <View style={styles.timelineTrack} />
-
+        <View style={styles.formCard}>
+          <View>
             <InputRow
-              stepNumber={1}
               label="여행지"
+              a11yLabel="여행지"
               value={destination}
-              placeholder="여행지를 선택해 주세요"
+              a11yPlaceholder="여행지를 선택해 주세요"
               icon={MapPin}
               onPress={onOpenSearchModal}
             />
-
+            <View style={styles.formDivider} />
             <InputRow
-              stepNumber={2}
-              label="여행 기간"
+              label="기간"
+              a11yLabel="여행 기간"
               value={dateText}
-              placeholder="날짜를 선택해 주세요"
+              a11yPlaceholder="날짜를 선택해 주세요"
               icon={CalendarIcon}
               onPress={onOpenCalendar}
             />
-
+            <View style={styles.formDivider} />
             <InputRow
-              stepNumber={3}
-              label="함께하는 인원"
+              label="인원"
+              a11yLabel="함께하는 인원"
               value={paxText}
-              placeholder="인원을 선택해 주세요"
-              icon={UserIcon}
+              a11yPlaceholder="인원을 선택해 주세요"
+              icon={UsersIcon}
               onPress={onOpenPaxModal}
-              isLast
             />
           </View>
-
-          <TouchableOpacity
-            style={[
-              styles.submitButton,
-              isCreating && styles.submitButtonDisabled,
-            ]}
-            onPress={onCreateItinerary}
-            disabled={isCreating}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel="나만의 일정 만들기"
-            accessibilityState={{ disabled: Boolean(isCreating) }}
-          >
-            <Text
-              style={[
-                styles.submitButtonText,
-                isCreating && styles.submitButtonTextDisabled,
-              ]}
-            >
-              {isCreating ? '일정을 만드는 중…' : '나만의 일정 만들기'}
-            </Text>
-            {!isCreating && (
-              <ArrowRight
-                size={normalize(18)}
-                color={tokens.colors.white}
-                strokeWidth={2.2}
-              />
-            )}
-          </TouchableOpacity>
         </View>
+
+        {/* 다 채우기 전에는 회색으로 보인다. 눌러도 빈 칸의 창이 열린다. */}
+        <TouchableOpacity
+          style={[styles.submitButton, !isReady && styles.submitButtonMuted]}
+          onPress={onCreateItinerary}
+          disabled={isCreating}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="나만의 일정 만들기"
+          accessibilityState={{ disabled: Boolean(isCreating) }}
+        >
+          <Text
+            style={[
+              styles.submitButtonText,
+              !isReady && styles.submitButtonTextMuted,
+            ]}
+          >
+            {isCreating ? '일정을 만드는 중…' : '나만의 일정 만들기'}
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <SearchLocationModal
