@@ -183,7 +183,8 @@ export const styles = StyleSheet.create({
     color: tokens.colors.white,
     letterSpacing: -0.3,
   },
+  // 회색 면(#E5E7EB) 위라 textMuted(대비 약 3.9)는 흐리다. textLabel로 진하게 해 약 6.1을 맞춘다.
   submitButtonTextMuted: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.textLabel,
   },
 });
