@@ -37,10 +37,9 @@ import {
 const HERO_ROTATE_MS = 7000;
 const HERO_RESUME_DELAY_MS = 6000;
 
-// 사진이 바뀔 때는 앞 사진이 흐려지며 새 사진이 드러난다. 보는 동안에는 사진이
-// 아주 천천히 커져서 멈춘 화면처럼 보이지 않게 한다. 손으로 밀 때는 쓰지 않는다.
+// 사진이 바뀔 때는 앞 사진이 흐려지며 새 사진이 드러난다. 보는 동안 사진은
+// 움직이지 않는다. 손으로 밀 때는 흐려짐을 쓰지 않는다.
 const HERO_FADE_MS = 600;
-const HERO_ZOOM = 1.06;
 const HERO_NAME_MS = 220;
 
 // 사진 높이는 시안 값(200)이 위쪽 한계다. 화면이 낮으면 '나만의 일정 만들기'가
@@ -189,9 +188,10 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   const photoHeightRef = useRef(normalize(HERO_PHOTO_MAX));
   const sizeRef = useRef({ viewport: 0, content: 0 });
   const [heroIndex, setHeroIndex] = useState(0);
-  const [prevSpot, setPrevSpot] = useState<RegionSpot | null>(null);
+  // 흐려질 앞 사진 덮개가 담고 있는 명소. 평소에는 지금 보이는 사진을 미리 따라간다.
+  const [overlaySpot, setOverlaySpot] = useState<RegionSpot | null>(null);
+  const fadingRef = useRef(false);
   const fade = useRef(new Animated.Value(0)).current;
-  const zoom = useRef(new Animated.Value(1)).current;
   const nameAnim = useRef(new Animated.Value(1)).current;
   const labelAnim = useRef(new Animated.Value(1)).current;
   // '여기로 정하기'로 고른 명소. 그 지역 목록의 첫 장으로 세워 사진이 바뀌지 않게 한다.
@@ -218,19 +218,24 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   const spotCount = spots.length;
   const currentSpot = spots[Math.min(heroIndex, spotCount - 1)];
 
-  // 앞 사진을 새 사진 위에 얹고 흐리게 한다.
+  // 앞 사진을 새 사진 위에 얹고 흐리게 한다. 덮개의 사진은 바뀌는 순간에 갈아
+  // 끼우지 않는다. 사진을 불러오는 몇 프레임 동안 엉뚱한 사진이 번쩍이기 때문이다.
+  // 덮개는 보이지 않을 때 이미 지금 사진으로 바꿔 두고, 바뀔 때는 투명도만 낮춘다.
   const startFade = useCallback(
     (from: RegionSpot) => {
       fade.stopAnimation();
+      fadingRef.current = true;
       fade.setValue(1);
-      setPrevSpot(from);
+      setOverlaySpot(prev => (prev?.image === from.image ? prev : from));
       Animated.timing(fade, {
         toValue: 0,
         duration: HERO_FADE_MS,
         easing: Easing.inOut(Easing.ease),
         useNativeDriver: true,
       }).start(({ finished }) => {
-        if (finished) setPrevSpot(null);
+        if (!finished) return;
+        fadingRef.current = false;
+        setOverlaySpot(shownSpotRef.current ?? null);
       });
     },
     [fade],
@@ -250,17 +255,15 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
     [step, spots, reduceMotion, startFade],
   );
 
-  // 사진이 바뀔 때마다 천천히 커지는 움직임과 이름이 떠오르는 움직임을 다시 시작한다.
+  // 사진이 바뀔 때마다 이름이 떠오르는 움직임을 다시 시작한다.
   useEffect(() => {
-    // '여기로 정하기'로 바뀐 경우: 보던 사진 그대로이므로 확대를 끊지 않고 이어 간다.
+    // '여기로 정하기'로 바뀐 경우: 보던 사진 그대로이므로 이름을 다시 띄우지 않는다.
     if (keepMotionRef.current) {
       keepMotionRef.current = false;
       nameAnim.stopAnimation();
       nameAnim.setValue(1);
       return;
     }
-    zoom.stopAnimation();
-    zoom.setValue(1);
     nameAnim.stopAnimation();
     if (reduceMotion || spotCount < 1) {
       nameAnim.setValue(1);
@@ -273,19 +276,11 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
       easing: Easing.out(Easing.ease),
       useNativeDriver: true,
     });
-    const zoomMotion = Animated.timing(zoom, {
-      toValue: HERO_ZOOM,
-      duration: HERO_ROTATE_MS + HERO_FADE_MS,
-      easing: Easing.linear,
-      useNativeDriver: true,
-    });
     nameMotion.start();
-    zoomMotion.start();
     return () => {
       nameMotion.stop();
-      if (!keepMotionRef.current) zoomMotion.stop();
     };
-  }, [heroIndex, destination, spotCount, reduceMotion, zoom, nameAnim]);
+  }, [heroIndex, destination, spotCount, reduceMotion, nameAnim]);
 
   // 여행지가 바뀌면 캐러셀을 첫 장으로 되돌린다. 검색으로 고른 경우에는 보던 사진이
   // 흐려지며 새 지역의 첫 사진이 나타난다. '여기로 정하기'는 사진이 그대로라 바뀌지 않는다.
@@ -311,6 +306,13 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   useEffect(() => {
     shownSpotRef.current = currentSpot;
   });
+
+  // 흐려지는 중이 아닐 때는 덮개가 지금 보이는 사진을 미리 불러 두게 한다.
+  // 손으로 넘기거나 여행지가 바뀐 경우에도 덮개가 따라간다.
+  useEffect(() => {
+    if (fadingRef.current) return;
+    setOverlaySpot(currentSpot ?? null);
+  }, [currentSpot]);
 
   // 고른 명소의 사진을 그대로 두고 지역만 정한다.
   const handlePickSpot = useCallback(() => {
@@ -450,7 +452,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                     setHeroIndex(index);
                   }}
                   extraData={heroIndex}
-                  renderItem={({ item, index }) => (
+                  renderItem={({ item }) => (
                     <TouchableOpacity
                       activeOpacity={spotCount > 1 ? 0.9 : 1}
                       onPress={showNextSpot}
@@ -463,39 +465,27 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                       }
                       style={[styles.heroSlide, { width: cardWidth }]}
                     >
-                      <Animated.View
-                        style={[
-                          styles.heroImage,
-                          index === heroIndex && {
-                            transform: [{ scale: zoom }],
-                          },
-                        ]}
-                      >
-                        <FastImage
-                          source={item.image}
-                          style={styles.heroImage}
-                          resizeMode={FastImage.resizeMode.cover}
-                          accessible={false}
-                        />
-                      </Animated.View>
+                      <FastImage
+                        source={item.image}
+                        style={styles.heroImage}
+                        resizeMode={FastImage.resizeMode.cover}
+                        accessible={false}
+                      />
                     </TouchableOpacity>
                   )}
                 />
-                {prevSpot && (
+                {overlaySpot && (
                   <Animated.View
                     pointerEvents="none"
                     style={[styles.heroFadeOut, { opacity: fade }]}
                   >
                     <FastImage
                       source={
-                        prevSpot.image as React.ComponentProps<
+                        overlaySpot.image as React.ComponentProps<
                           typeof FastImage
                         >['source']
                       }
-                      style={[
-                        styles.heroImage,
-                        { transform: [{ scale: HERO_ZOOM }] },
-                      ]}
+                      style={styles.heroImage}
                       resizeMode={FastImage.resizeMode.cover}
                       accessible={false}
                     />
