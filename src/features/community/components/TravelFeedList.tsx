@@ -14,6 +14,7 @@ import {
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import { FlashList } from '@shopify/flash-list';
 import Copy from 'lucide-react-native/dist/esm/icons/copy';
+import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import { EmptyState } from '../../../components/ui';
 import FallbackImage from '../../../components/common/FallbackImage';
 import { FeedListSkeleton } from './CommunitySkeletons';
@@ -194,6 +195,127 @@ const FeedByline = ({ item }: { item: TravelFeedItem }) => (
   </View>
 );
 
+// 시안(여행기 C)의 카드. 코스는 핀 아이콘과 한 줄 경로로 쓴다.
+// 장소가 이 수 이하면 모두, 넘으면 앞의 둘과 '외 N곳'으로 줄인다.
+const ROUTE_SHOW_ALL_MAX = 3;
+const ROUTE_SHOW_FIRST = 2;
+
+const CardAvatar = ({ uri, name }: { uri: string; name: string }) => (
+  <FallbackImage
+    uri={uri}
+    style={styles.cardAvatar}
+    priority={FastImage.priority.low}
+    fallback={
+      <View style={[styles.cardAvatar, styles.cardAvatarFallback]}>
+        <Text style={styles.cardAvatarText}>{(name || '?').charAt(0)}</Text>
+      </View>
+    }
+  />
+);
+
+const FeedCard = ({
+  item,
+  onPress,
+}: {
+  item: TravelFeedItem;
+  onPress: () => void;
+}) => {
+  const kicker = [item.location, item.duration].filter(Boolean).join(' · ');
+  // routePlaces는 첫날 장소, placeCount는 전체 일정의 장소 수다. 일차 구분 없이 전체 기준으로 센다.
+  const stops = item.routePlaces.slice(
+    0,
+    item.placeCount <= ROUTE_SHOW_ALL_MAX ? item.placeCount : ROUTE_SHOW_FIRST,
+  );
+  const rest = Math.max(0, item.placeCount - stops.length);
+  const description = item.description.replace(/\s+/g, ' ').trim();
+
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+    >
+      <View>
+        <FeedThumbnail uri={item.thumbnailUrl} style={styles.cardPhoto} />
+        {kicker ? (
+          <View style={styles.cardKicker}>
+            <Text style={styles.cardKickerText} numberOfLines={1}>
+              {kicker}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.cardBody}>
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {item.title}
+        </Text>
+
+        {description ? (
+          <Text style={styles.cardDescription} numberOfLines={2}>
+            {description}
+          </Text>
+        ) : null}
+
+        {stops.length > 0 ? (
+          <View style={styles.cardRoute}>
+            <MapPin
+              size={normalize(14)}
+              color={tokens.colors.textMuted}
+              strokeWidth={2}
+            />
+            {/* 이름이 길면 장소 이름만 줄이고 '외 N곳'은 늘 보이게 따로 둔다. */}
+            <Text style={styles.cardRouteNames} numberOfLines={1}>
+              {stops.map((place, index) => (
+                <Text key={`${place}-${index}`}>
+                  {index > 0 ? (
+                    <Text style={styles.cardRouteArrow}> → </Text>
+                  ) : null}
+                  {place}
+                </Text>
+              ))}
+            </Text>
+            {rest > 0 ? (
+              <Text style={styles.cardRouteRest}>
+                {`외\u00A0${rest}\u2060곳`}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
+        <View style={styles.cardByline}>
+          <CardAvatar uri={item.authorAvatar} name={item.author} />
+          <Text style={styles.cardAuthor} numberOfLines={1}>
+            {item.author}
+          </Text>
+          <Text style={styles.cardReactions}>
+            {`추천 ${item.likes} · 댓글 ${item.comments}`}
+          </Text>
+          <View
+            style={[styles.cardFork, item.forks === 0 && styles.cardForkZero]}
+          >
+            <Copy
+              size={normalize(13)}
+              color={
+                item.forks > 0 ? tokens.colors.primary : tokens.colors.textMuted
+              }
+              strokeWidth={2}
+            />
+            <Text
+              style={[
+                styles.cardForkText,
+                item.forks === 0 && styles.cardForkTextZero,
+              ]}
+            >
+              {`가져감 ${item.forks}`}
+            </Text>
+          </View>
+        </View>
+      </View>
+    </Pressable>
+  );
+};
+
 const FeedListItem = React.memo(function FeedListItem({
   item,
   isGrid,
@@ -232,36 +354,7 @@ const FeedListItem = React.memo(function FeedListItem({
     );
   }
 
-  // 사진을 오른쪽 끝에 두면 키커·제목·설명·코스·바이라인의 왼쪽 끝이 하나로
-  // 모인다. 사진을 왼쪽에 두면 코스 줄만 사진 아래에서 시작해 어긋나 보였다.
-  // 사진 옆에는 지역·기간과 제목만 두고, 사실(코스)을 먼저, 작성자 소개(설명)는
-  // 그 아래 전체 폭으로 내려 같은 두 줄에 더 많이 보이게 한다.
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={item.title}
-    >
-      <View style={styles.listRow}>
-        <View style={styles.listColumn}>
-          <FeedKicker item={item} />
-          <Text style={styles.listTitle} numberOfLines={2}>
-            {item.title}
-          </Text>
-        </View>
-        <FeedThumbnail uri={item.thumbnailUrl} style={styles.listThumbnail} />
-      </View>
-      <FeedRoute item={item} />
-      <Text
-        style={[styles.description, styles.listDescription]}
-        numberOfLines={2}
-      >
-        {item.description.replace(/\s+/g, ' ').trim()}
-      </Text>
-      <FeedByline item={item} />
-    </Pressable>
-  );
+  return <FeedCard item={item} onPress={handlePress} />;
 });
 
 export default function TravelFeedList({
@@ -306,7 +399,11 @@ export default function TravelFeedList({
 
   const renderEmpty = useCallback(() => {
     if (isLoading) {
-      return <FeedListSkeleton isGrid={viewMode === 'grid'} />;
+      return (
+        <View style={styles.skeletonSurface}>
+          <FeedListSkeleton isGrid={viewMode === 'grid'} />
+        </View>
+      );
     }
     if (isError) {
       return (
@@ -362,14 +459,149 @@ export default function TravelFeedList({
 }
 
 const styles = StyleSheet.create({
+  // 시안은 회색 바탕 위에 흰 카드를 올린다.
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: tokens.colors.pageGround,
   },
-  // 떠 있는 여행기 쓰기 단추(아래 20 + 높이 48)보다 높게 비워, 맨 아래까지
+  // 카드 위 12. 떠 있는 여행기 쓰기 단추(아래 16 + 높이 48)보다 높게 비워, 맨 아래까지
   // 내리면 마지막 카드가 단추 위로 올라오게 한다.
   listContent: {
+    paddingTop: normalize(12),
     paddingBottom: normalize(88),
+  },
+  skeletonSurface: {
+    backgroundColor: tokens.colors.white,
+  },
+
+  // 여행기 C 시안 카드. 흰 면, 둥근 모서리 20, 카드 사이 12.
+  card: {
+    marginHorizontal: normalize(16),
+    marginBottom: normalize(12),
+    borderRadius: normalize(20),
+    overflow: 'hidden',
+    backgroundColor: tokens.colors.white,
+  },
+  cardPressed: {
+    backgroundColor: tokens.colors.surface,
+  },
+  cardPhoto: {
+    width: '100%',
+    height: normalize(180),
+    backgroundColor: tokens.colors.border,
+  },
+  cardKicker: {
+    position: 'absolute',
+    left: normalize(12),
+    top: normalize(12),
+    height: normalize(26),
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(13),
+    justifyContent: 'center',
+    backgroundColor: tokens.colors.white,
+  },
+  cardKickerText: {
+    fontSize: normalize(12),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.text,
+  },
+  cardBody: {
+    paddingTop: normalize(16),
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(16),
+  },
+  cardTitle: {
+    fontSize: normalize(18),
+    lineHeight: normalize(25),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.text,
+    letterSpacing: -0.5,
+  },
+  cardRoute: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+    marginTop: normalize(16),
+  },
+  cardRouteNames: {
+    flexShrink: 1,
+    fontSize: normalize(13),
+    lineHeight: normalize(20),
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.textLabel,
+  },
+  cardRouteArrow: {
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.borderStrong,
+  },
+  cardRouteRest: {
+    fontSize: normalize(13),
+    lineHeight: normalize(20),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textMuted,
+    fontVariant: ['tabular-nums'],
+  },
+  cardDescription: {
+    marginTop: normalize(8),
+    fontSize: normalize(14),
+    lineHeight: normalize(21),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textSecondary,
+  },
+  cardByline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(8),
+    marginTop: normalize(16),
+  },
+  cardAvatar: {
+    width: normalize(22),
+    height: normalize(22),
+    borderRadius: normalize(11),
+    backgroundColor: tokens.colors.border,
+  },
+  cardAvatarFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardAvatarText: {
+    fontSize: normalize(10),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.textSecondary,
+  },
+  cardAuthor: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.textLabel,
+  },
+  cardReactions: {
+    fontSize: normalize(12),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textMuted,
+    fontVariant: ['tabular-nums'],
+  },
+  cardFork: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(4),
+    height: normalize(28),
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(14),
+    backgroundColor: tokens.colors.primaryTint,
+  },
+  cardForkZero: {
+    backgroundColor: tokens.colors.pageGround,
+  },
+  cardForkText: {
+    fontSize: normalize(12),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.primary,
+    fontVariant: ['tabular-nums'],
+  },
+  cardForkTextZero: {
+    color: tokens.colors.textMuted,
   },
 
   // 카드 테두리 대신 전체 폭 구분선 하나로 나눈다.
@@ -383,29 +615,6 @@ const styles = StyleSheet.create({
   },
   itemPressed: {
     backgroundColor: tokens.colors.surface,
-  },
-
-  listRow: {
-    flexDirection: 'row',
-    gap: normalize(12),
-  },
-  listColumn: {
-    flex: 1,
-    minWidth: 0,
-  },
-  // 여행 사진은 대부분 가로다. 정사각으로 자르면 풍경이 잘린다.
-  listThumbnail: {
-    width: normalize(92),
-    height: normalize(69),
-    borderRadius: normalize(8),
-    backgroundColor: tokens.colors.surface,
-  },
-  listTitle: {
-    fontSize: normalize(15.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-    lineHeight: normalize(21),
-    letterSpacing: -0.3,
   },
 
   hero: {
@@ -441,10 +650,6 @@ const styles = StyleSheet.create({
     minHeight: normalize(19) * 2,
     marginTop: normalize(4),
   },
-  listDescription: {
-    marginTop: normalize(6),
-  },
-
   route: {
     fontSize: normalize(12),
     fontFamily: tokens.fontFamily.regular,

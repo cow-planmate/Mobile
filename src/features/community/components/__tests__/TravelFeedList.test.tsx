@@ -63,6 +63,13 @@ jest.mock('lucide-react-native/dist/esm/icons/eye', () => ({
       testID: 'mock-icon-eye',
     }),
 }));
+jest.mock('lucide-react-native/dist/esm/icons/map-pin', () => ({
+  __esModule: true,
+  default: () =>
+    require('react').createElement(require('react-native').View, {
+      testID: 'mock-icon-mappin',
+    }),
+}));
 jest.mock('lucide-react-native/dist/esm/icons/copy', () => ({
   __esModule: true,
   default: () =>
@@ -159,12 +166,16 @@ describe('TravelFeedList Component', () => {
     const tree = JSON.stringify(component.toJSON());
     expect(tree).toContain(mockItem.title);
     expect(tree).toContain(mockItem.author);
-    // 코스 미리보기는 두 줄에 들어가는 만큼 보여주고 나머지는 접는다.
-    // 테스트 화면은 폭이 넓어 첫날 다섯 곳이 모두 들어간다.
-    expect(tree).toContain('DAY 1');
+    // 시안: 지역·기간 알약, 코스는 핀과 한 줄 경로. 장소 7곳이라 앞의 둘과 '외 5곳'.
+    expect(tree).toContain('제주 · 3박4일');
+    expect(tree).not.toContain('1일차');
+    expect(tree).toContain('공항');
     expect(tree).toContain('성산일출봉');
-    expect(tree).toContain('숙소');
-    expect(tree).toContain('외 2곳');
+    expect(tree).not.toContain('섭지코지');
+    expect(tree).toContain('외 5⁠곳');
+    expect(tree).toContain('mock-icon-mappin');
+    expect(tree).toContain('추천 3 · 댓글 1');
+    expect(tree).toContain('가져감 0');
   });
 
   it('코스 정보가 없으면 코스 줄을 그리지 않는다', async () => {
@@ -181,15 +192,14 @@ describe('TravelFeedList Component', () => {
 
     const tree = JSON.stringify(component.toJSON());
     expect(tree).toContain(mockItem.title);
-    expect(tree).not.toContain('DAY 1');
+    expect(tree).not.toContain('mock-icon-mappin');
   });
 
-  // 설명이 짧거나 없어도 두 줄 자리를 지켜야 카드마다 코스 줄과 작성자 줄이
-  // 같은 높이에서 시작한다.
+  // 시안: 설명은 두 줄까지만 보이고, 비면 줄 자체를 그리지 않는다.
   it.each([
-    ['설명이 있을 때', mockItem.description],
-    ['설명이 비었을 때', ''],
-  ])('%s 설명 자리를 두 줄 높이로 지킨다', async (_name, description) => {
+    ['설명이 있을 때', mockItem.description, 1],
+    ['설명이 비었을 때', '', 0],
+  ])('%s 설명 줄이 그려지는 수는 %s개다', async (_name, description, count) => {
     let component: any;
 
     await act(async () => {
@@ -201,14 +211,12 @@ describe('TravelFeedList Component', () => {
       );
     });
 
-    const slots = component.root
+    const lines = component.root
       .findAllByType(require('react-native').Text)
-      .map((node: any) => flattenStyle(node.props.style))
-      .filter((style: any) => style.lineHeight === 19);
+      .filter((node: any) => flattenStyle(node.props.style).lineHeight === 21);
 
-    expect(slots).toHaveLength(1);
-    expect(slots[0].minHeight).toBe(38);
-    expect(slots[0].height).toBeUndefined();
+    expect(lines).toHaveLength(count);
+    if (count) expect(lines[0].props.numberOfLines).toBe(2);
   });
 
   it.each(['list', 'grid'] as const)(

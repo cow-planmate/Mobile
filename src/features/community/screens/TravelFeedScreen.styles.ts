@@ -14,120 +14,124 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
+  // 시안(여행기 C): 오른쪽·아래 16, 높이 48, 그림자는 떠 있는 단추라 진하게(0.16).
   createButton: {
     position: 'absolute',
-    right: normalize(20),
-    bottom: normalize(20),
+    right: normalize(16),
+    bottom: normalize(16),
     height: normalize(CREATE_BUTTON_COLLAPSED),
-    borderRadius: tokens.radius.round,
+    borderRadius: normalize(24),
     backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    ...tokens.shadows.md,
+    shadowColor: tokens.colors.text,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    elevation: 3,
   },
   createButtonText: {
     color: tokens.colors.white,
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.bold,
   },
-  // 검색칸 + 필터 아이콘. 테두리 상자 없이 회색 면 하나와 아이콘만 둔다.
+
+  // 시안(여행기 B): 검색칸과 '필터' 단추. 흰 바탕 한 줄, 둘 다 높이 40에 모서리 12의 회색 면이다.
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(tokens.spacing.xs),
-    paddingLeft: normalize(tokens.spacing.m),
-    paddingRight: normalize(tokens.spacing.xs),
-    paddingVertical: normalize(tokens.spacing.xs),
+    gap: normalize(8),
+    paddingTop: normalize(4),
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(12),
     backgroundColor: tokens.colors.white,
   },
-  // 터치 영역 48은 좁은 화면 보정(0.95배)을 받지 않게 숫자 그대로 둔다.
-  iconButton: {
-    width: 48,
-    height: 48,
+  searchField: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: normalize(8),
+    height: normalize(40),
+    paddingHorizontal: normalize(12),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
+  },
+  searchInput: {
+    flex: 1,
+    minWidth: 0,
+    height: '100%',
+    padding: 0,
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.text,
+    letterSpacing: -0.2,
+  },
+  filterButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+    height: normalize(40),
+    paddingHorizontal: normalize(12),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
+  },
+  filterButtonText: {
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.text,
   },
   // 걸어 둔 조건 수. 경고가 아니라 상태라서 파랑 대신 검정이다.
   filterBadge: {
-    position: 'absolute',
-    top: 7,
-    right: 6,
-    minWidth: 16,
-    height: 16,
-    paddingHorizontal: normalize(tokens.spacing.xs),
-    borderRadius: 8,
+    minWidth: normalize(18),
+    height: normalize(18),
+    paddingHorizontal: normalize(5),
+    borderRadius: normalize(9),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: tokens.colors.text,
   },
   filterBadgeText: {
-    fontSize: tokens.fontSize.xxs,
-    lineHeight: 12,
+    fontSize: normalize(11),
+    lineHeight: normalize(13),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
     fontVariant: ['tabular-nums'],
   },
 
-  resultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 48,
-    paddingBottom: normalize(tokens.spacing.xs),
-    backgroundColor: tokens.colors.white,
+  // 걸어 둔 조건 칩 줄. 검색 줄 아래 회색 바탕 위에 놓이고, 칩 아래 12는 목록이 가진다.
+  chipScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+    paddingTop: normalize(12),
   },
-  resultScroll: {
-    flex: 1,
-  },
-  resultScrollContent: {
-    alignItems: 'center',
+  chipRow: {
     gap: normalize(6),
-    paddingLeft: normalize(tokens.spacing.m),
-  },
-  resultCount: {
-    marginRight: normalize(tokens.spacing.xs),
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
-    fontVariant: ['tabular-nums'],
+    paddingHorizontal: normalize(16),
   },
   appliedChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: normalize(4),
     height: normalize(32),
     paddingLeft: normalize(12),
-    paddingRight: normalize(tokens.spacing.s),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.pageGround,
+    paddingRight: normalize(10),
+    borderRadius: normalize(16),
+    borderWidth: 1,
+    borderColor: tokens.colors.borderStrong,
+    backgroundColor: tokens.colors.white,
   },
   appliedChipText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.text,
-  },
-  sortButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    height: 48,
-    paddingHorizontal: normalize(12),
-  },
-  sortButtonText: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
-  // 조작부와 목록을 가르는 회색 띠. 선은 긋지 않는다.
-  band: {
-    height: normalize(tokens.spacing.s),
-    backgroundColor: tokens.colors.pageGround,
-  },
 
-  bottomSheetBody: {
+  filterBody: {
     flexShrink: 1,
   },
-  bottomSheetBodyContent: {
+  filterBodyContent: {
     paddingHorizontal: normalize(tokens.spacing.m),
     paddingTop: normalize(tokens.spacing.s),
   },
@@ -135,8 +139,8 @@ export const styles = StyleSheet.create({
     marginBottom: normalize(28),
   },
   filterSectionLabel: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
     marginBottom: normalize(12),
   },
@@ -187,30 +191,4 @@ export const styles = StyleSheet.create({
     color: tokens.colors.white,
   },
 
-  sortRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 56,
-    paddingHorizontal: normalize(tokens.spacing.m),
-  },
-  sortRowText: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
-  },
-  sortRowTextOn: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
-  },
-  sortBand: {
-    height: normalize(tokens.spacing.s),
-    marginTop: normalize(tokens.spacing.s),
-    backgroundColor: tokens.colors.pageGround,
-  },
-  sortOrderSection: {
-    paddingHorizontal: normalize(tokens.spacing.m),
-    paddingTop: normalize(20),
-    paddingBottom: normalize(tokens.spacing.s),
-  },
 });

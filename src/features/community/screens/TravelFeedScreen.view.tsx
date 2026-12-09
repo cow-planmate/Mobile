@@ -5,17 +5,16 @@ import {
   TouchableOpacity,
   ScrollView,
   Text,
+  TextInput,
   LayoutChangeEvent,
 } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Search from 'lucide-react-native/dist/esm/icons/search';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
-import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
-import Check from 'lucide-react-native/dist/esm/icons/check';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import { Header, NotificationModal } from '../../../components/common';
-import SheetModal from '../../../components/common/SheetModal';
-import { SearchField } from '../../../components/ui';
+import PopupModal from '../../../components/common/PopupModal';
 import TravelFeedList, { TravelFeedItem } from '../components/TravelFeedList';
 import { orderLabelsFor } from '../services/communityApi';
 import {
@@ -58,6 +57,8 @@ const FilterOption = ({
     style={[styles.option, selected && styles.optionSelected]}
     onPress={onPress}
     activeOpacity={0.8}
+    // 칩 높이(36)는 보이는 대로 두고, 위아래 터치 영역만 넓혀 44를 맞춘다. 칩 사이 간격이 8이라 겹치지 않는다.
+    hitSlop={{ top: 4, bottom: 4 }}
     accessibilityRole="button"
     accessibilityState={{ selected }}
   >
@@ -80,8 +81,6 @@ export interface TravelFeedScreenViewProps {
   onOpenFilter: () => void;
   totalCount?: number;
   appliedChips: AppliedChip[];
-  sortLabel: string;
-  onOpenSort: () => void;
 
   feedItems: TravelFeedItem[];
   onItemPress: (item: TravelFeedItem) => void;
@@ -112,13 +111,10 @@ export interface TravelFeedScreenViewProps {
   onResetFilters: () => void;
   onApplyFilters: () => void;
 
-  isSortVisible: boolean;
-  onCloseSort: () => void;
   tempSortBy: string;
   onSelectSortBy: (sortBy: string) => void;
   tempSortOrder: SortOrder;
   onSelectSortOrder: (order: SortOrder) => void;
-  onApplySort: () => void;
 
   isNotificationVisible: boolean;
   onCloseNotification: () => void;
@@ -138,8 +134,6 @@ export default function TravelFeedScreenView({
   onOpenFilter,
   totalCount,
   appliedChips,
-  sortLabel,
-  onOpenSort,
   feedItems,
   onItemPress,
   isLoading,
@@ -166,13 +160,10 @@ export default function TravelFeedScreenView({
   onSelectTag,
   onResetFilters,
   onApplyFilters,
-  isSortVisible,
-  onCloseSort,
   tempSortBy,
   onSelectSortBy,
   tempSortOrder,
   onSelectSortOrder,
-  onApplySort,
   isNotificationVisible,
   onCloseNotification,
   onAccept,
@@ -187,19 +178,30 @@ export default function TravelFeedScreenView({
         pendingRequestsCount={pendingRequests.length}
         onNotificationPress={onNotificationPress}
         onNavigateProfile={onNavigateProfile}
+        showDivider={false}
       />
 
       <View style={styles.body}>
+        {/* 시안(여행기 B): 흰 바탕에 검색칸과 '필터' 단추가 한 줄. 둘 다 높이 40, 모서리 12의 회색 면이다. */}
         <View style={styles.searchRow}>
-          <SearchField
-            value={searchQuery}
-            onChangeText={onChangeSearchQuery}
-            placeholder="제목, 지역, 작성자로 검색"
-            accessibilityLabel="여행기 검색"
-            returnKeyType="search"
-          />
+          <View style={styles.searchField}>
+            <Search
+              size={normalize(18)}
+              color={tokens.colors.textMuted}
+              strokeWidth={2}
+            />
+            <TextInput
+              style={styles.searchInput}
+              value={searchQuery}
+              onChangeText={onChangeSearchQuery}
+              placeholder="제목, 지역, 작성자로 검색"
+              placeholderTextColor={tokens.colors.textMuted}
+              accessibilityLabel="여행기 검색"
+              returnKeyType="search"
+            />
+          </View>
           <TouchableOpacity
-            style={styles.iconButton}
+            style={styles.filterButton}
             onPress={onOpenFilter}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -210,10 +212,11 @@ export default function TravelFeedScreenView({
             }
           >
             <SlidersHorizontal
-              size={normalize(22)}
+              size={normalize(18)}
               color={tokens.colors.text}
               strokeWidth={1.8}
             />
+            <Text style={styles.filterButtonText}>필터</Text>
             {activeFilterCount > 0 && (
               <View style={styles.filterBadge}>
                 <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
@@ -222,55 +225,33 @@ export default function TravelFeedScreenView({
           </TouchableOpacity>
         </View>
 
-        {/* 개수와 걸어 둔 조건은 왼쪽, 정렬은 오른쪽 끝. 한 줄로 끝낸다. */}
-        <View style={styles.resultRow}>
+        {/* 걸어 둔 조건 칩. 개수는 상세 필터 창 제목 아래에 보인다. */}
+        {appliedChips.length > 0 && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            style={styles.resultScroll}
-            contentContainerStyle={styles.resultScrollContent}
+            style={styles.chipScroll}
+            contentContainerStyle={styles.chipRow}
           >
-            {totalCount !== undefined && (
-              <Text style={styles.resultCount}>
-                {`${totalCount.toLocaleString()}개`}
-              </Text>
-            )}
             {appliedChips.map(chip => (
               <TouchableOpacity
                 key={chip.key}
                 style={styles.appliedChip}
                 onPress={chip.clear}
                 activeOpacity={0.7}
-                hitSlop={{ top: 8, bottom: 8 }}
                 accessibilityRole="button"
                 accessibilityLabel={`${chip.label} 필터 지우기`}
               >
                 <Text style={styles.appliedChipText}>{chip.label}</Text>
                 <X
-                  size={normalize(16)}
-                  color={tokens.colors.textLabel}
-                  strokeWidth={2}
+                  size={normalize(14)}
+                  color={tokens.colors.text}
+                  strokeWidth={2.2}
                 />
               </TouchableOpacity>
             ))}
           </ScrollView>
-          <TouchableOpacity
-            style={styles.sortButton}
-            onPress={onOpenSort}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={`정렬: ${sortLabel}`}
-          >
-            <Text style={styles.sortButtonText}>{sortLabel}</Text>
-            <ChevronDown
-              size={normalize(16)}
-              color={tokens.colors.text}
-              strokeWidth={2}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.band} />
+        )}
 
         <View style={styles.content}>
           <TravelFeedList
@@ -295,7 +276,7 @@ export default function TravelFeedScreenView({
           accessibilityRole="button"
           accessibilityLabel="여행기 쓰기"
         >
-          <Plus size={20} color={tokens.colors.white} />
+          <Plus size={normalize(20)} color={tokens.colors.white} strokeWidth={2.4} />
           {/* 접힐 때 글자 너비까지 0으로 줄여야 +가 한가운데에 온다 */}
           <Animated.Text
             style={[styles.createButtonText, createLabelStyle]}
@@ -307,11 +288,17 @@ export default function TravelFeedScreenView({
         </AnimatedTouchable>
       </View>
 
-      <SheetModal
+      <PopupModal
         visible={isFilterVisible}
         title="상세 필터"
+        subtitle={
+          totalCount !== undefined
+            ? `${totalCount.toLocaleString()}개의 여행기`
+            : undefined
+        }
         onClose={onCloseFilter}
-        maxHeightRatio={0.8}
+        size="fixed"
+        fixedHeightRatio={0.7}
         headerAction={
           <TouchableOpacity
             style={styles.resetLink}
@@ -336,8 +323,8 @@ export default function TravelFeedScreenView({
         }
       >
         <ScrollView
-          style={styles.bottomSheetBody}
-          contentContainerStyle={styles.bottomSheetBodyContent}
+          style={styles.filterBody}
+          contentContainerStyle={styles.filterBodyContent}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.filterSection}>
@@ -387,69 +374,40 @@ export default function TravelFeedScreenView({
             </View>
           </View>
 
-        </ScrollView>
-      </SheetModal>
-
-      {/* 정렬 기준 넷과 순서. 상세 필터에서 옮겨 와 목록 위 단추 하나로 연다. */}
-      <SheetModal
-        visible={isSortVisible}
-        title="정렬"
-        onClose={onCloseSort}
-        footer={
-          <TouchableOpacity
-            style={styles.applyButton}
-            onPress={onApplySort}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="정렬 적용"
-          >
-            <Text style={styles.applyButtonText}>적용하기</Text>
-          </TouchableOpacity>
-        }
-      >
-        <View accessibilityRole="radiogroup" accessibilityLabel="정렬 기준">
-          {SORT_OPTIONS.map(option => {
-            const selected = tempSortBy === option;
-            return (
-              <TouchableOpacity
-                key={option}
-                style={styles.sortRow}
-                onPress={() => onSelectSortBy(option)}
-                activeOpacity={0.7}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-              >
-                <Text
-                  style={[styles.sortRowText, selected && styles.sortRowTextOn]}
-                >
-                  {quickSortLabel(option)}
-                </Text>
-                {selected && (
-                  <Check
-                    size={normalize(22)}
-                    color={tokens.colors.text}
-                    strokeWidth={2.2}
-                  />
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        <View style={styles.sortBand} />
-        <View style={styles.sortOrderSection}>
-          <Text style={styles.filterSectionLabel}>순서</Text>
-          <View style={styles.optionsRow}>
-            {(['desc', 'asc'] as const).map(order => (
-              <FilterOption
-                key={order}
-                label={orderLabelsFor(tempSortBy)[order]}
-                selected={tempSortOrder === order}
-                onPress={() => onSelectSortOrder(order)}
-              />
-            ))}
+          {/* 정렬도 조건의 하나라 같은 창에서 고른다. 기준을 고르고, 그 기준의 순서를 고른다. */}
+          <View style={styles.filterSection}>
+            <Text style={styles.filterSectionLabel}>정렬 기준</Text>
+            <View
+              style={styles.optionsRow}
+              accessibilityRole="radiogroup"
+              accessibilityLabel="정렬 기준"
+            >
+              {SORT_OPTIONS.map(option => (
+                <FilterOption
+                  key={option}
+                  label={quickSortLabel(option)}
+                  selected={tempSortBy === option}
+                  onPress={() => onSelectSortBy(option)}
+                />
+              ))}
+            </View>
           </View>
-        </View>
-      </SheetModal>
+
+          <View style={styles.filterSection}>
+            <Text style={styles.filterSectionLabel}>순서</Text>
+            <View style={styles.optionsRow}>
+              {(['desc', 'asc'] as const).map(order => (
+                <FilterOption
+                  key={order}
+                  label={orderLabelsFor(tempSortBy)[order]}
+                  selected={tempSortOrder === order}
+                  onPress={() => onSelectSortOrder(order)}
+                />
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+      </PopupModal>
 
       <NotificationModal
         visible={isNotificationVisible}

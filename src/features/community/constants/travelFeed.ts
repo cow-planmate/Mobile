@@ -51,6 +51,9 @@ export const TAGS = ['#뚜벅이최적화', '#극한의J', '#여유로운P', '#�
 export const DURATIONS = [ALL, '1일', '2-3일', '4일 이상'];
 export const SORT_OPTIONS = ['최신순', '인기순', '좋아요순', '가져가기순'];
 
+/** 정렬의 기본 기준. 순서의 기본은 내림차순이다. */
+export const DEFAULT_SORT_BY = SORT_OPTIONS[0];
+
 /** '가져가기순'은 정렬 이름이고, 화면에서는 웹과 같이 '가져간 순'으로 읽힌다. */
 export const quickSortLabel = (option: string) =>
   option === '가져가기순' ? '가져간 순' : option;

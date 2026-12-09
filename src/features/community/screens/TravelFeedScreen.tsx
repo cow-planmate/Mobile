@@ -50,6 +50,7 @@ import {
   FEED_FALLBACK_IMAGE,
   FEED_REGIONS,
   SORT_PARAMS,
+  DEFAULT_SORT_BY,
   sortButtonLabel,
 } from '../constants/travelFeed';
 import TravelFeedScreenView, { AppliedChip } from './TravelFeedScreen.view';
@@ -66,19 +67,18 @@ export default function TravelFeedScreen() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState('최신순');
+  const [sortBy, setSortBy] = useState(DEFAULT_SORT_BY);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [filterRegion, setFilterRegion] = useState(ALL);
   const [filterDuration, setFilterDuration] = useState(ALL);
 
   const [isFilterModalVisible, setFilterModalVisible] = useState(false);
-  const [isSortModalVisible, setSortModalVisible] = useState(false);
   const [isNotificationModalVisible, setNotificationModalVisible] =
     useState(false);
   const { data: pendingRequests = [] } = usePendingInvitations(!!user);
   const pendingInvitations = usePendingInvitationActions();
 
-  const [tempSortBy, setTempSortBy] = useState('최신순');
+  const [tempSortBy, setTempSortBy] = useState(DEFAULT_SORT_BY);
   const [tempSortOrder, setTempSortOrder] = useState<'asc' | 'desc'>('desc');
   const [tempDuration, setTempDuration] = useState(ALL);
   const [tempTag, setTempTag] = useState<string | null>(null);
@@ -97,13 +97,16 @@ export default function TravelFeedScreen() {
     return [ALL, ...FEED_REGIONS, ...extras];
   }, [regionOptions]);
 
-  // 정렬과 순서는 정렬 단추가 맡으므로 필터로 세지 않는다.
+  // 정렬도 상세 필터 안에서 고른다. 기본(최신순·내림차순)에서 바꿨을 때만 조건으로 센다.
+  // 정렬만 바꾼 것은 걸러낸 것이 아니라서 '조건에 맞는 결과 없음' 판단에는 넣지 않는다.
+  const isSortChanged = sortBy !== DEFAULT_SORT_BY || sortOrder !== 'desc';
   const isFilterApplied =
     filterDuration !== ALL || filterRegion !== ALL || !!selectedTag;
   const activeFilterCount =
     (filterDuration !== ALL ? 1 : 0) +
     (filterRegion !== ALL ? 1 : 0) +
-    (selectedTag ? 1 : 0);
+    (selectedTag ? 1 : 0) +
+    (isSortChanged ? 1 : 0);
 
   /** 목록 위에 늘어놓는 걸어 둔 조건. ×를 누르면 그 조건만 푼다. */
   const appliedChips = [
@@ -121,6 +124,14 @@ export default function TravelFeedScreen() {
       key: 'tag',
       label: selectedTag,
       clear: () => setSelectedTag(null),
+    },
+    isSortChanged && {
+      key: 'sort',
+      label: sortButtonLabel(sortBy, sortOrder),
+      clear: () => {
+        setSortBy(DEFAULT_SORT_BY);
+        setSortOrder('desc');
+      },
     },
   ].filter(Boolean) as AppliedChip[];
 
@@ -167,15 +178,22 @@ export default function TravelFeedScreen() {
   }, [isCreateOpen, createProgress]);
 
   // normalize는 UI 스레드에서 부를 수 없어 애니메이션 밖에서 미리 계산한다.
-  const createPaddingOpen = normalize(16);
+  // 시안(여행기 C)의 펼친 단추는 안쪽 여백이 왼쪽 14, 오른쪽 18이다.
+  const createPaddingLeftOpen = normalize(14);
+  const createPaddingRightOpen = normalize(18);
   const createDiameter = normalize(CREATE_BUTTON_COLLAPSED);
   const createLabelGap = normalize(6);
 
   const createButtonStyle = useAnimatedStyle(() => ({
-    paddingHorizontal: interpolate(
+    paddingLeft: interpolate(
       createProgress.value,
       [0, 1],
-      [0, createPaddingOpen],
+      [0, createPaddingLeftOpen],
+    ),
+    paddingRight: interpolate(
+      createProgress.value,
+      [0, 1],
+      [0, createPaddingRightOpen],
     ),
     ...(createWidth !== null && {
       width: interpolate(
@@ -348,6 +366,8 @@ export default function TravelFeedScreen() {
     setTempDuration(filterDuration);
     setTempTag(selectedTag);
     setTempRegion(filterRegion);
+    setTempSortBy(sortBy);
+    setTempSortOrder(sortOrder);
     setFilterModalVisible(true);
   };
 
@@ -355,6 +375,8 @@ export default function TravelFeedScreen() {
     setFilterDuration(tempDuration);
     setSelectedTag(tempTag);
     setFilterRegion(tempRegion);
+    setSortBy(tempSortBy);
+    setSortOrder(tempSortOrder);
     setFilterModalVisible(false);
   };
 
@@ -362,21 +384,9 @@ export default function TravelFeedScreen() {
     setTempDuration(ALL);
     setTempTag(null);
     setTempRegion(ALL);
+    setTempSortBy(DEFAULT_SORT_BY);
+    setTempSortOrder('desc');
   };
-
-  const openSortModal = () => {
-    setTempSortBy(sortBy);
-    setTempSortOrder(sortOrder);
-    setSortModalVisible(true);
-  };
-
-  const applySort = () => {
-    setSortBy(tempSortBy);
-    setSortOrder(tempSortOrder);
-    setSortModalVisible(false);
-  };
-
-  const currentSortLabel = sortButtonLabel(sortBy, sortOrder);
 
   return (
     <TravelFeedScreenView
@@ -391,8 +401,6 @@ export default function TravelFeedScreen() {
       onOpenFilter={openFilterModal}
       totalCount={totalCount}
       appliedChips={appliedChips}
-      sortLabel={currentSortLabel}
-      onOpenSort={openSortModal}
       feedItems={feedItems}
       onItemPress={handleFeedItemPress}
       isLoading={feedQuery.isLoading}
@@ -419,13 +427,10 @@ export default function TravelFeedScreen() {
       onSelectTag={setTempTag}
       onResetFilters={resetFilters}
       onApplyFilters={applyFilters}
-      isSortVisible={isSortModalVisible}
-      onCloseSort={() => setSortModalVisible(false)}
       tempSortBy={tempSortBy}
       onSelectSortBy={setTempSortBy}
       tempSortOrder={tempSortOrder}
       onSelectSortOrder={setTempSortOrder}
-      onApplySort={applySort}
       isNotificationVisible={isNotificationModalVisible}
       onCloseNotification={() => setNotificationModalVisible(false)}
       onAccept={handleAccept}
