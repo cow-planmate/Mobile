@@ -28,6 +28,10 @@ import { sheetTitle } from '../../theme/typography';
 type Props = {
   visible: boolean;
   title: string;
+  /** 제목 아래에 작게 붙는 보조 줄. 무엇에 대한 창인지 알릴 때 쓴다. */
+  subtitle?: string;
+  /** 머릿줄 오른쪽, 닫기 왼쪽 자리. 창 전체에 걸리는 일(예: 초기화)만 둔다. */
+  headerAction?: React.ReactNode;
   /** 배경 탭·뒤로가기·완료 어느 쪽으로 닫히든 불린다. */
   onClose: () => void;
   /** 완료를 눌렀을 때만 불린다. 다음 단계로 넘기는 자리다. */
@@ -84,6 +88,8 @@ const EXIT_MS = 160;
 export default function PopupModal({
   visible,
   title,
+  subtitle,
+  headerAction,
   onClose,
   onDone,
   doneAction = 'last',
@@ -176,19 +182,33 @@ export default function PopupModal({
           ]}
         >
           <View style={styles.header}>
-            <Text style={styles.title}>{title}</Text>
-            <TouchableOpacity
-              onPress={onClose}
-              hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
-              accessibilityRole="button"
-              accessibilityLabel="닫기"
-            >
-              <X
-                size={normalize(18)}
-                color={tokens.colors.textTertiary}
-                strokeWidth={1.8}
-              />
-            </TouchableOpacity>
+            {subtitle ? (
+              <View style={styles.titleBlock}>
+                <Text style={styles.title} numberOfLines={1}>
+                  {title}
+                </Text>
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  {subtitle}
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.title}>{title}</Text>
+            )}
+            <View style={styles.headerRight}>
+              {headerAction}
+              <TouchableOpacity
+                onPress={onClose}
+                hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+                accessibilityRole="button"
+                accessibilityLabel="닫기"
+              >
+                <X
+                  size={normalize(18)}
+                  color={tokens.colors.textTertiary}
+                  strokeWidth={1.8}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
 
           <View
@@ -275,6 +295,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     paddingTop: normalize(15),
     paddingBottom: normalize(10),
+  },
+  titleBlock: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: normalize(12),
+  },
+  subtitle: {
+    marginTop: normalize(2),
+    fontSize: normalize(12.5),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textMuted,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(14),
   },
   // 내용이 길면 여기가 줄어들면서 안쪽 스크롤을 내준다.
   // 밑줄과 머릿줄은 줄어들지 않아 항상 보인다.
