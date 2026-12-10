@@ -84,13 +84,13 @@ export const PostListDivider = () => <View style={styles.divider} />;
 
 export default PostListItem;
 
-// 글 사이는 양옆 16을 들인 연한 선으로 나눈다. 글자는 16 / 12 두 단계, 줄 높이는 92 이상.
+// 글 사이는 양옆 16을 들인 1px 선으로 나눈다. 글자는 16 / 12 두 단계, 줄 높이는 88 이상.
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(tokens.spacing.m),
-    minHeight: normalize(92),
+    gap: normalize(14),
+    minHeight: normalize(88),
     paddingHorizontal: normalize(tokens.spacing.m),
     paddingVertical: normalize(12),
     backgroundColor: tokens.colors.white,
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     marginHorizontal: normalize(tokens.spacing.m),
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: tokens.colors.border,
   },
   rowPressed: {
     backgroundColor: tokens.colors.surface,
@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   left: {
     flex: 1,
     minWidth: 0,
+    gap: normalize(6),
   },
   title: {
     fontSize: normalize(tokens.fontSize.m),
@@ -124,7 +125,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(tokens.spacing.s),
-    marginTop: normalize(6),
   },
   meta: {
     flexShrink: 0,
@@ -139,9 +139,9 @@ const styles = StyleSheet.create({
     color: tokens.colors.textLabel,
   },
   thumbnail: {
-    width: normalize(72),
-    height: normalize(72),
-    borderRadius: tokens.radius.m,
+    width: normalize(68),
+    height: normalize(68),
+    borderRadius: tokens.radius.l,
   },
   thumbnailFallback: {
     backgroundColor: tokens.colors.pageGround,

@@ -2,24 +2,23 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
+  TextInput,
   TouchableOpacity,
   FlatList,
   StatusBar,
   RefreshControl,
+  LayoutAnimation,
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
+import Check from 'lucide-react-native/dist/esm/icons/check';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
-import Check from 'lucide-react-native/dist/esm/icons/check';
+import Search from 'lucide-react-native/dist/esm/icons/search';
+import X from 'lucide-react-native/dist/esm/icons/x';
 import { styles } from './CommunityScreen.styles';
 import { Header, NotificationModal } from '../../../components/common';
 import SheetModal from '../../../components/common/SheetModal';
-import {
-  EmptyState,
-  SearchField,
-  SectionHeader,
-  UnderlineTabs,
-} from '../../../components/ui';
+import { EmptyState } from '../../../components/ui';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
@@ -90,11 +89,19 @@ export default function CommunityScreenView({
   const sortLabel =
     SORT_OPTIONS.find(option => option.key === selectedSort)?.label ?? '';
   const [isSortSheetVisible, setSortSheetVisible] = useState(false);
+  // 검색칸은 평소 아이콘으로 접혀 있고, 검색어가 있으면 펼친 채로 시작한다.
+  const [isSearchOpen, setSearchOpen] = useState(searchQuery.length > 0);
 
-  const tabItems = useMemo(
-    () => boards.map(board => ({ key: board.key, label: board.label })),
-    [boards],
-  );
+  const openSearch = () => {
+    // 검색칸이 옆으로 늘어나며 토글 자리를 차지한다.
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setSearchOpen(true);
+  };
+  const closeSearch = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    onSearchChange('');
+    setSearchOpen(false);
+  };
 
   const renderPostItem = useCallback(
     ({ item }: { item: CommunityPostSummary }) => (
@@ -107,75 +114,33 @@ export default function CommunityScreenView({
     [onPostPress, selectedCategory],
   );
 
+  const renderSeparator = useCallback(
+    () => (
+      <View style={styles.separatorFace}>
+        <PostListDivider />
+      </View>
+    ),
+    [],
+  );
+
   const visibleHotPosts = useMemo(
     () => hotPosts.filter(post => post.likes > 0).slice(0, 3),
     [hotPosts],
   );
 
+  // 게시판 토글·검색·정렬은 목록 밖 고정 바로 옮겼다. 여기에는 뜨는 글과 목록 면의 윗부분만 남는다.
   const listHeader = useMemo(
     () => (
       <View style={styles.listHeaderContainer}>
-        {/* 게시판 둘이 폭을 반씩 나눈다. 상단바와 한 덩어리로 보이게 위아래 선 없이 둔다. */}
-        <UnderlineTabs
-          items={tabItems}
-          selectedKey={selectedCategory}
-          onSelect={key => onSelectCategory(key as BoardKey)}
-          scrollable={false}
-          variant="plain"
-        />
-        <View style={styles.band} />
-
-        {/* 섹션 사이는 회색 띠, 머릿줄 아래는 진한 선. 뜨는 글은 한 줄로 줄여 목록에 자리를 넘긴다. */}
+        {/* 시안(커뮤니티 A): 회색 바탕 위에 뜨는 글 카드, 그 아래 윗모서리가 둥근 흰 면이 목록을 담는다. */}
         {!searchQuery.trim() && visibleHotPosts.length > 0 ? (
-          <>
-            <HotPostTicker posts={visibleHotPosts} onPress={onPostPress} />
-            <View style={styles.band} />
-          </>
+          <HotPostTicker posts={visibleHotPosts} onPress={onPostPress} />
         ) : null}
 
-        {/* 정렬은 머릿줄 오른쪽에 두고 고를 때만 시트로 연다. */}
-        <SectionHeader
-          title="전체 글"
-          right={
-            <TouchableOpacity
-              style={styles.sortButton}
-              onPress={() => setSortSheetVisible(true)}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={`정렬: ${sortLabel}`}
-            >
-              <Text style={styles.sortButtonText}>{sortLabel}</Text>
-              <ChevronDown
-                size={normalize(16)}
-                color={tokens.colors.text}
-                strokeWidth={2}
-              />
-            </TouchableOpacity>
-          }
-          style={[styles.sectionHead, styles.sectionHeadWithAction]}
-        />
-        <View style={styles.searchRow}>
-          <SearchField
-            value={searchQuery}
-            onChangeText={onSearchChange}
-            placeholder={`${selectedLabel}에서 검색`}
-            accessibilityLabel={`${selectedLabel} 검색`}
-            returnKeyType="search"
-          />
-        </View>
+        <View style={styles.sectionTop} />
       </View>
     ),
-    [
-      tabItems,
-      visibleHotPosts,
-      selectedCategory,
-      selectedLabel,
-      sortLabel,
-      searchQuery,
-      onSelectCategory,
-      onSearchChange,
-      onPostPress,
-    ],
+    [visibleHotPosts, searchQuery, onPostPress],
   );
 
   const listFooter = useMemo(() => {
@@ -186,6 +151,14 @@ export default function CommunityScreenView({
       </View>
     );
   }, [isFetchingNextPage]);
+
+  // 흰 면이 화면 맨 아래까지 이어지도록 글쓰기 단추 자리를 흰 칸으로 둔다.
+  const listFooterWithRoom = (
+    <View style={styles.listFoot}>
+      {listFooter}
+      <View style={styles.listFootRoom} />
+    </View>
+  );
 
   const listEmpty = useMemo(() => {
     if (isLoading) {
@@ -237,16 +210,110 @@ export default function CommunityScreenView({
         showDivider={false}
       />
 
+      {/* 시안(커뮤니티 C): 흰 바탕 한 줄에 게시판 토글 · 검색 · 정렬. 셋 모두 높이 40의 회색 알약이다. */}
+      <View style={styles.topBar}>
+        {isSearchOpen ? (
+          <View style={styles.searchOpen}>
+            <Search
+              size={normalize(18)}
+              color={tokens.colors.textMuted}
+              strokeWidth={2}
+            />
+            <TextInput
+              style={styles.searchInput}
+              value={searchQuery}
+              onChangeText={onSearchChange}
+              placeholder={`${selectedLabel}에서 검색`}
+              placeholderTextColor={tokens.colors.textMuted}
+              accessibilityLabel={`${selectedLabel} 검색`}
+              returnKeyType="search"
+              autoFocus
+            />
+            <TouchableOpacity
+              onPress={closeSearch}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="검색 닫기"
+            >
+              <X
+                size={normalize(16)}
+                color={tokens.colors.textLabel}
+                strokeWidth={2}
+              />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <View style={styles.boardToggle} accessibilityRole="tablist">
+              {boards.map(board => {
+                const on = board.key === selectedCategory;
+                return (
+                  <TouchableOpacity
+                    key={board.key}
+                    style={[styles.toggleTab, on && styles.toggleTabOn]}
+                    onPress={() => onSelectCategory(board.key)}
+                    // 보이는 높이는 32, 누르는 영역은 위아래 6씩 넓혀 44를 맞춘다.
+                    hitSlop={{ top: 6, bottom: 6 }}
+                    activeOpacity={0.8}
+                    accessibilityRole="tab"
+                    accessibilityLabel={board.label}
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Text
+                      style={[styles.toggleText, on && styles.toggleTextOn]}
+                    >
+                      {board.label.replace(/게시판$/, '')}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <View style={styles.topBarSpacer} />
+            <TouchableOpacity
+              style={styles.searchPill}
+              onPress={openSearch}
+              hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="검색"
+            >
+              <Search
+                size={normalize(18)}
+                color={tokens.colors.text}
+                strokeWidth={2}
+              />
+            </TouchableOpacity>
+          </>
+        )}
+        <TouchableOpacity
+          style={styles.sortPill}
+          onPress={() => setSortSheetVisible(true)}
+          hitSlop={{ top: 2, bottom: 2 }}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`정렬: ${sortLabel}`}
+        >
+          <Text style={styles.sortPillText}>{sortLabel}</Text>
+          <ChevronDown
+            size={normalize(16)}
+            color={tokens.colors.text}
+            strokeWidth={2}
+          />
+        </TouchableOpacity>
+      </View>
+
       <FlatList
         data={posts}
         renderItem={renderPostItem}
-        ItemSeparatorComponent={PostListDivider}
+        ItemSeparatorComponent={renderSeparator}
         keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.postList}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={listHeader}
-        ListFooterComponent={listFooter}
-        ListEmptyComponent={listEmpty}
+        ListFooterComponent={listFooterWithRoom}
+        ListEmptyComponent={
+          <View style={styles.listEmptyFace}>{listEmpty}</View>
+        }
         onEndReached={onLoadMore}
         onEndReachedThreshold={0.4}
         initialNumToRender={8}

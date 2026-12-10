@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import CommunityScreenView, {
   CommunityScreenViewProps,
 } from '../CommunityScreen.view';
@@ -90,6 +90,14 @@ const allText = (tree: renderer.ReactTestRenderer): string[] =>
     .filter(child => typeof child === 'string' || typeof child === 'number')
     .map(String);
 
+// 앞머리가 글자에서 불꽃 아이콘으로 바뀌어, 줄은 화면 낭독 이름으로 찾는다.
+const hasHotBar = (tree: renderer.ReactTestRenderer) =>
+  tree.root.findAll(
+    node =>
+      typeof node.props.accessibilityLabel === 'string' &&
+      node.props.accessibilityLabel.startsWith('지금 뜨는 글'),
+  ).length > 0;
+
 describe('지금 뜨는 글', () => {
   it('인기 글이 있으면 머리와 순위를 그린다', () => {
     const tree = render({
@@ -97,7 +105,7 @@ describe('지금 뜨는 글', () => {
     });
 
     const texts = allText(tree);
-    expect(texts).toContain('지금 뜨는 글');
+    expect(hasHotBar(tree)).toBe(true);
     expect(texts).toContain('제주 3일');
     expect(texts).toContain('1');
     expect(texts).toContain('2');
@@ -108,7 +116,7 @@ describe('지금 뜨는 글', () => {
   it('인기 글이 비면 섹션 자체를 그리지 않는다', () => {
     const tree = render({ hotPosts: [] });
 
-    expect(allText(tree)).not.toContain('지금 뜨는 글');
+    expect(hasHotBar(tree)).toBe(false);
 
     act(() => tree.unmount());
   });
@@ -140,7 +148,7 @@ describe('지금 뜨는 글', () => {
     const none = render({
       hotPosts: [post(1, { likes: 0 }), post(2, { likes: 0 })],
     });
-    expect(allText(none)).not.toContain('지금 뜨는 글');
+    expect(hasHotBar(none)).toBe(false);
     act(() => none.unmount());
   });
 });
@@ -160,6 +168,24 @@ describe('게시글 한 줄', () => {
 
     act(() => tree.unmount());
   });
+
+  it('글 사이마다 흰 면 위에 선을 하나 그린다', () => {
+    const tree = render({ posts: [post(1), post(2), post(3)] });
+
+    const faces = tree.root
+      .findAllByType(View)
+      .filter(
+        node =>
+          StyleSheet.flatten(node.props.style)?.backgroundColor === '#FFFFFF' &&
+          node.findAllByType(View).some(child => {
+            const style = StyleSheet.flatten(child.props.style);
+            return style?.height === 1 && style?.backgroundColor === '#E5E7EB';
+          }),
+      );
+    expect(faces.length).toBeGreaterThanOrEqual(2);
+
+    act(() => tree.unmount());
+  });
 });
 
 describe('정렬', () => {
@@ -170,7 +196,7 @@ describe('정렬', () => {
         String(node.props.accessibilityLabel).startsWith('정렬: '),
       );
 
-  it('검색칸 옆 단추에 지금 정렬 이름을 적는다', () => {
+  it('상단바 정렬 알약에 지금 정렬 이름을 적는다', () => {
     const tree = render({ selectedSort: 'likes' });
 
     expect(sortButton(tree)?.props.accessibilityLabel).toBe('정렬: 추천순');
@@ -223,15 +249,89 @@ describe('정렬', () => {
     act(() => tree.unmount());
   });
 
-  it('섹션 머릿줄은 52에 아래 진한 선을 긋는다', () => {
-    expect(styles.sectionHead.height).toBe(52);
-    expect(styles.sectionHead.borderBottomWidth).toBe(1);
-    expect(styles.sectionHead.borderBottomColor).toBe('#D1D5DB');
+  it('목록 면의 윗부분은 제목 없이 윗모서리 20의 흰 띠다', () => {
+    expect(styles.sectionTop.borderTopLeftRadius).toBeGreaterThanOrEqual(20);
+    expect(styles.sectionTop.backgroundColor).toBe('#FFFFFF');
   });
 
-  it('지금 뜨는 글과 검색줄 사이는 선 대신 회색 띠로 가른다', () => {
-    expect(styles.band.backgroundColor).toBe('#F1F3F5');
-    expect(styles.searchRow).not.toHaveProperty('borderBottomWidth');
+  it('바탕은 회색이고 목록 면만 흰색이다', () => {
+    expect(styles.container.backgroundColor).toBe('#F1F3F5');
+    expect(styles.listEmptyFace.backgroundColor).toBe('#FFFFFF');
+  });
+});
+
+describe('상단바', () => {
+  const byLabel = (tree: renderer.ReactTestRenderer, label: string) =>
+    tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node => node.props.accessibilityLabel === label);
+
+  it('게시판 토글은 자유·질문 두 칸이고 고른 칸만 흰 면에 굵게 쓴다', () => {
+    const tree = render({ selectedCategory: 'qna' });
+
+    const texts = allText(tree);
+    expect(texts).toContain('자유');
+    expect(texts).toContain('질문');
+
+    const free = byLabel(tree, '자유게시판')!;
+    const qna = byLabel(tree, '질문게시판')!;
+    expect(free.props.accessibilityState.selected).toBe(false);
+    expect(qna.props.accessibilityState.selected).toBe(true);
+    expect(StyleSheet.flatten(qna.props.style).backgroundColor).toBe('#FFFFFF');
+    expect(StyleSheet.flatten(free.props.style).backgroundColor).toBeUndefined();
+
+    act(() => tree.unmount());
+  });
+
+  it('토글을 누르면 그 게시판으로 바꾼다', () => {
+    const onSelectCategory = jest.fn();
+    const tree = render({ onSelectCategory });
+
+    act(() => byLabel(tree, '질문게시판')!.props.onPress());
+    expect(onSelectCategory).toHaveBeenCalledWith('qna');
+
+    act(() => tree.unmount());
+  });
+
+  it('검색은 평소 아이콘 단추이고 누르면 검색칸이 토글 자리를 차지한다', () => {
+    const tree = render({});
+
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+    expect(byLabel(tree, '자유게시판')).toBeDefined();
+
+    act(() => byLabel(tree, '검색')!.props.onPress());
+
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(1);
+    expect(byLabel(tree, '자유게시판')).toBeUndefined();
+    // 정렬 알약은 그대로 남는다.
+    expect(byLabel(tree, '정렬: 최신순')).toBeDefined();
+
+    act(() => tree.unmount());
+  });
+
+  it('검색칸을 닫으면 검색어를 지우고 토글이 돌아온다', () => {
+    const onSearchChange = jest.fn();
+    const tree = render({ searchQuery: '제주', onSearchChange });
+
+    // 검색어가 있으면 펼친 채로 시작한다.
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(1);
+
+    act(() => byLabel(tree, '검색 닫기')!.props.onPress());
+
+    expect(onSearchChange).toHaveBeenCalledWith('');
+    expect(tree.root.findAllByType(TextInput)).toHaveLength(0);
+    expect(byLabel(tree, '자유게시판')).toBeDefined();
+
+    act(() => tree.unmount());
+  });
+
+  it('정렬·검색 단추는 높이 40, 토글 칸은 높이 32에 모서리 8이다', () => {
+    expect(styles.sortPill.height).toBe(normalize(40));
+    expect(styles.searchPill.height).toBe(normalize(40));
+    expect(styles.boardToggle.height).toBe(normalize(40));
+    expect(styles.toggleTab.height).toBe(normalize(32));
+    expect(styles.toggleTab.borderRadius).toBe(normalize(8));
+    expect(styles.sortPill.borderRadius).toBe(normalize(12));
   });
 });
 

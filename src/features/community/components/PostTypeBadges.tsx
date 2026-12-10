@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Badge } from '../../../components/ui';
+import { View, Text, StyleSheet } from 'react-native';
+import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
 
@@ -13,31 +13,32 @@ export default function PostTypeBadges({
   post,
   category,
 }: PostTypeBadgesProps) {
-  const badges: React.ReactNode[] = [];
-
-  if (category === 'qna') {
-    badges.push(
-      <Badge
-        key="answered"
-        label={post.isAnswered ? '답변완료' : '답변대기'}
-        tone={post.isAnswered ? 'success' : 'neutral'}
-      />,
-    );
-  }
-
-  if (badges.length === 0) {
+  if (category !== 'qna') {
     return null;
   }
 
-  return <View style={styles.row}>{badges}</View>;
+  const tone = tokens.tones[post.isAnswered ? 'success' : 'neutral'];
+
+  return (
+    <View style={[styles.badge, { backgroundColor: tone.bg }]}>
+      <Text style={[styles.label, { color: tone.fg }]}>
+        {post.isAnswered ? '답변완료' : '답변대기'}
+      </Text>
+    </View>
+  );
 }
 
+// 시안(커뮤니티 A): 높이 22 · 옆 8 · 둥글기 6 · 글자 12 굵게. 제목 위에 한 줄로 놓는다.
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: normalize(4),
-    marginBottom: normalize(6),
+  badge: {
+    alignSelf: 'flex-start',
+    height: normalize(22),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(tokens.spacing.s),
+    borderRadius: tokens.radius.s,
+  },
+  label: {
+    fontSize: normalize(tokens.fontSize.xs),
+    fontFamily: tokens.fontFamily.bold,
   },
 });

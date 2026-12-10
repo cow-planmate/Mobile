@@ -8,6 +8,8 @@ import {
   Text,
   View,
 } from 'react-native';
+import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
+import Flame from 'lucide-react-native/dist/esm/icons/flame';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
@@ -120,8 +122,11 @@ export default function HotPostTicker({
       accessibilityRole="button"
       accessibilityLabel={`지금 뜨는 글: ${label}`}
     >
-      <Text style={styles.label}>지금 뜨는 글</Text>
-      <View style={styles.separator} />
+      <Flame
+        size={normalize(18)}
+        color={tokens.colors.danger}
+        strokeWidth={2.2}
+      />
       <View style={styles.window}>
         <Animated.View style={{ transform: [{ translateY: offset }] }}>
           {slides.map((post, i) => (
@@ -136,6 +141,11 @@ export default function HotPostTicker({
           ))}
         </Animated.View>
       </View>
+      <ChevronRight
+        size={normalize(18)}
+        color={tokens.colors.textMuted}
+        strokeWidth={2}
+      />
     </Pressable>
   );
 }
@@ -144,23 +154,24 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(12),
+    gap: normalize(10),
     height: TICKER_HEIGHT,
-    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingLeft: normalize(tokens.spacing.m),
+    paddingRight: normalize(12),
+    borderRadius: tokens.radius.xl,
     backgroundColor: tokens.colors.white,
   },
   rowPressed: {
     backgroundColor: tokens.colors.surface,
   },
-  label: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
-  },
-  separator: {
-    width: 1,
-    height: normalize(tokens.spacing.m),
-    backgroundColor: tokens.colors.borderStrong,
+  // 순위는 회색 면 위 14 굵은 숫자. 앞머리는 글자 대신 빨간 불꽃 아이콘.
+  rankBox: {
+    width: normalize(24),
+    height: normalize(24),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: tokens.radius.s,
+    backgroundColor: tokens.colors.pageGround,
   },
   window: {
     flex: 1,
@@ -171,21 +182,11 @@ const styles = StyleSheet.create({
   slide: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(tokens.spacing.s),
+    gap: normalize(10),
     height: TICKER_HEIGHT,
   },
-  // 순위는 테두리 상자 안 검정 숫자. 파랑은 글쓰기 단추에만 쓴다.
-  rankBox: {
-    width: normalize(24),
-    height: normalize(24),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: tokens.colors.borderStrong,
-    borderRadius: tokens.radius.s,
-  },
   rank: {
-    fontSize: normalize(tokens.fontSize.xs),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
     fontVariant: ['tabular-nums'],
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
 });
