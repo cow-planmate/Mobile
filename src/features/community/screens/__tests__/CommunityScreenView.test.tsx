@@ -205,43 +205,45 @@ describe('정렬', () => {
     act(() => tree.unmount());
   });
 
-  it('정렬 줄 사이는 선으로 나누고 줄 높이는 52 이하다', () => {
+  // 정렬 창의 선택 칩: 정렬 기준 묶음 안의 누를 수 있는 칩
+  const sortChips = (tree: renderer.ReactTestRenderer) =>
+    tree.root
+      .findAllByType(TouchableOpacity)
+      .filter(
+        node =>
+          node.props.accessibilityState?.selected !== undefined &&
+          ['최신순', '추천순', '조회순'].some(label =>
+            node.findAllByType(Text).some(t => t.props.children === label),
+          ),
+      );
+
+  it('정렬 창은 여행기 필터와 같은 높이 36 칩 세 개를 한 줄로 늘어놓는다', () => {
     const tree = render({});
     act(() => sortButton(tree)!.props.onPress());
-    const radios = tree.root
-      .findAllByType(TouchableOpacity)
-      .filter(node => node.props.accessibilityRole === 'radio')
-      .map(node => StyleSheet.flatten(node.props.style));
-    expect(radios[0].borderTopWidth).toBeUndefined();
-    expect(radios[1].borderTopWidth).toBe(1);
-    expect(radios[2].borderTopWidth).toBe(1);
-    expect(radios[0].height).toBeLessThanOrEqual(52);
-    expect(radios[0].height).toBeGreaterThanOrEqual(44);
+    const chips = sortChips(tree);
+    expect(chips).toHaveLength(3);
+    chips.forEach(chip => {
+      const style = StyleSheet.flatten(chip.props.style);
+      expect(style.height).toBeGreaterThanOrEqual(36);
+      expect(style.borderRadius).toBeGreaterThanOrEqual(20);
+    });
     act(() => tree.unmount());
   });
 
-  it('시트에서 고르면 바로 적용하고 고른 것에만 체크가 붙는다', () => {
+  it('창에서 고르면 바로 적용하고 지금 정렬 칩만 골라진 상태다', () => {
     const onSelectSort = jest.fn();
     const tree = render({ selectedSort: 'latest', onSelectSort });
 
     act(() => sortButton(tree)!.props.onPress());
 
-    const radios = tree.root
-      .findAllByType(TouchableOpacity)
-      .filter(node => node.props.accessibilityRole === 'radio');
-    expect(radios).toHaveLength(3);
+    const chips = sortChips(tree);
+    expect(chips).toHaveLength(3);
     expect(
-      radios.filter(node => node.props.accessibilityState.checked),
+      chips.filter(node => node.props.accessibilityState.selected),
     ).toHaveLength(1);
 
-    const views = radios.find(node =>
-      tree.root
-        .findAllByType(Text)
-        .some(
-          text =>
-            text.props.children === '조회순' &&
-            node.findAllByType(Text).includes(text),
-        ),
+    const views = chips.find(node =>
+      node.findAllByType(Text).some(t => t.props.children === '조회순'),
     );
     act(() => views!.props.onPress());
     expect(onSelectSort).toHaveBeenCalledWith('views');

@@ -10,19 +10,19 @@ import {
   LayoutAnimation,
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
-import Check from 'lucide-react-native/dist/esm/icons/check';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { styles } from './CommunityScreen.styles';
 import { Header, NotificationModal } from '../../../components/common';
-import SheetModal from '../../../components/common/SheetModal';
+import PopupModal from '../../../components/common/PopupModal';
 import { EmptyState } from '../../../components/ui';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
 import { BoardKey, SortKey, SORT_OPTIONS } from '../constants/board';
+import FilterOption from '../components/FilterOption';
 import PostListItem, { PostListDivider } from '../components/PostListItem';
 import { PostListSkeleton } from '../components/CommunitySkeletons';
 import HotPostTicker from '../components/HotPostTicker';
@@ -344,48 +344,31 @@ export default function CommunityScreenView({
         <Text style={styles.fabText}>글쓰기</Text>
       </TouchableOpacity>
 
-      {/* 고르면 바로 적용하고 닫는다. 기준 하나만 고르는 시트라 적용 단추를 두지 않는다. */}
-      <SheetModal
+      {/* 고르면 바로 적용하고 닫는다. 기준 하나만 고르는 창이라 적용 단추를 두지 않는다. */}
+      <PopupModal
         visible={isSortSheetVisible}
         title="정렬"
         onClose={() => setSortSheetVisible(false)}
+        footer={null}
       >
         <View
-          style={styles.sortSheetBody}
+          style={styles.sortOptions}
           accessibilityRole="radiogroup"
           accessibilityLabel="정렬 기준"
         >
-          {SORT_OPTIONS.map((option, index) => {
-            const selected = selectedSort === option.key;
-            return (
-              <TouchableOpacity
-                key={option.key}
-                style={[styles.sortRow, index > 0 && styles.sortRowDivider]}
-                onPress={() => {
-                  onSelectSort(option.key);
-                  setSortSheetVisible(false);
-                }}
-                activeOpacity={0.7}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-              >
-                <Text
-                  style={[styles.sortRowText, selected && styles.sortRowTextOn]}
-                >
-                  {option.label}
-                </Text>
-                {selected && (
-                  <Check
-                    size={normalize(22)}
-                    color={tokens.colors.text}
-                    strokeWidth={2.2}
-                  />
-                )}
-              </TouchableOpacity>
-            );
-          })}
+          {SORT_OPTIONS.map(option => (
+            <FilterOption
+              key={option.key}
+              label={option.label}
+              selected={selectedSort === option.key}
+              onPress={() => {
+                onSelectSort(option.key);
+                setSortSheetVisible(false);
+              }}
+            />
+          ))}
         </View>
-      </SheetModal>
+      </PopupModal>
 
       <NotificationModal
         visible={isNotificationModalVisible}

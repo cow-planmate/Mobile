@@ -123,29 +123,14 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
 
-  sortSheetBody: {
-    paddingHorizontal: normalize(tokens.spacing.m),
-    paddingBottom: normalize(tokens.spacing.s),
-  },
-  // 줄 높이 52는 터치 최소 크기(44) 위라 숫자 그대로 둔다.
-  sortRow: {
+  // 여행기 상세 필터의 칩 줄과 같은 간격(8)·옆 여백(16)을 쓴다.
+  sortOptions: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 52,
-  },
-  sortRowDivider: {
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-  },
-  sortRowText: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
-  },
-  sortRowTextOn: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    flexWrap: 'wrap',
+    gap: normalize(tokens.spacing.s),
+    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingTop: normalize(tokens.spacing.s),
+    paddingBottom: normalize(tokens.spacing.s),
   },
 
   // 옆 16을 비워 목록 면이 화면 가장자리에서 떨어지게 한다. 아래는 listFootRoom이 채운다.
