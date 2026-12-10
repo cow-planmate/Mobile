@@ -1,0 +1,58 @@
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { tokens } from '../../../theme/tokens';
+import { normalize } from '../../../utils/normalize';
+
+/**
+ * 팝업 안의 선택 칩. 회색 면이 기본이고 고른 것만 검정으로 채운다 —
+ * 파랑은 팝업 아래 '적용하기' 같은 단추 하나에만 쓴다.
+ * 여행기 상세 필터와 게시판 정렬 창이 같은 모양을 쓴다.
+ */
+export default function FilterOption({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity
+      style={[styles.option, selected && styles.optionSelected]}
+      onPress={onPress}
+      activeOpacity={0.8}
+      // 칩 높이(36)는 보이는 대로 두고, 위아래 터치 영역만 넓혀 44를 맞춘다. 칩 사이 간격이 8이라 겹치지 않는다.
+      hitSlop={{ top: 4, bottom: 4 }}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+    >
+      <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  option: {
+    height: normalize(36),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(14),
+    borderRadius: tokens.radius.round,
+    backgroundColor: tokens.colors.pageGround,
+  },
+  optionSelected: {
+    backgroundColor: tokens.colors.text,
+  },
+  // 회색 면 위 글자라 textLabel(6.8:1)을 쓴다.
+  optionText: {
+    fontSize: normalize(tokens.fontSize.s),
+    fontFamily: tokens.fontFamily.medium,
+    color: tokens.colors.textLabel,
+  },
+  optionTextSelected: {
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.white,
+  },
+});

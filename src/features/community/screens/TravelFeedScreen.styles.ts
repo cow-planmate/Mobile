@@ -149,26 +149,6 @@ export const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: normalize(tokens.spacing.s),
   },
-  option: {
-    height: normalize(36),
-    justifyContent: 'center',
-    paddingHorizontal: normalize(14),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.pageGround,
-  },
-  optionSelected: {
-    backgroundColor: tokens.colors.text,
-  },
-  // 회색 면 위 글자라 textLabel(6.8:1)을 쓴다.
-  optionText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textLabel,
-  },
-  optionTextSelected: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.white,
-  },
   resetLink: {
     minHeight: 48,
     justifyContent: 'center',
