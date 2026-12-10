@@ -1,6 +1,12 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import CommunityScreenView, {
   CommunityScreenViewProps,
 } from '../CommunityScreen.view';
@@ -101,7 +107,10 @@ const hasHotBar = (tree: renderer.ReactTestRenderer) =>
 describe('지금 뜨는 글', () => {
   it('인기 글이 있으면 머리와 순위를 그린다', () => {
     const tree = render({
-      hotPosts: [post(9, { title: '제주 3일' }), post(8, { title: '부산 맛집' })],
+      hotPosts: [
+        post(9, { title: '제주 3일' }),
+        post(8, { title: '부산 맛집' }),
+      ],
     });
 
     const texts = allText(tree);
@@ -122,7 +131,9 @@ describe('지금 뜨는 글', () => {
   });
 
   it('네 번째부터는 자르고 세 장만 돌린다', () => {
+    // 목록의 추천·댓글 숫자가 순위 '4'와 겹치지 않게 목록은 비운다.
     const tree = render({
+      posts: [],
       hotPosts: [post(1), post(2), post(3), post(4, { title: '넷째 글' })],
     });
 
@@ -154,7 +165,7 @@ describe('지금 뜨는 글', () => {
 });
 
 describe('게시글 한 줄', () => {
-  it('댓글 수는 제목 뒤에 [숫자]로 묶어 보여주고 0개면 생략한다', () => {
+  it('댓글 수는 정보 줄에 말풍선과 숫자로 보여주고 0개면 생략한다', () => {
     const tree = render({
       posts: [
         post(1, { title: '댓글 있음', comments: 6 }),
@@ -162,9 +173,75 @@ describe('게시글 한 줄', () => {
       ],
     });
 
+    const labels = tree.root
+      .findAll(node => typeof node.props.accessibilityLabel === 'string')
+      .map(node => node.props.accessibilityLabel as string);
+    expect(labels).toContain('댓글 6개');
+    expect(labels.some(label => label.startsWith('댓글 0'))).toBe(false);
+
     const texts = allText(tree);
-    expect(texts).toContain(' [6]');
-    expect(texts).not.toContain(' [0]');
+    expect(texts).toContain('6');
+    expect(texts.some(text => text.includes('['))).toBe(false);
+
+    act(() => tree.unmount());
+  });
+
+  it('제목은 띄어쓰기에서만 줄이 바뀌게 낱말 안에 붙임 표시를 끼운다', () => {
+    const tree = render({
+      posts: [post(1, { title: '부탁드려요 감사', comments: 0 })],
+    });
+
+    const title = tree.root
+      .findAllByType(Text)
+      .find(node => String(node.props.children).includes('감'));
+    expect(title).toBeDefined();
+    expect(String(title!.props.children)).toBe(
+      '부\u2060탁\u2060드\u2060려\u2060요 감\u2060사',
+    );
+
+    act(() => tree.unmount());
+  });
+
+  it('글쓴이·등록일·조회·추천·댓글은 한 줄에 아이콘과 줄인 숫자로 둔다', () => {
+    const tree = render({
+      posts: [
+        post(1, {
+          author: '한서준',
+          createdAt: '3시간 전',
+          views: 1840,
+          likes: 42,
+          comments: 12,
+        }),
+      ],
+    });
+
+    const labels = tree.root
+      .findAll(node => typeof node.props.accessibilityLabel === 'string')
+      .map(node => node.props.accessibilityLabel as string);
+    expect(labels).toEqual(
+      expect.arrayContaining(['조회 1,840', '추천 42', '댓글 12개']),
+    );
+
+    const rows = tree.root.findAll(
+      node =>
+        StyleSheet.flatten(node.props.style)?.flexDirection === 'row' &&
+        node.findAllByType(Text).length >= 2,
+    );
+    const textsOf = (node: renderer.ReactTestInstance) =>
+      node
+        .findAllByType(Text)
+        .flatMap(t => [t.props.children].flat())
+        .map(String);
+    const infoRows = rows.filter(node => textsOf(node).includes('한서준'));
+    const infoRow = infoRows[infoRows.length - 1];
+    expect(infoRow).toBeDefined();
+    expect(textsOf(infoRow!)).toEqual([
+      '한서준',
+      '3시간 전',
+      '1.8천',
+      '42',
+      '12',
+    ]);
 
     act(() => tree.unmount());
   });
@@ -172,16 +249,14 @@ describe('게시글 한 줄', () => {
   it('글 사이마다 흰 면 위에 선을 하나 그린다', () => {
     const tree = render({ posts: [post(1), post(2), post(3)] });
 
-    const faces = tree.root
-      .findAllByType(View)
-      .filter(
-        node =>
-          StyleSheet.flatten(node.props.style)?.backgroundColor === '#FFFFFF' &&
-          node.findAllByType(View).some(child => {
-            const style = StyleSheet.flatten(child.props.style);
-            return style?.height === 1 && style?.backgroundColor === '#E5E7EB';
-          }),
-      );
+    const faces = tree.root.findAllByType(View).filter(
+      node =>
+        StyleSheet.flatten(node.props.style)?.backgroundColor === '#FFFFFF' &&
+        node.findAllByType(View).some(child => {
+          const style = StyleSheet.flatten(child.props.style);
+          return style?.height === 1 && style?.backgroundColor === '#E5E7EB';
+        }),
+    );
     expect(faces.length).toBeGreaterThanOrEqual(2);
 
     act(() => tree.unmount());
@@ -192,9 +267,7 @@ describe('정렬', () => {
   const sortButton = (tree: renderer.ReactTestRenderer) =>
     tree.root
       .findAllByType(TouchableOpacity)
-      .find(node =>
-        String(node.props.accessibilityLabel).startsWith('정렬: '),
-      );
+      .find(node => String(node.props.accessibilityLabel).startsWith('정렬: '));
 
   it('상단바 정렬 알약에 지금 정렬 이름을 적는다', () => {
     const tree = render({ selectedSort: 'likes' });
@@ -280,7 +353,9 @@ describe('상단바', () => {
     expect(free.props.accessibilityState.selected).toBe(false);
     expect(qna.props.accessibilityState.selected).toBe(true);
     expect(StyleSheet.flatten(qna.props.style).backgroundColor).toBe('#FFFFFF');
-    expect(StyleSheet.flatten(free.props.style).backgroundColor).toBeUndefined();
+    expect(
+      StyleSheet.flatten(free.props.style).backgroundColor,
+    ).toBeUndefined();
 
     act(() => tree.unmount());
   });

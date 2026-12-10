@@ -1,10 +1,15 @@
 import React, { useCallback } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import Eye from 'lucide-react-native/dist/esm/icons/eye';
+import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
+import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
 import FallbackImage from '../../../components/common/FallbackImage';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { BoardKey } from '../constants/board';
 import { CommunityPostSummary } from '../types';
+import { formatCount } from '../utils/formatCount';
+import { keepWords } from '../utils/keepWords';
 import PostTypeBadges from './PostTypeBadges';
 
 /**
@@ -13,9 +18,11 @@ import PostTypeBadges from './PostTypeBadges';
  * 커뮤니티 목록과 글 상세 아래의 '다른 글'이 같은 줄을 쓴다 — 목록에서 보던
  * 것과 다른 모양이 상세 아래에 또 나오면 같은 게시판으로 읽히지 않는다.
  *
- * 구성은 웹 PostListItem의 좁은 화면 갈래(sm:hidden)를 따른다 — 제목 뒤에 댓글 수,
- * 그 아래 한 줄에 글쓴이 · 등록일 · 조회 · 추천. 썸네일만 웹과 다르게 사진을 그대로
- * 띄운다 — 여행 글은 사진이 곧 정보라 아이콘으로 바꾸면 목록에서 잃는 게 크다.
+ * 제목은 띄어쓰기에서만 줄이 바뀐다. 제목 아래 정보는 한 줄이다 — 글쓴이 · 등록일 ·
+ * 조회(눈) · 추천(엄지) · 댓글(말풍선). 글자 라벨 대신 아이콘을 쓰고 큰 숫자는 천·만
+ * 단위로 줄여, 사진이 있어 폭이 좁은 글에서도 글쓴이 이름이 잘리지 않게 한다.
+ * 썸네일은 웹과 다르게 사진을 그대로 띄운다 — 여행 글은 사진이 곧 정보라 아이콘으로
+ * 바꾸면 목록에서 잃는 게 크다.
  */
 const PostListItem = React.memo(function PostListItem({
   item,
@@ -31,11 +38,11 @@ const PostListItem = React.memo(function PostListItem({
     [onPress, item.id],
   );
 
-  const meta = [
-    item.createdAt,
-    `조회 ${item.views.toLocaleString()}`,
-    `추천 ${item.likes.toLocaleString()}`,
-  ].filter(Boolean);
+  const iconProps = {
+    size: normalize(13),
+    color: tokens.colors.textMuted,
+    strokeWidth: 2,
+  };
 
   return (
     <Pressable
@@ -48,10 +55,7 @@ const PostListItem = React.memo(function PostListItem({
         <PostTypeBadges post={item} category={category} />
 
         <Text style={styles.title} numberOfLines={2}>
-          {item.title}
-          {item.comments > 0 ? (
-            <Text style={styles.commentCount}>{` [${item.comments}]`}</Text>
-          ) : null}
+          {keepWords(item.title)}
         </Text>
 
         {/* 점 대신 간격으로 나눈다. 글쓴이 이름만 길면 줄여 쓴다. */}
@@ -59,11 +63,35 @@ const PostListItem = React.memo(function PostListItem({
           <Text style={[styles.meta, styles.author]} numberOfLines={1}>
             {item.author}
           </Text>
-          {meta.map(text => (
-            <Text key={text} style={styles.meta}>
-              {text}
-            </Text>
-          ))}
+          {item.createdAt ? (
+            <Text style={styles.meta}>{item.createdAt}</Text>
+          ) : null}
+          <View
+            style={styles.stat}
+            accessible
+            accessibilityLabel={`조회 ${item.views.toLocaleString()}`}
+          >
+            <Eye {...iconProps} />
+            <Text style={styles.meta}>{formatCount(item.views)}</Text>
+          </View>
+          <View
+            style={styles.stat}
+            accessible
+            accessibilityLabel={`추천 ${item.likes.toLocaleString()}`}
+          >
+            <ThumbsUp {...iconProps} />
+            <Text style={styles.meta}>{formatCount(item.likes)}</Text>
+          </View>
+          {item.comments > 0 ? (
+            <View
+              style={styles.stat}
+              accessible
+              accessibilityLabel={`댓글 ${item.comments}개`}
+            >
+              <MessageCircle {...iconProps} />
+              <Text style={styles.meta}>{formatCount(item.comments)}</Text>
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -115,16 +143,16 @@ const styles = StyleSheet.create({
     lineHeight: normalize(22),
     letterSpacing: -0.3,
   },
-  // 제목 뒤 댓글 수. 파랑은 글쓰기 단추에만 쓰므로 회색 대괄호 숫자로 둔다.
-  commentCount: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textMuted,
-    fontVariant: ['tabular-nums'],
+  // 조회·추천·댓글. 파랑은 글쓰기 단추에만 쓰므로 회색 아이콘과 숫자로 둔다.
+  stat: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(3),
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(tokens.spacing.s),
+    gap: normalize(6),
   },
   meta: {
     flexShrink: 0,
