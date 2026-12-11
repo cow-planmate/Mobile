@@ -154,7 +154,7 @@ describe('ProfileScreenView 탭', () => {
 
     const body = textOf(tree!);
     expect(body).toContain('내 취향');
-    expect(body).not.toContain('여행 타임라인');
+    expect(body).not.toContain('일정 관리');
     act(() => tree!.unmount());
   });
 
@@ -169,8 +169,107 @@ describe('ProfileScreenView 탭', () => {
     });
 
     const body = textOf(tree!);
-    expect(body).toContain('여행 타임라인');
+    expect(body).toContain('일정 관리');
     expect(body).not.toContain('내 취향');
+    act(() => tree!.unmount());
+  });
+});
+
+describe('ProfileScreenView 한 화면', () => {
+  const withPlans = {
+    ...BASE_PROPS.user,
+    myPlans: [
+      {
+        planId: 'soon',
+        planName: '강릉 바다 여행',
+        isShared: false,
+        startDate: '2099.09.01',
+        endDate: '2099.09.03',
+      },
+      {
+        planId: 'past',
+        planName: '지난 여행',
+        isShared: false,
+        startDate: '2000.01.01',
+        endDate: '2000.01.02',
+      },
+    ],
+  };
+
+  it('탭 없이 일정 카드와 내 활동 줄을 첫 화면에 보여 주고 지난 일정은 숨긴다', () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <ProfileScreenView {...(BASE_PROPS as any)} user={withPlans} />,
+      );
+    });
+
+    const body = textOf(tree!);
+    expect(body).toContain('강릉 바다 여행');
+    expect(body).not.toContain('지난 여행');
+    expect(body).toContain('내 활동');
+    expect(body).toContain('작성한 여행기');
+    expect(body).not.toContain('커뮤니티 활동');
+    act(() => tree!.unmount());
+  });
+
+  it('일정 전체 보기를 누르면 일정 페이지로 열리고 뒤로 가면 첫 화면으로 돌아온다', () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <ProfileScreenView {...(BASE_PROPS as any)} user={withPlans} />,
+      );
+    });
+
+    const openAll = tree!.root.findByProps({
+      accessibilityLabel: '일정 전체 보기',
+    });
+    act(() => openAll.props.onPress());
+    expect(textOf(tree!)).toContain('일정 관리');
+    expect(textOf(tree!)).not.toContain('내 취향');
+
+    const back = tree!.root.findByProps({ accessibilityLabel: '뒤로 가기' });
+    act(() => back.props.onPress());
+    expect(textOf(tree!)).toContain('내 취향');
+    act(() => tree!.unmount());
+  });
+
+  it('첫 화면에는 계정·도움을 두지 않고 설정 단추로 설정 페이지를 연다', () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ProfileScreenView {...(BASE_PROPS as any)} />);
+    });
+
+    expect(textOf(tree!)).not.toContain('로그아웃');
+    expect(textOf(tree!)).not.toContain('회원탈퇴');
+
+    act(() => {
+      tree!.root.findByProps({ accessibilityLabel: '설정' }).props.onPress();
+    });
+    const body = textOf(tree!);
+    expect(body).toContain('로그아웃');
+    expect(body).toContain('회원탈퇴');
+    expect(body).not.toContain('내 취향');
+
+    act(() => {
+      tree!.root
+        .findByProps({ accessibilityLabel: '뒤로 가기' })
+        .props.onPress();
+    });
+    expect(textOf(tree!)).toContain('내 취향');
+    act(() => tree!.unmount());
+  });
+
+  it('작성글 줄을 누르면 활동 페이지가 열린다', () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ProfileScreenView {...(BASE_PROPS as any)} />);
+    });
+
+    const row = tree!.root.findByProps({ accessibilityLabel: '작성글' });
+    act(() => row.props.onPress());
+    expect(textOf(tree!)).not.toContain('내 취향');
+    expect(textOf(tree!)).toContain('내 활동');
     act(() => tree!.unmount());
   });
 });
@@ -454,6 +553,11 @@ describe('ProfileScreenView profile save', () => {
           isProfileImageUpdating={false}
         />,
       );
+    });
+
+    // 개인정보 처리방침은 설정 페이지에 있다.
+    act(() => {
+      tree!.root.findByProps({ accessibilityLabel: '설정' }).props.onPress();
     });
 
     const privacyButton = tree!.root

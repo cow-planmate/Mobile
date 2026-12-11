@@ -4,13 +4,11 @@ import { Bone, Skeleton } from '../../../components/ui';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
-/** 구역 이름 한 줄(내 취향·계정·도움). */
+/** 카드 머릿줄 한 칸(내 활동·내 취향·계정). */
 function LabelBone({ width }: { width: number }) {
   return (
     <View style={styles.label}>
-      <View style={styles.labelLine}>
-        <Bone width={width} height={12} />
-      </View>
+      <Bone width={width} height={14} />
     </View>
   );
 }
@@ -31,41 +29,65 @@ function RowBone({
   );
 }
 
+/** 일정 카드 안에서 옆으로 넘기는 작은 카드 한 장. */
+function TileBone() {
+  return (
+    <View style={styles.tile}>
+      <Bone width={52} height={20} />
+      <Bone width="80%" height={16} />
+      <Bone width="60%" height={12} />
+      <Bone width="100%" height={6} radius={3} />
+    </View>
+  );
+}
+
 /**
- * 마이페이지 프로필 탭의 뼈대. 실제 화면(사진 줄, 내 취향·계정·도움 행 목록)과
- * 같은 자리·크기로 짠다.
+ * 마이페이지 첫 화면의 뼈대. 실제 화면(회색 바탕 위 프로필·일정·활동·취향·계정 카드)과
+ * 같은 순서·크기로 짠다. 위쪽 뒤로 가기 줄은 화면이 따로 그린다.
  */
 export default function ProfileSkeleton() {
   return (
-    <Skeleton label="프로필을 불러오는 중" style={styles.container}>
-      <View style={styles.head}>
-        <Bone width={48} height={48} radius={24} />
-        <View style={styles.nameBlock}>
-          <Bone width={96} height={18} />
-          <Bone width={150} height={12} />
+    <Skeleton
+      label="프로필을 불러오는 중"
+      style={styles.container}
+      contentStyle={styles.content}
+    >
+      <View style={styles.card}>
+        <View style={styles.head}>
+          <Bone width={56} height={56} radius={28} />
+          <View style={styles.nameBlock}>
+            <Bone width={96} height={20} />
+            <Bone width={150} height={14} />
+          </View>
+          <Bone width={28} height={14} />
         </View>
-        <Bone width={24} height={14} />
       </View>
 
-      <View style={styles.band} />
+      <View style={styles.scheduleCard}>
+        <View style={styles.scheduleHead}>
+          <Bone width={32} height={14} />
+          <Bone width={64} height={14} />
+        </View>
+        <View style={styles.tiles}>
+          <TileBone />
+          <TileBone />
+        </View>
+      </View>
 
-      <LabelBone width={36} />
-      <RowBone labelWidth={44} valueWidth={56} />
-      <RowBone labelWidth={32} valueWidth={44} />
-      <RowBone labelWidth={32} valueWidth={64} />
+      <View style={styles.card}>
+        <LabelBone width={48} />
+        <RowBone labelWidth={84} />
+        <RowBone labelWidth={52} />
+        <RowBone labelWidth={72} />
+        <RowBone labelWidth={72} />
+      </View>
 
-      <View style={styles.band} />
-
-      <LabelBone width={24} />
-      <RowBone labelWidth={84} />
-      <RowBone labelWidth={52} />
-
-      <View style={styles.band} />
-
-      <LabelBone width={24} />
-      <RowBone labelWidth={72} />
-      <RowBone labelWidth={104} />
-      <RowBone labelWidth={56} valueWidth={36} />
+      <View style={styles.card}>
+        <LabelBone width={48} />
+        <RowBone labelWidth={44} valueWidth={56} />
+        <RowBone labelWidth={32} valueWidth={44} />
+        <RowBone labelWidth={32} valueWidth={64} />
+      </View>
     </Skeleton>
   );
 }
@@ -73,42 +95,66 @@ export default function ProfileSkeleton() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: tokens.colors.pageGround,
+  },
+  // 뼈대 안쪽 묶음에 간격을 줘야 카드 사이가 벌어진다.
+  content: {
+    gap: normalize(10),
+    paddingHorizontal: normalize(12),
+    paddingTop: normalize(10),
+  },
+  // 실제 화면의 ProfileMenuCard와 같은 여백.
+  card: {
+    paddingHorizontal: normalize(18),
+    paddingVertical: normalize(6),
+    borderRadius: normalize(20),
     backgroundColor: tokens.colors.white,
   },
-  // 실제 화면의 사진·이름 줄(ProfileScreen.styles의 editButton)과 같은 여백.
+  // 실제 화면의 프로필 줄(editButton)과 같은 여백.
   head: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(tokens.spacing.m),
-    padding: normalize(tokens.spacing.m),
+    gap: normalize(14),
+    paddingVertical: normalize(12),
   },
   nameBlock: {
     flex: 1,
     gap: normalize(6),
   },
-  band: {
-    height: normalize(20),
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.pageGround,
-  },
-  // 실제 화면의 ProfileMenuLabel·ProfileMenuRow와 같은 여백과 높이.
   label: {
-    paddingHorizontal: normalize(tokens.spacing.m),
-    paddingTop: normalize(tokens.spacing.m),
-    paddingBottom: normalize(tokens.spacing.xs),
-  },
-  // 12px 글자 한 줄의 높이. 뼈대 막대(12)만 두면 아래 행이 위로 뜬다.
-  labelLine: {
-    height: normalize(17),
     justifyContent: 'center',
+    height: normalize(48),
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: normalize(52),
-    paddingHorizontal: normalize(tokens.spacing.m),
+    minHeight: normalize(54),
+  },
+  scheduleCard: {
+    paddingTop: normalize(6),
+    paddingBottom: normalize(18),
+    borderRadius: normalize(20),
+    backgroundColor: tokens.colors.white,
+  },
+  scheduleHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: normalize(48),
+    paddingHorizontal: normalize(18),
+  },
+  tiles: {
+    flexDirection: 'row',
+    gap: normalize(10),
+    paddingHorizontal: normalize(18),
+    overflow: 'hidden',
+  },
+  tile: {
+    width: normalize(200),
+    gap: normalize(10),
+    padding: normalize(14),
+    borderRadius: normalize(16),
+    backgroundColor: tokens.colors.surface,
   },
 });

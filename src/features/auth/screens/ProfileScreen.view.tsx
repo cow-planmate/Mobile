@@ -8,7 +8,9 @@ import {
   Pressable,
   TextInput,
   Alert,
+  BackHandler,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import PopupModal from '../../../components/common/PopupModal';
 import { useNavigation } from '@react-navigation/native';
@@ -45,6 +47,8 @@ import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import Check from 'lucide-react-native/dist/esm/icons/check';
+import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
+import Settings from 'lucide-react-native/dist/esm/icons/settings';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import MoreVertical from 'lucide-react-native/dist/esm/icons/ellipsis-vertical';
 import PenLine from 'lucide-react-native/dist/esm/icons/pen-line';
@@ -59,16 +63,19 @@ import { resolveAvatarUrl } from '../../community/utils/avatar';
 import FallbackImage from '../../../components/common/FallbackImage';
 import { normalize } from '../../../utils/normalize';
 import {
+  ProfileMenuCard,
   ProfileMenuLabel,
   ProfileMenuRow,
 } from '../components/ProfileMenu';
+import { ProfileLineTabs } from '../components/ProfileTabs';
+import ProfileScheduleCard from '../components/ProfileScheduleCard';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
 import FeedbackModal from '../components/FeedbackModal';
 import { allSettledWithConcurrency } from '../../../utils/concurrency';
 import { toPlanDate } from '../utils/planDate';
 import {
   getPastRail,
-  getPlanPeriodText,
+  getPlanPeriodShort,
   getTripDuration,
   getUpcomingRail,
 } from '../utils/planRow';
@@ -85,10 +92,10 @@ import {
   parseBirthdate,
 } from '../../../utils/birthdate';
 import {
+  ActivityTab,
   ProfileCommunitySection,
   ProfileTravelLogSection,
 } from '../components/ProfileActivitySections';
-import { UnderlineTabs } from '../../../components/ui';
 import { tokens } from '../../../theme/tokens';
 import { verifyNicknameAvailable } from '../../../api/auth';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
@@ -103,15 +110,14 @@ import appPackage from '../../../../package.json';
 const LEAVE_EDITOR_CONCURRENCY = 4;
 const APP_VERSION = appPackage.version;
 
-type ProfileSection = 'profile' | 'travel' | 'stories';
+/**
+ * 마이페이지는 한 화면(home)에 프로필·일정·활동·취향을 쌓고, 일정 전체·활동 목록·
+ * 설정(계정·도움·회원탈퇴)은 같은 화면 안의 하위 페이지로 연다. 하위 페이지에서 뒤로 가면
+ * 먼저 home으로 돌아온다.
+ */
+type ProfilePage = 'home' | 'trips' | 'activity' | 'settings';
 type TripTab = 'upcoming' | 'past';
-
-// 웹 마이페이지의 세 갈래를 이름까지 그대로 옮긴 것.
-const PROFILE_SECTIONS = [
-  { key: 'profile', label: '프로필' },
-  { key: 'travel', label: '여행 일정' },
-  { key: 'stories', label: '커뮤니티 활동' },
-];
+type ActivityFocus = 'logs' | 'logComments' | ActivityTab;
 
 interface PlanItem {
   planId: string;
@@ -144,10 +150,52 @@ export const SHARED_PLAN_MENU_OPTIONS = [
   },
 ];
 
+/** 일정 선택 칸. 고른 칸은 색을 채우고 체크 표시를 한다. */
+function PlanCheckbox({
+  planName,
+  isSelected,
+  selectedColor,
+  onToggle,
+}: {
+  planName: string;
+  isSelected: boolean;
+  selectedColor: string;
+  onToggle: () => void;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onToggle}
+      activeOpacity={0.8}
+      hitSlop={10}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: isSelected }}
+      accessibilityLabel={`${planName} 선택`}
+    >
+      <View
+        style={[
+          styles.cardCheckboxSquare,
+          isSelected && {
+            backgroundColor: selectedColor,
+            borderColor: selectedColor,
+          },
+        ]}
+      >
+        {isSelected && (
+          <Check
+            size={normalize(14)}
+            color={tokens.colors.white}
+            strokeWidth={3}
+          />
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 /**
- * 예정된 일정 한 줄.
+ * 예정된 일정 카드.
  *
- * 왼쪽 46px 레일에 D-day를 세우고 세로선 오른쪽에 내용을 둔다. 준비물은
+ * 왼쪽 60px 상자에 D-day를 세우고 오른쪽에 내용을 둔다. 준비물은
  * 막대 하나로만 말한다 — 항목을 펼치면 이 화면의 주인공인 일정보다 커진다.
  */
 const ItineraryCardItem = React.memo(function ItineraryCardItem({
@@ -168,7 +216,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
   onOpenChecklist: (plan: PlanItem) => void;
 }) {
   const rail = getUpcomingRail(plan.startDate);
-  const period = getPlanPeriodText(plan.startDate, plan.endDate);
+  const period = getPlanPeriodShort(plan.startDate, plan.endDate);
 
   const { data: sharedChecklist } = useChecklist(plan.planId, 'shared', false);
   const { data: personalChecklist } = useChecklist(
@@ -202,32 +250,17 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
   return (
     <Pressable
       onPress={handleCardPress}
-      style={[styles.planRow, isSelected && styles.planRowSelected]}
+      style={styles.planRow}
       accessibilityRole="button"
       accessibilityLabel={plan.planName}
     >
       {isEditMode && (
-        <TouchableOpacity
-          style={styles.cardCheckboxWrap}
-          onPress={handleSelectToggle}
-          activeOpacity={0.8}
-          hitSlop={16}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: isSelected }}
-          accessibilityLabel={`${plan.planName} 선택`}
-        >
-          <View
-            style={[
-              styles.cardCheckboxSquare,
-              isSelected && {
-                backgroundColor: tokens.colors.primary,
-                borderColor: tokens.colors.primary,
-              },
-            ]}
-          >
-            {isSelected && <Check size={10} color={tokens.colors.white} />}
-          </View>
-        </TouchableOpacity>
+        <PlanCheckbox
+          planName={plan.planName}
+          isSelected={isSelected}
+          selectedColor={tokens.colors.primary}
+          onToggle={handleSelectToggle}
+        />
       )}
 
       <View style={styles.planRail}>
@@ -284,12 +317,11 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
         <TouchableOpacity
           onPress={() => onOpenMenu(plan)}
           activeOpacity={0.7}
-          hitSlop={8}
           style={styles.planRowMenu}
           accessibilityRole="button"
           accessibilityLabel={`${plan.planName} 메뉴 열기`}
         >
-          <MoreVertical size={18} color={tokens.colors.textTertiary} />
+          <MoreVertical size={normalize(18)} color={tokens.colors.textMuted} />
         </TouchableOpacity>
       )}
     </Pressable>
@@ -297,7 +329,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
 });
 
 /**
- * 지난 일정 한 줄.
+ * 지난 일정 카드.
  *
  * 같은 레일 자리에 D-day 대신 출발 날짜를 세운다. 끝난 여행에서 "며칠 지났나"는
  * 쓸모가 없고 "언제 갔나"가 궁금하다. 준비물도 다 차 있어 보여줄 이유가 없다.
@@ -336,41 +368,24 @@ const PastPlanRow = React.memo(function PastPlanRow({
   return (
     <Pressable
       onPress={handlePress}
-      style={[styles.planRow, isSelected && styles.planRowSelected]}
+      style={styles.planRow}
       accessibilityRole="button"
       accessibilityLabel={plan.planName}
     >
       {isEditMode && (
-        <TouchableOpacity
-          style={styles.cardCheckboxWrap}
-          onPress={handleSelectToggle}
-          activeOpacity={0.8}
-          hitSlop={16}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: isSelected }}
-          accessibilityLabel={`${plan.planName} 선택`}
-        >
-          <View
-            style={[
-              styles.cardCheckboxSquare,
-              isSelected && {
-                backgroundColor: tokens.colors.textSecondary,
-                borderColor: tokens.colors.textSecondary,
-              },
-            ]}
-          >
-            {isSelected && <Check size={10} color={tokens.colors.white} />}
-          </View>
-        </TouchableOpacity>
+        <PlanCheckbox
+          planName={plan.planName}
+          isSelected={isSelected}
+          selectedColor={tokens.colors.textSecondary}
+          onToggle={handleSelectToggle}
+        />
       )}
 
       <View style={styles.planRail}>
         <Text style={[styles.planRailValue, styles.planRailValuePast]}>
           {rail.value}
         </Text>
-        <Text style={[styles.planRailCaption, styles.planRailCaptionPast]}>
-          {rail.caption}
-        </Text>
+        <Text style={styles.planRailCaption}>{rail.caption}</Text>
       </View>
 
       <View style={styles.planBody}>
@@ -394,12 +409,11 @@ const PastPlanRow = React.memo(function PastPlanRow({
         <TouchableOpacity
           onPress={() => onOpenMenu(plan)}
           activeOpacity={0.7}
-          hitSlop={8}
           style={styles.planRowMenu}
           accessibilityRole="button"
           accessibilityLabel={`${plan.planName} 메뉴 열기`}
         >
-          <MoreVertical size={18} color={tokens.colors.textTertiary} />
+          <MoreVertical size={normalize(18)} color={tokens.colors.textMuted} />
         </TouchableOpacity>
       )}
     </Pressable>
@@ -502,31 +516,32 @@ export default function ProfileScreenView({
   const [selectedPlanIds, setSelectedPlanIds] = useState<string[]>([]);
 
   const [checklistPlan, setChecklistPlan] = useState<PlanItem | null>(null);
-  const scrollRef = React.useRef<ScrollView>(null);
-  const [itineraryY, setItineraryY] = useState(0);
+  const insets = useSafeAreaInsets();
 
-  // 섹션이 6개라 세로로 쌓으면 스크롤이 과도해진다 — 프로필 헤더만 고정하고
-  // 나머지는 탭으로 나눈다 (웹 마이페이지 섹션 구성을 모바일 깊이로 재배치)
-  // 웹 차림표와 같이 프로필로 연다. 다만 일정 화면에서 "일정 자리로 굴려
-  // 달라"며 넘어온 길은 여행 탭이 켜져 있어야 굴릴 자리가 생긴다.
-  const [profileSection, setProfileSection] = useState<ProfileSection>(
-    scrollToItinerary ? 'travel' : 'profile',
+  // 일정 화면에서 "일정 자리로 가 달라"며 넘어온 길은 일정 하위 페이지로 바로 연다.
+  const [page, setPage] = useState<ProfilePage>(
+    scrollToItinerary ? 'trips' : 'home',
   );
+  const [activityFocus, setActivityFocus] = useState<ActivityFocus>('logs');
   // 여행 일정은 예정/지난을 탭으로 나눈다 (웹 TripSection과 동일)
   const [tripTab, setTripTab] = useState<TripTab>('upcoming');
 
   React.useEffect(() => {
-    if (scrollToItinerary) setProfileSection('travel');
+    if (scrollToItinerary) setPage('trips');
   }, [scrollToItinerary]);
 
+  // 하위 페이지에서는 하드웨어 뒤로 가기도 먼저 home으로 돌아온다.
   React.useEffect(() => {
-    if (scrollToItinerary && profileSection === 'travel' && itineraryY > 0) {
-      const timer = setTimeout(() => {
-        scrollRef.current?.scrollTo({ y: itineraryY, animated: true });
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [scrollToItinerary, profileSection, itineraryY]);
+    if (page === 'home') return undefined;
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        setPage('home');
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [page]);
 
   React.useEffect(() => {
     if (user && user.myPlans) {
@@ -797,28 +812,62 @@ export default function ProfileScreenView({
     }
   };
 
-  // 로딩 중에도 상단 줄과 탭은 그대로 둔다.
+  const openActivity = (focus: ActivityFocus) => {
+    setActivityFocus(focus);
+    setPage('activity');
+  };
+
+  // 첫 화면의 뒤로 가기는 맨 위 왼쪽에 떠 있고, 내용은 이 단추 아래부터 시작한다.
+  const homeTopInset = insets.top + 4 + normalize(44);
+  // 첫 화면과 설정은 제목 줄 없이 뒤로 가기 단추만 맨 위에 떠 있고 회색 바탕을 쓴다.
+  const isFloatingPage = page === 'home' || page === 'settings';
+
+  // 로딩 중에도 위쪽 줄은 그대로 둔다. 첫 화면은 제목 없이 뒤로 가기만, 하위 페이지는 제목 줄이 있다.
   const screenHeader = (
     <>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor={tokens.colors.white}
+        backgroundColor={
+          isFloatingPage ? tokens.colors.pageGround : tokens.colors.white
+        }
       />
-      <BackTopBar title="마이페이지" onBack={handleBackPress} safeTop />
-
-      {/* 프로필이 탭 하나로 내려오면서 탭줄이 머리에 붙는다. 굴려도 따라오지
-          않고 제자리에 있어야 최상단 전환기로 읽힌다. */}
-      <View style={styles.sectionTabsWrap}>
-        <UnderlineTabs
-          items={PROFILE_SECTIONS}
-          selectedKey={profileSection}
-          onSelect={key => setProfileSection(key as ProfileSection)}
-          scrollable={false}
-          align="fill"
-          compact
-          style={styles.sectionTabs}
+      {isFloatingPage ? (
+        <View
+          style={[styles.homeBack, { paddingTop: insets.top + 4 }]}
+          pointerEvents="box-none"
+        >
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={page === 'home' ? handleBackPress : () => setPage('home')}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="뒤로 가기"
+          >
+            <ChevronLeft size={normalize(24)} color={tokens.colors.text} />
+          </TouchableOpacity>
+          {page === 'home' && (
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => setPage('settings')}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="설정"
+            >
+              <Settings
+                size={normalize(22)}
+                color={tokens.colors.text}
+                strokeWidth={1.8}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+      ) : (
+        <BackTopBar
+          title={page === 'trips' ? '일정' : '내 활동'}
+          onBack={() => setPage('home')}
+          safeTop
         />
-      </View>
+      )}
     </>
   );
 
@@ -826,6 +875,7 @@ export default function ProfileScreenView({
     return (
       <View style={styles.container}>
         {screenHeader}
+        {isFloatingPage && <View style={{ height: homeTopInset }} />}
         <ProfileOfflineNotice onRetry={() => onRetryOffline?.()} />
       </View>
     );
@@ -835,9 +885,10 @@ export default function ProfileScreenView({
     return (
       <View style={styles.container}>
         {screenHeader}
-        {profileSection === 'profile' && <ProfileSkeleton />}
-        {profileSection === 'travel' && <ProfileTravelSkeleton />}
-        {profileSection === 'stories' && <ProfileStoriesSkeleton />}
+        {isFloatingPage && <View style={{ height: homeTopInset }} />}
+        {isFloatingPage && <ProfileSkeleton />}
+        {page === 'trips' && <ProfileTravelSkeleton />}
+        {page === 'activity' && <ProfileStoriesSkeleton />}
       </View>
     );
   }
@@ -1050,15 +1101,14 @@ export default function ProfileScreenView({
       {screenHeader}
 
       <ScrollView
-        ref={scrollRef}
         style={styles.scrollGround}
         contentContainerStyle={[
           styles.scrollContainer,
-          { paddingBottom: normalize(40) },
+          isFloatingPage && { paddingTop: homeTopInset + normalize(10) },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {profileSection === 'profile' && (
+        {page === 'home' && (
           <>
             <TouchableOpacity
               style={styles.editButton}
@@ -1072,7 +1122,10 @@ export default function ProfileScreenView({
                 style={styles.profileAvatar}
                 fallback={
                   <View style={styles.profileAvatarFallback}>
-                    <User size={22} color={tokens.colors.textTertiary} />
+                    <User
+                      size={normalize(24)}
+                      color={tokens.colors.textMuted}
+                    />
                   </View>
                 }
               />
@@ -1092,56 +1145,94 @@ export default function ProfileScreenView({
               />
             </TouchableOpacity>
 
-            <View style={styles.sectionBand} />
+            <ProfileScheduleCard
+              plans={upcomingPlans}
+              onOpenAll={() => setPage('trips')}
+              onOpenPlan={plan =>
+                navigation.navigate('ItineraryView', {
+                  planId: plan.planId,
+                  tripName: plan.planName,
+                })
+              }
+              onCreate={() =>
+                navigation.navigate('MainTabs', {
+                  screen: INITIAL_TAB,
+                  params: { screen: 'Home' },
+                })
+              }
+            />
 
-            <ProfileMenuLabel title="내 취향" />
-            {tasteGroups.map(group => (
+            <ProfileMenuCard>
+              <ProfileMenuLabel title="내 활동" />
               <ProfileMenuRow
-                key={group.label}
-                label={group.label}
-                value={group.names.join(', ')}
-                emptyValue="골라 보기"
-                accessibilityLabel={`${group.label} 취향 편집`}
-                onPress={() => {
-                  setThemeModalCategory(
-                    group.label as '관광지' | '숙소' | '식당',
-                  );
-                  setThemeModalVisible(true);
-                }}
+                label="작성한 여행기"
+                onPress={() => openActivity('logs')}
               />
-            ))}
-
-            <View style={styles.sectionBand} />
-
-            <ProfileMenuLabel title="계정" />
-            {!user.socialLogin && (
               <ProfileMenuRow
-                label="비밀번호 변경"
-                onPress={() => setPasswordModalVisible(true)}
+                label="작성글"
+                onPress={() => openActivity('posts')}
               />
-            )}
-            <ProfileMenuRow
-              label="친구·쪽지"
-              onPress={() => navigation.navigate('Social')}
-            />
-            <ProfileMenuRow
-              label="로그아웃"
-              onPress={handleLogout}
-              chevron={false}
-            />
+              <ProfileMenuRow
+                label="좋아요한 글"
+                onPress={() => openActivity('likes')}
+              />
+              <ProfileMenuRow
+                label="작성 댓글"
+                onPress={() => openActivity('comments')}
+              />
+            </ProfileMenuCard>
 
-            <View style={styles.sectionBand} />
+            <ProfileMenuCard>
+              <ProfileMenuLabel title="내 취향" />
+              {tasteGroups.map(group => (
+                <ProfileMenuRow
+                  key={group.label}
+                  label={group.label}
+                  value={group.names.join(', ')}
+                  emptyValue="골라 보기"
+                  accessibilityLabel={`${group.label} 취향 편집`}
+                  onPress={() => {
+                    setThemeModalCategory(
+                      group.label as '관광지' | '숙소' | '식당',
+                    );
+                    setThemeModalVisible(true);
+                  }}
+                />
+              ))}
+            </ProfileMenuCard>
+          </>
+        )}
 
-            <ProfileMenuLabel title="도움" />
-            <ProfileMenuRow
-              label="의견 보내기"
-              onPress={() => setFeedbackVisible(true)}
-            />
-            <ProfileMenuRow
-              label="개인정보 처리방침"
-              onPress={() => setPrivacyPolicyVisible(true)}
-            />
-            <ProfileMenuRow label="앱 버전" value={APP_VERSION} />
+        {page === 'settings' && (
+          <>
+            <ProfileMenuCard>
+              <ProfileMenuLabel title="계정" />
+              {!user.socialLogin && (
+                <ProfileMenuRow
+                  label="비밀번호 변경"
+                  onPress={() => setPasswordModalVisible(true)}
+                />
+              )}
+              <ProfileMenuRow
+                label="로그아웃"
+                onPress={handleLogout}
+                chevron={false}
+              />
+            </ProfileMenuCard>
+
+            <ProfileMenuCard>
+              <ProfileMenuLabel title="도움" />
+              <ProfileMenuRow
+                label="의견 보내기"
+                onPress={() => setFeedbackVisible(true)}
+              />
+              <ProfileMenuRow
+                label="개인정보 처리방침"
+                onPress={() => setPrivacyPolicyVisible(true)}
+              />
+              <ProfileMenuRow label="앱 버전" value={APP_VERSION} />
+            </ProfileMenuCard>
+
             <TouchableOpacity
               style={styles.resignAction}
               onPress={handleResign}
@@ -1154,115 +1245,115 @@ export default function ProfileScreenView({
           </>
         )}
 
-        {profileSection === 'stories' && (
+        {page === 'activity' && (
           <>
-            <ProfileTravelLogSection />
-            <View style={styles.sectionBand} />
-            <ProfileCommunitySection />
+            <ProfileTravelLogSection
+              initialTab={activityFocus === 'logComments' ? 'comments' : 'logs'}
+            />
+            <ProfileCommunitySection
+              initialTab={
+                activityFocus === 'likes' || activityFocus === 'comments'
+                  ? activityFocus
+                  : 'posts'
+              }
+            />
           </>
         )}
 
-        {profileSection === 'travel' && (
-          <>
-            <View
-              style={styles.sectionBlock}
-              onLayout={e => setItineraryY(e.nativeEvent.layout.y)}
-            >
-              <View style={styles.sectionHeaderRow}>
-                <Text style={styles.sectionHeaderTitle}>여행 타임라인</Text>
-                {!isEditMode ? (
-                  <TouchableOpacity
-                    style={styles.manageButton}
-                    onPress={() => setIsEditMode(true)}
-                    activeOpacity={0.7}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel="일정 관리"
-                  >
-                    <Text style={styles.manageButtonText}>일정 관리</Text>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    style={styles.manageCancelButton}
-                    onPress={handleCancelEditMode}
-                    activeOpacity={0.8}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel="일정 관리 취소"
-                  >
-                    <Text style={styles.manageCancelButtonText}>취소</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {isEditMode && (
-                <View style={styles.editSubToolbar}>
-                  <TouchableOpacity
-                    style={styles.editActionSelectAll}
-                    onPress={handleSelectAll}
-                    activeOpacity={0.8}
-                  >
-                    <View
-                      style={[
-                        styles.selectAllCheckSquare,
-                        isAllSelected && styles.selectAllCheckSquareChecked,
-                      ]}
-                    >
-                      {isAllSelected && (
-                        <Check size={8} color={tokens.colors.white} />
-                      )}
-                    </View>
-                    <Text style={styles.editActionSelectAllText}>
-                      전체 선택
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.editActionDeleteSelected,
-                      selectedPlanIds.length === 0 && styles.disabledOpacity,
-                    ]}
-                    onPress={handleDeleteSelected}
-                    disabled={selectedPlanIds.length === 0}
-                    activeOpacity={0.8}
-                    accessibilityState={{
-                      disabled: selectedPlanIds.length === 0,
-                    }}
-                  >
-                    <Trash2
-                      size={12}
-                      color={tokens.tones.danger.fg}
-                      style={styles.iconSpacingSmall}
-                    />
-                    <Text style={styles.editActionDeleteSelectedText}>
-                      선택 삭제 ({selectedPlanIds.length})
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+        {page === 'trips' && (
+          <View style={styles.travelBody}>
+            <View style={styles.timelineHeader}>
+              {!isEditMode ? (
+                <TouchableOpacity
+                  style={styles.manageButton}
+                  onPress={() => setIsEditMode(true)}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="일정 관리"
+                >
+                  <Text style={styles.manageButtonText}>일정 관리</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.manageButton}
+                  onPress={handleCancelEditMode}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="일정 관리 취소"
+                >
+                  <Text style={styles.manageCancelButtonText}>취소</Text>
+                </TouchableOpacity>
               )}
+            </View>
 
-              <UnderlineTabs
-                items={[
-                  {
-                    key: 'upcoming',
-                    label: '예정된 일정',
-                    count: upcomingPlans.length,
-                  },
-                  { key: 'past', label: '지난 일정', count: pastPlans.length },
-                ]}
-                selectedKey={tripTab}
-                onSelect={key => setTripTab(key as TripTab)}
-                scrollable={false}
-                align="start"
-                style={styles.tripTabs}
-              />
+            <ProfileLineTabs
+              items={[
+                {
+                  key: 'upcoming',
+                  label: '예정된 일정',
+                  count: upcomingPlans.length,
+                },
+                { key: 'past', label: '지난 일정', count: pastPlans.length },
+              ]}
+              selectedKey={tripTab}
+              onSelect={key => setTripTab(key as TripTab)}
+            />
 
-              {tripTab === 'upcoming' ? (
-                upcomingPlans.length > 0 ? (
-                  <View>
-                    {upcomingPlans.map((plan: any) => (
+            {isEditMode && (
+              <View style={styles.editSubToolbar}>
+                <TouchableOpacity
+                  style={styles.editActionSelectAll}
+                  onPress={handleSelectAll}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.selectAllCheckSquare,
+                      isAllSelected && styles.selectAllCheckSquareChecked,
+                    ]}
+                  >
+                    {isAllSelected && (
+                      <Check
+                        size={normalize(12)}
+                        color={tokens.colors.white}
+                        strokeWidth={3}
+                      />
+                    )}
+                  </View>
+                  <Text style={styles.editActionSelectAllText}>전체 선택</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.editActionDeleteSelected,
+                    selectedPlanIds.length === 0 && styles.disabledOpacity,
+                  ]}
+                  onPress={handleDeleteSelected}
+                  disabled={selectedPlanIds.length === 0}
+                  activeOpacity={0.8}
+                  accessibilityState={{
+                    disabled: selectedPlanIds.length === 0,
+                  }}
+                >
+                  <Trash2
+                    size={normalize(13)}
+                    color={tokens.tones.danger.fg}
+                    style={styles.iconSpacingSmall}
+                  />
+                  <Text style={styles.editActionDeleteSelectedText}>
+                    선택 삭제 ({selectedPlanIds.length})
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {tripTab === 'upcoming' ? (
+              upcomingPlans.length > 0 ? (
+                <View style={styles.planList}>
+                  {upcomingPlans.map((plan: any, index: number) => (
+                    <React.Fragment key={plan.planId}>
+                      {index > 0 && <View style={styles.planDivider} />}
                       <ItineraryCardItem
-                        key={plan.planId}
                         plan={plan}
                         onOpenMenu={handleOpenPlanMenu}
                         navigation={navigation}
@@ -1271,69 +1362,69 @@ export default function ProfileScreenView({
                         onSelectToggle={handleSelectToggle}
                         onOpenChecklist={handleOpenChecklist}
                       />
-                    ))}
-                  </View>
-                ) : (
-                  <View style={styles.planEmpty}>
-                    <CalendarPlus
-                      size={normalize(26)}
-                      color={tokens.colors.textTertiary}
-                      strokeWidth={1.8}
-                    />
-                    <Text style={styles.noPlanTitle}>
-                      예정된 여행 일정이 없어요
-                    </Text>
-                    <Text style={styles.noPlanDescription}>
-                      새로운 여행을 계획하고 일정을 만들어보세요.
-                    </Text>
-                    <TouchableOpacity
-                      style={styles.createPlanCardButton}
-                      onPress={() =>
-                        navigation.navigate('MainTabs', {
-                          screen: INITIAL_TAB,
-                          params: { screen: 'Home' },
-                        })
-                      }
-                      activeOpacity={0.85}
-                      accessibilityRole="button"
-                      accessibilityLabel="새로운 여행 계획하기"
-                    >
-                      <Plus
-                        size={normalize(13)}
-                        color={tokens.colors.white}
-                        strokeWidth={2.4}
-                      />
-                      <Text style={styles.createPlanCardButtonText}>
-                        새로운 여행 계획하기
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )
-              ) : (
-                <View style={styles.sectionBlock}>
-                  {pastPlans.length > 0 ? (
-                    pastPlans.map((plan: any) => (
-                      <PastPlanRow
-                        key={plan.planId}
-                        plan={plan}
-                        onOpenMenu={handleOpenPlanMenu}
-                        navigation={navigation}
-                        isEditMode={isEditMode}
-                        isSelected={selectedPlanIds.includes(plan.planId)}
-                        onSelectToggle={handleSelectToggle}
-                      />
-                    ))
-                  ) : (
-                    <View style={styles.planEmpty}>
-                      <Text style={styles.noPastRecordText}>
-                        지난 여행 기록이 없어요.
-                      </Text>
-                    </View>
-                  )}
+                    </React.Fragment>
+                  ))}
                 </View>
-              )}
-            </View>
-          </>
+              ) : (
+                <View style={styles.planEmpty}>
+                  <CalendarPlus
+                    size={normalize(26)}
+                    color={tokens.colors.textTertiary}
+                    strokeWidth={1.8}
+                  />
+                  <Text style={styles.noPlanTitle}>
+                    예정된 여행 일정이 없어요
+                  </Text>
+                  <Text style={styles.noPlanDescription}>
+                    새로운 여행을 계획하고 일정을 만들어보세요.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.createPlanCardButton}
+                    onPress={() =>
+                      navigation.navigate('MainTabs', {
+                        screen: INITIAL_TAB,
+                        params: { screen: 'Home' },
+                      })
+                    }
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel="새로운 여행 계획하기"
+                  >
+                    <Plus
+                      size={normalize(13)}
+                      color={tokens.colors.white}
+                      strokeWidth={2.4}
+                    />
+                    <Text style={styles.createPlanCardButtonText}>
+                      새로운 여행 계획하기
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )
+            ) : pastPlans.length > 0 ? (
+              <View style={styles.planList}>
+                {pastPlans.map((plan: any, index: number) => (
+                  <React.Fragment key={plan.planId}>
+                    {index > 0 && <View style={styles.planDivider} />}
+                    <PastPlanRow
+                      plan={plan}
+                      onOpenMenu={handleOpenPlanMenu}
+                      navigation={navigation}
+                      isEditMode={isEditMode}
+                      isSelected={selectedPlanIds.includes(plan.planId)}
+                      onSelectToggle={handleSelectToggle}
+                    />
+                  </React.Fragment>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.planEmpty}>
+                <Text style={styles.noPastRecordText}>
+                  지난 여행 기록이 없어요.
+                </Text>
+              </View>
+            )}
+          </View>
         )}
       </ScrollView>
 

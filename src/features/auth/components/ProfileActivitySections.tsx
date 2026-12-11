@@ -3,12 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Heart from 'lucide-react-native/dist/esm/icons/heart';
 import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
-import {
-  Card,
-  EmptyState,
-  SectionHeader,
-  UnderlineTabs,
-} from '../../../components/ui';
+import { Card, EmptyState, SectionHeader } from '../../../components/ui';
 import { ProfilePlan } from '../../../hooks/useUserProfile';
 import {
   useLikedPosts,
@@ -18,8 +13,9 @@ import {
 import { CommunityComment, CommunityPostSummary } from '../../community/types';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
+import { ProfileSegmentTabs } from './ProfileTabs';
 import { ActivityRowsSkeleton } from './ProfileTabSkeletons';
-type ActivityTab = 'posts' | 'likes' | 'comments';
+export type ActivityTab = 'posts' | 'likes' | 'comments';
 
 const CATEGORY_LABEL: Record<string, string> = {
   free: '자유',
@@ -65,9 +61,9 @@ const PostRow = ({
       {post.title}
     </Text>
     <View style={styles.counts}>
-      <Heart size={12} color={tokens.colors.textSecondary} />
+      <Heart size={normalize(12)} color={tokens.colors.textSecondary} />
       <Text style={styles.countText}>{post.likes.toLocaleString()}</Text>
-      <MessageCircle size={12} color={tokens.colors.textSecondary} />
+      <MessageCircle size={normalize(12)} color={tokens.colors.textSecondary} />
       <Text style={styles.countText}>{post.comments.toLocaleString()}</Text>
     </View>
   </TouchableOpacity>
@@ -144,9 +140,13 @@ export function ProfileFootprintSection({ plans }: { plans: ProfilePlan[] }) {
 }
 
 // 여행기 댓글은 커뮤니티 댓글과 별개 도메인이라 커뮤니티 활동이 아니라 이 섹션에서 다룬다.
-export function ProfileTravelLogSection() {
+export function ProfileTravelLogSection({
+  initialTab = 'logs',
+}: {
+  initialTab?: 'logs' | 'comments';
+}) {
   const navigation = useNavigation<any>();
-  const [tab, setTab] = useState<'logs' | 'comments'>('logs');
+  const [tab, setTab] = useState<'logs' | 'comments'>(initialTab);
   const [logSize, setLogSize] = useState(6);
   const [commentSize, setCommentSize] = useState(6);
   const { data, isLoading, isError, refetch } = useMyPosts('feed', logSize);
@@ -262,26 +262,27 @@ export function ProfileTravelLogSection() {
   };
 
   return (
-    <Card style={styles.card} variant="flat" padding="none">
-      <View style={styles.cardInnerHeader}>
-        <SectionHeader title="나의 여행기" />
-      </View>
-      <UnderlineTabs
+    <View style={styles.card}>
+      <Text style={styles.cardTitle} accessibilityRole="header">
+        나의 여행기
+      </Text>
+      <ProfileSegmentTabs
         items={TRAVEL_LOG_TABS}
         selectedKey={tab}
         onSelect={key => setTab(key as 'logs' | 'comments')}
-        scrollable={false}
-        align="start"
-        style={styles.subTabs}
       />
-      <View style={styles.cardInnerBody}>{renderBody()}</View>
-    </Card>
+      <View style={styles.cardBody}>{renderBody()}</View>
+    </View>
   );
 }
 
-export function ProfileCommunitySection() {
+export function ProfileCommunitySection({
+  initialTab = 'posts',
+}: {
+  initialTab?: ActivityTab;
+}) {
   const navigation = useNavigation<any>();
-  const [activityTab, setActivityTab] = useState<ActivityTab>('posts');
+  const [activityTab, setActivityTab] = useState<ActivityTab>(initialTab);
   const [activitySize, setActivitySize] = useState(8);
   const [commentSize, setCommentSize] = useState(8);
   const {
@@ -429,57 +430,53 @@ export function ProfileCommunitySection() {
   };
 
   return (
-    <Card style={styles.card} variant="flat" padding="none">
-      <View style={styles.cardInnerHeader}>
-        <SectionHeader title="게시글 활동" />
-      </View>
-      <UnderlineTabs
+    <View style={styles.card}>
+      <Text style={styles.cardTitle} accessibilityRole="header">
+        게시글 활동
+      </Text>
+      <ProfileSegmentTabs
         items={ACTIVITY_TABS}
         selectedKey={activityTab}
         onSelect={key => setActivityTab(key as ActivityTab)}
-        scrollable={false}
-        align="start"
-        style={styles.subTabs}
       />
-      <View style={styles.cardInnerBody}>{renderBody()}</View>
-    </Card>
+      <View style={styles.cardBody}>{renderBody()}</View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // 회색 바탕 위 흰 덩어리는 화면 폭을 그대로 쓴다 — 모서리도 바깥 여백도
-  // 두지 않는다. 덩어리 사이는 화면 쪽 20px 띠가 벌려 준다.
+  // 회색 바탕 위에 올라오는 흰 카드. 안쪽 줄은 옅은 회색 상자다.
   card: {
-    borderRadius: 0,
+    padding: normalize(18),
+    borderRadius: normalize(20),
+    backgroundColor: tokens.colors.white,
   },
-  // 탭 하나가 가로 12를 이미 쓰므로 4만 더해 본문 여백 16에 맞춘다.
-  subTabs: {
-    paddingHorizontal: normalize(4),
+  cardTitle: {
+    marginBottom: normalize(12),
+    fontSize: normalize(tokens.fontSize.ml),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.text,
   },
-  cardInnerHeader: {
-    padding: normalize(16),
-    paddingBottom: normalize(12),
-  },
-  cardInnerBody: {
-    padding: normalize(16),
-    paddingTop: normalize(4),
+  cardBody: {
+    marginTop: normalize(12),
+    gap: normalize(8),
   },
   innerEmpty: {
     borderWidth: 0,
     paddingVertical: normalize(24),
   },
   loadMoreButton: {
-    minHeight: normalize(44),
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: normalize(8),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
+    marginTop: normalize(2),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
   },
   loadMoreText: {
-    fontSize: normalize(14),
+    fontSize: normalize(tokens.fontSize.s),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    color: tokens.colors.textLabel,
   },
 
   planBarHidden: {
@@ -519,45 +516,51 @@ const styles = StyleSheet.create({
   },
 
   activityRow: {
-    gap: normalize(4),
-    paddingVertical: normalize(10),
-    borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.borderLight,
+    gap: normalize(5),
+    padding: normalize(14),
+    borderRadius: normalize(14),
+    backgroundColor: tokens.colors.surface,
   },
   rowMeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(6),
+    gap: normalize(8),
   },
   category: {
-    fontSize: normalize(tokens.fontSize.xxs),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.primary,
+    fontVariant: ['tabular-nums'],
   },
   date: {
-    fontSize: normalize(tokens.fontSize.xxs),
+    fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textMuted,
+    fontVariant: ['tabular-nums'],
   },
   rowTitle: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(tokens.fontSize.m),
+    fontFamily: tokens.fontFamily.semibold,
+    lineHeight: normalize(22),
+    letterSpacing: -0.3,
     color: tokens.colors.text,
   },
   counts: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(3),
+    gap: normalize(4),
   },
   countText: {
     marginRight: normalize(6),
-    fontSize: normalize(tokens.fontSize.xxs),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
-  },
-  commentText: {
     fontSize: normalize(tokens.fontSize.xs),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textSecondary,
+    fontVariant: ['tabular-nums'],
+  },
+  commentText: {
+    fontSize: normalize(tokens.fontSize.s),
+    lineHeight: normalize(20),
+    fontFamily: tokens.fontFamily.regular,
+    color: tokens.colors.textLabel,
   },
 });

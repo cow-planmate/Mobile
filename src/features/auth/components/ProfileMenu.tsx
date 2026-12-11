@@ -4,7 +4,12 @@ import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
-/** 프로필 탭 행 목록 위에 작게 올리는 구역 이름. */
+/** 프로필 탭의 행 묶음을 담는 흰 카드. 회색 바탕 위에 올라온다. */
+export function ProfileMenuCard({ children }: { children: React.ReactNode }) {
+  return <View style={styles.card}>{children}</View>;
+}
+
+/** 프로필 탭 카드 안 행 목록 위에 작게 올리는 구역 이름. */
 export function ProfileMenuLabel({ title }: { title: string }) {
   return (
     <Text style={styles.label} accessibilityRole="header">
@@ -81,21 +86,24 @@ export function ProfileMenuRow({
 }
 
 const styles = StyleSheet.create({
+  card: {
+    paddingHorizontal: normalize(18),
+    paddingVertical: normalize(6),
+    borderRadius: normalize(20),
+    backgroundColor: tokens.colors.white,
+  },
   label: {
-    paddingHorizontal: normalize(tokens.spacing.m),
-    paddingTop: normalize(tokens.spacing.m),
-    paddingBottom: normalize(tokens.spacing.xs),
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.semibold,
+    paddingTop: normalize(12),
+    paddingBottom: normalize(4),
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.textLabel,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(tokens.spacing.s),
-    minHeight: normalize(52),
-    paddingHorizontal: normalize(tokens.spacing.m),
-    backgroundColor: tokens.colors.white,
+    gap: normalize(12),
+    minHeight: normalize(54),
   },
   rowLabel: {
     flexShrink: 0,
@@ -106,7 +114,7 @@ const styles = StyleSheet.create({
   rowValue: {
     flex: 1,
     textAlign: 'right',
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textMuted,
     fontVariant: ['tabular-nums'],
