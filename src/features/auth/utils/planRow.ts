@@ -77,3 +77,25 @@ export const getPlanPeriodText = (
   if (!start) return '';
   return formatPeriod(start, toPlanDate(endDate) ?? null);
 };
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+const toShortDay = (date: Date) =>
+  `${date.getMonth() + 1}.${date.getDate()}(${WEEKDAYS[date.getDay()]})`;
+
+/**
+ * 12.19(토) – 12.21(월)
+ *
+ * 일정 카드 안의 기간. 연도는 왼쪽 상자가 이미 말해 주므로 빼고 요일을 붙인다.
+ * 당일치기는 날짜 하나만 쓴다.
+ */
+export const getPlanPeriodShort = (
+  startDate?: string,
+  endDate?: string,
+): string => {
+  const start = toPlanDate(startDate);
+  if (!start) return '';
+  const end = toPlanDate(endDate) ?? start;
+  if (end.getTime() === start.getTime()) return toShortDay(start);
+  return `${toShortDay(start)} – ${toShortDay(end)}`;
+};

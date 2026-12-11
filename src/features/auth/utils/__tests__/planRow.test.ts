@@ -1,5 +1,6 @@
 import {
   getPastRail,
+  getPlanPeriodShort,
   getPlanPeriodText,
   getTripDuration,
   getUpcomingRail,
@@ -103,5 +104,22 @@ describe('getPlanPeriodText', () => {
 
   it('시작 날짜가 없으면 빈 문자열이라 앞에 점이 남지 않는다', () => {
     expect(getPlanPeriodText(undefined, '2026.09.07')).toBe('');
+  });
+});
+
+describe('getPlanPeriodShort', () => {
+  it('연도를 빼고 요일을 붙여 시작과 끝을 쓴다', () => {
+    expect(getPlanPeriodShort('2026.12.19', '2026.12.21')).toBe(
+      '12.19(토) – 12.21(월)',
+    );
+  });
+
+  it('끝 날짜가 없거나 같으면 날짜 하나만 쓴다', () => {
+    expect(getPlanPeriodShort('2026.12.19')).toBe('12.19(토)');
+    expect(getPlanPeriodShort('2026.12.19', '2026.12.19')).toBe('12.19(토)');
+  });
+
+  it('시작 날짜가 없으면 빈 문자열이다', () => {
+    expect(getPlanPeriodShort(undefined, '2026.12.21')).toBe('');
   });
 });
