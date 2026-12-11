@@ -19,6 +19,11 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+// 상단바가 안 읽은 쪽지 수를 서버에서 가져오므로 이 화면 시험에서는 0으로 둔다.
+jest.mock('../../../social', () => ({
+  useUnreadMessageCount: () => ({ data: 0 }),
+}));
+
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn() }),
   useRoute: () => ({ params: {} }),

@@ -22,6 +22,20 @@ const KEYS = {
 // shortcut: RN 에는 EventSource 가 없어 웹의 SSE 대신 폴링한다. 푸시(FCM)로 새 쪽지를 받게 되면 바꾼다.
 const POLL_MS = 5000;
 
+/**
+ * 상단바 쪽지 아이콘에 붙는 안 읽은 쪽지 수. 쪽지함 화면과 같은 방 목록을 쓰되 상단바는 모든
+ * 화면에 떠 있으므로 느리게(30초) 확인한다. 로그인하지 않았으면 묻지 않는다.
+ */
+const UNREAD_POLL_MS = 30000;
+export const useUnreadMessageCount = (enabled = true) =>
+  useQuery({
+    queryKey: KEYS.rooms,
+    queryFn: fetchChatRooms,
+    enabled,
+    refetchInterval: UNREAD_POLL_MS,
+    select: rooms => rooms.items.reduce((sum, room) => sum + room.unreadCount, 0),
+  });
+
 export const useFriends = () => useQuery({ queryKey: KEYS.friends, queryFn: fetchFriends });
 export const useFriendRequests = () => useQuery({ queryKey: KEYS.requests, queryFn: fetchFriendRequests });
 export const useChatRooms = () =>

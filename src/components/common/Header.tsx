@@ -15,8 +15,10 @@ import { useNavigation } from '@react-navigation/native';
 import { INITIAL_TAB } from '../../navigation/types';
 import UserIcon from 'lucide-react-native/dist/esm/icons/user';
 import Bell from 'lucide-react-native/dist/esm/icons/bell';
+import Mail from 'lucide-react-native/dist/esm/icons/mail';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useUnreadMessageCount } from '../../features/social';
 import { useProfileLoginSheetStore } from '../../store/useProfileLoginSheetStore';
 import { useWebSocket } from '../../contexts/WebSocketContext';
 import { normalize } from '../../utils/normalize';
@@ -52,6 +54,7 @@ const Header: React.FC<HeaderProps> = ({
   const navigation = useNavigation<any>();
   const logout = useAuthStore(state => state.logout);
   const user = useAuthStore(state => state.user);
+  const { data: unreadMessages = 0 } = useUnreadMessageCount(!!user);
   const openLoginSheet = useProfileLoginSheetStore(state => state.open);
   const { disconnect } = useWebSocket();
   const [menuVisible, setMenuVisible] = useState(false);
@@ -131,7 +134,7 @@ const Header: React.FC<HeaderProps> = ({
 
   const handleProfilePress = () => positionMenu();
 
-  const handleMenuItemPress = (action: 'profile' | 'social' | 'logout') => {
+  const handleMenuItemPress = (action: 'profile' | 'logout') => {
     setMenuVisible(false);
     setTimeout(() => {
       if (action === 'profile') {
@@ -140,8 +143,6 @@ const Header: React.FC<HeaderProps> = ({
         } else {
           navigation.navigate('Profile');
         }
-      } else if (action === 'social') {
-        navigation.navigate('Social');
       } else if (action === 'logout') {
         // 스토리북처럼 WebSocketProvider 밖에서 렌더될 수 있어 존재할 때만 끊는다
         disconnect?.();
@@ -208,6 +209,27 @@ const Header: React.FC<HeaderProps> = ({
               {pendingRequestsCount > 0 && (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{pendingRequestsCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Social')}
+              style={styles.bellButton}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              accessibilityLabel={
+                unreadMessages > 0
+                  ? `친구·쪽지, 안 읽은 쪽지 ${unreadMessages}개`
+                  : '친구·쪽지'
+              }
+            >
+              <Mail size={24} color={tokens.colors.text} strokeWidth={1.6} />
+              {unreadMessages > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>
+                    {unreadMessages > 99 ? '99+' : unreadMessages}
+                  </Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -318,20 +340,6 @@ const Header: React.FC<HeaderProps> = ({
               activeOpacity={0.65}
             >
               <Text style={styles.menuText}>마이페이지</Text>
-              <ChevronRight
-                size={normalize(16)}
-                color={tokens.colors.textTertiary}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={() => handleMenuItemPress('social')}
-              accessibilityRole="button"
-              accessibilityLabel="친구·쪽지"
-              activeOpacity={0.65}
-            >
-              <Text style={styles.menuText}>친구·쪽지</Text>
               <ChevronRight
                 size={normalize(16)}
                 color={tokens.colors.textTertiary}

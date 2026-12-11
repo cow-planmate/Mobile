@@ -24,6 +24,11 @@ jest.mock('../../../store/useAuthStore', () => ({
 }));
 
 
+let mockUnread = 0;
+jest.mock('../../../features/social', () => ({
+  useUnreadMessageCount: () => ({ data: mockUnread }),
+}));
+
 jest.mock('../../../contexts/WebSocketContext', () => ({
   useWebSocket: () => ({ disconnect: mockDisconnect }),
 }));
@@ -50,6 +55,7 @@ jest.mock('lucide-react-native', () => {
 
 describe('Header Component', () => {
   beforeEach(() => {
+    mockUnread = 0;
     mockUser = { userId: 'u1' };
     useProfileLoginSheetStore.getState().close();
   });
@@ -158,5 +164,44 @@ describe('Header Component', () => {
       );
     });
     expect(component.toJSON()).toBeDefined();
+  });
+  it('쪽지 아이콘은 안 읽은 쪽지가 있으면 개수를, 없으면 배지 없이 보인다', async () => {
+    mockUnread = 3;
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <Header onNotificationPress={jest.fn()} onNavigateProfile={jest.fn()} />,
+      );
+    });
+    expect(
+      tree.root.findAllByProps({
+        accessibilityLabel: '친구·쪽지, 안 읽은 쪽지 3개',
+      }).length,
+    ).toBeGreaterThan(0);
+
+    mockUnread = 0;
+    await act(async () => {
+      tree.update(
+        <Header onNotificationPress={jest.fn()} onNavigateProfile={jest.fn()} />,
+      );
+    });
+    expect(
+      tree.root.findAllByProps({ accessibilityLabel: '친구·쪽지' }).length,
+    ).toBeGreaterThan(0);
+    act(() => tree.unmount());
+  });
+
+  it('비회원이면 쪽지 아이콘을 보이지 않는다', async () => {
+    mockUser = null;
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <Header onNotificationPress={jest.fn()} onNavigateProfile={jest.fn()} />,
+      );
+    });
+    expect(
+      tree.root.findAllByProps({ accessibilityLabel: '친구·쪽지' }),
+    ).toHaveLength(0);
+    act(() => tree.unmount());
   });
 });
