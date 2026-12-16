@@ -174,11 +174,13 @@ export default function SheetModal({
                 accessibilityRole="button"
                 accessibilityLabel="닫기"
               >
-                <X
-                  size={normalize(18)}
-                  color={tokens.colors.textTertiary}
-                  strokeWidth={1.8}
-                />
+                <View style={styles.closeMark}>
+                  <X
+                    size={normalize(16)}
+                    color={tokens.colors.textMuted}
+                    strokeWidth={2}
+                  />
+                </View>
               </TouchableOpacity>
             </View>
           </View>
@@ -210,8 +212,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: tokens.colors.white,
-    borderTopLeftRadius: normalize(18),
-    borderTopRightRadius: normalize(18),
+    borderTopLeftRadius: normalize(20),
+    borderTopRightRadius: normalize(20),
     borderTopWidth: 1,
     borderTopColor: tokens.colors.border,
   },
@@ -255,6 +257,15 @@ const styles = StyleSheet.create({
     gap: normalize(14),
   },
   title: sheetTitle,
+  // 닫기는 입력칸과 같은 회색 면 위에 둬서 누르는 곳이 눈에 띈다.
+  closeMark: {
+    width: normalize(32),
+    height: normalize(32),
+    borderRadius: normalize(16),
+    backgroundColor: tokens.colors.pageGround,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   // 내용이 길면 여기가 줄어들면서 안쪽 스크롤을 내준다.
   // 밑줄과 머릿줄은 줄어들지 않아 항상 보인다.
   body: {

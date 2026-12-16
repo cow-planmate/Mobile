@@ -202,11 +202,13 @@ export default function PopupModal({
                 accessibilityRole="button"
                 accessibilityLabel="닫기"
               >
-                <X
-                  size={normalize(18)}
-                  color={tokens.colors.textTertiary}
-                  strokeWidth={1.8}
-                />
+                <View style={styles.closeMark}>
+                  <X
+                    size={normalize(16)}
+                    color={tokens.colors.textMuted}
+                    strokeWidth={2}
+                  />
+                </View>
               </TouchableOpacity>
             </View>
           </View>
@@ -282,7 +284,7 @@ const styles = StyleSheet.create({
     maxHeight: '80%',
     flexShrink: 1,
     backgroundColor: tokens.colors.white,
-    borderRadius: normalize(18),
+    borderRadius: normalize(20),
     borderWidth: 1,
     borderColor: tokens.colors.border,
     paddingBottom: normalize(12),
@@ -329,8 +331,8 @@ const styles = StyleSheet.create({
     marginTop: normalize(8),
   },
   doneButton: {
-    height: normalize(48),
-    borderRadius: normalize(12),
+    height: normalize(52),
+    borderRadius: normalize(16),
     backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
@@ -349,4 +351,13 @@ const styles = StyleSheet.create({
     color: tokens.colors.textSecondary,
   },
   title: sheetTitle,
+  // 닫기는 입력칸과 같은 회색 면 위에 둬서 누르는 곳이 눈에 띈다.
+  closeMark: {
+    width: normalize(32),
+    height: normalize(32),
+    borderRadius: normalize(16),
+    backgroundColor: tokens.colors.pageGround,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

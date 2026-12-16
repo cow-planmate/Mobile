@@ -66,7 +66,19 @@ const NotificationModal = ({
       visible={visible}
       title="알림"
       onClose={onClose}
-      doneLabel="확인"
+      // 이 창의 주된 동작은 목록의 수락·거절이다. 아래 단추는 닫기일 뿐이라
+      // 파란 면이 아닌 회색 면으로 두어 수락과 무게로 다투지 않게 한다.
+      footer={
+        <TouchableOpacity
+          style={styles.closeButton}
+          onPress={onClose}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="알림 닫기"
+        >
+          <Text style={styles.closeText}>닫기</Text>
+        </TouchableOpacity>
+      }
     >
       {invitations.length === 0 ? (
         <View style={styles.empty}>
@@ -125,6 +137,18 @@ const NotificationModal = ({
 export default React.memo(NotificationModal);
 
 const styles = StyleSheet.create({
+  closeButton: {
+    height: normalize(52),
+    borderRadius: normalize(16),
+    backgroundColor: tokens.colors.pageGround,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeText: {
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.textLabel,
+  },
   list: {
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(4),

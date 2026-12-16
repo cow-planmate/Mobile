@@ -197,7 +197,7 @@ export function FeedCreateScreenView({
                 accessibilityRole="button"
                 accessibilityLabel="내 플랜 가져오기"
               >
-                <Copy size={normalize(14)} color={tokens.colors.white} />
+                <Copy size={normalize(14)} color={tokens.colors.primary} />
                 <Text style={styles.importPlanButtonText}>
                   내 플랜 가져오기
                 </Text>
@@ -570,7 +570,7 @@ export function FeedCreateScreenView({
           onPress={onSubmit}
           disabled={isSubmitBlocked}
           accessibilityRole="button"
-          accessibilityLabel={isEditMode ? '수정 완료' : '피드 등록하기'}
+          accessibilityLabel={isEditMode ? '수정 완료' : '여행기 등록하기'}
           accessibilityState={{ disabled: isSubmitBlocked }}
         >
           <Text
@@ -582,7 +582,7 @@ export function FeedCreateScreenView({
                 : '등록 중…'
               : isEditMode
               ? '수정 완료'
-              : '피드 등록하기'}
+              : '여행기 등록하기'}
           </Text>
         </TouchableOpacity>
       </View>

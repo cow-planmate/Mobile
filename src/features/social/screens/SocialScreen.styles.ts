@@ -3,18 +3,16 @@ import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: tokens.colors.white },
-  content: { padding: normalize(16), gap: normalize(20), flexGrow: 1 },
+  container: { flex: 1, backgroundColor: tokens.colors.pageGround },
+  content: { padding: normalize(16), gap: normalize(12), flexGrow: 1 },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
-    minHeight: 48,
-    paddingHorizontal: normalize(14),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.surface,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
+    minHeight: 52,
+    paddingHorizontal: normalize(16),
+    borderRadius: normalize(16),
+    backgroundColor: tokens.colors.white,
   },
   searchInput: {
     flex: 1,
@@ -22,7 +20,13 @@ export const styles = StyleSheet.create({
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
   },
-  section: { gap: normalize(4) },
+  // 홈·여행기와 같은 흰 카드.
+  section: {
+    gap: normalize(4),
+    padding: normalize(16),
+    borderRadius: normalize(20),
+    backgroundColor: tokens.colors.white,
+  },
   sectionTitle: {
     fontSize: normalize(14),
     fontFamily: tokens.fontFamily.bold,

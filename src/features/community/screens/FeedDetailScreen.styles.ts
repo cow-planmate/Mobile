@@ -16,25 +16,21 @@ export const styles = StyleSheet.create({
   scrollBody: {
     flexGrow: 1,
   },
-  // 흰 덩어리는 화면 폭을 그대로 쓴다 — 모서리도 좌우 테두리도 두지 않는다.
+  // 홈·여행기와 같은 흰 카드. 좌우 16 띄우고 모서리 20.
   block: {
+    marginHorizontal: normalize(16),
+    borderRadius: normalize(20),
     backgroundColor: COLORS.white,
+    overflow: 'hidden',
   },
   blockFill: {
     flexGrow: 1,
   },
   // 회색이 보이는 유일한 자리. 덩어리 사이를 벌려 글이 위에 붙지 않게 한다.
   band: {
-    height: normalize(8),
-    backgroundColor: '#F3F4F6',
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#E5E7EB',
+    height: normalize(12),
   },
-  // 머리 바로 아래 띠는 머리의 아래 선과 맞닿아 두 줄이 된다. 위 선을 뺀다.
-  bandUnderTopBar: {
-    display: 'none',
-  },
+  bandUnderTopBar: {},
 
   topBar: {
     backgroundColor: COLORS.white,

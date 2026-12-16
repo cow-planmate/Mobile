@@ -363,7 +363,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     const tree = render();
 
     expect(placeholders(tree)).toContain('예: 서울 3박 4일 완벽 여행 코스');
-    expect(textsOf(tree)).toContain('피드 등록하기');
+    expect(textsOf(tree)).toContain('여행기 등록하기');
 
     act(() => tree.unmount());
   });
@@ -467,7 +467,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     pickRegion(tree);
 
     const submit = tree.root.findByProps({
-      accessibilityLabel: '피드 등록하기',
+      accessibilityLabel: '여행기 등록하기',
     });
     expect(submit.props.disabled).toBe(false);
 
@@ -491,7 +491,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
   it('제목이나 지역이 비어 있으면 등록 단추를 잠근다', () => {
     const tree = render();
     const submit = () =>
-      tree.root.findByProps({ accessibilityLabel: '피드 등록하기' });
+      tree.root.findByProps({ accessibilityLabel: '여행기 등록하기' });
     const inputBy = (placeholder: string) =>
       tree.root
         .findAllByType(TextInput)
@@ -582,7 +582,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
           .findByProps({ accessibilityLabel: '여행기 설명' })
           .props.onChangeText(`<p>본문</p><img src="${KEPT}">`),
       );
-      return tree.root.findByProps({ accessibilityLabel: '피드 등록하기' });
+      return tree.root.findByProps({ accessibilityLabel: '여행기 등록하기' });
     };
 
     beforeEach(() => {

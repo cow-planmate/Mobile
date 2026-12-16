@@ -147,9 +147,9 @@ const ScheduleRow = React.memo(
         accessibilityLabel={`${entry.startTime} ${entry.name}`}
       >
         <View style={styles.timeColumn}>
-          <Text style={styles.startTime}>{entry.startTime}</Text>
+          <Text style={styles.startTime}>{entry.startTime.slice(0, 5)}</Text>
           {!!entry.endTime && (
-            <Text style={styles.endTime}>~{entry.endTime}</Text>
+            <Text style={styles.endTime}>~{entry.endTime.slice(0, 5)}</Text>
           )}
           {!!entry.badge && (
             <View style={styles.badge}>
@@ -331,7 +331,7 @@ export function ScheduleTimeline({
       {/* 마지막 장소에서 줄이 그냥 끊기면 스크롤이 덜 된 것처럼 보인다. */}
       {!!endLabel && (
         <View style={styles.endRow}>
-          <Text style={styles.endTimeText}>{closingTime ?? ''}</Text>
+          <Text style={styles.endTimeText}>{closingTime?.slice(0, 5) ?? ''}</Text>
           <View style={styles.endRail}>
             <View style={styles.endRailLine} />
             <View style={styles.endDot} />

@@ -197,7 +197,7 @@ const TimelineItem = React.memo(function TimelineItem({
                   {item.name}
                 </Text>
                 <Text style={styles.metaText} numberOfLines={1}>
-                  {categoryName} · {item.startTime} - {item.endTime}
+                  {categoryName} · {item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)}
                 </Text>
                 {!!item.memo?.trim() && (
                   <Text style={styles.memoText} numberOfLines={2}>

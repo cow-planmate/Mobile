@@ -7,7 +7,7 @@ export const COLORS = tokens.colors;
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.pageGround,
   },
 
   topBar: {
@@ -53,14 +53,21 @@ export const styles = StyleSheet.create({
 
   body: {
     padding: normalize(16),
-    gap: normalize(16),
+    gap: normalize(12),
+  },
+  // 홈·여행기와 같은 흰 카드.
+  card: {
+    padding: normalize(16),
+    borderRadius: normalize(20),
+    backgroundColor: COLORS.white,
   },
 
   fieldLabel: {
-    fontSize: normalize(12),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.textLabel,
-    marginBottom: normalize(7),
+    color: '#4B5563',
+    marginBottom: normalize(8),
+    marginLeft: normalize(2),
   },
 
   boardRow: {
@@ -69,16 +76,13 @@ export const styles = StyleSheet.create({
     gap: normalize(7),
   },
   boardChip: {
-    paddingHorizontal: normalize(13),
-    paddingVertical: normalize(7),
+    paddingHorizontal: normalize(14),
+    paddingVertical: normalize(9),
     borderRadius: tokens.radius.round,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    backgroundColor: COLORS.pageGround,
   },
   boardChipActive: {
     backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
   },
   boardChipText: {
     fontSize: normalize(12),
@@ -90,20 +94,18 @@ export const styles = StyleSheet.create({
   },
 
   input: {
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(10),
-    borderRadius: tokens.radius.l,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-    fontSize: normalize(14),
+    paddingHorizontal: normalize(16),
+    paddingVertical: normalize(14),
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.pageGround,
+    fontSize: normalize(16),
     fontFamily: tokens.fontFamily.regular,
     color: COLORS.text,
   },
   contentInput: {
     minHeight: normalize(220),
     textAlignVertical: 'top',
-    lineHeight: normalize(21),
+    lineHeight: normalize(24),
   },
 
   hint: {
@@ -116,10 +118,8 @@ export const styles = StyleSheet.create({
 
   // 작성 팁 — 웹 GuidelineSection 자리
   tipsBox: {
-    borderWidth: 1,
-    borderColor: '#DBEAFE',
     backgroundColor: tokens.colors.primaryTint,
-    borderRadius: tokens.radius.l,
+    borderRadius: normalize(20),
     paddingHorizontal: normalize(14),
     paddingVertical: normalize(13),
   },

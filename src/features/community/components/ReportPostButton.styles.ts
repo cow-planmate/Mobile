@@ -5,8 +5,8 @@ import { tokens } from '../../../theme/tokens';
 const COLORS = tokens.colors;
 
 export const styles = StyleSheet.create({
-  // 상단바 오른쪽 자리(48dp)에 들어가는 빨간 글자. 경고의 성격이 한눈에 보이게
-  // 색은 쓰되, 면이나 테두리 없이 글자만 두어 본문보다 먼저 보이지 않게 한다.
+  // 상단바 오른쪽 자리(48dp)에 들어가는 글자. 신고는 가끔 쓰는 동작이라 상단바에서
+  // 쪽지(파랑)와 색으로 다투지 않게 회색으로 낮춘다. 누르면 신고 창이 뜬다.
   trigger: {
     width: normalize(48),
     height: normalize(48),
@@ -15,8 +15,8 @@ export const styles = StyleSheet.create({
   },
   triggerText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.tones.danger.fg,
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.textMuted,
   },
 
   form: {

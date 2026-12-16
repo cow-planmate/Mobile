@@ -161,11 +161,11 @@ export default function ProfileScheduleCard({
 
 const styles = StyleSheet.create({
   // 카드 안쪽 여백은 머릿줄에만 두고, 가로 카드 줄은 가장자리까지 넘어가게 한다.
+  // 바깥 흰 카드를 없애고 일정 카드를 회색 바탕 위에 바로 얹는다.
+  // 흰 카드 안에 회색 카드가 또 들어 있던 이중 상자를 푼다.
   card: {
     paddingTop: normalize(6),
-    paddingBottom: normalize(18),
-    borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    paddingBottom: normalize(4),
   },
   head: {
     flexDirection: 'row',
@@ -201,8 +201,8 @@ const styles = StyleSheet.create({
     width: normalize(200),
     gap: normalize(6),
     padding: normalize(14),
-    borderRadius: normalize(16),
-    backgroundColor: tokens.colors.surface,
+    borderRadius: normalize(20),
+    backgroundColor: tokens.colors.white,
   },
   tileTop: {
     flexDirection: 'row',
@@ -268,8 +268,11 @@ const styles = StyleSheet.create({
   empty: {
     alignItems: 'center',
     gap: normalize(6),
+    marginHorizontal: normalize(18),
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(20),
+    borderRadius: normalize(20),
+    backgroundColor: tokens.colors.white,
   },
   emptyTitle: {
     marginTop: normalize(4),

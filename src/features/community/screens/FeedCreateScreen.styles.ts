@@ -7,7 +7,7 @@ export const COLORS = tokens.colors;
 export const styles = StyleSheet.create({
   // 좁은 화면에서 카드 테두리까지 겹치면 글 쓸 자리가 그만큼 줄어든다.
   // 웹의 회색 바탕 + 흰 카드 대신 앱 글쓰기 화면처럼 흰 바탕 한 장으로 둔다.
-  container: { flex: 1, backgroundColor: tokens.colors.white },
+  container: { flex: 1, backgroundColor: tokens.colors.pageGround },
   header: {
     backgroundColor: tokens.colors.white,
     height: normalize(56),
@@ -54,12 +54,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(14),
     paddingVertical: normalize(10),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: tokens.colors.primaryTint,
   },
   importPlanButtonText: {
     fontSize: normalize(13),
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    color: tokens.colors.primary,
   },
   fieldLabelRow: {
     marginTop: normalize(8),
@@ -191,16 +191,18 @@ export const styles = StyleSheet.create({
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.textMuted,
   },
-  body: { padding: normalize(16), gap: normalize(20) },
+  body: { padding: normalize(16), gap: normalize(12) },
   // 절을 묶기만 하고 테두리는 두지 않는다. 화면 양옆 여백은 body의 16 하나뿐이라
   // 입력칸과 편집기가 카드 안에 있을 때보다 양쪽으로 16씩 더 넓어진다.
-  group: { gap: normalize(8) },
-  /** 테두리가 없어진 자리를 대신해 절 경계를 알린다. 첫 절에는 붙이지 않는다. */
-  groupDivider: {
-    paddingTop: normalize(20),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+  // 홈·여행기와 같은 흰 카드. 절마다 카드 하나.
+  group: {
+    gap: normalize(8),
+    padding: normalize(16),
+    borderRadius: normalize(20),
+    backgroundColor: tokens.colors.white,
   },
+  /** 테두리가 없어진 자리를 대신해 절 경계를 알린다. 첫 절에는 붙이지 않는다. */
+  groupDivider: {},
   label: {
     marginTop: normalize(8),
     fontSize: normalize(14),
@@ -217,9 +219,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(14),
     paddingVertical: normalize(10),
     borderRadius: normalize(12),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: tokens.colors.pageGround,
   },
   dayCountButton: {
     width: normalize(34),
@@ -545,12 +545,11 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
   },
   input: {
-    minHeight: normalize(48),
-    borderWidth: 1,
-    borderColor: tokens.colors.borderStrong,
-    borderRadius: normalize(10),
-    paddingHorizontal: normalize(12),
-    fontSize: normalize(14),
+    minHeight: normalize(52),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
+    paddingHorizontal: normalize(16),
+    fontSize: normalize(16),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
   },
@@ -558,10 +557,9 @@ export const styles = StyleSheet.create({
   titleInput: { paddingVertical: normalize(12), textAlignVertical: 'center' },
   contentInput: { minHeight: normalize(120), paddingTop: normalize(12) },
   imageSelectButton: {
-    minHeight: normalize(46),
-    borderWidth: 1,
-    borderColor: tokens.colors.primary,
-    borderRadius: normalize(10),
+    minHeight: normalize(52),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -577,12 +575,11 @@ export const styles = StyleSheet.create({
   },
   footer: {
     padding: normalize(16),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
+    backgroundColor: tokens.colors.pageGround,
   },
   submitButton: {
-    minHeight: normalize(52),
-    borderRadius: normalize(12),
+    minHeight: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: tokens.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',

@@ -171,7 +171,7 @@ export default function PostCreateScreen() {
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
       >
-        <View>
+        <View style={styles.card}>
           <Text style={styles.fieldLabel}>게시판</Text>
           <View style={styles.boardRow}>
             {BOARDS.map(board => {
@@ -201,7 +201,7 @@ export default function PostCreateScreen() {
           </View>
         </View>
 
-        <View>
+        <View style={styles.card}>
           <Text style={styles.fieldLabel}>제목</Text>
           <TextInput
             style={styles.input}
@@ -216,7 +216,7 @@ export default function PostCreateScreen() {
           />
         </View>
 
-        <View>
+        <View style={styles.card}>
           <Text style={styles.fieldLabel}>내용</Text>
           <TextInput
             ref={contentRef}

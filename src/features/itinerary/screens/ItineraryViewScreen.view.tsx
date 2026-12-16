@@ -377,17 +377,19 @@ export default function ItineraryViewScreenView({
                 ref={scrollRef}
                 contentContainerStyle={styles.timelineContentContainer}
               >
-                <PlanScheduleList
-                  places={selectedDay.places}
-                  onShowDetail={place => {
-                    if (!place.placeRefId) return;
-                    setPlaceDetail({
-                      contentId: place.placeRefId,
-                      name: place.name,
-                      address: place.address,
-                    });
-                  }}
-                />
+                <View style={styles.timelineCard}>
+                  <PlanScheduleList
+                    places={selectedDay.places}
+                    onShowDetail={place => {
+                      if (!place.placeRefId) return;
+                      setPlaceDetail({
+                        contentId: place.placeRefId,
+                        name: place.name,
+                        address: place.address,
+                      });
+                    }}
+                  />
+                </View>
               </ScrollView>
             </View>
           </View>

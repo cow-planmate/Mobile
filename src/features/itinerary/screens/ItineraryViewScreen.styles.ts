@@ -291,19 +291,26 @@ export const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   dayTabDateInlineSelected: {},
+  // 홈·여행기와 같은 연회색 바탕 위에 흰 카드로 일정을 얹는다.
   timelineStage: {
     flex: 1,
     position: 'relative',
-    backgroundColor: COLORS.white,
+    backgroundColor: tokens.colors.pageGround,
   },
   timelineSceneBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.white,
+    backgroundColor: tokens.colors.pageGround,
     zIndex: 0,
   },
   timelineContentContainer: {
-    paddingBottom: 0,
+    padding: normalize(16),
+    paddingBottom: normalize(24),
     backgroundColor: 'transparent',
+  },
+  timelineCard: {
+    padding: normalize(16),
+    borderRadius: normalize(20),
+    backgroundColor: COLORS.white,
   },
   footer: {
     flexDirection: 'row',

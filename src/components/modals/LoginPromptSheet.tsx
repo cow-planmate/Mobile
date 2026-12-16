@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     height: normalize(52),
-    borderRadius: normalize(14),
+    borderRadius: normalize(16),
     backgroundColor: tokens.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
