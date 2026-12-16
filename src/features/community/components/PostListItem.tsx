@@ -9,7 +9,7 @@ import { normalize } from '../../../utils/normalize';
 import { BoardKey } from '../constants/board';
 import { CommunityPostSummary } from '../types';
 import { formatCount } from '../utils/formatCount';
-import { keepWords } from '../utils/keepWords';
+import { keepWords } from '../../../utils/keepWords';
 import PostTypeBadges from './PostTypeBadges';
 
 /**
