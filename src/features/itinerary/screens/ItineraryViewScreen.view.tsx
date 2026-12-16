@@ -213,7 +213,7 @@ export default function ItineraryViewScreenView({
         variant="bare"
       >
         <MapOutlineIcon
-          color={COLORS.textLabel}
+          color="#4B5563"
           size={22}
           strokeWidth={1.75}
         />
@@ -223,14 +223,14 @@ export default function ItineraryViewScreenView({
         label="체크리스트"
         variant="bare"
       >
-        <ListChecks size={22} color={COLORS.textLabel} strokeWidth={1.75} />
+        <ListChecks size={22} color="#4B5563" strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={() => setShareModalVisible(true)}
         label="공유 및 초대"
         variant="bare"
       >
-        <Share2 color={COLORS.textLabel} size={22} strokeWidth={1.75} />
+        <Share2 color="#4B5563" size={22} strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         label="일정 수정"
@@ -370,7 +370,7 @@ export default function ItineraryViewScreenView({
                 <WeatherHeader
                   dayNumber={selectedDay.dayNumber}
                   weather={weatherMap[formatDateLocal(selectedDay.date)]}
-                  appearance="band"
+                  appearance="card"
                 />
               )}
               <ScrollView

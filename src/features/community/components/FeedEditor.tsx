@@ -278,15 +278,15 @@ export default function FeedEditor({
             accessibilityRole="button"
             accessibilityLabel="사진 삽입"
             accessibilityState={{ disabled: !editable || uploadingImages }}
-            hitSlop={8}
           >
-            <ImagePlus size={normalize(15)} color={tokens.colors.textLabel} />
+            <ImagePlus size={normalize(15)} color="#4B5563" />
             <Text style={styles.photoButtonText}>
               {uploadingImages ? '불러오는 중' : '사진'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setShowMoreTools(value => !value)}
+            style={styles.moreButton}
             accessibilityRole="button"
             accessibilityLabel={
               showMoreTools ? '서식 도구 접기' : '서식 도구 더보기'
@@ -332,33 +332,37 @@ export default function FeedEditor({
 const styles = StyleSheet.create({
   toolbarHeading: {
     minHeight: normalize(36),
-    paddingHorizontal: normalize(4),
+    marginBottom: normalize(8),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   toolbarLabel: {
-    fontSize: normalize(12),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textMuted,
+    color: '#4B5563',
   },
   headingActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(16),
+    gap: normalize(4),
   },
   photoButton: {
+    height: normalize(36),
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(10),
+    backgroundColor: tokens.colors.pageGround,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(4),
+    gap: normalize(5),
   },
   photoButtonDisabled: {
     opacity: 0.4,
   },
   photoButtonText: {
-    fontSize: normalize(12),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    color: '#4B5563',
   },
   imageError: {
     paddingHorizontal: normalize(4),
@@ -367,19 +371,24 @@ const styles = StyleSheet.create({
     fontFamily: tokens.fontFamily.medium,
     color: tokens.tones.danger.fg,
   },
+  moreButton: {
+    height: normalize(36),
+    paddingHorizontal: normalize(10),
+    justifyContent: 'center',
+  },
   moreButtonText: {
-    fontSize: normalize(12),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    color: '#4B5563',
   },
   surface: {
     marginTop: normalize(8),
     // 글자가 테두리에 붙지 않게 다른 입력칸과 같은 좌우 여백을 둔다.
     paddingHorizontal: normalize(12),
-    minHeight: normalize(180),
-    borderRadius: normalize(10),
+    minHeight: normalize(220),
+    borderRadius: normalize(14),
     borderWidth: 1,
-    borderColor: tokens.colors.borderStrong,
+    borderColor: '#E5E7EB',
     overflow: 'hidden',
   },
 });

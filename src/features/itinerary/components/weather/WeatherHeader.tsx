@@ -10,7 +10,7 @@ interface WeatherHeaderProps {
   dayNumber: number;
   weather: SimpleWeatherInfo;
   /** band: 일정 편집 화면의 불투명한 고정 띠. 일차는 위 탭에 있어 적지 않는다. */
-  appearance?: 'default' | 'overlay' | 'band';
+  appearance?: 'default' | 'overlay' | 'band' | 'card';
 }
 
 const DATA_SOURCE_LABELS: Record<WeatherDataSource, string | null> = {
@@ -29,16 +29,22 @@ export default function WeatherHeader({
     ? DATA_SOURCE_LABELS[weather.dataSource]
     : null;
 
-  if (appearance === 'band') {
+  if (appearance === 'band' || appearance === 'card') {
+    const isCard = appearance === 'card';
     return (
-      <View style={bandStyles.band}>
+      <View style={[bandStyles.band, isCard && bandStyles.card]}>
         <View style={bandStyles.tempBlock}>
           <Text style={bandStyles.tempLabel}>최고</Text>
-          <Text style={bandStyles.temp}>{Math.round(weather.tempMax)}°</Text>
+          <Text style={[bandStyles.temp, isCard && bandStyles.tempCard]}>
+            {Math.round(weather.tempMax)}°
+          </Text>
         </View>
         <View style={bandStyles.text}>
           <View style={bandStyles.titleRow}>
-            <Text style={bandStyles.description} numberOfLines={1}>
+            <Text
+              style={[bandStyles.description, isCard && bandStyles.descCard]}
+              numberOfLines={1}
+            >
               {weather.description}
             </Text>
             {dataSourceLabel && (
@@ -47,12 +53,18 @@ export default function WeatherHeader({
               </Text>
             )}
           </View>
-          <Text style={bandStyles.detail} numberOfLines={1}>
+          <Text
+            style={[bandStyles.detail, isCard && bandStyles.detailCard]}
+            numberOfLines={1}
+          >
             최저 {Math.round(weather.tempMin)}° · 체감{' '}
             {Math.round(weather.feelsLike ?? weather.tempMax)}°
           </Text>
         </View>
-        <WeatherIcon description={weather.description} size={40} />
+        <WeatherIcon
+          description={weather.description}
+          size={isCard ? 32 : 40}
+        />
       </View>
     );
   }
@@ -128,6 +140,21 @@ const bandStyles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  // 일정 보기: 선 대신 연한 회색 면으로 구분하는 날씨 칸.
+  card: {
+    height: undefined,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    gap: 14,
+    borderRadius: 14,
+    borderBottomWidth: 0,
+    backgroundColor: '#F8F9FA',
+  },
+  tempCard: { fontSize: 26, lineHeight: 30 },
+  descCard: { fontSize: 15 },
+  detailCard: { fontSize: 13, color: '#6B7280', marginTop: 2 },
   tempBlock: {
     alignItems: 'flex-start',
   },

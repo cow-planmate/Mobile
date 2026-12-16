@@ -10,10 +10,8 @@ import {
   View,
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
-import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Check from 'lucide-react-native/dist/esm/icons/check';
-import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
-import CalendarIcon from 'lucide-react-native/dist/esm/icons/calendar';
+import ImagePlus from 'lucide-react-native/dist/esm/icons/image-plus';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import Copy from 'lucide-react-native/dist/esm/icons/copy';
 import Clock from 'lucide-react-native/dist/esm/icons/clock';
@@ -149,7 +147,9 @@ export function FeedCreateScreenView({
             value={title}
             // 길면 옆으로 밀리지 않고 줄이 바뀌어야 끝까지 읽힌다. 제목은 한 줄 글이라
             // 엔터는 줄바꿈 대신 입력을 마치는 키로 쓰고, 붙여넣은 줄바꿈도 공백으로 바꾼다.
-            onChangeText={text => onChangeTitle(text.replace(/\s*[\r\n]+\s*/g, ' '))}
+            onChangeText={text =>
+              onChangeTitle(text.replace(/\s*[\r\n]+\s*/g, ' '))
+            }
             style={[styles.input, styles.titleInput]}
             placeholder={
               isHydrating
@@ -172,6 +172,7 @@ export function FeedCreateScreenView({
             accessibilityRole="button"
             accessibilityLabel="썸네일 이미지 선택"
           >
+            <ImagePlus size={normalize(18)} color={tokens.colors.textLabel} />
             <Text style={styles.imageSelectText}>
               {thumbnailFile ? '사진 다시 선택' : '기기에서 사진 선택'}
             </Text>
@@ -186,7 +187,7 @@ export function FeedCreateScreenView({
           )}
         </View>
 
-        <View style={[styles.group, styles.groupDivider]}>
+        <View style={styles.group}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.section}>여행 정보</Text>
             {!isEditMode && ownedPlans.length > 0 && (
@@ -227,7 +228,6 @@ export function FeedCreateScreenView({
           {!isEditMode && (
             <>
               <View style={styles.fieldLabelRow}>
-                <MapPin size={normalize(15)} color={tokens.colors.primary} />
                 <Text style={styles.fieldLabel}>여행지 선택</Text>
                 <Text style={styles.requiredMark}>*</Text>
               </View>
@@ -257,11 +257,7 @@ export function FeedCreateScreenView({
                 )}
               </TouchableOpacity>
 
-              <View style={[styles.fieldLabelRow, styles.fieldLabelGap]}>
-                <CalendarIcon
-                  size={normalize(15)}
-                  color={tokens.colors.primary}
-                />
+              <View style={styles.fieldLabelRow}>
                 <Text style={styles.fieldLabel}>여행 기간</Text>
                 <Text style={styles.requiredMark}>*</Text>
               </View>
@@ -291,24 +287,19 @@ export function FeedCreateScreenView({
                     <Text style={styles.dayCountButtonText}>+</Text>
                   </TouchableOpacity>
                 </View>
-                <ChevronRight
-                  size={normalize(18)}
-                  color={tokens.colors.borderStrong}
-                />
-                <View style={styles.durationBadge}>
-                  <Text style={styles.durationBadgeText}>
-                    {travelNights}박 {travelDays}일
-                  </Text>
-                </View>
+                <Text style={styles.durationBadgeText}>
+                  {travelNights}박 {travelDays}일
+                </Text>
               </View>
               <Text style={styles.fieldHint}>
-                * 일자만 입력하면 숙박 일수가 자동으로 계산됩니다.
+                일자만 입력하면 숙박 일수가 자동으로 계산됩니다.
               </Text>
             </>
           )}
+        </View>
 
-          <View style={styles.divider} />
-          <Text style={styles.subSection}>상세 일정</Text>
+        <View style={styles.group}>
+          <Text style={styles.section}>상세 일정</Text>
           <TouchableOpacity
             style={styles.memoRow}
             onPress={onToggleIncludeMemo}
@@ -332,104 +323,58 @@ export function FeedCreateScreenView({
 
           {snapshot && (
             <View style={styles.selectedPlanCard}>
-              <View style={styles.selectedPlanLeft}>
-                <View style={styles.selectedPlanIconWrap}>
-                  <MapPin size={normalize(18)} color={tokens.colors.primary} />
-                </View>
-                <View style={styles.selectedPlanInfo}>
-                  <Text style={styles.selectedPlanName} numberOfLines={1}>
-                    {snapshot.planName}
-                  </Text>
-                  <Text style={styles.selectedPlanMeta}>
-                    {snapshot.destinationName} ·{' '}
-                    {snapshot.itinerary.days.length}일 일정
-                  </Text>
-                </View>
+              <View style={styles.selectedPlanInfo}>
+                <Text style={styles.selectedPlanName} numberOfLines={1}>
+                  {snapshot.planName}
+                </Text>
+                <Text style={styles.selectedPlanMeta}>
+                  {snapshot.destinationName} · {snapshot.itinerary.days.length}
+                  일 일정
+                </Text>
               </View>
-              <View style={styles.planCardActions}>
-                <TouchableOpacity
-                  style={styles.changePlanButton}
-                  onPress={onOpenPlanModal}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel="일정 변경"
-                >
-                  <Text style={styles.changePlanButtonText}>변경</Text>
-                </TouchableOpacity>
-                {/* 붙이지 않아도 되는 것이므로 뺄 자리도 있어야 한다. */}
-                <TouchableOpacity
-                  style={styles.changePlanButton}
-                  onPress={onRemoveSnapshot}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel="일정 빼기"
-                >
-                  <Text style={styles.changePlanButtonText}>빼기</Text>
-                </TouchableOpacity>
-              </View>
+              <TouchableOpacity
+                style={styles.changePlanButton}
+                onPress={onOpenPlanModal}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="일정 변경"
+              >
+                <Text style={styles.changePlanButtonText}>변경</Text>
+              </TouchableOpacity>
+              {/* 붙이지 않아도 되는 것이므로 뺄 자리도 있어야 한다. */}
+              <TouchableOpacity
+                style={styles.changePlanButton}
+                onPress={onRemoveSnapshot}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="일정 빼기"
+              >
+                <Text style={styles.changePlanButtonText}>빼기</Text>
+              </TouchableOpacity>
             </View>
           )}
 
           {previewDays.length > 0 ? (
             <View style={styles.itineraryPreview}>
-              <View style={styles.previewHeader}>
-                <Text style={styles.previewTitle}>일정 미리보기</Text>
-                <View style={styles.durationPill}>
-                  <Text style={styles.durationPillText}>{durationLabel}</Text>
-                </View>
-              </View>
+              {/* 수정 중에는 여행 기간 칸이 없어 기간을 여기서 알린다. */}
+              {isEditMode && (
+                <Text style={styles.durationBadgeText}>{durationLabel}</Text>
+              )}
               {previewDays.map(day => (
                 <View key={day.day} style={styles.previewDay}>
                   <View style={styles.previewDayLabel}>
                     <Text style={styles.previewDayText}>DAY {day.day}</Text>
                   </View>
                   <View style={styles.previewPlaces}>
-                    {day.items.slice(0, 3).map((item: any, idx: number, arr: any[]) => (
+                    {day.items.slice(0, 3).map((item: any, idx: number) => (
                       <View
                         key={`${day.day}-${item.time}-${item.place}-${idx}`}
-                        style={styles.timelineItemRow}
+                        style={styles.previewRow}
                       >
-                        <View style={styles.timelineTrack}>
-                          <View style={styles.timelineBadge}>
-                            <Text style={styles.timelineBadgeText}>
-                              {idx + 1}
-                            </Text>
-                          </View>
-                          {idx < arr.length - 1 && (
-                            <View style={styles.timelineLine} />
-                          )}
-                        </View>
-                        <View
-                          style={[
-                            styles.timelineContent,
-                            idx < arr.length - 1 &&
-                              styles.timelineContentLinked,
-                          ]}
-                        >
-                          <View style={styles.timelinePlaceHeader}>
-                            <Text
-                              style={styles.timelinePlaceName}
-                              numberOfLines={1}
-                            >
-                              {item.place}
-                            </Text>
-                            {item.time ? (
-                              <View style={styles.timelineTimeChip}>
-                                <Text style={styles.timelineTimeText}>
-                                  {item.time}
-                                </Text>
-                              </View>
-                            ) : null}
-                          </View>
-                          {item.description ? (
-                            <Text
-                              style={styles.timelinePlaceDesc}
-                              numberOfLines={1}
-                            >
-                              {item.description}
-                            </Text>
-                          ) : null}
-                        </View>
+                        <Text style={styles.previewTime}>{item.time}</Text>
+                        <Text style={styles.previewPlace} numberOfLines={1}>
+                          {item.place}
+                        </Text>
                       </View>
                     ))}
                     {day.items.length > 3 && (
@@ -448,7 +393,7 @@ export function FeedCreateScreenView({
             </View>
           ) : (
             <View style={styles.scheduleEmpty}>
-              <Clock size={normalize(36)} color={tokens.colors.textSecondary} />
+              <Clock size={normalize(32)} color={tokens.colors.textSecondary} />
               <Text style={styles.scheduleEmptyTitle}>
                 아직 일정이 없습니다
               </Text>
@@ -460,8 +405,8 @@ export function FeedCreateScreenView({
           )}
         </View>
 
-        <View style={[styles.group, styles.groupDivider]}>
-          <View style={styles.fieldLabelRow}>
+        <View style={styles.group}>
+          <View style={styles.sectionTitleRow}>
             <Text style={styles.section}>여행 후기</Text>
             <Text style={styles.requiredMark}>*</Text>
           </View>
@@ -507,7 +452,10 @@ export function FeedCreateScreenView({
             style={styles.searchInput}
           />
           {planSearch.length > 0 && (
-            <TouchableOpacity onPress={() => onChangePlanSearch('')} hitSlop={6}>
+            <TouchableOpacity
+              onPress={() => onChangePlanSearch('')}
+              hitSlop={6}
+            >
               <X size={normalize(14)} color={tokens.colors.textTertiary} />
             </TouchableOpacity>
           )}
@@ -535,10 +483,7 @@ export function FeedCreateScreenView({
               return (
                 <TouchableOpacity
                   key={plan.planId}
-                  style={[
-                    styles.planCard,
-                    selected && styles.planCardSelected,
-                  ]}
+                  style={[styles.planCard, selected && styles.planCardSelected]}
                   onPress={() => onSelectPlan(plan.planId)}
                   disabled={loadingPlanId !== null}
                   activeOpacity={0.7}

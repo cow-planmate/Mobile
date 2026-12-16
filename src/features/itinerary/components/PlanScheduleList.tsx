@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import BedDouble from 'lucide-react-native/dist/esm/icons/bed-double';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
+import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Info from 'lucide-react-native/dist/esm/icons/info';
 import Landmark from 'lucide-react-native/dist/esm/icons/landmark';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
@@ -15,28 +16,6 @@ import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
 import { Place, resolveCategoryId } from './TimelineItem';
-import { CATEGORY_COLORS } from './TimelineItem.styles';
-
-/**
- * 다 짜은 일정을 읽는 목록의 갈래 색. 편집 화면 카드와 같은 값이다.
- *
- * 원래는 웹의 완성 화면(Complete/ScheduledItem) 색을 그대로 옮겨 두었다.
- * 그런데 그 색은 웹 편집 화면(Create2/Place/Sidebar)과 서로 어긋난다 —
- * 관광은 편집에서 연두인데 완성에서는 파랑이고, 식당은 그 반대로
- * 뒤집힌다. 같은 장소가 화면을 옮길 때마다 색이 바뀌면 색으로는 갈래를
- * 읽을 수 없다. 웹과 맞추는 것보다 앱 안에서 한결같은 편을 택했다.
- *
- * 값을 다시 적지 않고 CATEGORY_COLORS에서 끌어온다 — 한쪽만 고쳐 두면
- * 다음에 또 벌어진다. 칩 바탕은 카드 바탕, 글자는 카드의 보조 글자색이다 —
- * 테두리 색은 연한 바탕 위에서 대비가 모자라 글자로 쓰지 않는다.
- */
-const CATEGORY_TONE: Record<number, { bg: string; fg: string }> = {
-  0: { bg: CATEGORY_COLORS[0].bg, fg: CATEGORY_COLORS[0].textSub },
-  1: { bg: CATEGORY_COLORS[1].bg, fg: CATEGORY_COLORS[1].textSub },
-  2: { bg: CATEGORY_COLORS[2].bg, fg: CATEGORY_COLORS[2].textSub },
-  3: { bg: CATEGORY_COLORS[3].bg, fg: CATEGORY_COLORS[3].textSub },
-  4: { bg: CATEGORY_COLORS[4].bg, fg: CATEGORY_COLORS[4].textSub },
-};
 
 /** 웹과 같은 이름. 편집 화면의 CATEGORY_NAMES는 그쪽 그대로 둔다. */
 const CATEGORY_LABEL: Record<number, string> = {
@@ -57,9 +36,6 @@ const CATEGORY_ICON: Record<
   3: Sparkles,
   4: MapPin,
 };
-
-const toneFor = (categoryId: number) =>
-  CATEGORY_TONE[categoryId] ?? CATEGORY_TONE[4];
 
 export const categoryLabel = (categoryId: number, fallback?: string) =>
   CATEGORY_LABEL[categoryId] ?? fallback ?? CATEGORY_LABEL[4];
@@ -102,13 +78,22 @@ export const placeToEntry = (place: Place): ScheduleEntry => {
   };
 };
 
-const CategoryChip = ({ entry }: { entry: ScheduleEntry }) => {
-  const tone = toneFor(entry.categoryId);
+const CategoryChip = ({
+  entry,
+  plain,
+}: {
+  entry: ScheduleEntry;
+  plain?: boolean;
+}) => {
   const Icon = CATEGORY_ICON[entry.categoryId] ?? CATEGORY_ICON[4];
+  // 시안: 갈래를 색으로 가르지 않고 회색조 이름표로만 알린다.
+  const fg = plain ? '#6B7280' : '#4B5563';
   return (
-    <View style={[styles.chip, { backgroundColor: tone.bg }]}>
-      <Icon size={normalize(11)} color={tone.fg} strokeWidth={2} />
-      <Text style={[styles.chipText, { color: tone.fg }]}>
+    <View style={[styles.chip, plain ? styles.chipPlain : styles.chipCard]}>
+      {!plain && <Icon size={normalize(12)} color={fg} strokeWidth={2} />}
+      <Text
+        style={[styles.chipText, plain && styles.chipTextPlain, { color: fg }]}
+      >
         {entry.categoryName}
       </Text>
     </View>
@@ -121,10 +106,13 @@ const ScheduleRow = React.memo(
     isFirst,
     continueRail,
     showMapLink,
+    plain,
     onPress,
     onShowDetail,
   }: {
     entry: ScheduleEntry;
+    /** 카드 바탕 없이 글로만 잇는 짜임(여행기 상세). */
+    plain?: boolean;
     isFirst: boolean;
     /** 마지막 줄 아래로 이음줄을 더 내릴지. 닫는 표시가 뒤따를 때만 참이다. */
     continueRail: boolean;
@@ -146,7 +134,7 @@ const ScheduleRow = React.memo(
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${entry.startTime} ${entry.name}`}
       >
-        <View style={styles.timeColumn}>
+        <View style={[styles.timeColumn, plain && styles.timeColumnPlain]}>
           <Text style={styles.startTime}>{entry.startTime.slice(0, 5)}</Text>
           {!!entry.endTime && (
             <Text style={styles.endTime}>~{entry.endTime.slice(0, 5)}</Text>
@@ -160,25 +148,36 @@ const ScheduleRow = React.memo(
 
         {/* 시각을 잇는 줄. 첫 곳만 짚어 어디서 하루가 시작하는지 보이게 한다. */}
         <View style={styles.rail}>
-          {!isFirst && <View style={[styles.railLine, styles.railLineTop]} />}
+          {!plain && !isFirst && (
+            <View style={[styles.railLine, styles.railLineTop]} />
+          )}
           <View
-            style={[
-              styles.railDot,
-              {
-                backgroundColor: isFirst
-                  ? tokens.colors.primary
-                  : tokens.colors.border,
-              },
-            ]}
+            style={
+              plain
+                ? styles.railRing
+                : [
+                    styles.railDot,
+                    {
+                      backgroundColor: isFirst
+                        ? tokens.colors.primary
+                        : '#D1D5DB',
+                    },
+                  ]
+            }
           />
           {continueRail && (
-            <View style={[styles.railLine, styles.railLineBottom]} />
+            <View
+              style={[
+                styles.railLine,
+                plain ? styles.railLineBottomPlain : styles.railLineBottom,
+              ]}
+            />
           )}
         </View>
 
-        <View style={styles.card}>
+        <View style={plain ? styles.cardPlain : styles.card}>
           <View style={styles.body}>
-            <CategoryChip entry={entry} />
+            <CategoryChip entry={entry} plain={plain} />
             <View style={styles.nameRow}>
               <Text style={styles.name} numberOfLines={2}>
                 {entry.name}
@@ -192,10 +191,11 @@ const ScheduleRow = React.memo(
                   accessibilityRole="button"
                   accessibilityLabel={`${entry.name} 장소 상세 정보 보기`}
                 >
-                  <Info
-                    size={normalize(16)}
-                    color={tokens.colors.textSecondary}
-                  />
+                  {plain ? (
+                    <ChevronRight size={normalize(16)} color="#6B7280" />
+                  ) : (
+                    <Info size={normalize(18)} color="#666666" />
+                  )}
                 </TouchableOpacity>
               )}
             </View>
@@ -205,12 +205,14 @@ const ScheduleRow = React.memo(
               </Text>
             )}
             {!!memo && (
-              <View style={styles.memoRow}>
-                <MessageSquareText
-                  size={normalize(12)}
-                  color={tokens.colors.primary}
-                  strokeWidth={2}
-                />
+              <View style={plain ? styles.memoRowPlain : styles.memoRow}>
+                {!plain && (
+                  <MessageSquareText
+                    size={normalize(13)}
+                    color={tokens.colors.primary}
+                    strokeWidth={2}
+                  />
+                )}
                 <Text style={styles.memo} numberOfLines={3}>
                   {memo}
                 </Text>
@@ -218,19 +220,25 @@ const ScheduleRow = React.memo(
             )}
             {canOpenMap && (
               <TouchableOpacity
-                style={styles.mapLink}
+                style={[styles.mapLink, plain && styles.mapLinkPlain]}
                 onPress={() => openExternalUrl(entry.mapUrl)}
                 activeOpacity={0.7}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="link"
                 accessibilityLabel={`${entry.name} 지도에서 보기`}
               >
-                <ExternalLink
-                  size={normalize(12)}
-                  color={tokens.colors.primary}
-                  strokeWidth={2}
-                />
-                <Text style={styles.mapLinkText}>지도에서 보기</Text>
+                {!plain && (
+                  <ExternalLink
+                    size={normalize(13)}
+                    color={tokens.colors.primary}
+                    strokeWidth={2}
+                  />
+                )}
+                <Text
+                  style={[styles.mapLinkText, plain && styles.mapLinkTextPlain]}
+                >
+                  지도에서 보기
+                </Text>
               </TouchableOpacity>
             )}
           </View>
@@ -292,10 +300,13 @@ export function ScheduleTimeline({
   emptyText,
   endLabel,
   showMapLink,
+  plain,
   onPressEntry,
   onShowDetail,
 }: {
   entries: ScheduleEntry[];
+  /** 카드 바탕 없이 글로만 잇는다. */
+  plain?: boolean;
   emptyText?: string;
   /** 마지막 줄 아래를 닫는 표시. 하루를 고른 목록에서만 뜻이 통한다. */
   endLabel?: string;
@@ -321,6 +332,7 @@ export function ScheduleTimeline({
           isFirst={index === 0}
           continueRail={index < entries.length - 1 || !!endLabel}
           showMapLink={showMapLink}
+          plain={plain}
           onPress={onPressEntry ? () => onPressEntry(entry, index) : undefined}
           onShowDetail={
             onShowDetail ? () => onShowDetail(entry, index) : undefined
@@ -331,26 +343,30 @@ export function ScheduleTimeline({
       {/* 마지막 장소에서 줄이 그냥 끊기면 스크롤이 덜 된 것처럼 보인다. */}
       {!!endLabel && (
         <View style={styles.endRow}>
-          <Text style={styles.endTimeText}>{closingTime?.slice(0, 5) ?? ''}</Text>
+          <Text style={[styles.endTimeText, plain && styles.endTimeTextPlain]}>
+            {closingTime?.slice(0, 5) ?? ''}
+          </Text>
           <View style={styles.endRail}>
             <View style={styles.endRailLine} />
-            <View style={styles.endDot} />
+            <View style={[styles.endDot, plain && styles.endDotPlain]} />
           </View>
-          <Text style={styles.endLabel}>{endLabel}</Text>
+          <Text style={[styles.endLabel, plain && styles.endLabelPlain]}>
+            {endLabel}
+          </Text>
         </View>
       )}
     </>
   );
 }
 
-const DOT = normalize(9);
+const DOT = normalize(10);
 const RAIL_WIDTH = normalize(16);
-const DOT_TOP = normalize(15);
+const DOT_TOP = normalize(18);
 
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: normalize(16),
-    paddingTop: normalize(16),
+    paddingTop: normalize(8),
     paddingBottom: normalize(32),
   },
 
@@ -361,19 +377,23 @@ const styles = StyleSheet.create({
   timeColumn: {
     width: normalize(46),
     alignItems: 'flex-end',
-    paddingTop: normalize(12),
+    paddingTop: normalize(13),
+  },
+  timeColumnPlain: {
+    paddingTop: normalize(1),
   },
   startTime: {
-    fontSize: normalize(13.5),
+    fontSize: normalize(15),
+    lineHeight: normalize(19),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
     fontVariant: ['tabular-nums'],
   },
   endTime: {
     marginTop: normalize(1),
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   badge: {
@@ -393,7 +413,7 @@ const styles = StyleSheet.create({
     width: RAIL_WIDTH,
     alignItems: 'center',
     alignSelf: 'stretch',
-    marginHorizontal: normalize(6),
+    marginHorizontal: normalize(8),
   },
   railDot: {
     width: DOT,
@@ -403,8 +423,22 @@ const styles = StyleSheet.create({
   },
   railLine: {
     position: 'absolute',
-    width: 1,
-    backgroundColor: tokens.colors.border,
+    width: 2,
+    backgroundColor: '#E5E7EB',
+  },
+  // 여행기 상세: 속이 빈 파란 고리.
+  railRing: {
+    marginTop: normalize(5),
+    width: normalize(12),
+    height: normalize(12),
+    borderRadius: normalize(6),
+    borderWidth: 3,
+    borderColor: tokens.colors.primary,
+    backgroundColor: tokens.colors.white,
+  },
+  railLineBottomPlain: {
+    top: normalize(21),
+    bottom: 0,
   },
   railLineTop: {
     top: 0,
@@ -420,13 +454,22 @@ const styles = StyleSheet.create({
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: normalize(12),
     paddingTop: normalize(12),
-    paddingBottom: normalize(14),
     paddingRight: normalize(12),
-    paddingLeft: normalize(12),
+    paddingLeft: normalize(14),
     marginBottom: normalize(10),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.surface,
+    overflow: 'hidden',
+    backgroundColor: '#F8F9FA',
+  },
+  cardPlain: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: normalize(12),
+    paddingBottom: normalize(18),
   },
   body: {
     flex: 1,
@@ -442,71 +485,93 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(4),
+    height: normalize(22),
     paddingHorizontal: normalize(7),
-    paddingVertical: normalize(3),
     borderRadius: normalize(6),
   },
+  chipCard: { backgroundColor: tokens.colors.white },
+  chipPlain: {
+    height: normalize(20),
+    paddingHorizontal: normalize(6),
+    backgroundColor: '#F3F4F6',
+  },
   chipText: {
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: tokens.fontFamily.bold,
   },
+  chipTextPlain: { fontFamily: tokens.fontFamily.semibold },
   name: {
     flex: 1,
     marginTop: normalize(6),
-    fontSize: normalize(15),
-    lineHeight: normalize(20),
+    fontSize: normalize(16),
+    lineHeight: normalize(22),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   },
   // 주소는 한 단 물러난다 — 눈이 이름과 메모에 먼저 가야 한다.
   infoButton: {
-    width: normalize(24),
-    height: normalize(24),
+    width: normalize(44),
+    height: normalize(44),
+    marginVertical: normalize(-11),
+    marginRight: normalize(-12),
     alignItems: 'center',
     justifyContent: 'center',
   },
   address: {
-    marginTop: normalize(3),
-    fontSize: normalize(12),
-    lineHeight: normalize(17),
+    marginTop: normalize(2),
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   memoRow: {
-    marginTop: normalize(7),
-    paddingTop: normalize(7),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    marginTop: normalize(8),
+    paddingVertical: normalize(8),
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(10),
+    backgroundColor: tokens.colors.white,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: normalize(5),
+    gap: normalize(6),
+  },
+  memoRowPlain: {
+    marginTop: normalize(8),
+    paddingVertical: normalize(8),
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(8),
+    backgroundColor: '#F8F9FA',
   },
   memo: {
     flex: 1,
-    fontSize: normalize(12),
-    lineHeight: normalize(17),
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
+    color: '#4B5563',
   },
   mapLink: {
-    marginTop: normalize(7),
+    minHeight: normalize(44),
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(4),
   },
+  mapLinkPlain: {
+    minHeight: normalize(36),
+    marginTop: normalize(2),
+    marginBottom: normalize(-6),
+  },
   mapLinkText: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.primary,
   },
+  mapLinkTextPlain: { fontFamily: tokens.fontFamily.semibold },
 
   photo: {
-    width: normalize(56),
-    height: normalize(56),
-    borderRadius: normalize(6),
-    marginLeft: normalize(10),
+    width: normalize(64),
+    height: normalize(64),
+    borderRadius: normalize(10),
   },
   photoEmpty: {
     backgroundColor: tokens.colors.borderLight,
@@ -520,9 +585,9 @@ const styles = StyleSheet.create({
   endTimeText: {
     width: normalize(46),
     textAlign: 'right',
-    fontSize: normalize(13.5),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   endRail: {
@@ -538,6 +603,12 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: tokens.colors.border,
   },
+  endTimeTextPlain: {
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.regular,
+  },
+  endDotPlain: { backgroundColor: '#D1D5DB' },
+  endLabelPlain: { color: '#4B5563' },
   endDot: {
     marginTop: normalize(4),
     width: DOT,
@@ -547,9 +618,9 @@ const styles = StyleSheet.create({
   },
   endLabel: {
     flex: 1,
-    fontSize: normalize(11.5),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
 
   empty: {

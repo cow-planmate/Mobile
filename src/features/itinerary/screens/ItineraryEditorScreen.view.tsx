@@ -85,10 +85,7 @@ import {
   nearestSnap,
 } from '../components/editor/sheetSnap';
 import SheetCategoryRow from '../components/editor/SheetCategoryRow';
-import {
-  useInlineToolbar,
-  TitleMeasure,
-} from '../components/InlineToolbar';
+import { useInlineToolbar, TitleMeasure } from '../components/InlineToolbar';
 import TimelineTabScreen from '../components/editor/TimelineTabScreen';
 
 /**
@@ -233,9 +230,9 @@ export default function ItineraryEditorScreenView({
   const [showLeftFade, setShowLeftFade] = useState(false);
   const [showRightFade, setShowRightFade] = useState(false);
   const dayTabsScrollRef = useRef<ScrollView>(null);
-  const dayTabLayoutsRef = useRef<
-    Record<number, { x: number; width: number }>
-  >({});
+  const dayTabLayoutsRef = useRef<Record<number, { x: number; width: number }>>(
+    {},
+  );
   // 밑줄은 탭마다 따로 그리지 않고 하나를 선택한 탭 아래로 미끄러뜨린다.
   const underlineX = useSharedValue(0);
   const underlineWidth = useSharedValue(0);
@@ -528,10 +525,7 @@ export default function ItineraryEditorScreenView({
     sheetBeforeChat.current = null;
   }, [isChatbotOpen, setSheetHeight]);
 
-  const snapPoints = useCallback(
-    () => getSheetSnaps(sheetMaxRef.current),
-    [],
-  );
+  const snapPoints = useCallback(() => getSheetSnaps(sheetMaxRef.current), []);
 
   const measureGrid = useCallback(() => {
     bodyViewRef.current?.measureInWindow((_x, y) => {
@@ -983,18 +977,14 @@ export default function ItineraryEditorScreenView({
         label="여행 동선"
         targetRef={mapTarget}
       >
-        <MapOutlineIcon
-          color={COLORS.textLabel}
-          size={22}
-          strokeWidth={1.75}
-        />
+        <MapOutlineIcon color={'#4B5563'} size={22} strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenChecklist}
         label="체크리스트"
         targetRef={checklistTarget}
       >
-        <ListChecks color={COLORS.textLabel} size={22} strokeWidth={1.75} />
+        <ListChecks color={'#4B5563'} size={22} strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenParticipants}
@@ -1002,18 +992,14 @@ export default function ItineraryEditorScreenView({
         badgeCount={participantsCount}
         targetRef={participantsTarget}
       >
-        <UsersIcon color={COLORS.textLabel} size={22} strokeWidth={1.75} />
+        <UsersIcon color={'#4B5563'} size={22} strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenShare}
         label="공유 및 초대"
         targetRef={inviteTarget}
       >
-        <UserPlusIcon
-          color={COLORS.textLabel}
-          size={22}
-          strokeWidth={1.75}
-        />
+        <UserPlusIcon color={'#4B5563'} size={22} strokeWidth={1.75} />
       </ToolbarIconButton>
       <TouchableOpacity
         ref={completeTarget}
@@ -1150,7 +1136,7 @@ export default function ItineraryEditorScreenView({
             return (
               <TouchableOpacity
                 key={index}
-                style={styles.dayTab}
+                style={[styles.dayTab, isSelected && styles.dayTabSelected]}
                 onPress={() => handleDaySelect(index)}
                 onLayout={event => {
                   const { x, width } = event.nativeEvent.layout;
@@ -1172,7 +1158,12 @@ export default function ItineraryEditorScreenView({
                 >
                   {day.dayNumber}일차
                 </Text>
-                <Text style={styles.dayTabDateInline}>
+                <Text
+                  style={[
+                    styles.dayTabDateInline,
+                    isSelected && styles.dayTabDateInlineSelected,
+                  ]}
+                >
                   {formatDate(day.date)}
                 </Text>
               </TouchableOpacity>
@@ -1192,11 +1183,7 @@ export default function ItineraryEditorScreenView({
           accessibilityRole="button"
           accessibilityLabel="일정 기간 편집"
         >
-          <CalendarDaysIcon
-            color={COLORS.textLabel}
-            size={22}
-            strokeWidth={1.75}
-          />
+          <CalendarDaysIcon color="#4B5563" size={22} strokeWidth={1.75} />
         </TouchableOpacity>
 
         {showLeftFade && (
@@ -1422,4 +1409,3 @@ export default function ItineraryEditorScreenView({
     </View>
   );
 }
-

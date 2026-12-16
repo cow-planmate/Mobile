@@ -15,10 +15,11 @@ export const styles = StyleSheet.create({
   // 글이 짧아도 마지막 덩어리가 바닥까지 내려와 회색 꼬리를 남기지 않는다.
   scrollBody: {
     flexGrow: 1,
+    paddingBottom: normalize(24),
   },
   // 홈·여행기와 같은 흰 카드. 좌우 16 띄우고 모서리 20.
   block: {
-    marginHorizontal: normalize(16),
+    marginHorizontal: normalize(12),
     borderRadius: normalize(20),
     backgroundColor: COLORS.white,
     overflow: 'hidden',
@@ -28,7 +29,7 @@ export const styles = StyleSheet.create({
   },
   // 회색이 보이는 유일한 자리. 덩어리 사이를 벌려 글이 위에 붙지 않게 한다.
   band: {
-    height: normalize(12),
+    height: normalize(10),
   },
   bandUnderTopBar: {},
 
@@ -75,175 +76,149 @@ export const styles = StyleSheet.create({
   },
 
   header: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(18),
-    paddingBottom: normalize(16),
+    paddingHorizontal: normalize(18),
+    paddingVertical: normalize(20),
     backgroundColor: COLORS.white,
   },
-  headerDivider: {
-    height: 1,
-    backgroundColor: COLORS.border,
-    marginHorizontal: normalize(16),
-  },
   title: {
-    fontSize: normalize(21),
-    lineHeight: normalize(29),
+    fontSize: normalize(24),
+    lineHeight: normalize(32),
     fontFamily: tokens.fontFamily.bold,
     color: COLORS.text,
-    marginBottom: normalize(10),
+    letterSpacing: -0.6,
   },
   metaRow: {
+    marginTop: normalize(14),
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: normalize(6),
-    marginBottom: normalize(6),
+    gap: normalize(8),
   },
-  // 작성자와 여행 정보를 끊는 세로선. 가운뎃점보다 두 덩이임이 분명하다.
-  metaRule: {
-    width: 1,
-    height: normalize(11),
-    marginHorizontal: normalize(2),
-    backgroundColor: COLORS.border,
-  },
-  metaDivider: {
-    fontSize: normalize(11),
-    color: COLORS.borderStrong,
-  },
-  metaFact: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(3),
-  },
-  metaRegion: {
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.primary,
-  },
-  metaDuration: {
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.textLabel,
-  },
-  tagLine: {
-    marginTop: normalize(8),
-    fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.medium,
-    color: COLORS.textTertiary,
-  },
-
-  // 웹 상세와 같은 자리·같은 모양. 게시글 상세의 authorActions와도 규격을 맞춘다.
-  authorActions: {
-    flexDirection: 'row',
-    gap: normalize(6),
-    marginTop: normalize(12),
-  },
-  authorActionButton: {
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(4),
+    height: normalize(28),
     paddingHorizontal: normalize(10),
-    paddingVertical: normalize(6),
-    borderRadius: tokens.radius.m,
-    backgroundColor: COLORS.borderLight,
+    borderRadius: normalize(14),
+  },
+  chipRegion: { backgroundColor: '#F0F4FF' },
+  chipDuration: { backgroundColor: COLORS.pageGround },
+  chipRegionText: {
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.semibold,
+    color: COLORS.primary,
+  },
+  chipDurationText: {
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#4B5563',
+  },
+  tagLine: {
+    marginTop: normalize(6),
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.medium,
+    color: COLORS.primary,
+  },
+
+  authorActions: {
+    flexDirection: 'row',
+    gap: normalize(6),
+    marginTop: normalize(14),
+  },
+  authorActionButton: {
+    flex: 1,
+    height: normalize(44),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.pageGround,
   },
   authorActionText: {
-    fontSize: normalize(11),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.textSecondary,
+    color: '#4B5563',
   },
-  authorActionDanger: {
-    backgroundColor: tokens.tones.danger.bg,
-  },
+  authorActionDanger: {},
   authorActionDangerText: {
-    color: tokens.tones.danger.fg,
+    color: '#DC2626',
   },
   authorActionBusy: {
     opacity: 0.5,
   },
 
   authorTouchable: {
+    minHeight: normalize(36),
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(6),
+    gap: normalize(8),
   },
   metaAuthor: {
-    fontSize: normalize(12),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.textLabel,
+    color: COLORS.text,
   },
   metaText: {
-    fontSize: normalize(11),
+    marginTop: normalize(12),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.regular,
-    color: COLORS.textTertiary,
-  },
-  metaStat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(3),
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
 
-  // 일정 목록 끝에 붙는 줄들. 좌우 여백은 감싸는 덩어리가 이미 준다.
-  actionBar: {
-    marginTop: normalize(6),
-    paddingTop: normalize(14),
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-  },
-  forkBar: {
-    paddingTop: normalize(8),
-    paddingBottom: normalize(4),
-  },
-  // 일정이 없어 홀로 설 때는 위에 실선을 그을 것이 없다.
-  loneActionBar: {
-    paddingHorizontal: normalize(16),
-    paddingVertical: normalize(16),
+  actionCard: {
+    paddingTop: normalize(16),
+    paddingHorizontal: normalize(18),
+    paddingBottom: normalize(18),
+    gap: normalize(10),
   },
   forkButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
-    height: normalize(46),
-    borderRadius: tokens.radius.l,
+    height: normalize(52),
+    borderRadius: normalize(12),
     backgroundColor: COLORS.primary,
   },
   forkButtonDisabled: {
-    backgroundColor: COLORS.disabled,
+    backgroundColor: '#E5E7EB',
   },
   forkButtonText: {
-    fontSize: normalize(13),
+    fontSize: normalize(16),
     fontFamily: tokens.fontFamily.bold,
     color: COLORS.white,
   },
-  // 회색 바탕에 흰 글자는 읽히지 않는다. 잠겼을 때는 글자도 함께 낮춘다.
   forkButtonTextOff: {
-    color: COLORS.textTertiary,
+    color: '#666666',
   },
 
   section: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(4),
-    paddingBottom: normalize(8),
+    paddingHorizontal: normalize(18),
+    paddingTop: normalize(6),
+    paddingBottom: normalize(18),
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: normalize(14),
+    minHeight: normalize(56),
   },
   sectionTitleGroup: {
     flex: 1,
     minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: normalize(8),
   },
   sectionSubtitle: {
-    marginTop: normalize(3),
-    fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.medium,
-    color: COLORS.textTertiary,
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.regular,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
   sectionTitle: {
-    fontSize: normalize(15),
+    fontSize: normalize(18),
     fontFamily: tokens.fontFamily.bold,
     color: COLORS.text,
   },
@@ -254,31 +229,27 @@ export const styles = StyleSheet.create({
   },
   // 웹과 같은 라운드 8 사각형. 알약이 아니라 각진 칸이라 아래 목록과 결이 맞는다.
   dayTab: {
+    height: normalize(36),
+    justifyContent: 'center',
     paddingHorizontal: normalize(14),
-    paddingVertical: normalize(7),
-    borderRadius: tokens.radius.m,
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderRadius: normalize(18),
+    backgroundColor: COLORS.pageGround,
   },
   dayTabActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    backgroundColor: COLORS.text,
   },
   dayTabText: {
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
-    color: COLORS.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#4B5563',
   },
   dayTabTextActive: {
     color: COLORS.white,
   },
 
   body: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(20),
-    paddingBottom: normalize(24),
-    minHeight: normalize(60),
+    paddingHorizontal: normalize(18),
+    paddingVertical: normalize(20),
   },
 
   reactionRow: {
@@ -292,31 +263,28 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
-    height: normalize(44),
-    paddingHorizontal: normalize(8),
-    borderRadius: tokens.radius.round,
+    height: normalize(48),
+    borderRadius: normalize(12),
     backgroundColor: COLORS.pageGround,
   },
-  // 추천·비추천과 같은 높이의 정사각. 숫자가 없으니 늘어날 이유도 없다.
   shareButton: {
-    width: normalize(44),
-    height: normalize(44),
+    width: normalize(48),
+    height: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.round,
+    borderRadius: normalize(12),
     backgroundColor: COLORS.pageGround,
   },
   reactionButtonActive: {
-    backgroundColor: tokens.tones.primary.bg,
+    backgroundColor: '#F0F4FF',
   },
   reactionButtonActiveDislike: {
-    backgroundColor: COLORS.border,
+    backgroundColor: '#E5E7EB',
   },
   reactionText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
-    color: COLORS.textSecondary,
-    letterSpacing: -0.2,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#666666',
     fontVariant: ['tabular-nums'],
   },
   similarHeading: {
@@ -375,7 +343,7 @@ export const styles = StyleSheet.create({
   },
 
   reactionTextActive: {
-    color: tokens.tones.primary.fg,
+    color: COLORS.primary,
   },
   reactionTextActiveDislike: {
     color: COLORS.text,

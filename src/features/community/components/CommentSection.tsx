@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import CornerDownRight from 'lucide-react-native/dist/esm/icons/corner-down-right';
-import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
 import Send from 'lucide-react-native/dist/esm/icons/send';
 import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
@@ -159,7 +158,9 @@ export default function CommentSection({
 
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [profileTarget, setProfileTarget] = useState<CommunityComment | null>(null);
+  const [profileTarget, setProfileTarget] = useState<CommunityComment | null>(
+    null,
+  );
 
   const commentsQuery = useComments(postId, 20, feed);
   const createComment = useCreateComment(postId, feed);
@@ -296,7 +297,7 @@ export default function CommentSection({
           {isReply && (
             <CornerDownRight
               size={normalize(13)}
-              color={tokens.colors.textTertiary}
+              color="#D1D5DB"
               style={styles.replyIcon}
             />
           )}
@@ -312,7 +313,7 @@ export default function CommentSection({
               name={comment.author}
               imageUrl={comment.authorImage}
               avatarHash={comment.authorAvatarHash}
-              size={normalize(28)}
+              size={normalize(isReply ? 28 : 32)}
             />
           </TouchableOpacity>
           <View style={styles.commentBody}>
@@ -351,7 +352,9 @@ export default function CommentSection({
                       }}
                       hitSlop={6}
                     >
-                      <Text style={styles.action}>답글 달기</Text>
+                      <Text style={[styles.action, styles.actionBold]}>
+                        답글 달기
+                      </Text>
                     </TouchableOpacity>
                   )}
                   <SendMessageButton compact target={comment} />
@@ -399,7 +402,6 @@ export default function CommentSection({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <MessageCircle size={normalize(16)} color={tokens.colors.primary} />
         <Text style={styles.headerTitle}>
           댓글 {commentCount.toLocaleString()}
         </Text>
@@ -453,34 +455,33 @@ export default function CommentSection({
 const styles = StyleSheet.create({
   // 위쪽을 가르는 회색은 화면이 띠로 깔아 준다 — 여기서 또 그리면 두 겹이 된다.
   container: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(16),
-    paddingBottom: normalize(24),
+    paddingHorizontal: normalize(18),
+    paddingVertical: normalize(20),
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(6),
     marginBottom: normalize(12),
   },
   headerTitle: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(18),
+    fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
+    fontVariant: ['tabular-nums'],
   },
 
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: normalize(8),
-    marginBottom: normalize(16),
+    marginBottom: normalize(20),
   },
   replyInputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: normalize(8),
-    marginLeft: normalize(38),
-    marginBottom: normalize(12),
+    marginLeft: normalize(43),
+    marginTop: normalize(12),
   },
   // 비회원에게 입력칸 대신 보이는 자리. 눌러서 로그인 유도 시트를 연다.
   lockedInput: {
@@ -502,11 +503,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: normalize(44),
     maxHeight: normalize(110),
-    paddingHorizontal: normalize(14),
+    paddingHorizontal: normalize(13),
     paddingVertical: normalize(11),
     borderRadius: normalize(12),
     backgroundColor: tokens.colors.pageGround,
-    fontSize: normalize(14),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
     textAlignVertical: 'top',
@@ -535,18 +536,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sendButtonDisabled: {
-    backgroundColor: tokens.colors.disabled,
+    backgroundColor: '#E5E7EB',
   },
 
   comment: {
     flexDirection: 'row',
-    gap: normalize(8),
-    paddingVertical: normalize(10),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    gap: normalize(11),
+    marginBottom: normalize(18),
   },
   commentReply: {
-    paddingLeft: normalize(22),
+    marginTop: normalize(-4),
+    marginLeft: normalize(20),
+    gap: normalize(9),
   },
   replyIcon: {
     marginTop: normalize(6),
@@ -556,45 +557,54 @@ const styles = StyleSheet.create({
   },
   commentMeta: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(5),
-    marginBottom: normalize(3),
+    alignItems: 'baseline',
+    gap: normalize(6),
   },
   commentAuthor: {
-    fontSize: normalize(12),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
   commentTime: {
-    fontSize: normalize(10),
+    fontSize: normalize(12),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
   commentText: {
-    fontSize: normalize(13),
-    lineHeight: normalize(19),
+    marginTop: normalize(4),
+    fontSize: normalize(15),
+    lineHeight: normalize(23),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
+    color: tokens.colors.text,
   },
+  // 시안: 글자 단추 한 줄. 눌리는 높이는 36을 지키고 줄 사이는 음수 여백으로 좁힌다.
   commentActions: {
     flexDirection: 'row',
-    gap: normalize(12),
-    marginTop: normalize(6),
+    alignItems: 'center',
+    marginTop: normalize(2),
+    marginBottom: normalize(-8),
+    marginLeft: normalize(-8),
   },
   action: {
-    fontSize: normalize(11),
+    paddingHorizontal: normalize(8),
+    paddingVertical: normalize(9),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    color: '#4B5563',
   },
+  actionBold: { fontFamily: tokens.fontFamily.semibold },
   actionPrimary: {
-    fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.medium,
     color: tokens.colors.primary,
   },
   actionDanger: {
-    fontSize: normalize(11),
+    paddingHorizontal: normalize(8),
+    paddingVertical: normalize(9),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.tones.danger.fg,
+    color: '#DC2626',
   },
 
   loading: {
@@ -608,19 +618,17 @@ const styles = StyleSheet.create({
     color: tokens.colors.textTertiary,
   },
   loadMoreButton: {
-    alignSelf: 'center',
-    minWidth: normalize(112),
-    minHeight: normalize(36),
+    marginTop: normalize(18),
+    width: '100%',
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: normalize(8),
-    paddingHorizontal: normalize(14),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.surface,
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
   },
   loadMoreText: {
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.primary,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#4B5563',
   },
 });

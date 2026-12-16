@@ -11,10 +11,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
-import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
 import ThumbsDown from 'lucide-react-native/dist/esm/icons/thumbs-down';
 import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
-import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage, getResourceLoadError } from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
@@ -240,7 +238,7 @@ export default function PostDetailScreen() {
             </TouchableOpacity>
             <Text style={styles.metaText}>· {post.createdAt}</Text>
             <View style={styles.metaViews}>
-              <Eye size={normalize(12)} color={COLORS.textTertiary} />
+              <Eye size={normalize(13)} color="#6B7280" />
               <Text style={styles.metaText}>{post.views.toLocaleString()}</Text>
             </View>
           </View>
@@ -265,8 +263,8 @@ export default function PostDetailScreen() {
                   activeOpacity={0.8}
                 >
                   <CheckCircle2
-                    size={normalize(12)}
-                    color={tokens.tones.success.fg}
+                    size={normalize(15)}
+                    color={tokens.colors.primary}
                   />
                   <Text
                     style={[
@@ -287,7 +285,6 @@ export default function PostDetailScreen() {
                 }
                 activeOpacity={0.8}
               >
-                <Pencil size={normalize(12)} color={COLORS.textSecondary} />
                 <Text style={styles.authorActionText}>수정</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -295,7 +292,6 @@ export default function PostDetailScreen() {
                 onPress={handleDelete}
                 activeOpacity={0.8}
               >
-                <Trash2 size={normalize(12)} color={tokens.tones.danger.fg} />
                 <Text
                   style={[
                     styles.authorActionText,
@@ -309,9 +305,11 @@ export default function PostDetailScreen() {
           )}
 
         </View>
+        </View>
 
-        <View style={styles.headerDivider} />
+        <View style={styles.band} />
 
+        <View style={styles.block}>
         <View style={styles.body}>
           <PostContentView
             content={post.content}

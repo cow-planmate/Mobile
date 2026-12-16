@@ -24,7 +24,7 @@ export const FONTS = tokens.fontFamily;
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.white,
     paddingTop: 0,
   },
   topBarHeader: {
@@ -52,8 +52,8 @@ export const styles = StyleSheet.create({
   // 편집 화면 머리줄과 같은 여백·높이.
   topToolbar: {
     paddingLeft: normalize(4),
-    paddingRight: normalize(15),
-    backgroundColor: COLORS.background,
+    paddingRight: normalize(12),
+    backgroundColor: COLORS.white,
   },
   toolbarTitleRow: {
     flexDirection: 'row',
@@ -139,24 +139,24 @@ export const styles = StyleSheet.create({
   },
   // 테두리와 바탕 없이 아이콘만. 편집 화면 도구 줄과 같다.
   toolbarIconButtonBare: {
-    width: normalize(36),
-    height: normalize(40),
-    borderRadius: normalize(20),
+    width: normalize(44),
+    height: normalize(44),
+    borderRadius: normalize(12),
     borderWidth: 0,
     backgroundColor: 'transparent',
   },
   toolbarIconButtonEditText: {
     width: 'auto',
     minWidth: normalize(60),
-    height: normalize(34),
+    height: normalize(40),
     marginLeft: normalize(6),
-    paddingHorizontal: normalize(14),
-    borderRadius: normalize(17),
+    paddingHorizontal: normalize(20),
+    borderRadius: normalize(20),
     borderWidth: 0,
-    backgroundColor: tokens.tones.primary.bg,
+    backgroundColor: '#EFF6FF',
   },
   toolbarEditText: {
-    fontSize: normalize(14),
+    fontSize: normalize(15),
     fontFamily: FONTS.bold,
     color: COLORS.primary,
   },
@@ -211,17 +211,16 @@ export const styles = StyleSheet.create({
   },
   dayTabsWrapper: {
     position: 'relative',
-    backgroundColor: COLORS.card,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    backgroundColor: COLORS.white,
     flexDirection: 'row',
     alignItems: 'stretch',
-    minHeight: normalize(48),
   },
   dayTabsContainer: {
-    alignItems: 'stretch',
-    paddingLeft: normalize(8),
-    paddingRight: normalize(8),
+    alignItems: 'center',
+    gap: normalize(6),
+    paddingTop: normalize(6),
+    paddingBottom: normalize(10),
+    paddingHorizontal: normalize(16),
   },
   dayTabsScroll: {
     flex: 1,
@@ -251,18 +250,19 @@ export const styles = StyleSheet.create({
   },
   // 편집 화면과 같은 밑줄 탭. 선택한 탭만 아래에 파란 선이 그어진다.
   dayTab: {
-    minWidth: normalize(64),
-    paddingHorizontal: normalize(14),
-    paddingVertical: normalize(4),
+    height: normalize(36),
+    paddingHorizontal: normalize(13),
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 2.5,
-    borderBottomColor: 'transparent',
+    gap: normalize(5),
+    borderRadius: normalize(18),
   },
   dayTabSelected: {
-    borderBottomColor: COLORS.primary,
+    backgroundColor: COLORS.text,
   },
-  dayTabUnselected: {},
+  dayTabUnselected: {
+    backgroundColor: COLORS.surface,
+  },
   dayTabLabel: {
     textAlign: 'center',
     fontSize: normalize(13),
@@ -274,44 +274,38 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
   },
   dayTabDayNumber: {
-    fontSize: normalize(15),
-    fontFamily: FONTS.semibold,
-    color: COLORS.textMuted,
-    lineHeight: normalize(20),
+    fontSize: normalize(14),
+    fontFamily: FONTS.bold,
+    color: '#4B5563',
   },
   dayTabDayNumberSelected: {
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    color: COLORS.white,
   },
   dayTabDateInline: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(13),
     fontFamily: FONTS.regular,
-    color: COLORS.textMuted,
-    lineHeight: normalize(14),
+    color: '#4B5563',
+    opacity: 0.8,
     fontVariant: ['tabular-nums'],
   },
-  dayTabDateInlineSelected: {},
-  // 홈·여행기와 같은 연회색 바탕 위에 흰 카드로 일정을 얹는다.
+  dayTabDateInlineSelected: {
+    color: COLORS.white,
+  },
   timelineStage: {
     flex: 1,
     position: 'relative',
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: COLORS.white,
   },
   timelineSceneBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: COLORS.white,
     zIndex: 0,
   },
   timelineContentContainer: {
-    padding: normalize(16),
     paddingBottom: normalize(24),
     backgroundColor: 'transparent',
   },
-  timelineCard: {
-    padding: normalize(16),
-    borderRadius: normalize(20),
-    backgroundColor: COLORS.white,
-  },
+  timelineCard: {},
   footer: {
     flexDirection: 'row',
     padding: normalize(20),

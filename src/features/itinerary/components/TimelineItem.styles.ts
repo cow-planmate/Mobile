@@ -80,11 +80,11 @@ export const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     paddingLeft: 12,
     paddingRight: 4,
     overflow: 'hidden',
-    backgroundColor: tokens.colors.white,
+    backgroundColor: tokens.colors.pageGround,
   },
   // 15분 칸처럼 낮은 블록은 한 줄로 가운데에 놓는다.
   cardCompact: {
@@ -96,15 +96,27 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     minWidth: 0,
-    marginTop: 12,
+    marginTop: 8,
   },
   headCompact: {
     marginTop: 0,
   },
-  accentBar: {
-    width: 3,
-    borderRadius: 999,
-    marginRight: 10,
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  badge: {
+    height: 20,
+    paddingHorizontal: 7,
+    borderRadius: 6,
+    justifyContent: 'center',
+    backgroundColor: tokens.colors.white,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontFamily: FONTS.bold,
+    color: '#4B5563',
   },
   infoContainer: {
     flex: 1,
@@ -113,8 +125,10 @@ export const styles = StyleSheet.create({
     minWidth: 0,
   },
   nameText: {
-    fontSize: 14.5,
-    fontFamily: FONTS.semibold,
+    marginTop: 2,
+    fontSize: 15,
+    lineHeight: 21,
+    fontFamily: FONTS.bold,
     color: tokens.colors.text,
     letterSpacing: -0.3,
   },
@@ -126,16 +140,16 @@ export const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
-    fontFamily: FONTS.medium,
-    color: tokens.colors.textMuted,
+    fontFamily: FONTS.semibold,
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   memoText: {
     fontSize: 12,
     fontFamily: FONTS.regular,
-    lineHeight: 16,
+    lineHeight: 17,
     marginTop: 2,
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
   },
   actionContainer: {
     marginLeft: 4,

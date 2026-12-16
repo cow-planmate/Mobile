@@ -20,6 +20,7 @@ import {
   TextInput,
   TouchableOpacity,
   FlatList,
+  ScrollView,
   StyleSheet,
   Modal,
   RefreshControl,
@@ -58,14 +59,6 @@ const getCategoryType = (
   if (id === 3) return '직접 추가';
   if (id === 4) return '검색';
   return '기타';
-};
-
-const TAB_COLORS: { [key in PlaceTab]: string } = {
-  관광지: '#84cc16',
-  숙소: '#f97316',
-  식당: '#3b82f6',
-  '직접 추가': '#8b5cf6',
-  검색: tokens.colors.textSecondary,
 };
 
 type PlaceTab = '관광지' | '숙소' | '식당' | '직접 추가' | '검색';
@@ -754,7 +747,7 @@ export default function PlaceRecommendationList({
               plStyles.searchActionButton,
               isSearchDisabled
                 ? plStyles.searchActionButtonDisabled
-                : plStyles.searchActionButtonPurple,
+                : plStyles.searchActionButtonActive,
             ]}
             onPress={() => void handleKeywordSearch()}
             disabled={isSearchDisabled}
@@ -792,7 +785,7 @@ export default function PlaceRecommendationList({
               plStyles.searchActionButton,
               !customPlaceName.trim()
                 ? plStyles.searchActionButtonDisabled
-                : plStyles.searchActionButtonPurple,
+                : plStyles.searchActionButtonActive,
             ]}
             onPress={handleDirectAdd}
             disabled={!customPlaceName.trim()}
@@ -819,37 +812,32 @@ export default function PlaceRecommendationList({
     <View style={plStyles.container}>
 
       {hideTabs ? null : (
-      <View style={plStyles.tabContainer}>
-        {PLACE_TABS.map(
-          tab => {
+      <View style={plStyles.tabWrap}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={plStyles.tabContainer}
+        >
+          {PLACE_TABS.map(tab => {
             const isSelected = selectedTab === tab;
-            const tabColor = TAB_COLORS[tab];
             return (
               <TouchableOpacity
                 key={tab}
                 onPress={() => setSelectedTab(tab)}
-                style={[
-                  plStyles.tab,
-                  plStyles.categoryTabBase,
-                  isSelected && {
-                    backgroundColor: tabColor,
-                    borderColor: tabColor,
-                  },
-                ]}
+                style={[plStyles.tab, isSelected && plStyles.tabSelected]}
               >
                 <Text
                   style={[
                     plStyles.tabText,
-                    plStyles.categoryTabText,
-                    isSelected && { color: tokens.colors.white, fontFamily: FONTS.bold },
+                    isSelected && plStyles.tabTextSelected,
                   ]}
                 >
                   {tab}
                 </Text>
               </TouchableOpacity>
             );
-          },
-        )}
+          })}
+        </ScrollView>
       </View>
       )}
 
@@ -895,57 +883,35 @@ const plStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: tokens.colors.white,
   },
+  // 시안: 갈래 탭은 알약. 고른 것은 검은 면에 흰 글자다.
+  tabWrap: {
+    backgroundColor: tokens.colors.white,
+  },
   tabContainer: {
     flexDirection: 'row',
+    gap: 6,
     paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 0,
-    backgroundColor: tokens.colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    paddingBottom: 10,
   },
   tab: {
-    flex: 1,
-    paddingVertical: 8,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: tokens.colors.pageGround,
   },
   tabSelected: {
-    borderBottomColor: tokens.colors.primary,
-  },
-  tabInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  tabDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  tabDotInactive: {
-    backgroundColor: '#D1D5DB',
+    backgroundColor: tokens.colors.text,
   },
   tabText: {
-    fontSize: 15,
-    fontFamily: FONTS.medium,
-    color: tokens.colors.textTertiary,
+    fontSize: 14,
+    fontFamily: FONTS.semibold,
+    color: '#4B5563',
   },
   tabTextSelected: {
-    color: tokens.colors.primary,
+    color: tokens.colors.white,
     fontFamily: FONTS.bold,
-  },
-  categoryTabBase: {
-    backgroundColor: tokens.colors.white,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    borderBottomWidth: 0,
-    marginBottom: -1,
-  },
-  categoryTabText: {
-    fontSize: 13,
   },
   listContent: {
     paddingBottom: 20,
@@ -955,22 +921,18 @@ const plStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingBottom: 10,
     backgroundColor: tokens.colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
-    gap: 10,
+    gap: 8,
   },
   searchField: {
     flex: 1,
-    minHeight: 46,
-    borderRadius: 16,
-    backgroundColor: tokens.colors.surface,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: tokens.colors.pageGround,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 13,
     gap: 8,
   },
   searchInput: {
@@ -981,31 +943,28 @@ const plStyles = StyleSheet.create({
     fontFamily: FONTS.regular,
   },
   searchActionButton: {
-    minWidth: 74,
-    minHeight: 46,
-    borderRadius: 16,
+    height: 44,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
   },
-  searchActionButtonPurple: {
-    backgroundColor: '#8B5CF6',
+  searchActionButtonActive: {
+    backgroundColor: tokens.colors.primary,
   },
   searchActionButtonDisabled: {
-    backgroundColor: '#D1D5DB',
+    backgroundColor: '#E5E7EB',
   },
   searchActionButtonText: {
     color: tokens.colors.white,
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: FONTS.bold,
   },
   placeCard: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    paddingVertical: 8,
     backgroundColor: tokens.colors.white,
   },
   // 집힌 동안은 원래 자리를 흐리게 둔다. 손끝을 따라다니는 쪽이 진짜다.
@@ -1013,30 +972,30 @@ const plStyles = StyleSheet.create({
     opacity: 0.35,
   },
   placeImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 8,
-    backgroundColor: '#D1D5DB',
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: tokens.colors.pageGround,
   },
   placeholderImage: {
     justifyContent: 'center',
     alignItems: 'center',
   },
   placeholderText: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: FONTS.bold,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   placeInfo: {
     flex: 1,
     marginLeft: 12,
     justifyContent: 'center',
-    gap: 4,
+    gap: 2,
   },
   placeName: {
-    fontSize: 20,
-    fontFamily: FONTS.bold,
-    color: '#000000',
+    fontSize: 16,
+    fontFamily: FONTS.semibold,
+    color: tokens.colors.text,
   },
   metaRow: {
     flexDirection: 'row',
@@ -1049,18 +1008,18 @@ const plStyles = StyleSheet.create({
     gap: 2,
   },
   starIcon: {
-    color: '#FACC15',
-    fontSize: 14,
+    color: '#4B5563',
+    fontSize: 13,
   },
   ratingText: {
-    fontSize: 14,
-    color: '#000000',
-    fontFamily: FONTS.regular,
+    fontSize: 13,
+    color: '#4B5563',
+    fontFamily: FONTS.semibold,
   },
   addressText: {
     flex: 1,
-    fontSize: 14,
-    color: tokens.colors.textSecondary,
+    fontSize: 13,
+    color: '#6B7280',
     fontFamily: FONTS.regular,
   },
   actionGroup: {
@@ -1114,18 +1073,18 @@ const plStyles = StyleSheet.create({
   },
   loadMoreButton: {
     marginHorizontal: 16,
-    marginVertical: 12,
-    paddingVertical: 12,
-    borderRadius: 8,
-    backgroundColor: tokens.colors.surface,
+    marginTop: 6,
+    marginBottom: 12,
+    height: 44,
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
   },
   loadMoreText: {
     fontSize: 14,
     fontFamily: FONTS.semibold,
-    color: tokens.colors.primary,
+    color: '#4B5563',
   },
   // 위에서부터 채운다. 가운데 정렬이면 시트가 낮을 때 아이콘이 반쯤 잘리고 글이 안 보인다.
   emptyContainer: {

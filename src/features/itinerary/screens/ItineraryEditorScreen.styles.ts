@@ -86,8 +86,8 @@ export const styles = StyleSheet.create({
   topToolbar: {
     paddingLeft: normalize(4),
     // 완료 버튼 오른쪽 끝이 화면 끝에서 16dp 떨어지게 한다. 제목·일차 탭·장소 목록의 여백과 같다.
-    paddingRight: normalize(15),
-    backgroundColor: COLORS.background,
+    paddingRight: normalize(12),
+    backgroundColor: COLORS.white,
   },
   toolbarTitleRow: {
     flexDirection: 'row',
@@ -171,8 +171,9 @@ export const styles = StyleSheet.create({
   },
   // 테두리와 바탕 없이 아이콘만 둔다. 파란색은 완료 버튼에만 쓴다.
   toolbarIconButton: {
-    width: normalize(36),
-    height: normalize(40),
+    width: normalize(44),
+    height: normalize(44),
+    borderRadius: normalize(12),
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -195,16 +196,16 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.background,
   },
   doneButton: {
-    height: normalize(34),
+    height: normalize(40),
     marginLeft: normalize(6),
-    paddingHorizontal: normalize(14),
-    borderRadius: normalize(17),
+    paddingHorizontal: normalize(18),
+    borderRadius: normalize(20),
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: COLORS.primary,
   },
   doneButtonText: {
-    fontSize: normalize(14),
+    fontSize: normalize(15),
     fontFamily: FONTS.bold,
     color: COLORS.white,
   },
@@ -245,20 +246,20 @@ export const styles = StyleSheet.create({
     fontSize: normalize(16),
     fontFamily: FONTS.semibold,
   },
-  // 일차 탭: 칩 대신 글자 굵기와 파란 밑줄로 선택을 보여 준다.
+  // 시안: 일차 탭은 알약. 고른 날은 검은 면에 흰 글자다.
   dayTabsWrapper: {
     position: 'relative',
     backgroundColor: COLORS.card,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
     flexDirection: 'row',
-    alignItems: 'stretch',
-    minHeight: normalize(48),
+    alignItems: 'center',
+    paddingTop: normalize(6),
+    paddingBottom: normalize(10),
     paddingRight: normalize(8),
   },
   dayTabsContainer: {
-    alignItems: 'stretch',
-    paddingLeft: normalize(8),
+    alignItems: 'center',
+    gap: normalize(6),
+    paddingLeft: normalize(16),
     paddingRight: normalize(8),
   },
   dayTabsScroll: {
@@ -267,19 +268,24 @@ export const styles = StyleSheet.create({
     flexShrink: 1,
   },
   dayTab: {
-    minWidth: normalize(64),
-    paddingHorizontal: normalize(14),
+    height: normalize(36),
+    paddingHorizontal: normalize(13),
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: normalize(5),
+    borderRadius: normalize(18),
+    backgroundColor: COLORS.pageGround,
   },
-  // 선택한 탭 아래로 미끄러지는 밑줄. 자리와 폭은 탭을 잰 값으로 움직인다.
+  dayTabSelected: {
+    backgroundColor: COLORS.text,
+  },
+  // 밑줄은 쓰지 않는다. 자리 계산을 위해 요소만 남긴다.
   dayTabIndicator: {
     position: 'absolute',
     left: 0,
     bottom: 0,
-    height: 2.5,
-    borderRadius: 2,
-    backgroundColor: COLORS.primary,
+    height: 0,
+    width: 0,
   },
   dayTabLabel: {
     textAlign: 'center',
@@ -292,25 +298,28 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
   },
   dayTabDayNumber: {
-    fontSize: normalize(15),
-    fontFamily: FONTS.semibold,
-    color: COLORS.textMuted,
-    lineHeight: normalize(20),
+    fontSize: normalize(14),
+    fontFamily: FONTS.bold,
+    color: '#4B5563',
   },
   dayTabDayNumberSelected: {
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+    color: COLORS.white,
   },
   dayTabDateInline: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(13),
     fontFamily: FONTS.regular,
-    color: COLORS.textMuted,
-    lineHeight: normalize(14),
+    color: '#4B5563',
+    opacity: 0.8,
     fontVariant: ['tabular-nums'],
   },
+  dayTabDateInlineSelected: {
+    color: COLORS.white,
+  },
   dayEditButton: {
-    width: normalize(40),
-    height: normalize(40),
+    width: normalize(44),
+    height: normalize(44),
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.pageGround,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
@@ -459,12 +468,12 @@ export const styles = StyleSheet.create({
   timeLabelText: {
     position: 'absolute',
     marginTop: normalize(-8),
-    color: COLORS.textMuted,
+    color: '#6B7280',
     fontSize: normalize(12),
-    fontFamily: FONTS.medium,
+    fontFamily: FONTS.semibold,
     fontVariant: ['tabular-nums'],
     width: '100%',
-    paddingLeft: normalize(16),
+    paddingLeft: normalize(12),
     textAlign: 'left',
   },
   // 15분 글자는 정각보다 한 단계 옅게. 색 토큰에 중간 회색이 없어 투명도로 맞춘다.

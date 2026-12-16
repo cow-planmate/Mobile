@@ -14,11 +14,9 @@ import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/dist/esm/icons/chevron-up';
 import Copy from 'lucide-react-native/dist/esm/icons/copy';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
-import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
 import Share2 from 'lucide-react-native/dist/esm/icons/share-2';
 import ThumbsDown from 'lucide-react-native/dist/esm/icons/thumbs-down';
 import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
-import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import { buildWebUrl } from '../../../utils/webUrl';
 import { normalize } from '../../../utils/normalize';
 import {
@@ -333,7 +331,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         accessibilityRole="button"
         accessibilityLabel="여행기 공유"
       >
-        <Share2 size={normalize(15)} color={COLORS.textSecondary} />
+        <Share2 size={normalize(18)} color="#666666" />
       </TouchableOpacity>
     </View>
   );
@@ -383,37 +381,28 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                     post.authorImage,
                     post.authorAvatarHash,
                   )}
-                  size={normalize(22)}
+                  size={normalize(28)}
                 />
                 <Text style={styles.metaAuthor}>{post.author}</Text>
               </TouchableOpacity>
-              {/* 웹과 같은 짜임: 이름 | 지역 · 기간.
-                작성자와 여행 정보는 성격이 달라 세로선으로 끊고,
-                지역과 기간은 한 덩이라 가운뎃점으로 잇는다. */}
-              {(!!regionLabel || !!durationLabel) && (
-                <View style={styles.metaRule} />
-              )}
               {!!regionLabel && (
-                <View style={styles.metaFact}>
+                <View style={[styles.chip, styles.chipRegion]}>
                   <MapPin
                     size={normalize(13)}
                     color={COLORS.primary}
                     strokeWidth={2}
                   />
-                  <Text style={styles.metaRegion}>{regionLabel}</Text>
+                  <Text style={styles.chipRegionText}>{regionLabel}</Text>
                 </View>
               )}
-              {!!regionLabel && !!durationLabel && (
-                <Text style={styles.metaDivider}>·</Text>
-              )}
               {!!durationLabel && (
-                <View style={styles.metaFact}>
+                <View style={[styles.chip, styles.chipDuration]}>
                   <CalendarIcon
                     size={normalize(13)}
-                    color={COLORS.textLabel}
+                    color="#4B5563"
                     strokeWidth={2}
                   />
-                  <Text style={styles.metaDuration}>{durationLabel}</Text>
+                  <Text style={styles.chipDurationText}>{durationLabel}</Text>
                 </View>
               )}
             </View>
@@ -442,7 +431,6 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                   accessibilityRole="button"
                   accessibilityLabel="여행기 수정"
                 >
-                  <Pencil size={normalize(12)} color={COLORS.textSecondary} />
                   <Text style={styles.authorActionText}>수정</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -458,7 +446,6 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                   accessibilityLabel="여행기 삭제"
                   accessibilityState={{ disabled: deletePost.isPending }}
                 >
-                  <Trash2 size={normalize(12)} color={tokens.tones.danger.fg} />
                   <Text
                     style={[
                       styles.authorActionText,
@@ -470,21 +457,22 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                 </TouchableOpacity>
               </View>
             )}
-
           </View>
+        </View>
 
-          {hasBody && (
-            <>
-              <View style={styles.headerDivider} />
+        {hasBody && (
+          <>
+            <View style={styles.band} />
+            <View style={styles.block}>
               <View style={styles.body}>
                 <PostContentView
                   content={post.content}
                   contentText={post.contentText}
                 />
               </View>
-            </>
-          )}
-        </View>
+            </View>
+          </>
+        )}
 
         {days.length > 0 && (
           <>
@@ -572,6 +560,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                     entries={entries}
                     emptyText="이 날에는 등록된 장소가 없어요"
                     showMapLink
+                    plain
                     onShowDetail={entry => {
                       if (!entry.contentId) return;
                       setPlaceDetail({
@@ -587,57 +576,47 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                   />
                 </>
               )}
-
-              {/* 좋아요·싫어요와 가져가기를 일정 아래 한 칸에 모은다. 셋 다 이 일정을
-                다 보고 나서 하는 일이라, 흩어 두면 훑다 말고 되돌아가야 한다. */}
-              <View style={styles.actionBar}>{renderReactions()}</View>
-
-              <View style={styles.forkBar}>
-                <TouchableOpacity
-                  style={[
-                    styles.forkButton,
-                    (!isForkable || fork.isPending) &&
-                      styles.forkButtonDisabled,
-                  ]}
-                  onPress={handleForkPress}
-                  disabled={!isForkable || fork.isPending}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityState={{
-                    disabled: !isForkable || fork.isPending,
-                  }}
-                >
-                  <Copy
-                    size={normalize(15)}
-                    color={isForkable ? COLORS.white : COLORS.textTertiary}
-                  />
-                  <Text
-                    style={[
-                      styles.forkButtonText,
-                      !isForkable && styles.forkButtonTextOff,
-                    ]}
-                  >
-                    {!isForkable
-                      ? '가져갈 일정이 없어요'
-                      : fork.isPending
-                      ? '가져오는 중…'
-                      : '내 일정으로 가져가기'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
             </View>
           </>
         )}
 
-        {days.length === 0 && (
-          <>
-            <View style={styles.band} />
-            {/* 일정이 없는 여행기도 좋아요·싫어요는 눌릴 수 있어야 한다. */}
-            <View style={styles.block}>
-              <View style={styles.loneActionBar}>{renderReactions()}</View>
-            </View>
-          </>
-        )}
+        <View style={styles.band} />
+        <View style={[styles.block, styles.actionCard]}>
+          {/* 추천·비추천·공유와 가져가기를 한 칸에 모은다. 일정을 다 보고 하는 일이라 흩어 두지 않는다. */}
+          {renderReactions()}
+          {days.length > 0 && (
+            <TouchableOpacity
+              style={[
+                styles.forkButton,
+                (!isForkable || fork.isPending) && styles.forkButtonDisabled,
+              ]}
+              onPress={handleForkPress}
+              disabled={!isForkable || fork.isPending}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityState={{
+                disabled: !isForkable || fork.isPending,
+              }}
+            >
+              <Copy
+                size={normalize(18)}
+                color={isForkable ? COLORS.white : '#666666'}
+              />
+              <Text
+                style={[
+                  styles.forkButtonText,
+                  !isForkable && styles.forkButtonTextOff,
+                ]}
+              >
+                {!isForkable
+                  ? '가져갈 일정이 없어요'
+                  : fork.isPending
+                  ? '가져오는 중…'
+                  : '내 일정으로 가져가기'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
         <View style={styles.band} />
 

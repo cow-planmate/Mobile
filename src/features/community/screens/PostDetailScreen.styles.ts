@@ -12,10 +12,11 @@ export const styles = StyleSheet.create({
   // 글이 짧아도 마지막 덩어리가 바닥까지 내려와 회색 꼬리를 남기지 않는다.
   scrollBody: {
     flexGrow: 1,
+    paddingBottom: normalize(24),
   },
   // 홈·여행기와 같은 흰 카드. 좌우 16 띄우고 모서리 20.
   block: {
-    marginHorizontal: normalize(16),
+    marginHorizontal: normalize(12),
     borderRadius: normalize(20),
     backgroundColor: COLORS.white,
     overflow: 'hidden',
@@ -25,7 +26,7 @@ export const styles = StyleSheet.create({
   },
   // 카드 사이 간격. 선 없이 회색 바탕이 그대로 보인다.
   band: {
-    height: normalize(12),
+    height: normalize(10),
   },
   bandUnderTopBar: {},
 
@@ -75,50 +76,46 @@ export const styles = StyleSheet.create({
   },
 
   header: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(16),
-    paddingBottom: normalize(14),
-  },
-  headerDivider: {
-    height: 1,
-    backgroundColor: COLORS.border,
-    marginHorizontal: normalize(16),
+    paddingHorizontal: normalize(18),
+    paddingVertical: normalize(20),
   },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(6),
-    marginBottom: normalize(8),
+    marginBottom: normalize(10),
   },
   statusTag: {
+    height: normalize(22),
     paddingHorizontal: normalize(8),
-    paddingVertical: normalize(3),
-    borderRadius: tokens.radius.s,
+    borderRadius: normalize(6),
+    justifyContent: 'center',
   },
   statusTagText: {
-    fontSize: normalize(10),
+    fontSize: normalize(12),
     fontFamily: tokens.fontFamily.bold,
   },
   statusTagAnswered: {
-    backgroundColor: tokens.tones.success.bg,
+    backgroundColor: '#F0FDF4',
   },
   statusTagPending: {
-    backgroundColor: tokens.tones.warning.bg,
+    backgroundColor: '#F3F4F6',
   },
   statusTagTextAnswered: {
-    color: tokens.tones.success.fg,
+    color: '#15803D',
   },
   statusTagTextPending: {
-    color: tokens.tones.warning.fg,
+    color: '#6B7280',
   },
   title: {
-    fontSize: normalize(19),
-    lineHeight: normalize(27),
+    fontSize: normalize(22),
+    lineHeight: normalize(30),
     fontFamily: tokens.fontFamily.bold,
     color: COLORS.text,
-    marginBottom: normalize(10),
+    letterSpacing: -0.5,
   },
   metaRow: {
+    marginTop: normalize(12),
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(6),
@@ -130,104 +127,106 @@ export const styles = StyleSheet.create({
     gap: normalize(6),
   },
   metaAuthor: {
-    fontSize: normalize(12),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.textLabel,
+    color: COLORS.text,
   },
   metaText: {
-    fontSize: normalize(11),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.regular,
-    color: COLORS.textTertiary,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
   metaViews: {
+    marginLeft: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(3),
+    gap: normalize(4),
   },
 
   authorActions: {
     flexDirection: 'row',
     gap: normalize(6),
-    marginTop: normalize(12),
+    marginTop: normalize(14),
   },
   authorActionButton: {
-    flexDirection: 'row',
+    width: normalize(64),
+    height: normalize(44),
     alignItems: 'center',
-    gap: normalize(4),
-    paddingHorizontal: normalize(10),
-    paddingVertical: normalize(6),
-    borderRadius: tokens.radius.m,
-    backgroundColor: COLORS.borderLight,
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: normalize(5),
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.pageGround,
   },
   authorActionText: {
-    fontSize: normalize(11),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.textSecondary,
+    color: '#4B5563',
   },
-  authorActionDanger: {
-    backgroundColor: tokens.tones.danger.bg,
-  },
+  authorActionDanger: {},
   authorActionDangerText: {
-    color: tokens.tones.danger.fg,
+    color: '#DC2626',
   },
   authorActionAccent: {
-    backgroundColor: tokens.tones.success.bg,
+    flex: 1,
+    width: undefined,
+    minWidth: 0,
+    backgroundColor: '#F0F4FF',
   },
   authorActionAccentText: {
-    color: tokens.tones.success.fg,
+    fontFamily: tokens.fontFamily.bold,
+    color: COLORS.primary,
   },
 
   body: {
-    paddingHorizontal: normalize(16),
-    paddingVertical: normalize(18),
+    paddingHorizontal: normalize(18),
+    paddingTop: normalize(20),
   },
 
   reactionRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: normalize(12),
-    paddingBottom: normalize(20),
+    gap: normalize(8),
+    marginTop: normalize(20),
+    paddingHorizontal: normalize(18),
+    paddingBottom: normalize(18),
   },
   reactionButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(7),
-    minWidth: normalize(112),
-    height: normalize(44),
-    paddingHorizontal: normalize(16),
-    borderRadius: tokens.radius.round,
+    gap: normalize(6),
+    height: normalize(48),
+    borderRadius: normalize(12),
     backgroundColor: COLORS.pageGround,
   },
   reactionButtonActive: {
-    backgroundColor: tokens.tones.primary.bg,
+    backgroundColor: '#F0F4FF',
   },
   reactionButtonActiveDislike: {
-    backgroundColor: COLORS.border,
+    backgroundColor: '#E5E7EB',
   },
   reactionText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
-    color: COLORS.textSecondary,
-    letterSpacing: -0.2,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#666666',
     fontVariant: ['tabular-nums'],
   },
   reactionTextActive: {
-    color: tokens.tones.primary.fg,
+    color: COLORS.primary,
   },
   reactionTextActiveDislike: {
     color: COLORS.text,
   },
 
   otherHeading: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(16),
-    paddingBottom: normalize(10),
-    fontSize: normalize(15),
+    paddingHorizontal: normalize(18),
+    paddingTop: normalize(20),
+    paddingBottom: normalize(4),
+    fontSize: normalize(18),
     fontFamily: tokens.fontFamily.bold,
     color: COLORS.text,
-    letterSpacing: -0.2,
   },
   // 마지막 줄의 밑선이 이 줄의 윗선을 대신한다 — 겹쳐 긋지 않는다.
   otherMore: {
@@ -235,11 +234,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(4),
-    paddingVertical: normalize(15),
+    minHeight: normalize(52),
   },
   otherMoreText: {
-    fontSize: normalize(13),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.semibold,
-    color: COLORS.textSecondary,
+    color: '#4B5563',
   },
 });

@@ -154,7 +154,13 @@ export default function PostCreateScreen() {
             accessibilityLabel={isEditMode ? '게시글 수정' : '게시글 등록'}
             accessibilityState={{ disabled: !canSubmit }}
           >
-            <Text numberOfLines={1} style={styles.submitButtonText}>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.submitButtonText,
+                !canSubmit && styles.submitButtonTextDisabled,
+              ]}
+            >
               {createPost.isPending || updatePost.isPending
                 ? isEditMode
                   ? '수정 중'
@@ -172,25 +178,26 @@ export default function PostCreateScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.card}>
-          <Text style={styles.fieldLabel}>게시판</Text>
-          <View style={styles.boardRow}>
+          <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>게시판</Text>
+          <View style={styles.boardTabs} accessibilityRole="tablist">
             {BOARDS.map(board => {
               const isActive = category === board.key;
               return (
                 <TouchableOpacity
                   key={board.key}
-                  style={[styles.boardChip, isActive && styles.boardChipActive]}
+                  style={[styles.boardTab, isActive && styles.boardTabActive]}
                   onPress={() => {
                     if (!isEditMode) setCategory(board.key);
                   }}
                   disabled={isEditMode}
                   activeOpacity={0.85}
-                  accessibilityState={{ disabled: isEditMode }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive, disabled: isEditMode }}
                 >
                   <Text
                     style={[
-                      styles.boardChipText,
-                      isActive && styles.boardChipTextActive,
+                      styles.boardTabText,
+                      isActive && styles.boardTabTextActive,
                     ]}
                   >
                     {board.label}
@@ -199,9 +206,7 @@ export default function PostCreateScreen() {
               );
             })}
           </View>
-        </View>
 
-        <View style={styles.card}>
           <Text style={styles.fieldLabel}>제목</Text>
           <TextInput
             style={styles.input}
@@ -214,9 +219,7 @@ export default function PostCreateScreen() {
             onSubmitEditing={() => contentRef.current?.focus()}
             accessibilityLabel="제목"
           />
-        </View>
 
-        <View style={styles.card}>
           <Text style={styles.fieldLabel}>내용</Text>
           <TextInput
             ref={contentRef}
@@ -234,9 +237,9 @@ export default function PostCreateScreen() {
           </Text>
         </View>
 
-        <View style={styles.tipsBox}>
+        <View style={styles.card}>
           <View style={styles.tipsHead}>
-            <Lightbulb size={normalize(14)} color={COLORS.primary} />
+            <Lightbulb size={normalize(16)} color={COLORS.primary} />
             <Text style={styles.tipsTitle}>
               {`${boardLabel(category)} 작성 팁`}
             </Text>

@@ -124,7 +124,12 @@ export default function ChatScreen() {
           accessibilityRole="button"
           accessibilityLabel="보내기"
         >
-          <Send size={normalize(18)} color={tokens.colors.white} />
+          <Send
+            size={normalize(18)}
+            color={
+              !text.trim() || send.isPending ? '#6B7280' : tokens.colors.white
+            }
+          />
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

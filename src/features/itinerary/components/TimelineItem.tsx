@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Ellipsis from 'lucide-react-native/dist/esm/icons/ellipsis';
 import { View, Text, TouchableOpacity } from 'react-native';
 
-import { styles, CATEGORY_COLORS } from './TimelineItem.styles';
+import { styles } from './TimelineItem.styles';
 import BlockActionSheet, { type BlockAction } from './BlockActionSheet';
 import { tokens } from '../../../theme/tokens';
 import { timeToMinutes } from '../../../utils/timeUtils';
@@ -101,9 +101,6 @@ const TimelineItem = React.memo(function TimelineItem({
   const isCompact = durationMinutes < IS_COMPACT_VIEW_THRESHOLD_MINUTES;
 
   const categoryId = resolveCategoryId(item);
-  const categoryColor =
-    CATEGORY_COLORS[categoryId as keyof typeof CATEGORY_COLORS] ||
-    CATEGORY_COLORS[4];
   const categoryName = CATEGORY_NAMES[categoryId] || item.type || '기타';
 
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -128,7 +125,10 @@ const TimelineItem = React.memo(function TimelineItem({
     action?.();
   };
 
-  const timeRange = `${item.startTime.slice(0, 5)} – ${item.endTime.slice(0, 5)}`;
+  const timeRange = `${item.startTime.slice(0, 5)} – ${item.endTime.slice(
+    0,
+    5,
+  )}`;
   const actions: BlockAction[] = [
     ...(onShowDetail
       ? [
@@ -152,7 +152,9 @@ const TimelineItem = React.memo(function TimelineItem({
       key: 'edit',
       label: '시간·메모 수정',
       accessibilityLabel: '일정 수정',
-      description: `${timeRange} · ${item.memo?.trim() ? '메모 있음' : '메모 없음'}`,
+      description: `${timeRange} · ${
+        item.memo?.trim() ? '메모 있음' : '메모 없음'
+      }`,
       onPress: runAfterClose(onEditPlace),
     },
     {
@@ -178,14 +180,6 @@ const TimelineItem = React.memo(function TimelineItem({
           accessibilityRole={isReadOnly ? undefined : 'button'}
           accessibilityLabel={isReadOnly ? undefined : `${item.name} 수정`}
         >
-          {/* 갈래 색은 이 막대에만 쓴다. */}
-          <View
-            style={[
-              styles.accentBar,
-              { backgroundColor: categoryColor.border },
-            ]}
-          />
-
           <View style={styles.infoContainer}>
             {isCompact ? (
               <Text style={styles.nameTextCompact} numberOfLines={1}>
@@ -193,11 +187,17 @@ const TimelineItem = React.memo(function TimelineItem({
               </Text>
             ) : (
               <>
+                {/* 시안: 갈래는 색이 아니라 글자 이름표로 알린다. */}
+                <View style={styles.metaRow}>
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{categoryName}</Text>
+                  </View>
+                  <Text style={styles.metaText} numberOfLines={1}>
+                    {item.startTime.slice(0, 5)} - {item.endTime.slice(0, 5)}
+                  </Text>
+                </View>
                 <Text style={styles.nameText} numberOfLines={1}>
                   {item.name}
-                </Text>
-                <Text style={styles.metaText} numberOfLines={1}>
-                  {categoryName} · {item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)}
                 </Text>
                 {!!item.memo?.trim() && (
                   <Text style={styles.memoText} numberOfLines={2}>

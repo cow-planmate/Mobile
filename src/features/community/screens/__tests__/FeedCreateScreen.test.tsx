@@ -352,7 +352,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     expect(texts).toContain('여행지 선택');
     expect(texts).toContain('여행 기간');
     expect(texts).toContain('상세 일정');
-    expect(texts).toContain('* 일자만 입력하면 숙박 일수가 자동으로 계산됩니다.');
+    expect(texts).toContain('일자만 입력하면 숙박 일수가 자동으로 계산됩니다.');
     expect(texts).toContain('아직 일정이 없습니다');
     expect(placeholders(tree)).toBeDefined();
 
@@ -425,7 +425,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     expect(joined).not.toContain('유지돼요');
     // 띠를 걷었다고 일정을 고르는 단추가 대신 나오면 안 된다.
     expect(joined).not.toContain('내 일정 불러오기');
-    expect(textsOf(tree)).toContain('일정 미리보기');
+    expect(textsOf(tree)).toContain('DAY ');
 
     act(() => tree.unmount());
   });
