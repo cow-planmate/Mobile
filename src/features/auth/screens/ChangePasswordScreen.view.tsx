@@ -3,16 +3,17 @@ import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
-import Check from 'lucide-react-native/dist/esm/icons/check';
-import Circle from 'lucide-react-native/dist/esm/icons/circle';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import { styles } from './ChangePasswordScreen.styles';
-import { COLORS } from './ChangePasswordScreen.styles';
+import { AUTH_A } from '../authTokens';
 import { normalize } from '../../../utils/normalize';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { PASSWORD_MAX_LENGTH } from '../../../utils/passwordPolicy';
-import AuthSubmitButton from '../components/AuthSubmitButton';
-import AuthFieldBox, { FieldState } from '../components/AuthFieldBox';
+import AuthPrimaryButton from '../components/AuthPrimaryButton';
+import AuthFilledField, {
+  FilledFieldState,
+} from '../components/AuthFilledField';
+import AuthRule from '../components/AuthRule';
 import BackTopBar from '../../../components/common/BackTopBar';
 
 export interface ChangePasswordErrors {
@@ -48,27 +49,6 @@ interface ChangePasswordScreenViewProps {
   setIsConfirmVisible: (visible: boolean) => void;
 }
 
-const PasswordRequirement = React.memo(
-  ({ met, label }: { met: boolean; label: string }) => (
-    <View style={styles.requirementRow}>
-
-      {met ? (
-        <Check size={normalize(15)} color={COLORS.success} strokeWidth={3} />
-      ) : (
-        <Circle size={normalize(15)} color={COLORS.textDisabled} strokeWidth={2} />
-      )}
-      <Text
-        style={[
-          styles.requirementText,
-          { color: met ? COLORS.success : COLORS.textSecondary },
-        ]}
-      >
-        {label}
-      </Text>
-    </View>
-  ),
-);
-
 const InlineError = ({ message }: { message: string }) => (
   <Animated.View
     style={styles.errorRow}
@@ -76,7 +56,11 @@ const InlineError = ({ message }: { message: string }) => (
     exiting={FadeOut.duration(120)}
     accessibilityLiveRegion="polite"
   >
-    <AlertCircle size={normalize(15)} color={COLORS.error} style={styles.errorIcon} />
+    <AlertCircle
+      size={normalize(15)}
+      color={AUTH_A.error}
+      style={styles.errorIcon}
+    />
     <Text style={styles.errorText}>{message}</Text>
   </Animated.View>
 );
@@ -88,7 +72,6 @@ export const ChangePasswordScreenView = ({
   isPasswordMatch,
   isSubmitting,
   isSubmitEnabled,
-  focusedField,
   isCurrentVisible,
   isNewVisible,
   isConfirmVisible,
@@ -104,12 +87,11 @@ export const ChangePasswordScreenView = ({
   const newPasswordRef = useRef<TextInput>(null);
   const confirmPasswordRef = useRef<TextInput>(null);
 
-  const fieldState = (invalid: boolean, isFocused: boolean): FieldState =>
-    invalid ? 'error' : isFocused ? 'focus' : 'default';
+  const fieldState = (invalid: boolean): FilledFieldState =>
+    invalid ? 'error' : 'default';
 
   return (
     <View style={[styles.container, screenInsets]}>
-
       <BackTopBar
         title="비밀번호 변경"
         onBack={onBack}
@@ -127,19 +109,15 @@ export const ChangePasswordScreenView = ({
           현재 비밀번호를 확인한 뒤 새 비밀번호를 설정해 주세요.
         </Text>
 
-        <View style={styles.inputGroup}>
-          <AuthFieldBox
-            state={fieldState(
-              !!errors.currentPassword,
-              focusedField === 'currentPassword',
-            )}
-            style={styles.inputContainer}
-            label="현재 비밀번호"
-          >
-            <View style={styles.inputRow}>
+        <View style={styles.form}>
+          <View style={styles.card}>
+            <AuthFilledField
+              label="현재 비밀번호"
+              state={fieldState(!!errors.currentPassword)}
+            >
               <TextInput
                 style={styles.input}
-                placeholderTextColor={COLORS.textSecondary}
+                placeholderTextColor={AUTH_A.textMuted}
                 value={form.currentPassword}
                 onChangeText={value => onChange('currentPassword', value)}
                 secureTextEntry={!isCurrentVisible}
@@ -164,150 +142,137 @@ export const ChangePasswordScreenView = ({
                 }
               >
                 {isCurrentVisible ? (
-                  <EyeOff size={20} color={COLORS.textSecondary} />
+                  <EyeOff size={normalize(20)} color={AUTH_A.eye} />
                 ) : (
-                  <Eye size={20} color={COLORS.textSecondary} />
+                  <Eye size={normalize(20)} color={AUTH_A.eye} />
                 )}
               </Pressable>
-            </View>
-          </AuthFieldBox>
-          {!!errors.currentPassword && (
-            <InlineError message={errors.currentPassword} />
-          )}
-        </View>
-
-        <View style={styles.inputGroup}>
-          <AuthFieldBox
-            state={fieldState(
-              !!errors.newPassword,
-              focusedField === 'newPassword',
+            </AuthFilledField>
+            {!!errors.currentPassword && (
+              <InlineError message={errors.currentPassword} />
             )}
-            style={styles.inputContainer}
-            label="새 비밀번호"
-          >
-            <View style={styles.inputRow}>
-              <TextInput
-                ref={newPasswordRef}
-                style={styles.input}
-                placeholder="8자 이상"
-                placeholderTextColor={COLORS.textSecondary}
-                value={form.newPassword}
-                onChangeText={value => onChange('newPassword', value)}
-                secureTextEntry={!isNewVisible}
-                maxLength={PASSWORD_MAX_LENGTH}
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="new-password"
-                returnKeyType="next"
-                onSubmitEditing={() => confirmPasswordRef.current?.focus()}
-                editable={!isSubmitting}
-                onFocus={() => setFocusedField('newPassword')}
-                onBlur={() => setFocusedField(null)}
-                accessibilityLabel="새 비밀번호"
-              />
-              <Pressable
-                style={styles.eyeButton}
-                onPress={() => setIsNewVisible(!isNewVisible)}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isNewVisible ? '새 비밀번호 가리기' : '새 비밀번호 보기'
-                }
-              >
-                {isNewVisible ? (
-                  <EyeOff size={20} color={COLORS.textSecondary} />
-                ) : (
-                  <Eye size={20} color={COLORS.textSecondary} />
-                )}
-              </Pressable>
-            </View>
-          </AuthFieldBox>
-
-          <View style={styles.requirementsContainer}>
-            <PasswordRequirement
-              met={passwordRequirements.hasMinLength}
-              label="8자 이상"
-            />
-            <PasswordRequirement
-              met={passwordRequirements.hasCombination}
-              label="영문 · 숫자 · 특수문자 포함"
-            />
           </View>
 
-          {!!errors.newPassword && <InlineError message={errors.newPassword} />}
-        </View>
+          <View style={styles.card}>
+            <View>
+              <AuthFilledField
+                label="새 비밀번호"
+                state={fieldState(!!errors.newPassword)}
+              >
+                <TextInput
+                  ref={newPasswordRef}
+                  style={styles.input}
+                  placeholder="8자 이상"
+                  placeholderTextColor={AUTH_A.textMuted}
+                  value={form.newPassword}
+                  onChangeText={value => onChange('newPassword', value)}
+                  secureTextEntry={!isNewVisible}
+                  maxLength={PASSWORD_MAX_LENGTH}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="new-password"
+                  returnKeyType="next"
+                  onSubmitEditing={() => confirmPasswordRef.current?.focus()}
+                  editable={!isSubmitting}
+                  onFocus={() => setFocusedField('newPassword')}
+                  onBlur={() => setFocusedField(null)}
+                  accessibilityLabel="새 비밀번호"
+                />
+                <Pressable
+                  style={styles.eyeButton}
+                  onPress={() => setIsNewVisible(!isNewVisible)}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isNewVisible ? '새 비밀번호 가리기' : '새 비밀번호 보기'
+                  }
+                >
+                  {isNewVisible ? (
+                    <EyeOff size={normalize(20)} color={AUTH_A.eye} />
+                  ) : (
+                    <Eye size={normalize(20)} color={AUTH_A.eye} />
+                  )}
+                </Pressable>
+              </AuthFilledField>
 
-        <View style={styles.inputGroup}>
-          <AuthFieldBox
-            state={
-              errors.confirmPassword
-                ? 'error'
-                : isPasswordMatch
-                ? 'success'
-                : focusedField === 'confirmPassword'
-                ? 'focus'
-                : 'default'
-            }
-            style={styles.inputContainer}
-            label="새 비밀번호 확인"
-          >
-            <View style={styles.inputRow}>
-              <TextInput
-                ref={confirmPasswordRef}
-                style={styles.input}
-                placeholder="다시 한 번 입력해 주세요"
-                placeholderTextColor={COLORS.textSecondary}
-                value={form.confirmPassword}
-                onChangeText={value => onChange('confirmPassword', value)}
-                secureTextEntry={!isConfirmVisible}
-                maxLength={PASSWORD_MAX_LENGTH}
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete="new-password"
-                returnKeyType="go"
-                onSubmitEditing={onSubmit}
-                editable={!isSubmitting}
-                onFocus={() => setFocusedField('confirmPassword')}
-                onBlur={() => setFocusedField(null)}
-                accessibilityLabel="새 비밀번호 확인"
-              />
-              <Pressable
-                style={styles.eyeButton}
-                onPress={() => setIsConfirmVisible(!isConfirmVisible)}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isConfirmVisible
-                    ? '새 비밀번호 확인 가리기'
-                    : '새 비밀번호 확인 보기'
+              <View style={styles.requirementsContainer}>
+                <AuthRule
+                  met={passwordRequirements.hasMinLength}
+                  label="8자 이상"
+                />
+                <AuthRule
+                  met={passwordRequirements.hasCombination}
+                  label="영문 · 숫자 · 특수문자 포함"
+                />
+              </View>
+
+              {!!errors.newPassword && (
+                <InlineError message={errors.newPassword} />
+              )}
+            </View>
+
+            <View>
+              <AuthFilledField
+                label="새 비밀번호 확인"
+                state={
+                  errors.confirmPassword ||
+                  (form.confirmPassword.length > 0 && !isPasswordMatch)
+                    ? 'error'
+                    : 'default'
                 }
               >
-                {isConfirmVisible ? (
-                  <EyeOff size={20} color={COLORS.textSecondary} />
-                ) : (
-                  <Eye size={20} color={COLORS.textSecondary} />
-                )}
-              </Pressable>
-            </View>
-          </AuthFieldBox>
+                <TextInput
+                  ref={confirmPasswordRef}
+                  style={styles.input}
+                  placeholder="다시 한 번 입력해 주세요"
+                  placeholderTextColor={AUTH_A.textMuted}
+                  value={form.confirmPassword}
+                  onChangeText={value => onChange('confirmPassword', value)}
+                  secureTextEntry={!isConfirmVisible}
+                  maxLength={PASSWORD_MAX_LENGTH}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="new-password"
+                  returnKeyType="go"
+                  onSubmitEditing={onSubmit}
+                  editable={!isSubmitting}
+                  onFocus={() => setFocusedField('confirmPassword')}
+                  onBlur={() => setFocusedField(null)}
+                  accessibilityLabel="새 비밀번호 확인"
+                />
+                <Pressable
+                  style={styles.eyeButton}
+                  onPress={() => setIsConfirmVisible(!isConfirmVisible)}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isConfirmVisible
+                      ? '새 비밀번호 확인 가리기'
+                      : '새 비밀번호 확인 보기'
+                  }
+                >
+                  {isConfirmVisible ? (
+                    <EyeOff size={normalize(20)} color={AUTH_A.eye} />
+                  ) : (
+                    <Eye size={normalize(20)} color={AUTH_A.eye} />
+                  )}
+                </Pressable>
+              </AuthFilledField>
 
-          {form.confirmPassword.length > 0 && (
-            <View style={styles.requirementsContainer}>
-              <PasswordRequirement
-                met={isPasswordMatch}
-                label="비밀번호 일치"
-              />
-            </View>
-          )}
+              <View style={styles.requirementsContainer}>
+                <AuthRule met={isPasswordMatch} label="비밀번호 일치" />
+              </View>
 
-          {!!errors.confirmPassword && (
-            <InlineError message={errors.confirmPassword} />
-          )}
+              {!!errors.confirmPassword && (
+                <InlineError message={errors.confirmPassword} />
+              )}
+            </View>
+          </View>
+
+          {!!errors.form && <InlineError message={errors.form} />}
         </View>
-
-        {!!errors.form && <InlineError message={errors.form} />}
       </ScrollView>
 
       <View style={styles.footer}>
-        <AuthSubmitButton
+        <AuthPrimaryButton
           label="비밀번호 변경"
           onPress={onSubmit}
           loading={isSubmitting}

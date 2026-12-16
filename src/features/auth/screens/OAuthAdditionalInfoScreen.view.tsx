@@ -5,12 +5,14 @@ import DatePicker from 'react-native-date-picker';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import { styles } from './OAuthAdditionalInfoScreen.styles';
-import { COLORS } from '../authTokens';
+import { AUTH_A } from '../authTokens';
 import { sf } from '../../../utils/normalize';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PressableScale from '../components/PressableScale';
-import AuthSubmitButton from '../components/AuthSubmitButton';
-import AuthFieldBox, { FieldState } from '../components/AuthFieldBox';
+import AuthPrimaryButton from '../components/AuthPrimaryButton';
+import AuthFilledField, {
+  FilledFieldState,
+} from '../components/AuthFilledField';
 import {
   formatBirthdate,
   parseBirthdate,
@@ -55,7 +57,7 @@ const InlineError = ({ message }: { message: string }) => (
     exiting={FadeOut.duration(120)}
     accessibilityLiveRegion="polite"
   >
-    <AlertCircle size={sf(15)} color={COLORS.error} style={styles.errorIcon} />
+    <AlertCircle size={sf(15)} color={AUTH_A.error} style={styles.errorIcon} />
     <Text style={styles.errorText}>{message}</Text>
   </Animated.View>
 );
@@ -66,7 +68,6 @@ export const OAuthAdditionalInfoScreenView = ({
   errors,
   isSubmitting,
   isCompleteEnabled,
-  focusedField,
   isBirthdatePickerOpen,
   onChange,
   onComplete,
@@ -75,13 +76,12 @@ export const OAuthAdditionalInfoScreenView = ({
   setBirthdatePickerOpen,
 }: OAuthAdditionalInfoScreenViewProps) => {
   const insets = useSafeAreaInsets();
-  const fieldState = (invalid: boolean, isFocused: boolean): FieldState =>
-    invalid ? 'error' : isFocused ? 'focus' : 'default';
+  const fieldState = (invalid: boolean): FilledFieldState =>
+    invalid ? 'error' : 'default';
 
   return (
     <View style={styles.container}>
-
-      <View style={[styles.header, { paddingTop: insets.top }]}>
+      <View style={[styles.header, { paddingTop: sf(40) + insets.top }]}>
         <Pressable
           style={styles.headerBackButton}
           onPress={onBack}
@@ -90,7 +90,7 @@ export const OAuthAdditionalInfoScreenView = ({
           accessibilityLabel="뒤로 가기"
           accessibilityState={{ disabled: isSubmitting }}
         >
-          <ChevronLeft size={24} color={COLORS.text} />
+          <ChevronLeft size={sf(24)} color={AUTH_A.text} />
         </Pressable>
       </View>
 
@@ -106,117 +106,116 @@ export const OAuthAdditionalInfoScreenView = ({
           서비스 이용을 위해 몇 가지만 더 알려주세요.
         </Text>
 
-        {needEmail && (
-          <View style={styles.inputGroup}>
-            <AuthFieldBox
-              state={fieldState(!!errors.email, focusedField === 'email')}
-              style={styles.authInputContainer}
-              label="이메일"
-            >
-              <TextInput
-                style={styles.authInput}
-                placeholder="example@email.com"
-                placeholderTextColor={COLORS.textSecondary}
-                value={form.email}
-                onChangeText={value => onChange('email', value)}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                spellCheck={false}
-                autoComplete="email"
-                importantForAutofill="yes"
-                returnKeyType="done"
-                editable={!isSubmitting}
-                onFocus={() => setFocusedField('email')}
-                onBlur={() => setFocusedField(null)}
-                accessibilityLabel="이메일"
-              />
-            </AuthFieldBox>
-            {!!errors.email && <InlineError message={errors.email} />}
-          </View>
-        )}
-
-        <View style={styles.inputGroup}>
-          <AuthFieldBox
-            state={fieldState(!!errors.birthdate, false)}
-            style={styles.authInputContainer}
-            label="생년월일"
-          >
-            <Pressable
-              onPress={() => setBirthdatePickerOpen(true)}
-              disabled={isSubmitting}
-              accessibilityRole="button"
-              accessibilityLabel="생년월일 선택"
-              accessibilityState={{ disabled: isSubmitting }}
-            >
-              <Text
-                style={[
-                  styles.authValue,
-                  !form.birthdate && styles.authValuePlaceholder,
-                ]}
+        <View style={styles.card}>
+          {needEmail && (
+            <View>
+              <AuthFilledField
+                label="이메일"
+                state={fieldState(!!errors.email)}
               >
-                {form.birthdate
-                  ? formatBirthdate(form.birthdate)
-                  : 'YYYY-MM-DD'}
-              </Text>
-            </Pressable>
-          </AuthFieldBox>
-          {!!errors.birthdate && <InlineError message={errors.birthdate} />}
-        </View>
+                <TextInput
+                  style={styles.authInput}
+                  placeholder="example@email.com"
+                  placeholderTextColor={AUTH_A.textMuted}
+                  value={form.email}
+                  onChangeText={value => onChange('email', value)}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  spellCheck={false}
+                  autoComplete="email"
+                  importantForAutofill="yes"
+                  returnKeyType="done"
+                  editable={!isSubmitting}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
+                  accessibilityLabel="이메일"
+                />
+              </AuthFilledField>
+              {!!errors.email && <InlineError message={errors.email} />}
+            </View>
+          )}
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.groupLabel}>성별</Text>
-          <View style={styles.genderContainer}>
-            {(
-              [
-                { key: 'male', label: '남성' },
-                { key: 'female', label: '여성' },
-              ] as const
-            ).map(option => (
-              <PressableScale
-                key={option.key}
-                style={[
-                  styles.genderButton,
-                  !!errors.gender && styles.genderButtonError,
-                  form.gender === option.key && styles.genderButtonSelected,
-                ]}
-                baseColor={
-                  form.gender === option.key
-                    ? COLORS.primary
-                    : COLORS.surfaceRaised
-                }
-                pressedColor={
-                  form.gender === option.key
-                    ? COLORS.primaryPressed
-                    : COLORS.surface
-                }
-                scaleTo={0.96}
-                onPress={() => onChange('gender', option.key)}
+          <View>
+            <AuthFilledField
+              label="생년월일"
+              state={fieldState(!!errors.birthdate)}
+            >
+              <Pressable
+                style={styles.authInputRow}
+                onPress={() => setBirthdatePickerOpen(true)}
                 disabled={isSubmitting}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: form.gender === option.key }}
-                accessibilityLabel={option.label}
+                accessibilityRole="button"
+                accessibilityLabel="생년월일 선택"
+                accessibilityState={{ disabled: isSubmitting }}
               >
                 <Text
                   style={[
-                    styles.genderButtonText,
-                    form.gender === option.key &&
-                      styles.genderButtonTextSelected,
+                    styles.authInput,
+                    !form.birthdate && styles.authInputPlaceholder,
                   ]}
                 >
-                  {option.label}
+                  {form.birthdate
+                    ? formatBirthdate(form.birthdate)
+                    : 'YYYY-MM-DD'}
                 </Text>
-              </PressableScale>
-            ))}
+              </Pressable>
+            </AuthFilledField>
+            {!!errors.birthdate && <InlineError message={errors.birthdate} />}
           </View>
-          {!!errors.gender && <InlineError message={errors.gender} />}
-        </View>
 
-        {!!errors.form && <InlineError message={errors.form} />}
+          <View>
+            <Text style={styles.groupLabel}>성별</Text>
+            <View style={styles.genderContainer}>
+              {(
+                [
+                  { key: 'male', label: '남성' },
+                  { key: 'female', label: '여성' },
+                ] as const
+              ).map(option => {
+                const selected = form.gender === option.key;
+                return (
+                  <PressableScale
+                    key={option.key}
+                    style={[
+                      styles.genderButton,
+                      !!errors.gender && styles.genderButtonError,
+                      {
+                        backgroundColor: selected
+                          ? AUTH_A.primary
+                          : AUTH_A.fill,
+                      },
+                    ]}
+                    baseColor={selected ? AUTH_A.primary : AUTH_A.fill}
+                    pressedColor={selected ? AUTH_A.primary : AUTH_A.fill}
+                    scaleTo={0.96}
+                    onPress={() => onChange('gender', option.key)}
+                    disabled={isSubmitting}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={option.label}
+                  >
+                    <Text
+                      style={[
+                        styles.genderButtonText,
+                        selected && styles.genderButtonTextSelected,
+                      ]}
+                    >
+                      {option.label}
+                    </Text>
+                  </PressableScale>
+                );
+              })}
+            </View>
+            {!!errors.gender && <InlineError message={errors.gender} />}
+          </View>
+
+          {!!errors.form && <InlineError message={errors.form} />}
+        </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: sf(16) + insets.bottom }]}>
-        <AuthSubmitButton
+      <View style={[styles.footer, { paddingBottom: sf(24) + insets.bottom }]}>
+        <AuthPrimaryButton
           label="완료"
           onPress={onComplete}
           loading={isSubmitting}

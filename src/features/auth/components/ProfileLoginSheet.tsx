@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   },
   googleButton: {
     height: normalize(52),
-    borderRadius: normalize(14),
+    borderRadius: normalize(16),
     backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   },
   emailButton: {
     height: normalize(52),
-    borderRadius: normalize(14),
+    borderRadius: normalize(16),
     backgroundColor: tokens.colors.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',

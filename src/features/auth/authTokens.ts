@@ -86,3 +86,24 @@ export const TYPO = {
     fontFamily: FONTS.semibold,
   },
 } as const;
+
+// 로그인·비밀번호 찾기·비밀번호 변경 화면(시안 A안)이 쓰는 값. 시안의 값을 그대로 옮겼다.
+export const AUTH_A = {
+  primary: '#1344FF',
+  text: '#1A1A1A',
+  textStrong: '#4B5563',
+  // 연회색(#F1F3F5)·회색 버튼(#E5E7EB) 위에서도 4.5:1을 넘기는 값.
+  textMuted: '#5B6472',
+  fill: '#F1F3F5',
+  panel: '#F8F9FA',
+  line: '#E5E7EB',
+  error: '#DC2626',
+  eye: '#666666',
+  tint: '#EFF6FF',
+  white: '#FFFFFF',
+  // 홈·여행기처럼 회색 바탕 위에 흰 카드를 올리는 화면 구성에 쓴다.
+  ground: '#F1F3F5',
+  cardRadius: 20,
+  cardPadding: 16,
+  cardGap: 12,
+} as const;

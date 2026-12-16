@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, TextInput, StyleSheet } from 'react-native';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
+import { AUTH_A } from '../authTokens';
+import AuthFilledField, { filledInputStyle } from './AuthFilledField';
 
 type UpdateValueModalProps = {
   visible: boolean;
@@ -43,16 +44,18 @@ export default function UpdateValueModal({
       doneLabel="확인"
     >
       <View style={styles.group}>
-        <Text style={styles.label}>{label}</Text>
-        <TextInput
-          style={styles.input}
-          value={value}
-          onChangeText={setValue}
-          keyboardType={keyboardType}
-          maxLength={maxLength}
-          autoFocus
-          placeholderTextColor={tokens.colors.textTertiary}
-        />
+        <AuthFilledField label={label}>
+          <TextInput
+            style={filledInputStyle}
+            value={value}
+            onChangeText={setValue}
+            keyboardType={keyboardType}
+            maxLength={maxLength}
+            autoFocus
+            placeholderTextColor={AUTH_A.textMuted}
+            accessibilityLabel={label}
+          />
+        </AuthFilledField>
       </View>
     </PopupModal>
   );
@@ -62,21 +65,5 @@ const styles = StyleSheet.create({
   group: {
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(4),
-  },
-  label: {
-    marginBottom: normalize(6),
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
-  },
-  input: {
-    height: normalize(46),
-    borderRadius: normalize(8),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    paddingHorizontal: normalize(12),
-    fontSize: normalize(14.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
   },
 });

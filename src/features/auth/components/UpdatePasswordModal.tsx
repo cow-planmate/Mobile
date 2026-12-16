@@ -12,7 +12,9 @@ import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
 import { useAlert } from '../../../contexts/AlertContext';
-import { tokens } from '../../../theme/tokens';
+import { AUTH_A, FONTS } from '../authTokens';
+import AuthFilledField, { filledInputStyle } from './AuthFilledField';
+import AuthRule from './AuthRule';
 import {
   PASSWORD_MAX_LENGTH,
   getPasswordRequirements,
@@ -31,54 +33,43 @@ const PasswordInput = ({
   value,
   onChangeText,
   placeholder,
+  invalid = false,
 }: {
   label: string;
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
+  invalid?: boolean;
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
 
   return (
-    <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={[styles.inputBox, isFocused && styles.inputBoxOn]}>
-        <TextInput
-          style={styles.input}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor={tokens.colors.textTertiary}
-          secureTextEntry={!isPasswordVisible}
-          maxLength={PASSWORD_MAX_LENGTH}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-        />
-        <TouchableOpacity
-          onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel={
-            isPasswordVisible ? '비밀번호 가리기' : '비밀번호 보기'
-          }
-        >
-          {isPasswordVisible ? (
-            <EyeOff
-              size={normalize(18)}
-              color={tokens.colors.textTertiary}
-              strokeWidth={1.5}
-            />
-          ) : (
-            <Eye
-              size={normalize(18)}
-              color={tokens.colors.textTertiary}
-              strokeWidth={1.5}
-            />
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
+    <AuthFilledField label={label} state={invalid ? 'error' : 'default'}>
+      <TextInput
+        style={filledInputStyle}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={AUTH_A.textMuted}
+        secureTextEntry={!isPasswordVisible}
+        maxLength={PASSWORD_MAX_LENGTH}
+        accessibilityLabel={label}
+      />
+      <TouchableOpacity
+        style={styles.eyeButton}
+        onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+        accessibilityRole="button"
+        accessibilityLabel={
+          isPasswordVisible ? '비밀번호 가리기' : '비밀번호 보기'
+        }
+      >
+        {isPasswordVisible ? (
+          <EyeOff size={normalize(20)} color={AUTH_A.eye} />
+        ) : (
+          <Eye size={normalize(20)} color={AUTH_A.eye} />
+        )}
+      </TouchableOpacity>
+    </AuthFilledField>
   );
 };
 
@@ -196,29 +187,18 @@ export default function UpdatePasswordModal({
           placeholder="새로운 비밀번호 입력"
         />
         <View style={styles.requirements}>
-          <Text
-            style={[
-              styles.requirement,
-              requirements.hasMinLength && styles.requirementMet,
-            ]}
-          >
-            {requirements.hasMinLength ? '✓' : '○'} 최소 8자
-          </Text>
-          <Text
-            style={[
-              styles.requirement,
-              requirements.hasCombination && styles.requirementMet,
-            ]}
-          >
-            {requirements.hasCombination ? '✓' : '○'} 영문, 숫자, 특수문자 3가지
-            조합
-          </Text>
+          <AuthRule met={requirements.hasMinLength} label="최소 8자" />
+          <AuthRule
+            met={requirements.hasCombination}
+            label="영문, 숫자, 특수문자 3가지 조합"
+          />
         </View>
         <PasswordInput
           label="비밀번호 재입력"
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           placeholder="비밀번호 다시 입력"
+          invalid={!!confirmPassword && confirmPassword !== newPassword}
         />
         {!!confirmPassword && confirmPassword !== newPassword && (
           <Text style={styles.mismatch}>비밀번호가 일치하지 않습니다.</Text>
@@ -232,76 +212,51 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(4),
-    gap: normalize(14),
+    gap: normalize(16),
   },
-  field: {
-    gap: normalize(6),
-  },
-  label: {
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textLabel,
-  },
-  // 테두리 색만 바꿔 초점을 알린다. 두께까지 바꾸면 칸이 들씩거린다.
-  inputBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(8),
-    minHeight: normalize(50),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.surface,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    paddingHorizontal: normalize(12),
-  },
-  inputBoxOn: {
-    borderColor: tokens.colors.primary,
-  },
-  input: {
-    flex: 1,
-    padding: 0,
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
-  },
-  confirmButton: {
-    flex: 2,
-    height: normalize(48),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+  eyeButton: {
+    width: normalize(44),
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
   footerActions: { flexDirection: 'row', gap: normalize(10) },
+  confirmButton: {
+    flex: 2,
+    height: normalize(52),
+    borderRadius: normalize(16),
+    backgroundColor: AUTH_A.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmButtonOff: { opacity: 0.45 },
+  confirmText: {
+    fontSize: normalize(16),
+    fontFamily: FONTS.bold,
+    color: AUTH_A.white,
+    letterSpacing: -0.3,
+  },
   cancelButton: {
     flex: 1,
-    minHeight: normalize(48),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.surface,
+    height: normalize(52),
+    borderRadius: normalize(16),
+    backgroundColor: AUTH_A.fill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelText: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(16),
+    fontFamily: FONTS.semibold,
+    color: AUTH_A.textStrong,
   },
-  confirmButtonOff: { opacity: 0.45 },
+  // 조건 줄은 입력칸 바로 아래에 붙여 어느 칸의 조건인지 바로 보인다.
   requirements: {
-    padding: normalize(12),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.surface,
-    gap: normalize(8),
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: normalize(14),
+    rowGap: normalize(6),
+    marginTop: -normalize(6),
+    marginHorizontal: normalize(2),
   },
-  requirement: {
-    fontSize: normalize(12),
-    color: tokens.colors.textSecondary,
-    fontFamily: tokens.fontFamily.medium,
-  },
-  requirementMet: { color: tokens.tones.success.fg },
-  mismatch: { fontSize: normalize(12), color: tokens.tones.danger.fg },
-  confirmText: {
-    fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
-  },
+  mismatch: { fontSize: normalize(13), color: AUTH_A.error },
 });

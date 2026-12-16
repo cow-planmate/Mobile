@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, RADIUS, TYPO } from '../authTokens';
+import { AUTH_A, FONTS } from '../authTokens';
 import { sf, sp } from '../../../utils/normalize';
 
+// 시안 A안(로그인)의 값을 그대로 옮겼다.
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.bg,
+    backgroundColor: AUTH_A.ground,
   },
 
   scroll: {
@@ -14,82 +15,57 @@ export const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: sf(24),
-    paddingTop: sf(32),
-    paddingBottom: sf(24),
+    paddingHorizontal: sf(AUTH_A.cardGap + 4),
   },
 
   // 메인 위에 올라오는 화면이라 되돌아갈 길을 맨 위에 둔다.
   backButton: {
-    alignSelf: 'flex-start',
-    marginLeft: -sf(8),
-    marginBottom: sf(12),
-    padding: sf(8),
+    width: sf(44),
+    height: sf(44),
+    marginLeft: -sf(10),
+    marginBottom: sf(8),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   title: {
-    fontSize: sp(TYPO.display.fontSize),
-    fontFamily: TYPO.display.fontFamily,
-    lineHeight: sp(TYPO.display.lineHeight),
-    letterSpacing: TYPO.display.letterSpacing,
-    marginBottom: sf(28),
-    color: COLORS.text,
-  },
-  inputGroup: {
-    width: '100%',
-    marginBottom: sf(14),
+    fontSize: sp(24),
+    fontFamily: FONTS.bold,
+    lineHeight: sp(31),
+    letterSpacing: -0.6,
+    marginBottom: sf(24),
+    color: AUTH_A.text,
   },
 
-  inputContainer: {
-    width: '100%',
-    minHeight: sf(52),
-    borderWidth: 1.5,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: sf(16),
-    backgroundColor: COLORS.surfaceRaised,
-    justifyContent: 'center',
+  // 홈·여행기와 같은 흰 카드.
+  card: {
+    padding: sf(AUTH_A.cardPadding),
+    borderRadius: sf(AUTH_A.cardRadius),
+    backgroundColor: AUTH_A.white,
   },
-  input: {
-    width: '100%',
-    fontSize: sp(TYPO.bodyLg.fontSize),
-    fontFamily: TYPO.bodyLg.fontFamily,
-    lineHeight: sp(TYPO.bodyLg.lineHeight),
-    color: COLORS.text,
-    padding: 0,
-    includeFontPadding: false,
-    height: sf(24),
+  form: {
+    gap: sf(14),
   },
-  passwordContainer: {
-    width: '100%',
-    minHeight: sf(52),
-    borderWidth: 1.5,
-    borderColor: COLORS.border,
-    borderRadius: RADIUS.md,
-    paddingLeft: sf(16),
-    paddingRight: sf(4),
-    backgroundColor: COLORS.surfaceRaised,
+
+  inputRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
-  passwordContent: {
+  input: {
     flex: 1,
-    justifyContent: 'center',
-  },
-  passwordInput: {
-    width: '100%',
-    fontSize: sp(TYPO.bodyLg.fontSize),
-    fontFamily: TYPO.bodyLg.fontFamily,
-    lineHeight: sp(TYPO.bodyLg.lineHeight),
-    color: COLORS.text,
+    minWidth: 0,
     padding: 0,
+    fontSize: sp(16),
+    fontFamily: FONTS.regular,
+    color: AUTH_A.text,
     includeFontPadding: false,
-    height: sf(24),
+    textAlignVertical: 'center',
   },
 
   eyeButton: {
-    width: sf(48),
-    height: sf(48),
+    width: sf(44),
+    height: sf(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -106,127 +82,112 @@ export const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: COLORS.error,
-    fontSize: sp(TYPO.label.fontSize),
-    fontFamily: TYPO.label.fontFamily,
-    lineHeight: sp(TYPO.label.lineHeight),
+    color: AUTH_A.error,
+    fontSize: sp(13),
+    fontFamily: FONTS.medium,
+    lineHeight: sp(18),
   },
-
 
   fieldAssistRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    marginTop: sf(6),
+  },
+  forgotButton: {
+    minHeight: sf(44),
+    paddingHorizontal: sf(2),
+    justifyContent: 'center',
+  },
+  forgotText: {
+    fontSize: sp(14),
+    fontFamily: FONTS.semibold,
+    color: AUTH_A.textStrong,
+    letterSpacing: -0.2,
   },
 
   submitButtonWrapper: {
     width: '100%',
     position: 'relative',
-    marginTop: sf(16),
+    marginTop: sf(AUTH_A.cardGap),
   },
 
-  submitButtonSpacing: {
-    marginTop: sf(16),
+  socialContainer: {
+    marginTop: sf(AUTH_A.cardGap),
+    padding: sf(AUTH_A.cardPadding),
+    borderRadius: sf(AUTH_A.cardRadius),
+    backgroundColor: AUTH_A.white,
+  },
+  socialTitle: {
+    marginBottom: sf(12),
+    fontSize: sp(14),
+    fontFamily: FONTS.semibold,
+    color: AUTH_A.textStrong,
+    letterSpacing: -0.2,
+  },
+  socialButtons: {
+    width: '100%',
+    gap: sf(10),
+  },
+  socialButtonWrapper: {
+    width: '100%',
+    position: 'relative',
+  },
+  socialButton: {
+    width: '100%',
+    height: sf(52),
+    borderRadius: sf(12),
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: AUTH_A.fill,
+    gap: sf(10),
+  },
+  socialButtonText: {
+    fontSize: sp(16),
+    fontFamily: FONTS.semibold,
+    color: AUTH_A.text,
+    letterSpacing: -0.2,
+  },
+
+  lastUsedTooltip: {
+    position: 'absolute',
+    top: -sf(12),
+    right: sf(12),
+    zIndex: 10,
+    height: sf(24),
+    paddingHorizontal: sf(9),
+    borderRadius: sf(12),
+    justifyContent: 'center',
+    backgroundColor: AUTH_A.primary,
+  },
+  lastUsedTooltipText: {
+    fontSize: sp(12),
+    fontFamily: FONTS.bold,
+    color: AUTH_A.white,
+    letterSpacing: -0.2,
   },
 
   signupRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    width: '100%',
-    marginTop: sf(24),
+    gap: sf(2),
+    marginTop: sf(12),
   },
-  linkButton: {
-    paddingVertical: sf(13),
-    paddingHorizontal: sf(8),
+  signupHint: {
+    fontSize: sp(15),
+    fontFamily: FONTS.regular,
+    color: AUTH_A.textMuted,
+    letterSpacing: -0.2,
   },
-  linkText: {
-    color: COLORS.textSecondary,
-    fontSize: sp(TYPO.body.fontSize),
-    fontFamily: TYPO.body.fontFamily,
-    lineHeight: sp(TYPO.body.lineHeight),
-  },
-  linkTextStrong: {
-    color: COLORS.primary,
-    fontFamily: FONTS.bold,
-  },
-
-  socialContainer: {
-    width: '100%',
-    marginTop: sf(28),
-    alignItems: 'center',
-  },
-  socialDivider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    marginBottom: sf(18),
-  },
-  socialDividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: COLORS.border,
-  },
-  socialDividerText: {
-    marginHorizontal: sf(14),
-    fontSize: sp(TYPO.caption.fontSize),
-    fontFamily: TYPO.caption.fontFamily,
-    lineHeight: sp(TYPO.caption.lineHeight),
-    color: COLORS.textSecondary,
-  },
-  socialButtons: {
-    width: '100%',
-    gap: sf(10),
-  },
-
-  socialButton: {
-    width: '100%',
-    minHeight: sf(52),
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    flexDirection: 'row',
+  signupButton: {
+    minHeight: sf(44),
+    paddingHorizontal: sf(6),
     justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: COLORS.surfaceRaised,
-    paddingHorizontal: sf(16),
-    gap: sf(10),
   },
-  socialButtonText: {
-    fontSize: sp(TYPO.button.fontSize),
-    fontFamily: TYPO.button.fontFamily,
-    lineHeight: sp(TYPO.button.lineHeight),
-    color: COLORS.text,
-  },
-
-  socialButtonWrapper: {
-    width: '100%',
-    position: 'relative',
-  },
-  lastUsedTooltip: {
-    position: 'absolute',
-    top: sf(-9),
-    right: sf(16),
-    zIndex: 10,
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.full,
-    paddingHorizontal: sf(9),
-    paddingVertical: sf(2.5),
-    elevation: 3,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-  },
-  lastUsedTooltipText: {
-    fontSize: sp(10.5),
+  signupButtonText: {
+    fontSize: sp(15),
     fontFamily: FONTS.bold,
-    lineHeight: sp(14),
-    color: COLORS.onPrimary,
-    letterSpacing: 0.1,
+    color: AUTH_A.primary,
+    letterSpacing: -0.2,
   },
-  socialButtonHighlighted: {
-    borderColor: COLORS.primary,
-  },
-
 });
