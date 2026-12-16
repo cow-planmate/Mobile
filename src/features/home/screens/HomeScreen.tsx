@@ -22,7 +22,10 @@ import {
   usePendingInvitations,
 } from '../../../hooks/usePendingInvitations';
 import { useQueryClient } from '@tanstack/react-query';
-import { formatDateLocal, formatPeriod } from '../../../utils/timeUtils';
+import {
+  formatDateLocal,
+  formatMonthDayWeekday,
+} from '../../../utils/timeUtils';
 import {
   USER_PROFILE_QUERY_KEY,
   UserProfile,
@@ -321,7 +324,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
   const getDateText = () => {
     if (!startDate || !endDate) return '';
-    return formatPeriod(startDate, endDate);
+    // 입력 줄 한 칸에 들어가도록 연도를 빼고 요일을 붙인다. 12.19(토) ~ 12.21(월)
+    const start = formatMonthDayWeekday(startDate);
+    const end = formatMonthDayWeekday(endDate);
+    return start === end ? start : `${start} ~ ${end}`;
   };
 
   // 로그인하지 않은 사람은 서버에 만들지 않고 기기에 임시 일정을 두고 편집 화면을 연다.

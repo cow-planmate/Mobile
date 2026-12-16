@@ -5,9 +5,13 @@ import {
   HomeScreenView,
   type HomeScreenViewProps,
 } from '../features/home/screens/HomeScreen.view';
-import { formatPeriod } from '../utils/timeUtils';
+import { formatMonthDayWeekday } from '../utils/timeUtils';
 
 const noop = () => {};
+
+// 홈 화면이 실제로 만드는 기간 글과 같은 모양.
+const period = (start: Date, end: Date) =>
+  `${formatMonthDayWeekday(start)} ~ ${formatMonthDayWeekday(end)}`;
 
 const START = new Date('2026-12-19T00:00:00');
 const END = new Date('2026-12-21T00:00:00');
@@ -17,7 +21,7 @@ const FILLED = {
   destination: '제주',
   startDate: START,
   endDate: END,
-  dateText: formatPeriod(START, END),
+  dateText: period(START, END),
   adults: 2,
   children: 1,
   paxText: '성인 2명, 어린이 1명',
@@ -99,7 +103,7 @@ function HomeHarness({ initial = {} }: { initial?: HomeInitial }) {
     initial.notification ? INVITATIONS : [],
   );
 
-  const dateText = startDate && endDate ? formatPeriod(startDate, endDate) : '';
+  const dateText = startDate && endDate ? period(startDate, endDate) : '';
   const paxText = paxChosen
     ? `성인 ${adults}명${children > 0 ? `, 어린이 ${children}명` : ''}`
     : '';

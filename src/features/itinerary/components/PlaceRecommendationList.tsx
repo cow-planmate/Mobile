@@ -1127,12 +1127,14 @@ const plStyles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     color: tokens.colors.primary,
   },
+  // 위에서부터 채운다. 가운데 정렬이면 시트가 낮을 때 아이콘이 반쯤 잘리고 글이 안 보인다.
   emptyContainer: {
     flex: 1,
     minHeight: 360,
     paddingHorizontal: 24,
-    paddingVertical: 40,
-    justifyContent: 'center',
+    paddingTop: 32,
+    paddingBottom: 40,
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
   emptyIconWrapper: {
