@@ -785,7 +785,10 @@ export default function RouteSegmentSheet({
                         return (
                           <TouchableOpacity
                             key={key}
-                            style={styles.modeTab}
+                            style={[
+                              styles.modeTab,
+                              selected && styles.modeTabActive,
+                            ]}
                             onPress={() => {
                               setModes(current => ({ ...current, [i]: key }));
                               if (key !== 'transit') {
