@@ -11,9 +11,12 @@ import DatePicker from 'react-native-date-picker';
 import FallbackImage from '../../../components/common/FallbackImage';
 import PopupModal from '../../../components/common/PopupModal';
 import { openExternalUrl } from '../../../utils/externalLink';
-import { dateToTime, timeToDate, timeToMinutes } from '../../../utils/timeUtils';
+import {
+  dateToTime,
+  timeToDate,
+  timeToMinutes,
+} from '../../../utils/timeUtils';
 import { useAlert } from '../../../contexts/AlertContext';
-import { CATEGORY_COLORS } from './TimelineItem.styles';
 import { CATEGORY_NAMES, resolveCategoryId } from './TimelineItem';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { normalize } from '../../../utils/normalize';
@@ -60,8 +63,10 @@ export default function PlaceEditModal({
   }, [visible, place]);
 
   const handleClose = () => {
-    const changed = memo !== (place?.memo || '') ||
-      dateToTime(startTime) !== dateToTime(timeToDate(place?.startTime || '09:00')) ||
+    const changed =
+      memo !== (place?.memo || '') ||
+      dateToTime(startTime) !==
+        dateToTime(timeToDate(place?.startTime || '09:00')) ||
       dateToTime(endTime) !== dateToTime(timeToDate(place?.endTime || '10:00'));
     if (!changed) {
       onClose();
@@ -166,7 +171,10 @@ export default function PlaceEditModal({
     if (startMinutes !== requestedStart || endMinutes !== requestedEnd) {
       showAlert({
         title: '시간 조정 확인',
-        message: `하루 일정 범위에 맞춰 ${formatMinutes(startMinutes).slice(0, 5)}–${formatMinutes(endMinutes).slice(0, 5)}로 조정해 저장할까요?`,
+        message: `하루 일정 범위에 맞춰 ${formatMinutes(startMinutes).slice(
+          0,
+          5,
+        )}–${formatMinutes(endMinutes).slice(0, 5)}로 조정해 저장할까요?`,
         type: 'confirm',
         buttons: [
           { text: '다시 설정', style: 'cancel' },
@@ -181,7 +189,9 @@ export default function PlaceEditModal({
   const handleDelete = () => {
     showAlert({
       title: '장소 삭제',
-      message: `'${place.name || '이 장소'}'를 일정에서 삭제할까요? 메모와 시간도 함께 사라져요.`,
+      message: `'${
+        place.name || '이 장소'
+      }'를 일정에서 삭제할까요? 메모와 시간도 함께 사라져요.`,
       type: 'confirm',
       buttons: [
         { text: '취소', style: 'cancel' },
@@ -211,9 +221,6 @@ export default function PlaceEditModal({
   if (!place) return null;
 
   const categoryId = resolveCategoryId(place);
-  const color =
-    CATEGORY_COLORS[categoryId as keyof typeof CATEGORY_COLORS] ??
-    CATEGORY_COLORS[4];
   const categoryName = CATEGORY_NAMES[categoryId] || place.type || '기타';
   const canOpenMap = !!place.place_url || !!(place.latitude && place.longitude);
 
@@ -252,60 +259,63 @@ export default function PlaceEditModal({
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <View style={styles.head}>
-          <FallbackImage
-            uri={toSecureImageUrl(place.imageUrl)}
-            style={styles.photo}
-            fallback={<View style={[styles.photo, styles.photoEmpty]} />}
-          />
-          <View style={styles.headText}>
-            <Text style={[styles.category, { color: color.textSub }]}>
-              {categoryName}
-            </Text>
-            <Text style={styles.placeName} numberOfLines={2}>
-              {place.name}
-            </Text>
-            {!!place.address && (
-              <Text style={styles.address} numberOfLines={2}>
-                {place.address}
+        <View style={styles.box}>
+          <View style={styles.head}>
+            <FallbackImage
+              uri={toSecureImageUrl(place.imageUrl)}
+              style={styles.photo}
+              fallback={<View style={[styles.photo, styles.photoEmpty]} />}
+            />
+            <View style={styles.headText}>
+              <Text style={[styles.category, { color: '#4B5563' }]}>
+                {categoryName}
               </Text>
-            )}
+              <Text style={styles.placeName} numberOfLines={2}>
+                {place.name}
+              </Text>
+              {!!place.address && (
+                <Text style={styles.address} numberOfLines={2}>
+                  {place.address}
+                </Text>
+              )}
+            </View>
           </View>
+
+          {(!!onShowDetail || canOpenMap) && (
+            <View style={styles.linkRow}>
+              {!!onShowDetail && (
+                <TouchableOpacity
+                  style={styles.linkPill}
+                  hitSlop={{ top: 4, bottom: 4 }}
+                  onPress={onShowDetail}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="장소 정보 보기"
+                >
+                  <Text style={styles.linkPillText}>장소 정보</Text>
+                </TouchableOpacity>
+              )}
+              {canOpenMap && (
+                <TouchableOpacity
+                  style={styles.linkPill}
+                  hitSlop={{ top: 4, bottom: 4 }}
+                  onPress={handleOpenMap}
+                  activeOpacity={0.7}
+                  accessibilityRole="link"
+                  accessibilityLabel="지도에서 보기"
+                >
+                  <Text style={styles.linkPillText}>지도에서 보기</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
         </View>
 
-        {(!!onShowDetail || canOpenMap) && (
-          <View style={styles.linkRow}>
-            {!!onShowDetail && (
-              <TouchableOpacity
-                style={styles.linkPill}
-                hitSlop={{ top: 4, bottom: 4 }}
-                onPress={onShowDetail}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="장소 정보 보기"
-              >
-                <Text style={styles.linkPillText}>장소 정보</Text>
-              </TouchableOpacity>
-            )}
-            {canOpenMap && (
-              <TouchableOpacity
-                style={styles.linkPill}
-                hitSlop={{ top: 4, bottom: 4 }}
-                onPress={handleOpenMap}
-                activeOpacity={0.7}
-                accessibilityRole="link"
-                accessibilityLabel="지도에서 보기"
-              >
-                <Text style={styles.linkPillText}>지도에서 보기</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        )}
-
-        <View style={styles.timeSection}>
+        <View style={[styles.box, styles.timeSection]}>
           {(dayStartTime || dayEndTime) && (
             <Text style={styles.timeRangeHint}>
-              설정 가능한 시간 {dayStartTime?.slice(0, 5) || '00:00'}–{dayEndTime?.slice(0, 5) || '24:00'}
+              설정 가능한 시간 {dayStartTime?.slice(0, 5) || '00:00'}–
+              {dayEndTime?.slice(0, 5) || '24:00'}
             </Text>
           )}
           <View style={styles.timeRow}>
@@ -379,24 +389,31 @@ export default function PlaceEditModal({
 const styles = StyleSheet.create({
   timeRangeHint: {
     fontVariant: ['tabular-nums'],
-    color: tokens.colors.textSecondary,
-    fontSize: normalize(tokens.fontSize.xs),
+    color: '#6B7280',
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.regular,
   },
   content: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(6),
-    gap: normalize(16),
+    paddingTop: normalize(4),
+    paddingBottom: normalize(18),
+    gap: normalize(10),
   },
-
+  // 시안: 구역마다 연한 회색 상자 하나.
+  box: {
+    padding: normalize(14),
+    borderRadius: normalize(16),
+    backgroundColor: '#F8F9FA',
+  },
   head: {
     flexDirection: 'row',
-    gap: normalize(12),
+    alignItems: 'center',
+    gap: normalize(14),
   },
   photo: {
     width: normalize(64),
     height: normalize(64),
-    borderRadius: normalize(4),
+    borderRadius: normalize(12),
   },
   photoEmpty: {
     backgroundColor: tokens.colors.borderLight,
@@ -405,95 +422,95 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     justifyContent: 'center',
+    alignItems: 'flex-start',
   },
   category: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.semibold,
-    marginBottom: normalize(2),
+    height: normalize(22),
+    paddingHorizontal: normalize(7),
+    borderRadius: normalize(6),
+    overflow: 'hidden',
+    backgroundColor: tokens.colors.white,
+    textAlignVertical: 'center',
+    lineHeight: normalize(22),
+    fontSize: normalize(12),
+    fontFamily: tokens.fontFamily.bold,
   },
   placeName: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.semibold,
+    marginTop: normalize(4),
+    fontSize: normalize(17),
+    fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   },
   address: {
-    marginTop: normalize(3),
-    fontSize: normalize(tokens.fontSize.xs),
+    marginTop: normalize(1),
+    fontSize: normalize(13),
     lineHeight: normalize(17),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    color: '#6B7280',
   },
 
-  // 바깥으로 나가는 자리는 줄 하나로만 표시한다. 채운 단추는 저장과 겨룬다.
-  // 바깥으로 나가는 두 동작은 회색 알약으로 낮춰 저장과 겨루지 않게 한다.
+  // 장소를 보는 두 길은 같은 모양으로 짝지어 둔다.
   linkRow: {
     flexDirection: 'row',
     gap: normalize(8),
-    paddingVertical: normalize(12),
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: tokens.colors.border,
+    marginTop: normalize(12),
   },
   linkPill: {
-    height: normalize(36),
-    paddingHorizontal: normalize(14),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.pageGround,
+    flex: 1,
+    minWidth: 0,
+    height: normalize(44),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   linkPillText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
 
-  // 허용 시간 안내는 바로 아래 시간 칸을 설명하므로 칸과 붙여 둔다.
-  timeSection: { gap: normalize(8) },
-  // 메모 구역은 선으로 시간 구역과 가른다.
-  memoSection: {
-    paddingTop: normalize(16),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-  },
+  timeSection: { gap: normalize(10) },
+  memoSection: {},
   timeRow: {
     flexDirection: 'row',
-    gap: normalize(10),
+    gap: normalize(8),
   },
   timeCell: {
     flex: 1,
   },
   label: {
-    marginBottom: normalize(6),
-    fontSize: normalize(tokens.fontSize.xs),
+    marginBottom: normalize(2),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   timeButton: {
-    height: normalize(44),
+    height: normalize(64),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
-    alignItems: 'center',
+    backgroundColor: tokens.colors.white,
     justifyContent: 'center',
+    paddingHorizontal: normalize(14),
   },
   timeText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(22),
+    fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.5,
     color: tokens.colors.text,
     fontVariant: ['tabular-nums'],
   },
   input: {
-    minHeight: normalize(84),
+    minHeight: normalize(116),
     // 메모가 길어져도 창이 커지지 않고 칸 안에서 스크롤한다.
-    maxHeight: normalize(140),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
-    paddingHorizontal: normalize(12),
-    paddingTop: normalize(10),
-    paddingBottom: normalize(10),
-    fontSize: normalize(tokens.fontSize.s),
-    lineHeight: normalize(20),
+    maxHeight: normalize(160),
+    borderRadius: normalize(16),
+    backgroundColor: '#F8F9FA',
+    paddingHorizontal: normalize(16),
+    paddingTop: normalize(14),
+    paddingBottom: normalize(14),
+    fontSize: normalize(15),
+    lineHeight: normalize(22),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
     textAlignVertical: 'top',
@@ -502,31 +519,35 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(10),
+    gap: normalize(8),
   },
-  // 지우기는 되돌릴 수 없어 겨냥하기 쉬운 채운 단추로 두지 않는다.
+  // 지우기는 되돌릴 수 없어 파란 면이 아닌 회색 면에 빨간 글자로 둔다.
   deleteButton: {
-    height: normalize(48),
-    paddingHorizontal: normalize(16),
+    height: normalize(52),
+    paddingHorizontal: normalize(24),
+    borderRadius: normalize(12),
+    backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
     justifyContent: 'center',
   },
   deleteText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.danger,
+    fontSize: normalize(17),
+    fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.3,
+    color: '#DC2626',
   },
   saveButton: {
     flex: 1,
     height: normalize(52),
-    borderRadius: normalize(16),
+    borderRadius: normalize(12),
     backgroundColor: tokens.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveText: {
-    fontSize: normalize(tokens.fontSize.m),
+    fontSize: normalize(17),
     fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.3,
     color: tokens.colors.white,
   },
 });

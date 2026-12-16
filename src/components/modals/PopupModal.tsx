@@ -204,8 +204,8 @@ export default function PopupModal({
               >
                 <View style={styles.closeMark}>
                   <X
-                    size={normalize(16)}
-                    color={tokens.colors.textMuted}
+                    size={normalize(22)}
+                    color="#4B5563"
                     strokeWidth={2}
                   />
                 </View>
@@ -285,18 +285,22 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     backgroundColor: tokens.colors.white,
     borderRadius: normalize(20),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    paddingBottom: normalize(12),
     overflow: 'hidden',
+    // 떠 있는 창이라 그림자는 이 틀에만 둔다.
+    shadowColor: tokens.colors.text,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(15),
-    paddingBottom: normalize(10),
+    paddingLeft: normalize(20),
+    paddingRight: normalize(8),
+    paddingTop: normalize(14),
+    paddingBottom: normalize(8),
   },
   titleBlock: {
     flex: 1,
@@ -305,14 +309,15 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     marginTop: normalize(2),
-    fontSize: normalize(12.5),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(14),
+    gap: normalize(4),
   },
   // 내용이 길면 여기가 줄어들면서 안쪽 스크롤을 내준다.
   // 밑줄과 머릿줄은 줄어들지 않아 항상 보인다.
@@ -324,15 +329,13 @@ const styles = StyleSheet.create({
   },
   // 고른 뒤 눈과 손이 머무는 아래쪽에 둔다. 헤더 구석의 글자보다 겨냥하기 쉽다.
   footer: {
-    marginHorizontal: normalize(16),
+    paddingHorizontal: normalize(16),
     paddingTop: normalize(12),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-    marginTop: normalize(8),
+    paddingBottom: normalize(18),
   },
   doneButton: {
     height: normalize(52),
-    borderRadius: normalize(16),
+    borderRadius: normalize(12),
     backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
@@ -340,8 +343,9 @@ const styles = StyleSheet.create({
     gap: normalize(6),
   },
   doneButtonText: {
-    fontSize: normalize(15),
+    fontSize: normalize(17),
     fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.3,
     color: tokens.colors.white,
   },
   doneButtonDisabled: {
@@ -350,13 +354,11 @@ const styles = StyleSheet.create({
   doneButtonTextDisabled: {
     color: tokens.colors.textSecondary,
   },
-  title: sheetTitle,
-  // 닫기는 입력칸과 같은 회색 면 위에 둬서 누르는 곳이 눈에 띈다.
+  title: { ...sheetTitle, fontSize: normalize(20) },
+  // 시안: 배경 없는 X. 눌리는 자리는 44.
   closeMark: {
-    width: normalize(32),
-    height: normalize(32),
-    borderRadius: normalize(16),
-    backgroundColor: tokens.colors.pageGround,
+    width: normalize(44),
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
   },

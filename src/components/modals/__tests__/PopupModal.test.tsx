@@ -20,12 +20,12 @@ const style = (tree: renderer.ReactTestRenderer, testID: string) =>
   StyleSheet.flatten(tree.root.findByProps({ testID }).props.style);
 
 describe('PopupModal', () => {
-  it('제목은 창 제목 스타일(18)을 쓴다', () => {
+  it('제목은 시안의 창 제목 크기(20)를 쓴다', () => {
     const tree = render();
     const title = tree.root.findAll(
       n => (n.type as unknown) === 'Text' && n.props.children === '여행지 선택',
     )[0];
-    expect(StyleSheet.flatten(title.props.style).fontSize).toBe(normalize(18));
+    expect(StyleSheet.flatten(title.props.style).fontSize).toBe(normalize(20));
   });
 
   it('기본 크기는 내용만큼이라 높이를 정하지 않는다', () => {

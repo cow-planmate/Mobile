@@ -337,9 +337,8 @@ describe('ChecklistSheet 모양', () => {
   it('팝업 껍데기와 입력칸이 공용 팝업·다른 창과 같은 모양이다', () => {
     const { styles, COLORS } = require('../ChecklistSheet.styles');
     const { normalize } = require('../../../../../utils/normalize');
-    expect(styles.popup.borderRadius).toBe(normalize(18));
-    expect(styles.popup.borderWidth).toBe(1);
-    expect(styles.popup.borderColor).toBe(COLORS.border);
+    expect(styles.popup.borderRadius).toBe(normalize(20));
+    expect(styles.popup.borderWidth).toBeUndefined();
     expect(styles.input.backgroundColor).toBe(COLORS.pageGround);
     expect(styles.input.borderWidth).toBeUndefined();
     expect(styles.input.height).toBe(normalize(44));

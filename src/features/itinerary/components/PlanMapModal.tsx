@@ -78,7 +78,7 @@ export default function PlanMapModal({
                 accessibilityRole="button"
                 accessibilityLabel="여행 동선 지도 닫기"
               >
-                <XIcon color={tokens.colors.textMuted} size={normalize(20)} />
+                <XIcon color={tokens.colors.text} size={normalize(22)} />
               </TouchableOpacity>
             </View>
           </>
@@ -156,28 +156,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(4),
-    minHeight: normalize(56),
+    minHeight: normalize(64),
+    paddingVertical: normalize(8),
     paddingLeft: normalize(16),
-    paddingRight: normalize(4),
+    paddingRight: normalize(8),
     borderRadius: normalize(16),
     backgroundColor: tokens.colors.white,
     ...tokens.shadows.md,
   },
   floatingTitle: {
-    fontSize: normalize(14.5),
+    fontSize: normalize(18),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
   floatingSubtitle: {
     marginTop: normalize(2),
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.regular,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
   closeButton: {
-    width: normalize(48),
-    height: normalize(48),
+    width: normalize(44),
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
   },

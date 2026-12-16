@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import BlockActionSheet, { BlockAction } from '../BlockActionSheet';
+import { normalize } from '../../../../utils/normalize';
 
 const ACTIONS: BlockAction[] = [
   { key: 'info', label: '장소 정보 보기', accessibilityLabel: '장소 정보', description: '사진, 소개, 이용 시간' },
@@ -26,31 +27,21 @@ const rows = () => {
 };
 
 describe('BlockActionSheet', () => {
-  it('줄 사이는 선으로 나눈다(첫 줄 위와 삭제 줄 위는 제외)', () => {
+  it('동작마다 회색 상자 하나이고 줄 사이에 선을 긋지 않는다', () => {
     const { tree, rows: r } = rows();
     const style = (i: number) => StyleSheet.flatten(r[i].props.style);
-    expect(style(0).borderTopWidth).toBeUndefined();
-    expect(style(1).borderTopWidth).toBe(1);
-    expect(style(2).borderTopWidth).toBe(1);
-    // 삭제 줄은 이미 위에 구분선 View가 있어 같은 선을 한 번 더 긋지 않는다.
-    expect(style(3).borderTopWidth).toBeUndefined();
+    [0, 1, 2, 3].forEach(i => {
+      expect(style(i).borderTopWidth).toBeUndefined();
+      expect(style(i).backgroundColor).toBe('#F8F9FA');
+    });
     act(() => tree.unmount());
   });
 
-  it('줄 높이는 터치 최소 44를 지키면서 낮췄다', () => {
+  it('줄 높이는 터치 최소 44를 지킨다', () => {
     const { tree, rows: r } = rows();
     const min = StyleSheet.flatten(r[0].props.style).minHeight as number;
     expect(min).toBeGreaterThanOrEqual(44);
-    expect(min).toBeLessThanOrEqual(48);
-    act(() => tree.unmount());
-  });
-
-  it('삭제 줄 위에는 구분선이 하나 있다', () => {
-    const { tree } = rows();
-    const lines = tree.root.findAll(
-      n => (n.type as unknown) === 'View' && StyleSheet.flatten(n.props.style)?.height === 1,
-    );
-    expect(lines).toHaveLength(1);
+    expect(min).toBeLessThanOrEqual(normalize(64));
     act(() => tree.unmount());
   });
 });

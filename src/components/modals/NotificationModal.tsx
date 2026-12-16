@@ -76,7 +76,7 @@ const NotificationModal = ({
           accessibilityRole="button"
           accessibilityLabel="알림 닫기"
         >
-          <Text style={styles.closeText}>닫기</Text>
+          <Text style={styles.closeText}>확인</Text>
         </TouchableOpacity>
       }
     >
@@ -139,58 +139,60 @@ export default React.memo(NotificationModal);
 const styles = StyleSheet.create({
   closeButton: {
     height: normalize(52),
-    borderRadius: normalize(16),
+    borderRadius: normalize(12),
     backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeText: {
-    fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(17),
+    fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.3,
+    color: tokens.colors.text,
   },
   list: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(4),
+    paddingTop: normalize(4),
+    paddingBottom: normalize(18),
+    gap: normalize(8),
   },
   empty: {
-    paddingVertical: normalize(36),
+    paddingVertical: normalize(48),
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: normalize(13),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
+  // 시안: 알림 한 건이 연한 회색 상자 하나.
   item: {
-    paddingVertical: normalize(12),
-    gap: normalize(10),
+    padding: normalize(14),
+    borderRadius: normalize(14),
+    backgroundColor: '#F8F9FA',
   },
-  // 줄 사이만 가른다. 첫 줄 위와 마지막 줄 아래는 껍데기가 이미 나눠 준다.
-  itemDivided: {
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
-  },
+  itemDivided: {},
   inviteText: {
-    fontSize: normalize(13.5),
-    lineHeight: normalize(20),
+    fontSize: normalize(15),
+    lineHeight: normalize(22),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
   },
   highlight: {
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    color: tokens.colors.text,
   },
+  // 같은 요청에 대한 두 동작은 같은 크기로 나란히 둔다.
   actions: {
+    marginTop: normalize(10),
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: normalize(8),
   },
   button: {
-    minWidth: normalize(72),
-    minHeight: normalize(44),
+    height: normalize(40),
     paddingHorizontal: normalize(16),
-    borderRadius: normalize(8),
+    borderRadius: normalize(10),
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -198,18 +200,16 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.primary,
   },
   acceptText: {
-    fontSize: normalize(13),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
   },
   reject: {
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
     backgroundColor: tokens.colors.white,
   },
   rejectText: {
-    fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.bold,
+    color: '#4B5563',
   },
 });

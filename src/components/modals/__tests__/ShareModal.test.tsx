@@ -349,13 +349,12 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
-  it('채운 파란 버튼은 초대 하나이고 복사·공유는 같은 흰 면에 border 선이다', async () => {
+  it('채운 파란 버튼은 초대 하나이고 복사·공유는 같은 흰 면이다', async () => {
     const tree = await mountShare();
     const copy = StyleSheet.flatten(button(tree, '공유 링크 복사').props.style);
     const share = StyleSheet.flatten(button(tree, '공유 링크 보내기').props.style);
     expect(share.backgroundColor).toBe(copy.backgroundColor);
-    expect(copy.borderColor).toBe(share.borderColor);
-    expect(copy.borderColor).toBe('#E5E7EB');
+    expect(copy.backgroundColor).toBe('#FFFFFF');
     act(() => tree.unmount());
   });
 
@@ -405,7 +404,7 @@ describe('ShareModal', () => {
       '편집자 초대',
       '편집자 · 1명',
     ]);
-    expect(headers.map(h => Boolean(h.props.divider))).toEqual([false, true, true]);
+    expect(headers.map(h => Boolean(h.props.divider))).toEqual([false, false, false]);
     act(() => tree.unmount());
   });
 
@@ -418,7 +417,7 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
-  it('편집자 목록은 회색 상자 없이 줄 사이 선으로 나뉘고 삭제는 차분한 색이다', async () => {
+  it('편집자 줄 사이에 선이 없고 삭제는 빨간 글자다', async () => {
     mockGetEditors.mockResolvedValue([
       { userId: 1, nickname: '홍길동' },
       { userId: 2, nickname: '김철수' },
@@ -429,14 +428,11 @@ describe('ShareModal', () => {
         button(tree, `${name} 편집 권한 삭제`).parent!.props.style,
       ),
     );
-    expect(rows[0].backgroundColor).toBeUndefined();
-    expect(rows[0].borderTopWidth).toBeUndefined();
-    expect(rows[1].borderTopWidth).toBe(1);
-    expect(rows[1].borderTopColor).toBe('#E5E7EB');
+    rows.forEach(row => expect(row.borderTopWidth).toBeUndefined());
     const removeText = button(tree, '홍길동 편집 권한 삭제').findByType(
       'Text' as any,
     );
-    expect(StyleSheet.flatten(removeText.props.style).color).not.toBe('#DC2626');
+    expect(StyleSheet.flatten(removeText.props.style).color).toBe('#DC2626');
     act(() => tree.unmount());
   });
 });

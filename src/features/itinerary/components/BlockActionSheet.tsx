@@ -30,7 +30,7 @@ type BlockActionSheetProps = {
   onClose: () => void;
 };
 
-const { colors, fontFamily, fontSize, tones } = tokens;
+const { colors, fontFamily } = tokens;
 
 /**
  * 시간표 블록의 ⋯ 를 누르면 열리는 동작 목록.
@@ -65,15 +65,10 @@ export default function BlockActionSheet({
       onClose={onClose}
     >
       <View style={styles.list}>
-        {actions.map((action, index) => (
+        {actions.map(action => (
           <React.Fragment key={action.key}>
-            {action.destructive ? <View style={styles.divider} /> : null}
             <TouchableOpacity
-              style={[
-                styles.row,
-                index > 0 && !action.destructive && styles.rowDivider,
-                action.disabled && styles.rowDisabled,
-              ]}
+              style={[styles.row, action.disabled && styles.rowDisabled]}
               onPress={action.disabled ? undefined : action.onPress}
               disabled={action.disabled}
               activeOpacity={0.6}
@@ -100,46 +95,42 @@ export default function BlockActionSheet({
 const styles = StyleSheet.create({
   list: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(8),
+    paddingBottom: normalize(16),
+    gap: normalize(6),
   },
   photo: {
-    width: normalize(44),
-    height: normalize(44),
-    borderRadius: normalize(10),
+    width: normalize(48),
+    height: normalize(48),
+    borderRadius: normalize(12),
   },
   photoEmpty: {
     backgroundColor: colors.borderLight,
   },
-  // 줄 높이 48은 터치 최소 크기(44) 위라 숫자 그대로 둔다.
+  // 시안: 동작마다 연한 회색 상자 하나. 눌리는 높이는 64.
   row: {
-    minHeight: 48,
-    paddingVertical: normalize(6),
+    minHeight: normalize(64),
+    paddingVertical: normalize(10),
+    paddingHorizontal: normalize(16),
+    borderRadius: normalize(14),
+    backgroundColor: '#F8F9FA',
     justifyContent: 'center',
-  },
-  rowDivider: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    gap: normalize(2),
   },
   description: {
-    marginTop: normalize(1),
     fontFamily: fontFamily.regular,
     fontSize: normalize(13),
-    color: colors.textMuted,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
   rowDisabled: {
     opacity: 0.35,
   },
-  divider: {
-    height: 1,
-    marginVertical: normalize(4),
-    backgroundColor: colors.border,
-  },
   label: {
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.m,
+    fontFamily: fontFamily.semibold,
+    fontSize: normalize(16),
     color: colors.text,
   },
   labelDanger: {
-    color: tones.danger.fg,
+    color: '#DC2626',
   },
 });

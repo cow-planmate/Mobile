@@ -168,16 +168,18 @@ export default function UpdateThemeModal({
             {/* 마이페이지의 여행 취향 줄과 같은 표기를 쓴다.
                 같은 값을 한 곳은 알약으로, 한 곳은 글로 적으면 따로 보인다. */}
             {groupedForDisplay.length > 0 ? (
-              groupedForDisplay.map(group => (
-                <View key={group.catId} style={styles.row}>
-                  <Text style={styles.category}>{group.name}</Text>
-                  <Text style={styles.themes}>
-                    {group.themes
-                      .map(theme => theme.preferredThemeName)
-                      .join(', ')}
-                  </Text>
-                </View>
-              ))
+              <View style={styles.listBox}>
+                {groupedForDisplay.map(group => (
+                  <View key={group.catId} style={styles.row}>
+                    <Text style={styles.category}>{group.name}</Text>
+                    <Text style={styles.themes}>
+                      {group.themes
+                        .map(theme => theme.preferredThemeName)
+                        .join(', ')}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             ) : (
               <Text style={styles.empty}>아직 고른 테마가 없어요</Text>
             )}
@@ -212,63 +214,68 @@ export default function UpdateThemeModal({
 const styles = StyleSheet.create({
   body: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(4),
+    paddingBottom: normalize(18),
+    gap: normalize(10),
   },
   loading: {
     paddingVertical: normalize(48),
     alignItems: 'center',
   },
+  listBox: {
+    paddingVertical: normalize(6),
+    paddingHorizontal: normalize(16),
+    borderRadius: normalize(16),
+    backgroundColor: '#F8F9FA',
+  },
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'baseline',
     gap: normalize(12),
-    paddingVertical: normalize(11),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    paddingVertical: normalize(12),
   },
   category: {
-    width: normalize(50),
-    fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    width: normalize(52),
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.regular,
+    color: '#6B7280',
   },
   themes: {
     flex: 1,
-    fontSize: normalize(13.5),
-    lineHeight: normalize(20),
+    fontSize: normalize(15),
+    lineHeight: normalize(22),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
   empty: {
     paddingVertical: normalize(36),
     textAlign: 'center',
-    fontSize: normalize(13),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   selectButton: {
-    marginTop: normalize(14),
-    height: normalize(48),
+    height: normalize(44),
     borderRadius: normalize(12),
     backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
     justifyContent: 'center',
   },
   selectButtonText: {
-    fontSize: normalize(13.5),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
   confirmButton: {
     height: normalize(52),
-    borderRadius: normalize(16),
+    borderRadius: normalize(12),
     backgroundColor: tokens.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   confirmText: {
-    fontSize: normalize(15),
+    fontSize: normalize(17),
     fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.3,
     color: tokens.colors.white,
   },
 });

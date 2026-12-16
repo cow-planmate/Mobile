@@ -70,7 +70,9 @@ export default function ProfileLoginSheet({
             accessibilityRole="button"
             accessibilityLabel="Google로 계속하기"
           >
-            <GoogleIcon size={normalize(20)} />
+            <View style={styles.googleMark}>
+              <GoogleIcon size={normalize(20)} />
+            </View>
             <Text style={styles.googleText}>Google로 계속하기</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -103,12 +105,21 @@ const styles = StyleSheet.create({
   },
   googleButton: {
     height: normalize(52),
-    borderRadius: normalize(16),
+    borderRadius: normalize(14),
     backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(10),
+  },
+  // 파란 단추 위에서도 보이게 구글 표시를 흰 원에 얹는다.
+  googleMark: {
+    width: normalize(28),
+    height: normalize(28),
+    borderRadius: normalize(14),
+    backgroundColor: tokens.colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   googleText: {
     fontSize: normalize(16),
@@ -117,24 +128,25 @@ const styles = StyleSheet.create({
   },
   emailButton: {
     height: normalize(52),
-    borderRadius: normalize(16),
-    backgroundColor: tokens.colors.primaryTint,
+    borderRadius: normalize(14),
+    backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emailText: {
     fontSize: normalize(16),
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    color: tokens.colors.text,
   },
   signupButton: {
-    height: normalize(44),
+    minHeight: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
   signupText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#4B5563',
+    textDecorationLine: 'underline',
   },
 });

@@ -5,7 +5,7 @@ import { AlertProvider, useAlert } from '../AlertContext';
 
 const BLUE = '#1344FF';
 const RED = '#DC2626';
-const ORANGE = '#FF9500';
+const ORANGE = '#B45309';
 
 /** showAlert를 밖에서 부를 수 있게 통로만 내주는 껍데기. */
 let fire: ((opts: any) => void) | null = null;

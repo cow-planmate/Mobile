@@ -73,8 +73,8 @@ export default function ParticipantsModal({
             accessibilityLabel="친구 초대"
           >
             <UserPlusIcon
-              size={normalize(18)}
-              color={tokens.colors.primary}
+              size={normalize(20)}
+              color={tokens.colors.white}
               strokeWidth={2}
             />
             <Text style={styles.inviteButtonText}>친구 초대</Text>
@@ -140,40 +140,36 @@ export default function ParticipantsModal({
 const styles = StyleSheet.create({
   list: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(4),
+    paddingTop: normalize(4),
+    paddingBottom: normalize(16),
   },
   box: {
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    borderRadius: normalize(12),
-    overflow: 'hidden',
+    gap: normalize(6),
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(10),
-    minHeight: normalize(56),
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(10),
+    gap: normalize(12),
+    minHeight: normalize(64),
+    paddingHorizontal: normalize(14),
+    borderRadius: normalize(14),
+    backgroundColor: '#F8F9FA',
   },
-  rowDivided: {
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-  },
+  rowDivided: {},
   avatar: {
-    width: normalize(36),
-    height: normalize(36),
-    borderRadius: normalize(18),
+    width: normalize(40),
+    height: normalize(40),
+    borderRadius: normalize(20),
   },
   avatarEmpty: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#E5E7EB',
   },
   avatarText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textTertiary,
+    fontSize: normalize(16),
+    fontFamily: tokens.fontFamily.bold,
+    color: '#4B5563',
   },
   info: {
     flex: 1,
@@ -184,39 +180,38 @@ const styles = StyleSheet.create({
   },
   name: {
     flexShrink: 1,
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(16),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
   empty: {
     paddingVertical: normalize(36),
     textAlign: 'center',
-    fontSize: normalize(13),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   aloneHint: {
-    paddingTop: normalize(28),
+    marginTop: normalize(14),
+    paddingHorizontal: normalize(4),
     textAlign: 'center',
-    fontSize: normalize(tokens.fontSize.s),
-    lineHeight: normalize(20),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    color: '#6B7280',
   },
-  // 편집 화면의 '편집' 글자 단추와 같은 옅은 파랑 면. 완료처럼 보이지 않게
-  // 꽉 찬 파랑은 피한다.
   inviteButton: {
-    height: normalize(48),
+    height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.tones.primary.bg,
+    backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
   },
   inviteButtonText: {
-    fontSize: normalize(tokens.fontSize.m),
+    fontSize: normalize(17),
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    letterSpacing: -0.3,
+    color: tokens.colors.white,
   },
 });

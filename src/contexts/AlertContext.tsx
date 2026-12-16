@@ -64,7 +64,7 @@ const ICON_MAP: Record<AlertType, { Icon: LucideIcon; color: string }> = {
   success: { Icon: CheckCircle2, color: '#34C759' },
   error: { Icon: XCircle, color: tokens.tones.danger.fg },
   info: { Icon: Info, color: '#1344FF' },
-  warning: { Icon: AlertCircle, color: '#FF9500' },
+  warning: { Icon: AlertCircle, color: '#B45309' },
   confirm: { Icon: AlertCircle, color: '#1344FF' },
 };
 
@@ -217,7 +217,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
             <View style={s.head}>
               {showIcon && (
                 <View style={s.gutter}>
-                  <Icon size={18} color={color} strokeWidth={1.9} />
+                  <Icon size={20} color={color} strokeWidth={1.9} />
                 </View>
               )}
               <View style={[s.headText, !showIcon && s.headTextNoIcon]}>
@@ -281,7 +281,7 @@ function inferType(title?: string): AlertType {
 }
 
 const { width: SCREEN_W } = Dimensions.get('window');
-const CARD_W = Math.min(SCREEN_W - 48, 336);
+const CARD_W = Math.min(SCREEN_W - 56, 336);
 
 const s = StyleSheet.create({
   overlay: {
@@ -296,17 +296,19 @@ const s = StyleSheet.create({
   card: {
     width: CARD_W,
     backgroundColor: '#FFF',
-    borderRadius: 18,
+    borderRadius: 20,
     paddingTop: 22,
     paddingBottom: 18,
-    paddingLeft: 18,
-    paddingRight: 22,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    paddingHorizontal: 20,
+    shadowColor: '#1A1A1A',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   // 표식이 없으면 왼쪽 여백이 표식 자리를 포함하던 만큼 비어 보이므로 오른쪽과 같게 맞춘다.
   cardNoIcon: {
-    paddingLeft: 22,
+    paddingLeft: 20,
   },
   head: {
     flexDirection: 'row',
@@ -316,7 +318,7 @@ const s = StyleSheet.create({
   },
   gutter: {
     width: 20,
-    paddingTop: 3,
+    paddingTop: 2,
   },
   headText: {
     flex: 1,
@@ -324,27 +326,27 @@ const s = StyleSheet.create({
     marginLeft: 10,
   },
   title: {
-    fontSize: 17,
+    fontSize: 18,
     fontFamily: 'Pretendard-Bold',
-    color: '#111827',
+    color: '#1A1A1A',
     lineHeight: 24,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
   message: {
-    marginTop: 7,
-    fontSize: 14,
+    marginTop: 6,
+    fontSize: 15,
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
-    lineHeight: 20,
+    color: '#4B5563',
+    lineHeight: 23,
   },
   buttonRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 22,
+    marginTop: 20,
     width: '100%',
   },
   button: {
-    height: 46,
+    height: 48,
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
@@ -360,12 +362,14 @@ const s = StyleSheet.create({
   },
   // 채우지 않고 테두리만 둘러 취소보다 약하되, 어디까지가 단추인지는 분명하게.
   buttonDestructive: {
+    paddingHorizontal: 22,
+    borderWidth: 1.5,
     borderColor: tokens.tones.danger.fg,
   },
   buttonText: {
-    fontSize: 15,
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#111827',
+    fontSize: 16,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   buttonTextFilled: {
     color: '#FFFFFF',

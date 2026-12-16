@@ -308,163 +308,165 @@ export default function ShareModal({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <SectionHeader
-          title="링크로 공유"
-          size="compact"
-          style={styles.headerGap}
-        />
-        <View style={styles.sharePanel}>
-          <View style={styles.switchRow}>
-            <View style={styles.statusBody}>
-              <Text style={styles.statusDescription}>
-                {isShared
-                  ? '링크를 아는 사람은 일정을 볼 수 있어요.'
-                  : '초대받은 사용자만 일정에 접근할 수 있어요.'}
-              </Text>
-            </View>
-            {isOwner && (
-              <Pressable
-                accessibilityRole="switch"
-                accessibilityLabel="공유 링크 사용"
-                accessibilityState={{
-                  checked: isShared,
-                  disabled: shareStatusLock.isSubmitting,
-                }}
-                disabled={shareStatusLock.isSubmitting}
-                onPress={() => handleToggleShare(!isShared)}
-                hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
-                style={[
-                  styles.switchTrack,
-                  {
-                    backgroundColor: isShared
-                      ? tokens.colors.primary
-                      : tokens.colors.borderStrong,
-                  },
-                  shareStatusLock.isSubmitting && styles.switchDisabled,
-                ]}
-              >
-                <Animated.View
-                  style={[
-                    styles.switchThumb,
-                    {
-                      transform: [
-                        {
-                          translateX: thumbAnim.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: [0, normalize(20)],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                />
-                <View style={styles.hiddenNativeSwitch} pointerEvents="none">
-                  <Switch
-                    accessibilityLabel="공유 링크 사용"
-                    value={isShared}
-                    onValueChange={handleToggleShare}
-                    disabled={shareStatusLock.isSubmitting}
-                    accessibilityState={{
-                      disabled: shareStatusLock.isSubmitting,
-                    }}
-                    trackColor={{
-                      false: tokens.colors.borderStrong,
-                      true: tokens.colors.primary,
-                    }}
-                    thumbColor={tokens.colors.white}
-                  />
-                </View>
-              </Pressable>
-            )}
-          </View>
-
-          {/* 공유가 꺼지면 받은 사람이 열어도 볼 수 없으므로 웹처럼 링크를 감춘다. */}
-          {isShared && (
-            <>
-              <View style={styles.linkBox}>
-                <Text
-                  style={styles.linkText}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                  accessibilityLabel="공유 링크"
-                >
-                  {shareLink}
+        <View style={styles.box}>
+          <SectionHeader
+            title="링크로 공유"
+            size="compact"
+            style={styles.headerGap}
+          />
+          <View style={styles.sharePanel}>
+            <View style={styles.switchRow}>
+              <View style={styles.statusBody}>
+                <Text style={styles.statusDescription}>
+                  {isShared
+                    ? '링크를 아는 사람은 일정을 볼 수 있어요.'
+                    : '초대받은 사용자만 일정에 접근할 수 있어요.'}
                 </Text>
               </View>
-
-              <View style={styles.actionRow}>
-                <TouchableOpacity
-                  style={[styles.actionButton, styles.copyButton]}
-                  onPress={handleCopyLink}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityLabel="공유 링크 복사"
+              {isOwner && (
+                <Pressable
+                  accessibilityRole="switch"
+                  accessibilityLabel="공유 링크 사용"
+                  accessibilityState={{
+                    checked: isShared,
+                    disabled: shareStatusLock.isSubmitting,
+                  }}
+                  disabled={shareStatusLock.isSubmitting}
+                  onPress={() => handleToggleShare(!isShared)}
+                  hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+                  style={[
+                    styles.switchTrack,
+                    {
+                      backgroundColor: isShared
+                        ? tokens.colors.primary
+                        : tokens.colors.borderStrong,
+                    },
+                    shareStatusLock.isSubmitting && styles.switchDisabled,
+                  ]}
                 >
-                  <Copy size={normalize(16)} color={tokens.colors.text} />
-                  <Text style={styles.copyText}>링크 복사</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.actionButton, styles.shareButton]}
-                  onPress={handleShareLink}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityLabel="공유 링크 보내기"
-                >
-                  <Share2 size={normalize(16)} color={tokens.colors.text} />
-                  <Text style={styles.shareText}>공유하기</Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
-          {!isShared && (
-            <View style={styles.linkPlaceholder}>
-              <Text style={styles.linkPlaceholderText}>
-                공유를 켜면 링크가 여기에 나와요
-              </Text>
+                  <Animated.View
+                    style={[
+                      styles.switchThumb,
+                      {
+                        transform: [
+                          {
+                            translateX: thumbAnim.interpolate({
+                              inputRange: [0, 1],
+                              outputRange: [0, normalize(20)],
+                            }),
+                          },
+                        ],
+                      },
+                    ]}
+                  />
+                  <View style={styles.hiddenNativeSwitch} pointerEvents="none">
+                    <Switch
+                      accessibilityLabel="공유 링크 사용"
+                      value={isShared}
+                      onValueChange={handleToggleShare}
+                      disabled={shareStatusLock.isSubmitting}
+                      accessibilityState={{
+                        disabled: shareStatusLock.isSubmitting,
+                      }}
+                      trackColor={{
+                        false: tokens.colors.borderStrong,
+                        true: tokens.colors.primary,
+                      }}
+                      thumbColor={tokens.colors.white}
+                    />
+                  </View>
+                </Pressable>
+              )}
             </View>
-          )}
+
+            {/* 공유가 꺼지면 받은 사람이 열어도 볼 수 없으므로 웹처럼 링크를 감춘다. */}
+            {isShared && (
+              <>
+                <View style={styles.linkBox}>
+                  <Text
+                    style={styles.linkText}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                    accessibilityLabel="공유 링크"
+                  >
+                    {shareLink}
+                  </Text>
+                </View>
+
+                <View style={styles.actionRow}>
+                  <TouchableOpacity
+                    style={[styles.actionButton, styles.copyButton]}
+                    onPress={handleCopyLink}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel="공유 링크 복사"
+                  >
+                    <Copy size={normalize(16)} color={tokens.colors.text} />
+                    <Text style={styles.copyText}>링크 복사</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.actionButton, styles.shareButton]}
+                    onPress={handleShareLink}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel="공유 링크 보내기"
+                  >
+                    <Share2 size={normalize(16)} color={tokens.colors.text} />
+                    <Text style={styles.shareText}>공유하기</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+            {!isShared && (
+              <View style={styles.linkPlaceholder}>
+                <Text style={styles.linkPlaceholderText}>
+                  공유를 켜면 링크가 여기에 나와요
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
 
-        <SectionHeader
-          title="편집자 초대"
-          size="compact"
-          divider
-          style={styles.headerGap}
-        />
-        <View style={styles.inviteRow}>
-          <TextInput
-            style={styles.input}
-            placeholder="닉네임"
-            placeholderTextColor={tokens.colors.textTertiary}
-            value={nickname}
-            onChangeText={setNickname}
-            autoCapitalize="none"
+        <View style={styles.box}>
+          <SectionHeader
+            title="편집자 초대"
+            size="compact"
+            style={styles.headerGap}
           />
-          <TouchableOpacity
-            style={[
-              styles.inviteButton,
-              inviteLock.isSubmitting && styles.inviteButtonOff,
-            ]}
-            onPress={handleInvite}
-            disabled={inviteLock.isSubmitting}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: inviteLock.isSubmitting }}
-          >
-            {inviteLock.isSubmitting ? (
-              <Spinner color={tokens.colors.white} trackColor="transparent" />
-            ) : (
-              <Text style={styles.inviteText}>초대</Text>
-            )}
-          </TouchableOpacity>
+          <View style={styles.inviteRow}>
+            <TextInput
+              style={styles.input}
+              placeholder="닉네임"
+              placeholderTextColor={tokens.colors.textTertiary}
+              value={nickname}
+              onChangeText={setNickname}
+              autoCapitalize="none"
+            />
+            <TouchableOpacity
+              style={[
+                styles.inviteButton,
+                inviteLock.isSubmitting && styles.inviteButtonOff,
+              ]}
+              onPress={handleInvite}
+              disabled={inviteLock.isSubmitting}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: inviteLock.isSubmitting }}
+            >
+              {inviteLock.isSubmitting ? (
+                <Spinner color={tokens.colors.white} trackColor="transparent" />
+              ) : (
+                <Text style={styles.inviteText}>초대</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
 
         {editors.length > 0 && (
-          <>
+          <View style={styles.box}>
             <SectionHeader
               title={`편집자 · ${editors.length}명`}
               size="compact"
-              divider
               style={styles.headerGap}
             />
             {editors.map((editor: any, index: number) => (
@@ -494,7 +496,7 @@ export default function ShareModal({
                 )}
               </View>
             ))}
-          </>
+          </View>
         )}
       </ScrollView>
     </PopupModal>
@@ -504,7 +506,15 @@ export default function ShareModal({
 const styles = StyleSheet.create({
   body: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(4),
+    paddingTop: normalize(6),
+    paddingBottom: normalize(18),
+    gap: normalize(10),
+  },
+  // 시안: 구역마다 연한 회색 상자 하나.
+  box: {
+    padding: normalize(14),
+    borderRadius: normalize(16),
+    backgroundColor: '#F8F9FA',
   },
   headerGap: {
     marginBottom: normalize(8),
@@ -516,10 +526,10 @@ const styles = StyleSheet.create({
   },
   // 켜짐·꺼짐은 스위치가 보여 주므로 그 결과를 알리는 이 한 줄만 둔다.
   statusDescription: {
-    fontSize: normalize(tokens.fontSize.s),
-    lineHeight: normalize(20),
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    color: '#6B7280',
   },
   switchRow: {
     flexDirection: 'row',
@@ -529,19 +539,19 @@ const styles = StyleSheet.create({
     gap: normalize(8),
   },
   switchTrack: {
-    width: normalize(44),
-    height: normalize(24),
-    borderRadius: normalize(12),
-    padding: normalize(2),
+    width: normalize(48),
+    height: normalize(28),
+    borderRadius: normalize(14),
+    padding: normalize(3),
     justifyContent: 'center',
   },
   switchDisabled: {
     opacity: 0.5,
   },
   switchThumb: {
-    width: normalize(20),
-    height: normalize(20),
-    borderRadius: normalize(10),
+    width: normalize(22),
+    height: normalize(22),
+    borderRadius: normalize(11),
     backgroundColor: tokens.colors.white,
   },
   hiddenNativeSwitch: {
@@ -555,14 +565,14 @@ const styles = StyleSheet.create({
   linkBox: {
     height: normalize(44),
     justifyContent: 'center',
-    paddingHorizontal: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
-    borderRadius: normalize(tokens.radius.l),
+    paddingHorizontal: normalize(14),
+    backgroundColor: tokens.colors.white,
+    borderRadius: normalize(12),
   },
   linkText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.semibold,
+    color: tokens.colors.text,
     textAlign: 'left',
   },
   // 공유를 꺼도 링크 상자와 두 버튼이 있던 높이(44 + 8 + 44)를 그대로 비워 아래 초대 영역이 움직이지 않게 한다.
@@ -570,15 +580,13 @@ const styles = StyleSheet.create({
     height: normalize(96),
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: tokens.colors.borderStrong,
-    borderRadius: normalize(tokens.radius.l),
+    backgroundColor: tokens.colors.pageGround,
+    borderRadius: normalize(12),
   },
   linkPlaceholderText: {
-    fontSize: normalize(tokens.fontSize.xs),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   actionRow: {
     flexDirection: 'row',
@@ -590,29 +598,25 @@ const styles = StyleSheet.create({
     height: normalize(44),
     flexDirection: 'row',
     gap: normalize(6),
-    borderRadius: normalize(tokens.radius.l),
+    borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
   },
   // 복사와 공유는 같은 무게의 짝이라 같은 흰 면과 선을 쓴다. 파란 채운 버튼은 초대 하나다.
   copyButton: {
     backgroundColor: tokens.colors.white,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
   },
   copyText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
   shareButton: {
     backgroundColor: tokens.colors.white,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
   },
   shareText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
   inviteRow: {
@@ -622,17 +626,16 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: normalize(44),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: tokens.colors.white,
     borderRadius: normalize(12),
     paddingHorizontal: normalize(14),
     paddingVertical: 0,
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.regular,
     color: tokens.colors.text,
   },
   inviteButton: {
     height: normalize(44),
-    minWidth: normalize(72),
     paddingHorizontal: normalize(18),
     borderRadius: normalize(12),
     backgroundColor: tokens.colors.primary,
@@ -643,7 +646,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   inviteText: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
   },
@@ -652,12 +655,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: normalize(52),
+    minHeight: normalize(56),
   },
-  editorRowDivider: {
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-  },
+  editorRowDivider: {},
   editorInfo: {
     flexShrink: 1,
     flexDirection: 'row',
@@ -665,22 +665,22 @@ const styles = StyleSheet.create({
     gap: normalize(12),
   },
   avatar: {
-    width: normalize(32),
-    height: normalize(32),
-    borderRadius: normalize(16),
-    backgroundColor: tokens.colors.primaryTint,
+    width: normalize(36),
+    height: normalize(36),
+    borderRadius: normalize(18),
+    backgroundColor: '#E5E7EB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: normalize(tokens.fontSize.xs),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    color: '#4B5563',
   },
   editorName: {
     flexShrink: 1,
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
+    fontSize: normalize(16),
+    fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
   },
   removeButton: {
@@ -692,8 +692,8 @@ const styles = StyleSheet.create({
   },
   // 줄마다 붉은 글자가 반복되면 시선을 끌므로 평소엔 차분한 색으로 두고, 위험은 확인 창에서 드러낸다.
   removeText: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#DC2626',
   },
 });

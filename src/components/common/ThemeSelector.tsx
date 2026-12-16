@@ -237,7 +237,7 @@ export default function ThemeSelector({
               </Text>
               {isLastStep ? null : (
                 <ArrowRight
-                  size={normalize(15)}
+                  size={normalize(16)}
                   color={tokens.colors.white}
                   strokeWidth={2.2}
                 />
@@ -258,7 +258,12 @@ export default function ThemeSelector({
             <Text style={styles.metaStep}>
               {currentStep + 1} / {categories.length}
             </Text>
-            <Text style={styles.metaCount}>
+            <Text
+              style={[
+                styles.metaCount,
+                currentSelected.size > 0 && styles.metaCountOn,
+              ]}
+            >
               {currentSelected.size}/{MAX_PER_CATEGORY} 선택됨
             </Text>
           </View>
@@ -297,7 +302,7 @@ export default function ThemeSelector({
 const styles = StyleSheet.create({
   body: {
     flexShrink: 1,
-    paddingHorizontal: normalize(16),
+    paddingHorizontal: normalize(20),
     paddingBottom: normalize(4),
   },
   loading: {
@@ -311,14 +316,28 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(10),
   },
   metaStep: {
-    fontSize: normalize(12),
+    fontSize: normalize(14),
     fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
+  // 시안: 고른 개수는 알약 배지. 하나라도 고르면 파랗게 바뀐다.
   metaCount: {
-    fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    height: normalize(26),
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(13),
+    overflow: 'hidden',
+    textAlignVertical: 'center',
+    lineHeight: normalize(26),
+    fontSize: normalize(13),
+    fontFamily: tokens.fontFamily.bold,
+    color: '#6B7280',
+    backgroundColor: '#F3F4F6',
+    fontVariant: ['tabular-nums'],
+  },
+  metaCountOn: {
+    color: tokens.colors.primary,
+    backgroundColor: '#EFF6FF',
   },
   grid: {
     flexDirection: 'row',
@@ -327,25 +346,23 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(4),
   },
   chip: {
-    paddingHorizontal: normalize(13),
-    paddingVertical: normalize(9),
-    borderRadius: normalize(8),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    height: normalize(44),
+    paddingHorizontal: normalize(16),
+    justifyContent: 'center',
+    borderRadius: normalize(22),
+    backgroundColor: tokens.colors.pageGround,
   },
   chipOn: {
     backgroundColor: tokens.colors.primary,
-    borderColor: tokens.colors.primary,
   },
   chipText: {
-    fontSize: normalize(13),
+    fontSize: normalize(15),
     fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    color: tokens.colors.text,
   },
   chipTextOn: {
     color: tokens.colors.white,
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: tokens.fontFamily.bold,
   },
   footer: {
     flexDirection: 'row',
@@ -354,37 +371,36 @@ const styles = StyleSheet.create({
     gap: normalize(8),
   },
   skipButton: {
-    height: normalize(48),
+    minHeight: normalize(44),
     justifyContent: 'center',
-    paddingRight: normalize(8),
+    paddingHorizontal: normalize(6),
   },
   skipButtonText: {
-    fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#6B7280',
   },
   navButtons: {
     flexDirection: 'row',
     gap: normalize(8),
   },
   prevButton: {
-    height: normalize(48),
+    height: normalize(52),
     paddingHorizontal: normalize(18),
     borderRadius: normalize(12),
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
+    backgroundColor: tokens.colors.pageGround,
     alignItems: 'center',
     justifyContent: 'center',
   },
   prevButtonText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(17),
+    fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.3,
     color: tokens.colors.text,
   },
   nextButton: {
-    height: normalize(48),
-    minWidth: normalize(96),
-    paddingHorizontal: normalize(18),
+    height: normalize(52),
+    paddingHorizontal: normalize(22),
     borderRadius: normalize(12),
     backgroundColor: tokens.colors.primary,
     flexDirection: 'row',
@@ -393,15 +409,15 @@ const styles = StyleSheet.create({
     gap: normalize(6),
   },
   nextButtonOff: {
-    backgroundColor: tokens.colors.disabled,
+    backgroundColor: '#E5E7EB',
   },
-  // 회색 바탕에 흰 글자는 읽히지 않는다. 잠겼을 때는 글자도 함께 낮춘다.
   nextTextOff: {
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   nextButtonText: {
-    fontSize: normalize(15),
+    fontSize: normalize(17),
     fontFamily: tokens.fontFamily.bold,
+    letterSpacing: -0.3,
     color: tokens.colors.white,
   },
 });

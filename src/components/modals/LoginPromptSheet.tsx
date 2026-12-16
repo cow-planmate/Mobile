@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
   message: {
     fontSize: normalize(15),
     lineHeight: normalize(22),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    fontFamily: tokens.fontFamily.regular,
+    color: '#4B5563',
     letterSpacing: -0.2,
   },
   footer: {
@@ -83,13 +83,13 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     height: normalize(52),
-    borderRadius: normalize(16),
+    borderRadius: normalize(12),
     backgroundColor: tokens.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryText: {
-    fontSize: normalize(16),
+    fontSize: normalize(17),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.white,
   },
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   laterText: {
-    fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(15),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#6B7280',
   },
 });

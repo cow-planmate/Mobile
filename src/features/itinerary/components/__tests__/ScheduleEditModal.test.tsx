@@ -43,11 +43,10 @@ const press = (tree: renderer.ReactTestRenderer, label: string) =>
   });
 
 describe('ScheduleEditModal', () => {
-  it('머릿줄은 여행 일수 하나이고 날짜와 시간 구역은 글자 없이 선으로만 나뉜다', () => {
+  it('머릿줄은 여행 일수 하나다', () => {
     const tree = mount();
     const headers = tree.root.findAllByType(SectionHeader);
     expect(headers.map(h => h.props.title)).toEqual(['여행 일수']);
-    expect(tree.root.findAllByProps({ testID: 'section-divider' }).length).toBeGreaterThan(0);
     expect(textsOf(tree)).not.toContain('날짜와 시간');
   });
 
@@ -56,19 +55,7 @@ describe('ScheduleEditModal', () => {
     expect(textsOf(tree).filter(t => t === '바꾸면 바로 저장돼요')).toHaveLength(1);
   });
 
-  it('구역 선과 날짜 줄 사이 선이 같은 색이다', () => {
-    const tree = mount();
-    const section = StyleSheet.flatten(
-      tree.root.findAllByProps({ testID: 'section-divider' })[0].props.style,
-    );
-    const rows = tree.root
-      .findAll(n => (n.type as unknown) === 'View' && StyleSheet.flatten(n.props.style)?.borderTopWidth === 1 && n.props.testID === undefined)
-      .map(n => StyleSheet.flatten(n.props.style).borderTopColor);
-    expect(rows.length).toBeGreaterThan(0);
-    rows.forEach(c => expect(c).toBe(section.borderTopColor));
-  });
-
-  it('날짜 칸과 시간 칸은 눌러서 여는 같은 44 높이 면이다', () => {
+  it('날짜 칸과 시간 칸은 눌러서 여는 44 이상 높이 칸이다', () => {
     const tree = mount();
     const buttons = tree.root.findAll(
       n =>
@@ -78,8 +65,7 @@ describe('ScheduleEditModal', () => {
     expect(buttons).toHaveLength(3);
     buttons.forEach(button => {
       const style = StyleSheet.flatten(button.props.style);
-      expect(style.height).toBe(normalize(44));
-      expect(style.backgroundColor).toBeDefined();
+      expect(style.height ?? style.minHeight).toBe(normalize(44));
     });
   });
 

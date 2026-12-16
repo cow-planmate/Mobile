@@ -231,57 +231,54 @@ export default function ScheduleEditModal({
     >
       <View style={styles.section}>
         <Text style={styles.notice}>바꾸면 바로 저장돼요</Text>
-        <SectionHeader
-          title="여행 일수"
-          size="compact"
-          right={
-            <View style={styles.counterControls}>
-              <TouchableOpacity
-                style={[
-                  styles.counterButton,
-                  days.length <= 1 && styles.counterButtonOff,
-                ]}
-                onPress={handleRemoveDay}
-                disabled={days.length <= 1}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="일수 줄이기"
-                accessibilityState={{ disabled: days.length <= 1 }}
-                hitSlop={8}
-              >
-                <Minus
-                  size={normalize(15)}
-                  color={
-                    days.length <= 1
-                      ? tokens.colors.textTertiary
-                      : tokens.colors.text
-                  }
-                  strokeWidth={2}
-                />
-              </TouchableOpacity>
-              <Text style={styles.counterValue}>{days.length}일</Text>
-              <TouchableOpacity
-                style={styles.counterButton}
-                onPress={handleAddDay}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="일수 늘리기"
-                hitSlop={8}
-              >
-                <Plus
-                  size={normalize(15)}
-                  color={tokens.colors.text}
-                  strokeWidth={2}
-                />
-              </TouchableOpacity>
-            </View>
-          }
-        />
-      </View>
-
-      {/* 확인 단추가 없고 고르는 즉시 일정에 반영된다. 모르고 닫아도 괜찮다는 것을 알린다. */}
-      <View style={styles.section}>
-        <View testID="section-divider" style={styles.sectionDivider} />
+        <View style={styles.countBox}>
+          <SectionHeader
+            title="여행 일수"
+            size="compact"
+            right={
+              <View style={styles.counterControls}>
+                <TouchableOpacity
+                  style={[
+                    styles.counterButton,
+                    days.length <= 1 && styles.counterButtonOff,
+                  ]}
+                  onPress={handleRemoveDay}
+                  disabled={days.length <= 1}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="일수 줄이기"
+                  accessibilityState={{ disabled: days.length <= 1 }}
+                  hitSlop={8}
+                >
+                  <Minus
+                    size={normalize(15)}
+                    color={
+                      days.length <= 1
+                        ? tokens.colors.textTertiary
+                        : tokens.colors.text
+                    }
+                    strokeWidth={2}
+                  />
+                </TouchableOpacity>
+                <Text style={styles.counterValue}>{days.length}일</Text>
+                <TouchableOpacity
+                  style={styles.counterButton}
+                  onPress={handleAddDay}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="일수 늘리기"
+                  hitSlop={8}
+                >
+                  <Plus
+                    size={normalize(15)}
+                    color={tokens.colors.text}
+                    strokeWidth={2}
+                  />
+                </TouchableOpacity>
+              </View>
+            }
+          />
+        </View>
       </View>
 
       <ScrollView
@@ -289,13 +286,9 @@ export default function ScheduleEditModal({
         showsVerticalScrollIndicator={false}
       >
         {days.map((day, index) => (
-          <View
-            key={index}
-            style={[styles.dayRow, index > 0 && styles.dayRowDivider]}
-          >
-            <Text style={styles.dayLabel}>{day.dayNumber}일차</Text>
-
-            <View style={styles.dayBody}>
+          <View key={index} style={styles.dayRow}>
+            <View style={styles.dayTop}>
+              <Text style={styles.dayLabel}>{day.dayNumber}일차</Text>
               <TouchableOpacity
                 style={styles.dateButton}
                 onPress={() => openDatePicker(index)}
@@ -310,36 +303,36 @@ export default function ScheduleEditModal({
                 </Text>
                 <ChevronRight
                   size={normalize(16)}
-                  color={tokens.colors.textMuted}
+                  color="#6B7280"
                   strokeWidth={2}
                 />
               </TouchableOpacity>
+            </View>
 
-              <View style={styles.timeRow}>
-                <TouchableOpacity
-                  style={styles.timeButton}
-                  onPress={() => openTimePicker(index, 'start')}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${day.dayNumber}일차 시작 시간`}
-                >
-                  <Text style={styles.timeText}>
-                    {normalizeTime(day.startTime)}
-                  </Text>
-                </TouchableOpacity>
-                <Text style={styles.timeDash}>~</Text>
-                <TouchableOpacity
-                  style={styles.timeButton}
-                  onPress={() => openTimePicker(index, 'end')}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${day.dayNumber}일차 종료 시간`}
-                >
-                  <Text style={styles.timeText}>
-                    {normalizeTime(day.endTime)}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+            <View style={styles.timeRow}>
+              <TouchableOpacity
+                style={styles.timeButton}
+                onPress={() => openTimePicker(index, 'start')}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={`${day.dayNumber}일차 시작 시간`}
+              >
+                <Text style={styles.timeText}>
+                  {normalizeTime(day.startTime)}
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.timeDash}>~</Text>
+              <TouchableOpacity
+                style={styles.timeButton}
+                onPress={() => openTimePicker(index, 'end')}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={`${day.dayNumber}일차 종료 시간`}
+              >
+                <Text style={styles.timeText}>
+                  {normalizeTime(day.endTime)}
+                </Text>
+              </TouchableOpacity>
             </View>
           </View>
         ))}
@@ -372,31 +365,33 @@ export default function ScheduleEditModal({
 const styles = StyleSheet.create({
   section: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(4),
+    paddingBottom: normalize(10),
   },
   // 창 전체에 해당하는 안내라 제목 바로 아래에 한 번만 둔다.
   notice: {
+    marginTop: normalize(-6),
     marginBottom: normalize(10),
-    fontSize: normalize(tokens.fontSize.xs),
+    fontSize: normalize(13),
     fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    color: '#6B7280',
   },
-  sectionDivider: {
-    marginTop: normalize(10),
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
+  countBox: {
+    paddingVertical: normalize(10),
+    paddingHorizontal: normalize(14),
+    borderRadius: normalize(16),
+    backgroundColor: '#F8F9FA',
   },
   counterControls: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(12),
+    gap: normalize(6),
   },
-  // 테두리 없이 회색 면 원. 시간 칸과 같은 면 규칙이다.
+  // 시안: 상자 안의 흰 원 단추.
   counterButton: {
-    width: normalize(34),
-    height: normalize(34),
-    borderRadius: normalize(17),
-    backgroundColor: tokens.colors.pageGround,
+    width: normalize(44),
+    height: normalize(44),
+    borderRadius: normalize(22),
+    backgroundColor: tokens.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -404,9 +399,9 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   counterValue: {
-    minWidth: normalize(38),
+    minWidth: normalize(44),
     textAlign: 'center',
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(17),
     fontFamily: tokens.fontFamily.bold,
     color: tokens.colors.text,
     fontVariant: ['tabular-nums'],
@@ -414,48 +409,45 @@ const styles = StyleSheet.create({
 
   list: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(8),
-  },
-  dayRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: normalize(12),
-    paddingVertical: normalize(12),
-  },
-  dayRowDivider: {
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
-  },
-  // 값이 아니라 이름표라 날짜보다 작고 옅게 둔다.
-  dayLabel: {
-    width: normalize(46),
-    paddingTop: normalize(1),
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textMuted,
-  },
-  dayBody: {
-    flex: 1,
-    minWidth: 0,
+    paddingBottom: normalize(18),
     gap: normalize(8),
   },
-  // 날짜도 시간 칸처럼 눌러서 여는 칸이라 같은 면과 높이(44)로 둔다.
-  dateButton: {
-    height: normalize(44),
-    paddingHorizontal: normalize(12),
-    borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+  dayRow: {
+    paddingTop: normalize(10),
+    paddingRight: normalize(12),
+    paddingBottom: normalize(12),
+    paddingLeft: normalize(14),
+    borderRadius: normalize(16),
+    backgroundColor: '#F8F9FA',
+  },
+  dayTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: normalize(8),
   },
-  // 날짜는 시간보다 먼저 눈에 들어오지 않게 회색 보통 글자로 둔다.
+  // 값이 아니라 이름표라 날짜보다 작고 옅게 둔다.
+  dayLabel: {
+    fontSize: normalize(14),
+    fontFamily: tokens.fontFamily.semibold,
+    color: '#6B7280',
+  },
+  dateButton: {
+    minHeight: normalize(44),
+    marginRight: normalize(-6),
+    paddingLeft: normalize(8),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(4),
+  },
   dateText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(17),
+    fontFamily: tokens.fontFamily.bold,
+    color: tokens.colors.text,
+    fontVariant: ['tabular-nums'],
   },
   timeRow: {
+    marginTop: normalize(8),
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
@@ -464,18 +456,18 @@ const styles = StyleSheet.create({
     flex: 1,
     height: normalize(44),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: tokens.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   timeText: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(16),
     fontFamily: tokens.fontFamily.semibold,
     color: tokens.colors.text,
     fontVariant: ['tabular-nums'],
   },
   timeDash: {
-    fontSize: normalize(tokens.fontSize.xs),
-    color: tokens.colors.textMuted,
+    fontSize: normalize(15),
+    color: '#6B7280',
   },
 });
