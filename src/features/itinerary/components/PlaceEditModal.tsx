@@ -518,8 +518,8 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     flex: 1,
-    height: normalize(48),
-    borderRadius: normalize(12),
+    height: normalize(52),
+    borderRadius: normalize(16),
     backgroundColor: tokens.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
