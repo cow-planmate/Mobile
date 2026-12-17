@@ -3,7 +3,6 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import SheetModal from '../../../components/modals/SheetModal';
 import FallbackImage from '../../../components/common/FallbackImage';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 export type BlockAction = {
@@ -30,7 +29,34 @@ type BlockActionSheetProps = {
   onClose: () => void;
 };
 
-const { colors, fontFamily } = tokens;
+const colors = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
+
+const fontFamily = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
 
 /**
  * 시간표 블록의 ⋯ 를 누르면 열리는 동작 목록.

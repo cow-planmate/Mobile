@@ -7,7 +7,6 @@ import {
   EDITOR_COACHMARK_KEY,
   EDITOR_TUTORIAL_NUDGE_KEY,
 } from '../../../constants/storageKeys';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { useCoachmarkTarget, useCoachmarkTour } from './CoachmarkContext';
 
@@ -81,7 +80,7 @@ export function TutorialNudge({ nudge }: { nudge: Nudge }) {
         accessibilityLabel="사용법 안내 닫기"
         hitSlop={10}
       >
-        <X size={normalize(14)} color={tokens.colors.textTertiary} />
+        <X size={normalize(14)} color={'#6B7280'} />
       </TouchableOpacity>
     </View>
   );
@@ -116,10 +115,7 @@ export function TutorialButton({ nudge }: { nudge: Nudge }) {
         accessibilityLabel="사용법 보기"
         hitSlop={6}
       >
-        <CircleQuestionMark
-          size={normalize(24)}
-          color={tokens.colors.textMuted}
-        />
+        <CircleQuestionMark size={normalize(24)} color={'#6B7280'} />
       </TouchableOpacity>
     </View>
   );
@@ -167,23 +163,32 @@ const styles = StyleSheet.create({
     width: normalize(250),
     paddingVertical: normalize(12),
     paddingHorizontal: normalize(14),
-    borderRadius: tokens.radius.xl,
-    backgroundColor: tokens.colors.white,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: tokens.colors.sub,
-    ...tokens.shadows.md,
+    borderColor: '#E8EDFF',
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
   },
   nudgeTitle: {
     paddingRight: normalize(18),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   nudgeLink: {
     marginTop: normalize(6),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   nudgeClose: {
     position: 'absolute',

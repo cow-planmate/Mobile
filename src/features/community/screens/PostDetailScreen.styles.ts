@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 export const styles = StyleSheet.create({
   container: {
@@ -48,7 +67,7 @@ export const styles = StyleSheet.create({
   },
   topBarTitle: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   topBarActions: {
@@ -65,13 +84,13 @@ export const styles = StyleSheet.create({
   },
   stateText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textTertiary,
     textAlign: 'center',
   },
   stateLink: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.primary,
   },
 
@@ -93,7 +112,7 @@ export const styles = StyleSheet.create({
   },
   statusTagText: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
   },
   statusTagAnswered: {
     backgroundColor: '#F0FDF4',
@@ -110,7 +129,7 @@ export const styles = StyleSheet.create({
   title: {
     fontSize: normalize(22),
     lineHeight: normalize(30),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
     letterSpacing: -0.5,
   },
@@ -128,12 +147,12 @@ export const styles = StyleSheet.create({
   },
   metaAuthor: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   metaText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -161,7 +180,7 @@ export const styles = StyleSheet.create({
   },
   authorActionText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   authorActionDanger: {},
@@ -175,7 +194,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F0F4FF',
   },
   authorActionAccentText: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.primary,
   },
 
@@ -209,7 +228,7 @@ export const styles = StyleSheet.create({
   },
   reactionText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#666666',
     fontVariant: ['tabular-nums'],
   },
@@ -225,7 +244,7 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(20),
     paddingBottom: normalize(4),
     fontSize: normalize(18),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   // 마지막 줄의 밑선이 이 줄의 윗선을 대신한다 — 겹쳐 긋지 않는다.
@@ -238,7 +257,7 @@ export const styles = StyleSheet.create({
   },
   otherMoreText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
 });

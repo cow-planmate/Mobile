@@ -1,7 +1,6 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { sf, sp } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 
 /**
  * 새 버전이 나와 업데이트 전에는 앱을 쓸 수 없을 때 앱 전체를 덮는 안내.
@@ -58,8 +57,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: sf(20),
     paddingBottom: sf(18),
     borderRadius: sf(20),
-    backgroundColor: tokens.colors.white,
-    shadowColor: tokens.colors.text,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#1A1A1A',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -67,15 +66,15 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: sp(20),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.5,
     lineHeight: sp(27),
   },
   message: {
     marginTop: sf(8),
     fontSize: sp(15),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#4B5563',
     lineHeight: sp(24),
   },
@@ -83,13 +82,13 @@ const styles = StyleSheet.create({
     marginTop: sf(22),
     height: sf(52),
     borderRadius: sf(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonText: {
     fontSize: sp(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
 });

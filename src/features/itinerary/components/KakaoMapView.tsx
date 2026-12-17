@@ -11,10 +11,9 @@ import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import { KAKAO_APP_KEY } from '@env';
 import { RoutePoint } from '../../../api/route';
-import { tokens } from '../../../theme/tokens';
 
 /** WebView로 주입되는 SVG 문자열 안에서 쓰는 색 — JSX가 아니라 문자열이라 토큰을 직접 넣는다 */
-const ROUTE_ARROW_COLOR = tokens.colors.primary;
+const ROUTE_ARROW_COLOR = '#1344FF';
 
 export interface MapPlace {
   id: string;
@@ -183,13 +182,13 @@ function KakaoMapView(
       min-height: 36px;
       gap: 7px;
       padding: 5px 12px 5px 5px;
-      background: ${tokens.colors.white};
-      color: ${tokens.colors.text};
+      background: ${'#FFFFFF'};
+      color: ${'#1A1A1A'};
       border-radius: 18px;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.2px;
-      border: 1px solid ${tokens.colors.border};
+      border: 1px solid ${'#E5E7EB'};
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .marker-number {
@@ -201,8 +200,8 @@ function KakaoMapView(
       height: 24px;
       padding: 0 4px;
       border-radius: 12px;
-      color: ${tokens.colors.white};
-      background: ${tokens.colors.primary};
+      color: ${'#FFFFFF'};
+      background: ${'#1344FF'};
     }
     .marker-name {
       overflow: hidden;
@@ -214,7 +213,7 @@ function KakaoMapView(
       height: 0;
       border-left: 5px solid transparent;
       border-right: 5px solid transparent;
-      border-top: 6px solid ${tokens.colors.white};
+      border-top: 6px solid ${'#FFFFFF'};
       margin-top: -1px;
     }
 
@@ -272,8 +271,8 @@ function KakaoMapView(
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: ${tokens.colors.primary};
-      border: 3px solid ${tokens.colors.white};
+      background: ${'#1344FF'};
+      border: 3px solid ${'#FFFFFF'};
       box-shadow: 0 0 0 4px rgba(19, 68, 255, 0.22);
     }
 
@@ -634,12 +633,12 @@ const mapStyles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
     gap: 8,
   },
   emptyText: {
     fontSize: 14,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
     fontFamily: 'Pretendard-Medium',
   },
   emptyHint: {

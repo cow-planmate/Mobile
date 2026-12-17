@@ -12,7 +12,6 @@ import {
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import CornerDownRight from 'lucide-react-native/dist/esm/icons/corner-down-right';
 import Send from 'lucide-react-native/dist/esm/icons/send';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
@@ -87,7 +86,7 @@ const CommentComposer = React.memo(function CommentComposer({
         <TextInput
           style={styles.input}
           placeholder={placeholder}
-          placeholderTextColor={tokens.colors.textTertiary}
+          placeholderTextColor={'#6B7280'}
           value={text}
           onChangeText={setText}
           editable={editable}
@@ -106,7 +105,7 @@ const CommentComposer = React.memo(function CommentComposer({
           disabled: (!editable && !onLockedPress) || submitting,
         }}
       >
-        <Send size={normalize(15)} color={tokens.colors.white} />
+        <Send size={normalize(15)} color={'#FFFFFF'} />
       </TouchableOpacity>
     </View>
   );
@@ -418,7 +417,7 @@ export default function CommentSection({
       />
 
       {commentsQuery.isLoading ? (
-        <Spinner color={tokens.colors.primary} style={styles.loading} />
+        <Spinner color={'#1344FF'} style={styles.loading} />
       ) : topLevel.length === 0 ? (
         <Text style={styles.empty}>첫 댓글을 남겨보세요!</Text>
       ) : (
@@ -434,7 +433,7 @@ export default function CommentSection({
               }}
             >
               {commentsQuery.isFetchingNextPage ? (
-                <Spinner color={tokens.colors.primary} />
+                <Spinner color={'#1344FF'} />
               ) : (
                 <Text style={styles.loadMoreText}>댓글 더 보기</Text>
               )}
@@ -465,8 +464,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: normalize(18),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
 
@@ -489,15 +488,15 @@ const styles = StyleSheet.create({
     minHeight: normalize(38),
     justifyContent: 'center',
     paddingHorizontal: normalize(12),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.surface,
+    borderRadius: 12,
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
   },
   lockedInputText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
   input: {
     flex: 1,
@@ -506,10 +505,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(13),
     paddingVertical: normalize(11),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
     textAlignVertical: 'top',
   },
   editInput: {
@@ -517,13 +516,13 @@ const styles = StyleSheet.create({
     marginTop: normalize(4),
     paddingHorizontal: normalize(10),
     paddingVertical: normalize(8),
-    borderRadius: tokens.radius.m,
-    backgroundColor: tokens.colors.surface,
+    borderRadius: 8,
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: tokens.colors.borderStrong,
+    borderColor: '#D1D5DB',
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
     textAlignVertical: 'top',
   },
   // 입력칸과 같은 모서리를 쓴다. 동그라미로 두면 옆의 네모난 입력칸과 따로 논다.
@@ -531,7 +530,7 @@ const styles = StyleSheet.create({
     width: normalize(44),
     height: normalize(44),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -562,12 +561,12 @@ const styles = StyleSheet.create({
   },
   commentAuthor: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   commentTime: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -575,8 +574,8 @@ const styles = StyleSheet.create({
     marginTop: normalize(4),
     fontSize: normalize(15),
     lineHeight: normalize(23),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
   // 시안: 글자 단추 한 줄. 눌리는 높이는 36을 지키고 줄 사이는 음수 여백으로 좁힌다.
   commentActions: {
@@ -590,20 +589,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(8),
     paddingVertical: normalize(9),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: '#4B5563',
   },
-  actionBold: { fontFamily: tokens.fontFamily.semibold },
+  actionBold: { fontFamily: 'Pretendard-SemiBold' },
   actionPrimary: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Medium',
+    color: '#1344FF',
   },
   actionDanger: {
     paddingHorizontal: normalize(8),
     paddingVertical: normalize(9),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: '#DC2626',
   },
 
@@ -614,8 +613,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginVertical: normalize(24),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
   loadMoreButton: {
     marginTop: normalize(18),
@@ -624,11 +623,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   loadMoreText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
 });

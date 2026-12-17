@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 export const styles = StyleSheet.create({
   container: {
@@ -28,7 +47,7 @@ export const styles = StyleSheet.create({
   },
   topBarTitle: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   // 파란 면 단추. 아직 쓸 수 없을 때는 같은 파랑을 연하게 해 누를 단추임은
@@ -47,7 +66,7 @@ export const styles = StyleSheet.create({
   },
   submitButtonText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
   submitButtonTextDisabled: {
@@ -72,7 +91,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(18),
     marginBottom: normalize(8),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   fieldLabelFirst: {
@@ -99,11 +118,11 @@ export const styles = StyleSheet.create({
   },
   boardTabText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#6B7280',
   },
   boardTabTextActive: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
 
@@ -113,7 +132,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     backgroundColor: COLORS.pageGround,
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.text,
   },
   contentInput: {
@@ -127,7 +146,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(8),
     fontSize: normalize(12),
     lineHeight: normalize(18),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
 
@@ -141,7 +160,7 @@ export const styles = StyleSheet.create({
   },
   tipsTitle: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   tipRow: {
@@ -152,7 +171,7 @@ export const styles = StyleSheet.create({
   tipText: {
     flex: 1,
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#4B5563',
     lineHeight: normalize(19),
   },

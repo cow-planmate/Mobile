@@ -17,7 +17,6 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import Svg, { Path, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { tokens } from '../../theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -39,9 +38,9 @@ const mixWithWhite = (hex: string, amount: number) => {
   return `rgb(${r}, ${g}, ${b})`;
 };
 
-const CLOUD_FAR = mixWithWhite(tokens.colors.primaryTint, 0.55);
-const CLOUD_MID = mixWithWhite(tokens.colors.primaryTint, 0.8);
-const CLOUD_NEAR = tokens.colors.white;
+const CLOUD_FAR = mixWithWhite('#F0F4FF', 0.55);
+const CLOUD_MID = mixWithWhite('#F0F4FF', 0.8);
+const CLOUD_NEAR = '#FFFFFF';
 
 type CloudProps = {
   top: DimensionValue;
@@ -245,16 +244,8 @@ const AirplaneLoading = () => {
           <Svg width={TRAIL_WIDTH} height={3}>
             <Defs>
               <LinearGradient id="trailFade" x1="0" y1="0" x2="1" y2="0">
-                <Stop
-                  offset="0"
-                  stopColor={tokens.colors.primary}
-                  stopOpacity={0}
-                />
-                <Stop
-                  offset="1"
-                  stopColor={tokens.colors.primary}
-                  stopOpacity={0.3}
-                />
+                <Stop offset="0" stopColor={'#1344FF'} stopOpacity={0} />
+                <Stop offset="1" stopColor={'#1344FF'} stopOpacity={0.3} />
               </LinearGradient>
             </Defs>
             <Rect
@@ -270,7 +261,7 @@ const AirplaneLoading = () => {
             width={PLANE_SIZE}
             height={PLANE_SIZE}
             viewBox="0 0 576 512"
-            fill={tokens.colors.primary}
+            fill={'#1344FF'}
           >
             <Path d="M482.3 192c34.2 0 93.7 29 93.7 64c0 36-59.5 64-93.7 64l-116.6 0L265.2 495.9c-5.7 10-16.3 16.1-27.8 16.1l-56.2 0c-10.6 0-18.3-10.2-15.4-20.4l49-171.6L112 320 68.8 377.6c-3 4-8 6.4-13.4 6.4l-42 0c-7.8 0-13.6-7.3-11.7-14.8L35.6 256 1.7 142.8C-.2 135.3 5.6 128 13.4 128l42 0c5.4 0 10.4 2.4 13.4 6.4L112 192l102.9 0-49-171.6C162.9 10.2 170.6 0 181.2 0l56.2 0c11.5 0 22.1 6.2 27.8 16.1L365.7 192l116.6 0z" />
           </Svg>
@@ -294,7 +285,7 @@ const AirplaneLoading = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.primaryTint,
+    backgroundColor: '#F0F4FF',
   },
   cloudBase: {
     position: 'absolute',
@@ -304,10 +295,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
     height: '100%',
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   cloudBump: {
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
   },
   flight: {
     position: 'absolute',
@@ -332,19 +323,19 @@ const styles = StyleSheet.create({
     right: 0,
     top: '56%',
     alignItems: 'center',
-    paddingHorizontal: tokens.spacing.m,
+    paddingHorizontal: 16,
   },
   title: {
-    fontSize: tokens.fontSize.l,
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: 20,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   subtitle: {
-    marginTop: tokens.spacing.s,
-    fontSize: tokens.fontSize.s,
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    marginTop: 8,
+    fontSize: 14,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     textAlign: 'center',
   },
   track: {
@@ -354,13 +345,13 @@ const styles = StyleSheet.create({
     top: '76%',
     height: 4,
     borderRadius: 2,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
     borderRadius: 2,
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
 });
 

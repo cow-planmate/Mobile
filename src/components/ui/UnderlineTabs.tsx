@@ -8,7 +8,6 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export interface UnderlineTabItem {
@@ -124,8 +123,8 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    borderBottomColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
   },
   scrollContent: {
     paddingHorizontal: normalize(8),
@@ -147,39 +146,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabActive: {
-    borderBottomColor: tokens.colors.primary,
+    borderBottomColor: '#1344FF',
   },
   icon: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
   labelCompact: {
     fontSize: normalize(13.5),
   },
   labelActive: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
   },
   containerPlain: {
     borderBottomWidth: 0,
   },
   // 고르지 않은 탭은 흰 바탕 위라 textMuted로도 대비(4.8:1)가 된다.
   labelPlain: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   labelActivePlain: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   count: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Bold',
+    color: '#6B7280',
   },
 });

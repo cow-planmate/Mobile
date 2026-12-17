@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import UserPlusIcon from 'lucide-react-native/dist/esm/icons/user-plus';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import FallbackImage from '../../../components/common/FallbackImage';
 import PopupModal from '../../../components/common/PopupModal';
@@ -74,7 +73,7 @@ export default function ParticipantsModal({
           >
             <UserPlusIcon
               size={normalize(20)}
-              color={tokens.colors.white}
+              color={'#FFFFFF'}
               strokeWidth={2}
             />
             <Text style={styles.inviteButtonText}>친구 초대</Text>
@@ -168,7 +167,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
   },
   info: {
@@ -181,14 +180,14 @@ const styles = StyleSheet.create({
   name: {
     flexShrink: 1,
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   empty: {
     paddingVertical: normalize(36),
     textAlign: 'center',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: '#6B7280',
   },
   aloneHint: {
@@ -196,13 +195,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(4),
     textAlign: 'center',
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   inviteButton: {
     height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -210,8 +209,8 @@ const styles = StyleSheet.create({
   },
   inviteButtonText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
-    color: tokens.colors.white,
+    color: '#FFFFFF',
   },
 });

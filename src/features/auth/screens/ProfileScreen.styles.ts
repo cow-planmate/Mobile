@@ -1,25 +1,29 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
 export const COLORS = {
-  primary: tokens.colors.primary,
-  primaryTint: tokens.colors.primaryTint,
-  sub: tokens.colors.sub,
-  background: tokens.colors.background,
-  card: tokens.colors.white,
-  text: tokens.colors.text,
-  textSecondary: tokens.colors.textSecondary,
-  placeholder: tokens.colors.textTertiary,
-  border: tokens.colors.border,
-  borderLight: tokens.colors.borderLight,
-  white: tokens.colors.white,
-  error: tokens.tones.danger.fg,
-  surface: tokens.colors.surface,
-  pageGround: tokens.colors.pageGround,
+  primary: '#1344FF',
+  primaryTint: '#F0F4FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  card: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  placeholder: '#6B7280',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  white: '#FFFFFF',
+  error: '#DC2626',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
 };
 
-export const FONTS = tokens.fontFamily;
+export const FONTS = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
 
 export const styles = StyleSheet.create({
   container: {
@@ -202,7 +206,7 @@ export const styles = StyleSheet.create({
     width: normalize(22),
     height: normalize(22),
     borderRadius: normalize(11),
-    backgroundColor: tokens.colors.text,
+    backgroundColor: '#1A1A1A',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -240,14 +244,14 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: normalize(40),
     borderRadius: normalize(8),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
     paddingHorizontal: normalize(12),
   },
   readOnlyEmailText: {
     fontSize: normalize(13),
-    color: tokens.colors.textSecondary,
+    color: '#666666',
     flex: 1,
     marginRight: normalize(8),
   },
@@ -261,7 +265,7 @@ export const styles = StyleSheet.create({
     color: COLORS.text,
   },
   inputError: {
-    borderColor: tokens.tones.danger.fg,
+    borderColor: '#DC2626',
   },
   inputFeedback: {
     marginTop: normalize(6),
@@ -269,10 +273,10 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
   },
   inputFeedbackError: {
-    color: tokens.tones.danger.fg,
+    color: '#DC2626',
   },
   inputFeedbackSuccess: {
-    color: tokens.tones.success.fg,
+    color: '#15803D',
   },
 
   pickerField: {
@@ -305,7 +309,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: normalize(12),
     height: normalize(40),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   checkButtonText: {
     fontSize: normalize(12),
@@ -321,7 +325,7 @@ export const styles = StyleSheet.create({
     gap: normalize(4),
     height: normalize(40),
     width: '100%',
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
     borderRadius: normalize(8),
     padding: normalize(3),
   },
@@ -336,7 +340,7 @@ export const styles = StyleSheet.create({
   },
   genderOptionText: {
     fontSize: normalize(12.5),
-    color: tokens.colors.textSecondary,
+    color: '#666666',
     fontWeight: '600',
   },
   genderOptionActiveText: {
@@ -368,7 +372,7 @@ export const styles = StyleSheet.create({
   editPasswordLinkText: {
     fontSize: normalize(12),
     fontFamily: FONTS.medium,
-    color: tokens.colors.textSecondary,
+    color: '#666666',
   },
   resignLinkButton: {
     flexDirection: 'row',
@@ -376,9 +380,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: normalize(48),
     borderRadius: normalize(12),
-    backgroundColor: tokens.tones.danger.bg,
+    backgroundColor: '#FEF2F2',
     borderWidth: 1,
-    borderColor: tokens.tones.danger.fg,
+    borderColor: '#DC2626',
     marginTop: normalize(10),
     marginBottom: normalize(16),
   },
@@ -459,7 +463,7 @@ export const styles = StyleSheet.create({
     width: normalize(20),
     height: normalize(20),
     borderWidth: 2,
-    borderColor: tokens.colors.borderStrong,
+    borderColor: '#D1D5DB',
     borderRadius: normalize(6),
     alignItems: 'center',
     justifyContent: 'center',
@@ -470,9 +474,9 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   editActionSelectAllText: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
     color: COLORS.text,
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
   },
   editActionDeleteSelected: {
     flexDirection: 'row',
@@ -480,12 +484,12 @@ export const styles = StyleSheet.create({
     height: normalize(36),
     paddingHorizontal: normalize(12),
     borderRadius: normalize(10),
-    backgroundColor: tokens.tones.danger.bg,
+    backgroundColor: '#FEF2F2',
   },
   editActionDeleteSelectedText: {
     fontSize: normalize(13),
-    color: tokens.tones.danger.fg,
-    fontFamily: tokens.fontFamily.bold,
+    color: '#DC2626',
+    fontFamily: 'Pretendard-Bold',
     fontVariant: ['tabular-nums'],
   },
   editActionCancel: {
@@ -501,7 +505,7 @@ export const styles = StyleSheet.create({
     width: normalize(22),
     height: normalize(22),
     borderWidth: 2,
-    borderColor: tokens.colors.borderStrong,
+    borderColor: '#D1D5DB',
     borderRadius: normalize(6),
     alignItems: 'center',
     justifyContent: 'center',
@@ -601,15 +605,15 @@ export const styles = StyleSheet.create({
     gap: normalize(2),
   },
   profileName: {
-    fontSize: normalize(tokens.fontSize.l),
+    fontSize: normalize(20),
     fontFamily: FONTS.bold,
     color: COLORS.text,
     letterSpacing: -0.4,
   },
   profileEmail: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
     fontFamily: FONTS.regular,
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
   },
   profileMeta: {
     fontSize: normalize(11.5),
@@ -617,9 +621,9 @@ export const styles = StyleSheet.create({
     marginTop: normalize(3),
   },
   profileEditText: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
     fontFamily: FONTS.semibold,
-    color: tokens.colors.textLabel,
+    color: '#4B5563',
   },
   profileStatRow: {
     flexDirection: 'row',
@@ -701,14 +705,14 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   manageButtonText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   manageCancelButtonText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#4B5563',
   },
 
   // ── 마이페이지 재설계: 일정 행(R3) ──
@@ -719,12 +723,12 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(16),
   },
   planOwnership: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#6B7280',
   },
   planOwnershipInvited: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
   },
   planRail: {
     width: normalize(60),
@@ -736,18 +740,18 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   planRailValue: {
-    fontSize: normalize(tokens.fontSize.ml),
+    fontSize: normalize(18),
     fontFamily: FONTS.bold,
     color: COLORS.primary,
     letterSpacing: -0.4,
     fontVariant: ['tabular-nums'],
   },
   planRailValuePast: {
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
   },
   planRailCaption: {
     fontSize: normalize(11),
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   planBody: {
@@ -763,7 +767,7 @@ export const styles = StyleSheet.create({
   },
   planMeta: {
     fontSize: normalize(13),
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   planMetaStrong: {
@@ -779,9 +783,9 @@ export const styles = StyleSheet.create({
     minHeight: normalize(32),
   },
   planChecklistLabel: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#4B5563',
   },
   planChecklistTrack: {
     flex: 1,
@@ -797,7 +801,7 @@ export const styles = StyleSheet.create({
   },
   // 파랑은 이 화면에서 '누를 수 있다'는 뜻이다. 편집·일정 관리와 같은 신호다.
   planChecklistCount: {
-    fontSize: normalize(tokens.fontSize.xs),
+    fontSize: normalize(12),
     fontFamily: FONTS.bold,
     color: COLORS.primary,
     fontVariant: ['tabular-nums'],
@@ -821,14 +825,14 @@ export const styles = StyleSheet.create({
   },
   noPlanTitle: {
     fontSize: normalize(14.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     marginTop: normalize(4),
   },
   noPlanDescription: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     textAlign: 'center',
     marginBottom: normalize(4),
   },
@@ -837,7 +841,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(9.5),
     borderRadius: normalize(10),
@@ -845,8 +849,8 @@ export const styles = StyleSheet.create({
   },
   createPlanCardButtonText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   // ---- 프로필 수정 팝업 ----
   editBody: {
@@ -860,11 +864,11 @@ export const styles = StyleSheet.create({
   },
   avatarChangeText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1344FF',
   },
   checkButtonTextOff: {
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   // 여는 줄들을 한 묶음으로 세워 단추가 여럿 개 떠 있는 모양을 없앨다.
   linkList: {
@@ -877,20 +881,20 @@ export const styles = StyleSheet.create({
     gap: normalize(12),
     paddingVertical: normalize(13),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    borderTopColor: '#F3F4F6',
   },
   linkLabel: {
     fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Medium',
+    color: '#1A1A1A',
   },
   linkValue: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1344FF',
   },
   linkValueOff: {
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   disabledOpacity: {
     opacity: 0.4,
@@ -910,7 +914,7 @@ export const styles = StyleSheet.create({
   resignActionText: {
     fontSize: normalize(13),
     fontFamily: FONTS.medium,
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
   },
 
   // ── 프로필 수정 팝업: 비밀번호 설정 행 ──
@@ -920,10 +924,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: normalize(14),
     paddingVertical: normalize(12),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.surface,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#F8F9FA',
   },
   passwordSettingLeft: {
     flexDirection: 'row',
@@ -932,7 +936,7 @@ export const styles = StyleSheet.create({
   },
   passwordSettingText: {
     fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Medium',
+    color: '#1A1A1A',
   },
 });

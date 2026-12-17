@@ -4,11 +4,15 @@ import Animated, {
   useAnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated';
-import { tokens } from '../../../theme/tokens';
 import { CATEGORY_NAMES, resolveCategoryId, type Place } from './TimelineItem';
 import { CATEGORY_COLORS } from './TimelineItem.styles';
 
-const FONTS = tokens.fontFamily;
+const FONTS = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
 
 const WIDTH = 210;
 const HEIGHT = 54;
@@ -93,10 +97,19 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.white,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
     // 흰 블록 위를 지날 때 구분은 그림자가 맡는다.
-    ...tokens.shadows.md,
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
     zIndex: 900,
   },
   accentBar: {
@@ -113,12 +126,12 @@ const styles = StyleSheet.create({
   name: {
     fontFamily: FONTS.semibold,
     fontSize: 14.5,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   meta: {
     fontFamily: FONTS.medium,
     fontSize: 12,
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
   },
 });

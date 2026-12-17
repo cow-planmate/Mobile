@@ -1,5 +1,4 @@
 import { Platform, StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 /**
@@ -16,25 +15,30 @@ export const TAB_FILL: Record<string, string> = {
 };
 
 export const COLORS = {
-  primary: tokens.colors.primary,
-  primaryTint: tokens.colors.primaryTint,
-  background: tokens.colors.background,
-  card: tokens.colors.white,
-  text: tokens.colors.text,
-  textSecondary: tokens.colors.textSecondary,
-  textMuted: tokens.colors.textMuted,
-  textLabel: tokens.colors.textLabel,
-  placeholder: tokens.colors.textTertiary,
-  border: tokens.colors.border,
-  borderLight: tokens.colors.borderLight,
-  borderStrong: tokens.colors.borderStrong,
-  white: tokens.colors.white,
-  surface: tokens.colors.surface,
-  pageGround: tokens.colors.pageGround,
-  danger: tokens.tones.danger.fg,
+  primary: '#1344FF',
+  primaryTint: '#F0F4FF',
+  background: '#FFFFFF',
+  card: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textLabel: '#4B5563',
+  placeholder: '#6B7280',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  white: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  danger: '#DC2626',
 };
 
-export const FONTS = tokens.fontFamily;
+export const FONTS = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
 
 export const HOUR_HEIGHT = normalize(136);
 export const MINUTE_HEIGHT = HOUR_HEIGHT / 60;
@@ -740,7 +744,16 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.primary,
-    ...tokens.shadows.md,
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
   },
   floatingChatBadge: {
     position: 'absolute',
@@ -840,7 +853,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   previewBannerCancelButton: {
-    backgroundColor: tokens.tones.danger.fg,
+    backgroundColor: '#DC2626',
   },
   previewBannerConfirmButton: {
     backgroundColor: '#10B981',

@@ -27,7 +27,6 @@ import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
 import Info from 'lucide-react-native/dist/esm/icons/info';
 import XCircle from 'lucide-react-native/dist/esm/icons/circle-x';
 import type { LucideIcon } from 'lucide-react-native';
-import { tokens } from '../theme/tokens';
 
 type AlertType = 'success' | 'error' | 'info' | 'warning' | 'confirm';
 
@@ -62,7 +61,7 @@ export function useAlert(): AlertContextType {
 
 const ICON_MAP: Record<AlertType, { Icon: LucideIcon; color: string }> = {
   success: { Icon: CheckCircle2, color: '#34C759' },
-  error: { Icon: XCircle, color: tokens.tones.danger.fg },
+  error: { Icon: XCircle, color: '#DC2626' },
   info: { Icon: Info, color: '#1344FF' },
   warning: { Icon: AlertCircle, color: '#B45309' },
   confirm: { Icon: AlertCircle, color: '#1344FF' },
@@ -141,7 +140,6 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (visible && options) {
-
       backdrop.value = 0;
       scale.value = 0.92;
       opacity.value = 0;
@@ -208,10 +206,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
       >
         <View style={s.overlay}>
           <Animated.View style={[s.backdrop, backdropStyle]} />
-          <Animated.View
-            style={[s.card, !showIcon && s.cardNoIcon, cardStyle]}
-          >
-
+          <Animated.View style={[s.card, !showIcon && s.cardNoIcon, cardStyle]}>
             {/* 표식은 글 칸 바깥 여백에 매단다. 감싸지 않으므로 제목이 길어져도
                 제목과 본문이 하나의 왼쪽 선을 유지한다. */}
             <View style={s.head}>
@@ -358,13 +353,13 @@ const s = StyleSheet.create({
     backgroundColor: '#1344FF',
   },
   buttonQuiet: {
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   // 채우지 않고 테두리만 둘러 취소보다 약하되, 어디까지가 단추인지는 분명하게.
   buttonDestructive: {
     paddingHorizontal: 22,
     borderWidth: 1.5,
-    borderColor: tokens.tones.danger.fg,
+    borderColor: '#DC2626',
   },
   buttonText: {
     fontSize: 16,
@@ -375,6 +370,6 @@ const s = StyleSheet.create({
     color: '#FFFFFF',
   },
   buttonTextDestructive: {
-    color: tokens.tones.danger.fg,
+    color: '#DC2626',
   },
 });

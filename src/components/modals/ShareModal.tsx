@@ -29,7 +29,6 @@ import { SectionHeader } from '../ui';
 import { useAlert } from '../../contexts/AlertContext';
 import { getNicknameLengthError } from '../../utils/nickname';
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 import {
   getDisplayErrorMessage,
   parseBackendError,
@@ -337,9 +336,7 @@ export default function ShareModal({
                   style={[
                     styles.switchTrack,
                     {
-                      backgroundColor: isShared
-                        ? tokens.colors.primary
-                        : tokens.colors.borderStrong,
+                      backgroundColor: isShared ? '#1344FF' : '#D1D5DB',
                     },
                     shareStatusLock.isSubmitting && styles.switchDisabled,
                   ]}
@@ -369,10 +366,10 @@ export default function ShareModal({
                         disabled: shareStatusLock.isSubmitting,
                       }}
                       trackColor={{
-                        false: tokens.colors.borderStrong,
-                        true: tokens.colors.primary,
+                        false: '#D1D5DB',
+                        true: '#1344FF',
                       }}
-                      thumbColor={tokens.colors.white}
+                      thumbColor={'#FFFFFF'}
                     />
                   </View>
                 </Pressable>
@@ -401,7 +398,7 @@ export default function ShareModal({
                     accessibilityRole="button"
                     accessibilityLabel="공유 링크 복사"
                   >
-                    <Copy size={normalize(16)} color={tokens.colors.text} />
+                    <Copy size={normalize(16)} color={'#1A1A1A'} />
                     <Text style={styles.copyText}>링크 복사</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -411,7 +408,7 @@ export default function ShareModal({
                     accessibilityRole="button"
                     accessibilityLabel="공유 링크 보내기"
                   >
-                    <Share2 size={normalize(16)} color={tokens.colors.text} />
+                    <Share2 size={normalize(16)} color={'#1A1A1A'} />
                     <Text style={styles.shareText}>공유하기</Text>
                   </TouchableOpacity>
                 </View>
@@ -437,7 +434,7 @@ export default function ShareModal({
             <TextInput
               style={styles.input}
               placeholder="닉네임"
-              placeholderTextColor={tokens.colors.textTertiary}
+              placeholderTextColor={'#6B7280'}
               value={nickname}
               onChangeText={setNickname}
               autoCapitalize="none"
@@ -454,7 +451,7 @@ export default function ShareModal({
               accessibilityState={{ disabled: inviteLock.isSubmitting }}
             >
               {inviteLock.isSubmitting ? (
-                <Spinner color={tokens.colors.white} trackColor="transparent" />
+                <Spinner color={'#FFFFFF'} trackColor="transparent" />
               ) : (
                 <Text style={styles.inviteText}>초대</Text>
               )}
@@ -528,7 +525,7 @@ const styles = StyleSheet.create({
   statusDescription: {
     fontSize: normalize(13),
     lineHeight: normalize(19),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   switchRow: {
@@ -552,7 +549,7 @@ const styles = StyleSheet.create({
     width: normalize(22),
     height: normalize(22),
     borderRadius: normalize(11),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   hiddenNativeSwitch: {
     position: 'absolute',
@@ -566,13 +563,13 @@ const styles = StyleSheet.create({
     height: normalize(44),
     justifyContent: 'center',
     paddingHorizontal: normalize(14),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderRadius: normalize(12),
   },
   linkText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     textAlign: 'left',
   },
   // 공유를 꺼도 링크 상자와 두 버튼이 있던 높이(44 + 8 + 44)를 그대로 비워 아래 초대 영역이 움직이지 않게 한다.
@@ -580,12 +577,12 @@ const styles = StyleSheet.create({
     height: normalize(96),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     borderRadius: normalize(12),
   },
   linkPlaceholderText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   actionRow: {
@@ -604,20 +601,20 @@ const styles = StyleSheet.create({
   },
   // 복사와 공유는 같은 무게의 짝이라 같은 흰 면과 선을 쓴다. 파란 채운 버튼은 초대 하나다.
   copyButton: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   copyText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   shareButton: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   shareText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   inviteRow: {
     flexDirection: 'row',
@@ -626,19 +623,19 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: normalize(44),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderRadius: normalize(12),
     paddingHorizontal: normalize(14),
     paddingVertical: 0,
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
   inviteButton: {
     height: normalize(44),
     paddingHorizontal: normalize(18),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -647,8 +644,8 @@ const styles = StyleSheet.create({
   },
   inviteText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   // 사람 한 줄마다 회색 상자를 두면 입력칸처럼 보이므로, 면 없이 줄 사이 선으로만 나눈다.
   editorRow: {
@@ -674,14 +671,14 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
   },
   editorName: {
     flexShrink: 1,
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   removeButton: {
     minHeight: normalize(44),
@@ -693,7 +690,7 @@ const styles = StyleSheet.create({
   // 줄마다 붉은 글자가 반복되면 시선을 끌므로 평소엔 차분한 색으로 두고, 위험은 확인 창에서 드러낸다.
   removeText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#DC2626',
   },
 });

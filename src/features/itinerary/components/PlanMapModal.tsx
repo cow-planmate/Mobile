@@ -10,7 +10,6 @@ import {
 import XIcon from 'lucide-react-native/dist/esm/icons/x';
 import RouteMapSection from './RouteMapSection';
 import { MapPlace } from './KakaoMapView';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -78,7 +77,7 @@ export default function PlanMapModal({
                 accessibilityRole="button"
                 accessibilityLabel="여행 동선 지도 닫기"
               >
-                <XIcon color={tokens.colors.text} size={normalize(22)} />
+                <XIcon color={'#1A1A1A'} size={normalize(22)} />
               </TouchableOpacity>
             </View>
           </>
@@ -97,7 +96,7 @@ export default function PlanMapModal({
                 accessibilityLabel="여행 동선 지도 닫기"
                 hitSlop={12}
               >
-                <XIcon color={tokens.colors.textMuted} size={normalize(20)} />
+                <XIcon color={'#6B7280'} size={normalize(20)} />
               </TouchableOpacity>
             </View>
 
@@ -133,7 +132,7 @@ export default function PlanMapModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   header: {
     flexDirection: 'row',
@@ -143,7 +142,7 @@ const styles = StyleSheet.create({
     paddingTop: normalize(14),
     paddingBottom: normalize(12),
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    borderBottomColor: '#E5E7EB',
   },
   headerText: {
     flex: 1,
@@ -161,19 +160,28 @@ const styles = StyleSheet.create({
     paddingLeft: normalize(16),
     paddingRight: normalize(8),
     borderRadius: normalize(16),
-    backgroundColor: tokens.colors.white,
-    ...tokens.shadows.md,
+    backgroundColor: '#FFFFFF',
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
   },
   floatingTitle: {
     fontSize: normalize(18),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.4,
   },
   floatingSubtitle: {
     marginTop: normalize(2),
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -184,16 +192,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    fontSize: normalize(tokens.fontSize.ml),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(18),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   subtitle: {
     marginTop: normalize(3),
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   body: {
     flex: 1,
@@ -207,17 +215,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(12),
     minHeight: normalize(40),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primaryTint,
+    backgroundColor: '#F0F4FF',
   },
   placeNumber: {
-    color: tokens.colors.primary,
-    fontFamily: tokens.fontFamily.bold,
+    color: '#1344FF',
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(13),
   },
   placeName: {
     maxWidth: normalize(180),
-    color: tokens.colors.text,
-    fontFamily: tokens.fontFamily.medium,
+    color: '#1A1A1A',
+    fontFamily: 'Pretendard-Medium',
     fontSize: normalize(13),
   },
 });

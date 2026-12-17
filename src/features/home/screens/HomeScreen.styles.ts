@@ -1,19 +1,43 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
-export const FONTS = tokens.fontFamily;
+export const FONTS = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   scroll: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   scrollContainer: {
     flexGrow: 1,
@@ -25,13 +49,13 @@ export const styles = StyleSheet.create({
   // 아래 수치는 '일정 생성 B 표지형' 시안의 값을 그대로 옮긴 것이다.
   // 시안 글자 13·15·17은 fontSize 토큰 단계에 없지만 시안 그대로 둔다.
   heroCard: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderRadius: normalize(20),
     overflow: 'hidden',
   },
   heroPhotoArea: {
     height: normalize(200),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
     overflow: 'hidden',
   },
   heroSlide: {
@@ -53,13 +77,13 @@ export const styles = StyleSheet.create({
     height: normalize(26),
     paddingHorizontal: normalize(10),
     borderRadius: normalize(13),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
   },
   heroCounterText: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   heroInfoRow: {
@@ -77,26 +101,26 @@ export const styles = StyleSheet.create({
   },
   placeAsk: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
   placeTitle: {
-    fontSize: normalize(tokens.fontSize.l),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(20),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.5,
   },
   pickButton: {
     height: normalize(44),
     paddingHorizontal: normalize(14),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primaryTint,
+    backgroundColor: '#F0F4FF',
     justifyContent: 'center',
   },
   pickButtonText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   heroEmpty: {
     aspectRatio: 16 / 9,
@@ -105,22 +129,22 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(24),
   },
   heroEmptyTitle: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     textAlign: 'center',
   },
   heroEmptyDesc: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
     textAlign: 'center',
     lineHeight: normalize(18),
     marginTop: normalize(5),
   },
 
   formCard: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderRadius: normalize(20),
     // 칸마다 높이 60 안에서 글자가 가운데에 있어 위아래 빈 공간이 이미 크다. 안쪽 여백은 조금만 둔다.
     paddingVertical: normalize(4),
@@ -135,7 +159,7 @@ export const styles = StyleSheet.create({
   // 항목 사이 선. 아이콘 왼쪽 끝부터 카드 오른쪽 끝까지 이어진다.
   formDivider: {
     height: 1,
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
   },
   formRowLabel: {
     flexDirection: 'row',
@@ -144,16 +168,16 @@ export const styles = StyleSheet.create({
   },
   formRowLabelText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   formRowValue: {
     flex: 1,
     minWidth: 0,
     textAlign: 'right',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   formRowPlaceholder: {
@@ -161,8 +185,8 @@ export const styles = StyleSheet.create({
     minWidth: 0,
     textAlign: 'right',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
 
   submitButton: {
@@ -172,19 +196,19 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: normalize(8),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   submitButtonMuted: {
-    backgroundColor: tokens.colors.disabled,
+    backgroundColor: '#E5E7EB',
   },
   submitButtonText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
     letterSpacing: -0.3,
   },
   // 회색 면(#E5E7EB) 위라 textMuted(대비 약 3.9)는 흐리다. textLabel로 진하게 해 약 6.1을 맞춘다.
   submitButtonTextMuted: {
-    color: tokens.colors.textLabel,
+    color: '#4B5563',
   },
 });

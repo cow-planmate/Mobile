@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import LockKeyhole from 'lucide-react-native/dist/esm/icons/lock-keyhole';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { requestEditAccess } from '../../../api/trips';
 import { parseBackendError } from '../../../utils/errorHandler';
@@ -72,7 +71,7 @@ export default function EditAccessGate({
         <View style={styles.iconCircle}>
           <LockKeyhole
             size={normalize(28)}
-            color={tokens.colors.primary}
+            color={'#1344FF'}
             strokeWidth={1.5}
           />
         </View>
@@ -101,7 +100,9 @@ export default function EditAccessGate({
             disabled={status === 'sending' || status === 'sent' || !planId}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityState={{ disabled: status === 'sending' || status === 'sent' || !planId }}
+            accessibilityState={{
+              disabled: status === 'sending' || status === 'sent' || !planId,
+            }}
           >
             <Text
               style={[
@@ -137,74 +138,74 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(tokens.spacing.s),
-    paddingHorizontal: normalize(tokens.spacing.l),
-    backgroundColor: tokens.colors.background,
+    gap: normalize(8),
+    paddingHorizontal: normalize(24),
+    backgroundColor: '#FFFFFF',
   },
   iconCircle: {
     width: normalize(64),
     height: normalize(64),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.primaryTint,
-    marginBottom: normalize(tokens.spacing.xs),
+    backgroundColor: '#F0F4FF',
+    marginBottom: normalize(4),
   },
   title: {
-    fontSize: normalize(tokens.fontSize.ml),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(18),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     textAlign: 'center',
   },
   description: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
     textAlign: 'center',
     lineHeight: normalize(20),
   },
   notice: {
-    marginTop: normalize(tokens.spacing.xs),
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.primary,
+    marginTop: normalize(4),
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Medium',
+    color: '#1344FF',
     textAlign: 'center',
   },
   noticeError: {
-    color: tokens.tones.danger.fg,
+    color: '#DC2626',
   },
   actions: {
     alignSelf: 'stretch',
-    gap: normalize(tokens.spacing.s),
-    marginTop: normalize(tokens.spacing.l),
+    gap: normalize(8),
+    marginTop: normalize(24),
   },
   primaryButton: {
     paddingVertical: normalize(14),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.primary,
+    borderRadius: 12,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
   },
   buttonDisabled: {
-    backgroundColor: tokens.colors.disabled,
+    backgroundColor: '#E5E7EB',
   },
   buttonTextDisabled: {
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
   },
   primaryButtonText: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   secondaryButton: {
     paddingVertical: normalize(14),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
     alignItems: 'center',
   },
   secondaryButtonText: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#666666',
   },
 });

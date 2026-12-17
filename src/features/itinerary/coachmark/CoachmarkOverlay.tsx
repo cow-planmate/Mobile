@@ -8,13 +8,37 @@ import {
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import XIcon from 'lucide-react-native/dist/esm/icons/x';
-import { tokens } from '../../../theme/tokens';
 import CoachmarkGesture from './CoachmarkGesture';
 import type { CoachmarkStep } from './coachmarkSteps';
 import { holeRect, type CoachmarkRect } from './measureTarget';
 
-const COLORS = tokens.colors;
-const FONTS = tokens.fontFamily;
+const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
+const FONTS = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
 
 // 웹 CreateTutorial의 스포트라이트를 그대로 옮긴 값들.
 // 흰 테두리 안쪽, 파란 링 바깥쪽, 그 밖은 어둡게 — 세 겹이 한 벌이다.

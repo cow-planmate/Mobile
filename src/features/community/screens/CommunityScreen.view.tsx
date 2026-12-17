@@ -18,7 +18,6 @@ import { styles } from './CommunityScreen.styles';
 import { Header, NotificationModal } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
 import { EmptyState } from '../../../components/ui';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
 import { BoardKey, SortKey, SORT_OPTIONS } from '../constants/board';
@@ -147,7 +146,7 @@ export default function CommunityScreenView({
     if (!isFetchingNextPage) return null;
     return (
       <View style={styles.listFooterLoading}>
-        <Spinner color={tokens.colors.primary} />
+        <Spinner color={'#1344FF'} />
       </View>
     );
   }, [isFetchingNextPage]);
@@ -196,10 +195,7 @@ export default function CommunityScreenView({
 
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={tokens.colors.white}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
 
       <Header
         nickname={user?.nickname}
@@ -214,17 +210,13 @@ export default function CommunityScreenView({
       <View style={styles.topBar}>
         {isSearchOpen ? (
           <View style={styles.searchOpen}>
-            <Search
-              size={normalize(18)}
-              color={tokens.colors.textMuted}
-              strokeWidth={2}
-            />
+            <Search size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={onSearchChange}
               placeholder={`${selectedLabel}에서 검색`}
-              placeholderTextColor={tokens.colors.textMuted}
+              placeholderTextColor={'#6B7280'}
               accessibilityLabel={`${selectedLabel} 검색`}
               returnKeyType="search"
               autoFocus
@@ -235,11 +227,7 @@ export default function CommunityScreenView({
               accessibilityRole="button"
               accessibilityLabel="검색 닫기"
             >
-              <X
-                size={normalize(16)}
-                color={tokens.colors.textLabel}
-                strokeWidth={2}
-              />
+              <X size={normalize(16)} color={'#4B5563'} strokeWidth={2} />
             </TouchableOpacity>
           </View>
         ) : (
@@ -277,11 +265,7 @@ export default function CommunityScreenView({
               accessibilityRole="button"
               accessibilityLabel="검색"
             >
-              <Search
-                size={normalize(18)}
-                color={tokens.colors.text}
-                strokeWidth={2}
-              />
+              <Search size={normalize(18)} color={'#1A1A1A'} strokeWidth={2} />
             </TouchableOpacity>
           </>
         )}
@@ -294,11 +278,7 @@ export default function CommunityScreenView({
           accessibilityLabel={`정렬: ${sortLabel}`}
         >
           <Text style={styles.sortPillText}>{sortLabel}</Text>
-          <ChevronDown
-            size={normalize(16)}
-            color={tokens.colors.text}
-            strokeWidth={2}
-          />
+          <ChevronDown size={normalize(16)} color={'#1A1A1A'} strokeWidth={2} />
         </TouchableOpacity>
       </View>
 
@@ -323,8 +303,8 @@ export default function CommunityScreenView({
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={onRefresh}
-            colors={[tokens.colors.primary]}
-            tintColor={tokens.colors.primary}
+            colors={['#1344FF']}
+            tintColor={'#1344FF'}
           />
         }
       />
@@ -336,11 +316,7 @@ export default function CommunityScreenView({
         accessibilityRole="button"
         accessibilityLabel="글쓰기"
       >
-        <Plus
-          size={normalize(20)}
-          color={tokens.colors.white}
-          strokeWidth={2.4}
-        />
+        <Plus size={normalize(20)} color={'#FFFFFF'} strokeWidth={2.4} />
         <Text style={styles.fabText}>글쓰기</Text>
       </TouchableOpacity>
 

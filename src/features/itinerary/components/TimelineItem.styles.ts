@@ -1,14 +1,13 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 
 export const COLORS = {
-  primary: tokens.colors.primary,
-  card: tokens.colors.white,
-  text: tokens.colors.text,
-  placeholder: tokens.colors.textTertiary,
-  border: tokens.colors.border,
-  error: tokens.tones.danger.fg,
-  surface: tokens.colors.borderLight,
+  primary: '#1344FF',
+  card: '#FFFFFF',
+  text: '#1A1A1A',
+  placeholder: '#6B7280',
+  border: '#E5E7EB',
+  error: '#DC2626',
+  surface: '#F3F4F6',
 };
 
 export const FONTS = {
@@ -56,13 +55,13 @@ export const CATEGORY_COLORS = {
     textSub: '#6d28d9',
   },
   4: {
-    border: tokens.colors.textSecondary,
-    bg: tokens.colors.surface,
-    borderTint: tokens.colors.border,
+    border: '#666666',
+    bg: '#F8F9FA',
+    borderTint: '#E5E7EB',
     badgeBg: '#f1f5f9',
     badgeText: '#475569',
-    textMain: tokens.colors.text,
-    textSub: tokens.colors.textSecondary,
+    textMain: '#1A1A1A',
+    textSub: '#666666',
   },
 };
 
@@ -84,7 +83,7 @@ export const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingRight: 4,
     overflow: 'hidden',
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   // 15분 칸처럼 낮은 블록은 한 줄로 가운데에 놓는다.
   cardCompact: {
@@ -111,7 +110,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 7,
     borderRadius: 6,
     justifyContent: 'center',
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   badgeText: {
     fontSize: 11,
@@ -129,13 +128,13 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     fontFamily: FONTS.bold,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   nameTextCompact: {
     fontSize: 13,
     fontFamily: FONTS.semibold,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     letterSpacing: -0.2,
   },
   metaText: {

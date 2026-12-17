@@ -96,7 +96,6 @@ import {
   ProfileCommunitySection,
   ProfileTravelLogSection,
 } from '../components/ProfileActivitySections';
-import { tokens } from '../../../theme/tokens';
 import { verifyNicknameAvailable } from '../../../api/auth';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
@@ -181,11 +180,7 @@ function PlanCheckbox({
         ]}
       >
         {isSelected && (
-          <Check
-            size={normalize(14)}
-            color={tokens.colors.white}
-            strokeWidth={3}
-          />
+          <Check size={normalize(14)} color={'#FFFFFF'} strokeWidth={3} />
         )}
       </View>
     </TouchableOpacity>
@@ -258,7 +253,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
         <PlanCheckbox
           planName={plan.planName}
           isSelected={isSelected}
-          selectedColor={tokens.colors.primary}
+          selectedColor={'#1344FF'}
           onToggle={handleSelectToggle}
         />
       )}
@@ -307,7 +302,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           </Text>
           <ChevronRight
             size={normalize(13)}
-            color={tokens.colors.primary}
+            color={'#1344FF'}
             strokeWidth={2.4}
           />
         </Pressable>
@@ -321,7 +316,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           accessibilityRole="button"
           accessibilityLabel={`${plan.planName} 메뉴 열기`}
         >
-          <MoreVertical size={normalize(18)} color={tokens.colors.textMuted} />
+          <MoreVertical size={normalize(18)} color={'#6B7280'} />
         </TouchableOpacity>
       )}
     </Pressable>
@@ -376,7 +371,7 @@ const PastPlanRow = React.memo(function PastPlanRow({
         <PlanCheckbox
           planName={plan.planName}
           isSelected={isSelected}
-          selectedColor={tokens.colors.textSecondary}
+          selectedColor={'#666666'}
           onToggle={handleSelectToggle}
         />
       )}
@@ -413,7 +408,7 @@ const PastPlanRow = React.memo(function PastPlanRow({
           accessibilityRole="button"
           accessibilityLabel={`${plan.planName} 메뉴 열기`}
         >
-          <MoreVertical size={normalize(18)} color={tokens.colors.textMuted} />
+          <MoreVertical size={normalize(18)} color={'#6B7280'} />
         </TouchableOpacity>
       )}
     </Pressable>
@@ -827,9 +822,7 @@ export default function ProfileScreenView({
     <>
       <StatusBar
         barStyle="dark-content"
-        backgroundColor={
-          isFloatingPage ? tokens.colors.pageGround : tokens.colors.white
-        }
+        backgroundColor={isFloatingPage ? '#F1F3F5' : '#FFFFFF'}
       />
       {isFloatingPage ? (
         <View
@@ -843,7 +836,7 @@ export default function ProfileScreenView({
             accessibilityRole="button"
             accessibilityLabel="뒤로 가기"
           >
-            <ChevronLeft size={normalize(24)} color={tokens.colors.text} />
+            <ChevronLeft size={normalize(24)} color={'#1A1A1A'} />
           </TouchableOpacity>
           {page === 'home' && (
             <TouchableOpacity
@@ -855,7 +848,7 @@ export default function ProfileScreenView({
             >
               <Settings
                 size={normalize(22)}
-                color={tokens.colors.text}
+                color={'#1A1A1A'}
                 strokeWidth={1.8}
               />
             </TouchableOpacity>
@@ -1122,10 +1115,7 @@ export default function ProfileScreenView({
                 style={styles.profileAvatar}
                 fallback={
                   <View style={styles.profileAvatarFallback}>
-                    <User
-                      size={normalize(24)}
-                      color={tokens.colors.textMuted}
-                    />
+                    <User size={normalize(24)} color={'#6B7280'} />
                   </View>
                 }
               />
@@ -1140,7 +1130,7 @@ export default function ProfileScreenView({
               <Text style={styles.profileEditText}>수정</Text>
               <ChevronRight
                 size={normalize(18)}
-                color={tokens.colors.textMuted}
+                color={'#6B7280'}
                 strokeWidth={2}
               />
             </TouchableOpacity>
@@ -1315,7 +1305,7 @@ export default function ProfileScreenView({
                     {isAllSelected && (
                       <Check
                         size={normalize(12)}
-                        color={tokens.colors.white}
+                        color={'#FFFFFF'}
                         strokeWidth={3}
                       />
                     )}
@@ -1337,7 +1327,7 @@ export default function ProfileScreenView({
                 >
                   <Trash2
                     size={normalize(13)}
-                    color={tokens.tones.danger.fg}
+                    color={'#DC2626'}
                     style={styles.iconSpacingSmall}
                   />
                   <Text style={styles.editActionDeleteSelectedText}>
@@ -1369,7 +1359,7 @@ export default function ProfileScreenView({
                 <View style={styles.planEmpty}>
                   <CalendarPlus
                     size={normalize(26)}
-                    color={tokens.colors.textTertiary}
+                    color={'#6B7280'}
                     strokeWidth={1.8}
                   />
                   <Text style={styles.noPlanTitle}>
@@ -1392,7 +1382,7 @@ export default function ProfileScreenView({
                   >
                     <Plus
                       size={normalize(13)}
-                      color={tokens.colors.white}
+                      color={'#FFFFFF'}
                       strokeWidth={2.4}
                     />
                     <Text style={styles.createPlanCardButtonText}>
@@ -1487,16 +1477,12 @@ export default function ProfileScreenView({
                 style={styles.avatarEditImage}
                 fallback={
                   <View style={styles.avatarEditPlaceholder}>
-                    <User size={28} color={tokens.colors.textTertiary} />
+                    <User size={28} color={'#6B7280'} />
                   </View>
                 }
               />
               <View style={styles.cameraBadge}>
-                <Camera
-                  size={11}
-                  color={tokens.colors.white}
-                  strokeWidth={2.2}
-                />
+                <Camera size={11} color={'#FFFFFF'} strokeWidth={2.2} />
               </View>
             </TouchableOpacity>
             {isProfileImageUpdating && (
@@ -1513,7 +1499,7 @@ export default function ProfileScreenView({
               <Text style={styles.readOnlyEmailText} numberOfLines={1}>
                 {user.email}
               </Text>
-              <Lock size={13} color={tokens.colors.textTertiary} />
+              <Lock size={13} color={'#6B7280'} />
             </View>
           </View>
 
@@ -1535,7 +1521,7 @@ export default function ProfileScreenView({
                   setTempNickname(value);
                 }}
                 placeholder="닉네임을 입력하세요"
-                placeholderTextColor={tokens.colors.textTertiary}
+                placeholderTextColor={'#6B7280'}
                 maxLength={NICKNAME_MAX_LENGTH}
                 accessibilityLabel="닉네임"
               />
@@ -1595,7 +1581,7 @@ export default function ProfileScreenView({
                 >
                   {tempBirthdate ? formatBirthdate(tempBirthdate) : '선택'}
                 </Text>
-                <Calendar size={13} color={tokens.colors.textTertiary} />
+                <Calendar size={13} color={'#6B7280'} />
               </TouchableOpacity>
             </View>
 
@@ -1643,10 +1629,10 @@ export default function ProfileScreenView({
                 accessibilityLabel="비밀번호 변경"
               >
                 <View style={styles.passwordSettingLeft}>
-                  <Lock size={14} color={tokens.colors.textSecondary} />
+                  <Lock size={14} color={'#666666'} />
                   <Text style={styles.passwordSettingText}>비밀번호 변경</Text>
                 </View>
-                <ChevronRight size={16} color={tokens.colors.textTertiary} />
+                <ChevronRight size={16} color={'#6B7280'} />
               </TouchableOpacity>
             </View>
           )}

@@ -1,14 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { tokens } from '../../../theme/tokens';
 import { resolveAvatarUrl } from '../utils/avatar';
 import FallbackImage from '../../../components/common/FallbackImage';
 
 // 사진이 없을 때의 바탕색. 모두 흰 글자가 4.5:1 이상 읽히는 값이고, 이름이 같으면
 // 늘 같은 색이 나와 사람을 구분하는 단서가 된다.
 const FALLBACK_COLORS = [
-  tokens.colors.primary,
+  '#1344FF',
   '#0F766E',
   '#B45309',
   '#7C3AED',
@@ -26,7 +25,6 @@ const fallbackColor = (name?: string | null): string => {
 };
 
 interface UserAvatarProps {
-
   name?: string | null;
 
   imageUrl?: string | null;
@@ -73,12 +71,12 @@ export default function UserAvatar({
 
 const styles = StyleSheet.create({
   fallback: {
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   initial: {
-    color: tokens.colors.white,
-    fontFamily: tokens.fontFamily.bold,
+    color: '#FFFFFF',
+    fontFamily: 'Pretendard-Bold',
   },
 });

@@ -39,7 +39,6 @@ import KakaoMapView from './KakaoMapView';
 import { usePlaces } from '../contexts/PlacesContext';
 import { PlaceVO, searchPlacesByKeyword } from '../../../api/trips';
 import type { PlaceDetailTarget } from './PlaceDetailSheet';
-import { tokens } from '../../../theme/tokens';
 import { normalizeCategoryId } from '../utils/placeCategory';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
@@ -218,7 +217,7 @@ const PlaceMapModal = React.memo(
               accessibilityLabel="닫기"
               hitSlop={8}
             >
-              <X size={16} color={tokens.colors.textTertiary} strokeWidth={1.5} />
+              <X size={16} color={'#6B7280'} strokeWidth={1.5} />
             </TouchableOpacity>
           </View>
           <KakaoMapView places={mapPlaces} style={plStyles.mapModalMap} />
@@ -231,7 +230,13 @@ const PlaceMapModal = React.memo(
 export type { PlaceTab };
 
 /** 갈래 순서. 시트 손잡이가 같은 줄을 그리므로 한 곳에서 내보낸다. */
-export const PLACE_TABS: PlaceTab[] = ['관광지', '숙소', '식당', '직접 추가', '검색'];
+export const PLACE_TABS: PlaceTab[] = [
+  '관광지',
+  '숙소',
+  '식당',
+  '직접 추가',
+  '검색',
+];
 
 /** 꾹 누른 것으로 치는 시간. 스크롤을 시작하려던 손가락을 뺏지 않을 만큼은 길어야 한다. */
 export const PLACE_PICK_UP_MS = 350;
@@ -468,11 +473,28 @@ export default function PlaceRecommendationList({
     }
 
     if (isPetFriendly) {
-      const keywords = ['반려', '애견', '동반', '펫', 'pet', 'dog', '동물', '카페', '펜션', '공원', '해수욕장', '캠핑'];
+      const keywords = [
+        '반려',
+        '애견',
+        '동반',
+        '펫',
+        'pet',
+        'dog',
+        '동물',
+        '카페',
+        '펜션',
+        '공원',
+        '해수욕장',
+        '캠핑',
+      ];
       return rawData.filter(item => {
         const name = item.name || '';
         const address = item.formatted_address || '';
-        return keywords.some(keyword => name.toLowerCase().includes(keyword) || address.toLowerCase().includes(keyword));
+        return keywords.some(
+          keyword =>
+            name.toLowerCase().includes(keyword) ||
+            address.toLowerCase().includes(keyword),
+        );
       });
     }
     return rawData;
@@ -588,7 +610,7 @@ export default function PlaceRecommendationList({
               accessibilityRole="button"
               accessibilityLabel={`${item.name} 상세 정보 보기`}
             >
-              <InfoIcon size={18} color={tokens.colors.textSecondary} />
+              <InfoIcon size={18} color={'#666666'} />
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -601,7 +623,7 @@ export default function PlaceRecommendationList({
             accessibilityRole="button"
             accessibilityLabel="지도에서 보기"
           >
-            <ExternalLink size={18} color={tokens.colors.textSecondary} />
+            <ExternalLink size={18} color={'#666666'} />
           </TouchableOpacity>
         </View>
       </>
@@ -655,7 +677,7 @@ export default function PlaceRecommendationList({
     if (isLoading) {
       return (
         <View style={plStyles.footerLoading}>
-          <Spinner color={tokens.colors.primary} />
+          <Spinner color={'#1344FF'} />
         </View>
       );
     }
@@ -679,14 +701,14 @@ export default function PlaceRecommendationList({
       return (
         <View style={plStyles.emptyContainer}>
           <View style={[plStyles.emptyIconWrapper, plStyles.emptyIconSearch]}>
-            <SearchIcon size={28} color={tokens.colors.textTertiary} />
+            <SearchIcon size={28} color={'#6B7280'} />
           </View>
           <Text style={plStyles.emptyTitle}>
             {searchError
               ? '검색 결과를 불러오지 못했어요.'
               : searchQuery.trim().length >= 2
-                ? '찾는 장소가 없어요.'
-                : '장소 이름을 검색해 보세요.'}
+              ? '찾는 장소가 없어요.'
+              : '장소 이름을 검색해 보세요.'}
           </Text>
           <Text style={plStyles.emptySubtitle}>
             {searchError ||
@@ -714,7 +736,7 @@ export default function PlaceRecommendationList({
         <Text style={plStyles.emptySubtitle}>{config.subtitle}</Text>
         {config.note && (
           <View style={plStyles.emptyNotePill}>
-            <InfoIcon size={12} color={tokens.colors.textSecondary} />
+            <InfoIcon size={12} color={'#666666'} />
             <Text style={plStyles.emptyNoteText}>{config.note}</Text>
           </View>
         )}
@@ -723,19 +745,18 @@ export default function PlaceRecommendationList({
   }, [isLoading, isSearchLoading, searchError, searchQuery, selectedTab]);
 
   const renderHeader = useCallback(() => {
-
     if (selectedTab === '검색') {
       const isSearchDisabled = searchQuery.trim().length < 2 || isSearchLoading;
       return (
         <View style={plStyles.searchContainer}>
           <View style={plStyles.searchField}>
-            <SearchIcon size={16} color={tokens.colors.primary} />
+            <SearchIcon size={16} color={'#1344FF'} />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={() => void handleKeywordSearch()}
               placeholder="장소 이름을 입력하세요"
-              placeholderTextColor={tokens.colors.textTertiary}
+              placeholderTextColor={'#6B7280'}
               returnKeyType="search"
               style={plStyles.searchInput}
               autoCorrect={false}
@@ -774,7 +795,7 @@ export default function PlaceRecommendationList({
               onChangeText={setCustomPlaceName}
               onSubmitEditing={handleDirectAdd}
               placeholder="장소 이름을 입력하세요"
-              placeholderTextColor={tokens.colors.textTertiary}
+              placeholderTextColor={'#6B7280'}
               returnKeyType="done"
               style={plStyles.searchInput}
               autoCorrect={false}
@@ -810,42 +831,40 @@ export default function PlaceRecommendationList({
 
   return (
     <View style={plStyles.container}>
-
       {hideTabs ? null : (
-      <View style={plStyles.tabWrap}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={plStyles.tabContainer}
-        >
-          {PLACE_TABS.map(tab => {
-            const isSelected = selectedTab === tab;
-            return (
-              <TouchableOpacity
-                key={tab}
-                onPress={() => setSelectedTab(tab)}
-                style={[plStyles.tab, isSelected && plStyles.tabSelected]}
-              >
-                <Text
-                  style={[
-                    plStyles.tabText,
-                    isSelected && plStyles.tabTextSelected,
-                  ]}
+        <View style={plStyles.tabWrap}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={plStyles.tabContainer}
+          >
+            {PLACE_TABS.map(tab => {
+              const isSelected = selectedTab === tab;
+              return (
+                <TouchableOpacity
+                  key={tab}
+                  onPress={() => setSelectedTab(tab)}
+                  style={[plStyles.tab, isSelected && plStyles.tabSelected]}
                 >
-                  {tab}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+                  <Text
+                    style={[
+                      plStyles.tabText,
+                      isSelected && plStyles.tabTextSelected,
+                    ]}
+                  >
+                    {tab}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
       )}
 
       <FlatList
         data={tabData}
         keyExtractor={(item, index) => `${item.placeId}_${index}`}
         renderItem={renderPlaceItem}
-
         ListEmptyComponent={renderEmpty()}
         ListHeaderComponent={renderHeader()}
         ListFooterComponent={renderFooter()}
@@ -863,8 +882,8 @@ export default function PlaceRecommendationList({
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            colors={[tokens.colors.primary]}
-            tintColor={tokens.colors.primary}
+            colors={['#1344FF']}
+            tintColor={'#1344FF'}
           />
         }
       />
@@ -881,11 +900,11 @@ export default function PlaceRecommendationList({
 const plStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   // 시안: 갈래 탭은 알약. 고른 것은 검은 면에 흰 글자다.
   tabWrap: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   tabContainer: {
     flexDirection: 'row',
@@ -899,10 +918,10 @@ const plStyles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   tabSelected: {
-    backgroundColor: tokens.colors.text,
+    backgroundColor: '#1A1A1A',
   },
   tabText: {
     fontSize: 14,
@@ -910,7 +929,7 @@ const plStyles = StyleSheet.create({
     color: '#4B5563',
   },
   tabTextSelected: {
-    color: tokens.colors.white,
+    color: '#FFFFFF',
     fontFamily: FONTS.bold,
   },
   listContent: {
@@ -922,14 +941,14 @@ const plStyles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 10,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     gap: 8,
   },
   searchField: {
     flex: 1,
     height: 44,
     borderRadius: 12,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 13,
@@ -939,7 +958,7 @@ const plStyles = StyleSheet.create({
     flex: 1,
     paddingVertical: 0,
     fontSize: 15,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     fontFamily: FONTS.regular,
   },
   searchActionButton: {
@@ -950,13 +969,13 @@ const plStyles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   searchActionButtonActive: {
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   searchActionButtonDisabled: {
     backgroundColor: '#E5E7EB',
   },
   searchActionButtonText: {
-    color: tokens.colors.white,
+    color: '#FFFFFF',
     fontSize: 15,
     fontFamily: FONTS.bold,
   },
@@ -965,7 +984,7 @@ const plStyles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   // 집힌 동안은 원래 자리를 흐리게 둔다. 손끝을 따라다니는 쪽이 진짜다.
   placeCardHeld: {
@@ -975,7 +994,7 @@ const plStyles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 12,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   placeholderImage: {
     justifyContent: 'center',
@@ -995,7 +1014,7 @@ const plStyles = StyleSheet.create({
   placeName: {
     fontSize: 16,
     fontFamily: FONTS.semibold,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   metaRow: {
     flexDirection: 'row',
@@ -1036,7 +1055,7 @@ const plStyles = StyleSheet.create({
   },
   mapModalContainer: {
     flex: 1,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   mapModalHeader: {
     flexDirection: 'row',
@@ -1046,21 +1065,21 @@ const plStyles = StyleSheet.create({
     paddingVertical: 14,
     paddingTop: 50,
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    borderBottomColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
   },
   mapModalTitle: {
     flex: 1,
     fontSize: 17,
     fontFamily: FONTS.semibold,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     marginRight: 12,
   },
   mapModalClose: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1078,7 +1097,7 @@ const plStyles = StyleSheet.create({
     height: 44,
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
   },
   loadMoreText: {
@@ -1105,12 +1124,12 @@ const plStyles = StyleSheet.create({
     marginBottom: 18,
   },
   emptyIconSearch: {
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
   },
   emptyTitle: {
     fontSize: 18,
     lineHeight: 25,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     fontFamily: FONTS.bold,
     textAlign: 'center',
     letterSpacing: -0.2,
@@ -1118,7 +1137,7 @@ const plStyles = StyleSheet.create({
   emptySubtitle: {
     fontSize: 13,
     lineHeight: 19,
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
     fontFamily: FONTS.regular,
     marginTop: 10,
     textAlign: 'center',
@@ -1128,13 +1147,13 @@ const plStyles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   emptyNoteText: {
-    color: tokens.colors.textSecondary,
+    color: '#666666',
     fontSize: 12,
     lineHeight: 16,
     fontFamily: FONTS.medium,
@@ -1145,9 +1164,9 @@ const plStyles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    borderBottomColor: '#E5E7EB',
   },
   filterLabelRow: {
     flexDirection: 'column',
@@ -1156,12 +1175,12 @@ const plStyles = StyleSheet.create({
   filterLabelText: {
     fontSize: 14,
     fontFamily: FONTS.semibold,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   filterSubText: {
     fontSize: 11,
     fontFamily: FONTS.regular,
-    color: tokens.colors.textSecondary,
+    color: '#666666',
   },
   filterToggle: {
     width: 44,
@@ -1180,7 +1199,7 @@ const plStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,

@@ -28,7 +28,6 @@ import { buildPostPayload } from '../utils/postPayload';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import { useUnsavedChangesPrompt } from '../../../hooks/useUnsavedChangesPrompt';
 import { styles, COLORS } from './PostCreateScreen.styles';
-import { tokens } from '../../../theme/tokens';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import BackTopBar from '../../../components/common/BackTopBar';
 import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
@@ -134,10 +133,7 @@ export default function PostCreateScreen() {
       style={[styles.container, screenInsets]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={tokens.colors.white}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
 
       <BackTopBar
         title={isEditMode ? '게시글 수정' : '글쓰기'}
@@ -178,7 +174,9 @@ export default function PostCreateScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.card}>
-          <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>게시판</Text>
+          <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>
+            게시판
+          </Text>
           <View style={styles.boardTabs} accessibilityRole="tablist">
             {BOARDS.map(board => {
               const isActive = category === board.key;
@@ -192,7 +190,10 @@ export default function PostCreateScreen() {
                   disabled={isEditMode}
                   activeOpacity={0.85}
                   accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive, disabled: isEditMode }}
+                  accessibilityState={{
+                    selected: isActive,
+                    disabled: isEditMode,
+                  }}
                 >
                   <Text
                     style={[

@@ -1,13 +1,12 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 
 export const COLORS = {
-  primary: tokens.colors.primary,
-  text: tokens.colors.text,
-  subtext: tokens.colors.textSecondary,
-  placeholder: tokens.colors.textTertiary,
-  white: tokens.colors.white,
+  primary: '#1344FF',
+  text: '#1A1A1A',
+  subtext: '#666666',
+  placeholder: '#6B7280',
+  white: '#FFFFFF',
   cell: '#F6F7F9',
   disabled: '#C3C8D0',
 };
@@ -28,7 +27,7 @@ export const styles = StyleSheet.create({
     marginBottom: normalize(10),
     paddingHorizontal: normalize(12),
     height: normalize(42),
-    borderRadius: tokens.radius.m,
+    borderRadius: 8,
     backgroundColor: COLORS.cell,
   },
   searchInput: {
@@ -49,11 +48,11 @@ export const styles = StyleSheet.create({
   chip: {
     paddingVertical: normalize(6),
     paddingHorizontal: normalize(12),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     backgroundColor: COLORS.cell,
   },
   chipActive: {
-    backgroundColor: tokens.colors.primaryTint,
+    backgroundColor: '#F0F4FF',
   },
   chipText: {
     fontSize: normalize(12.5),
@@ -94,7 +93,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cellSelected: {
-    backgroundColor: tokens.colors.primaryTint,
+    backgroundColor: '#F0F4FF',
     borderColor: COLORS.primary,
   },
   cellText: {

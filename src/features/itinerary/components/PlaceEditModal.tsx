@@ -20,7 +20,6 @@ import { useAlert } from '../../../contexts/AlertContext';
 import { CATEGORY_NAMES, resolveCategoryId } from './TimelineItem';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
 interface PlaceEditModalProps {
   visible: boolean;
@@ -354,7 +353,7 @@ export default function PlaceEditModal({
             value={memo}
             onChangeText={setMemo}
             placeholder="일정에 대한 메모를 남겨보세요."
-            placeholderTextColor={tokens.colors.textTertiary}
+            placeholderTextColor={'#6B7280'}
             multiline
           />
         </View>
@@ -391,7 +390,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     color: '#6B7280',
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
   },
   content: {
     paddingHorizontal: normalize(16),
@@ -416,7 +415,7 @@ const styles = StyleSheet.create({
     borderRadius: normalize(12),
   },
   photoEmpty: {
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
   },
   headText: {
     flex: 1,
@@ -429,24 +428,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(7),
     borderRadius: normalize(6),
     overflow: 'hidden',
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     textAlignVertical: 'center',
     lineHeight: normalize(22),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
   },
   placeName: {
     marginTop: normalize(4),
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   address: {
     marginTop: normalize(1),
     fontSize: normalize(13),
     lineHeight: normalize(17),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
 
@@ -461,14 +460,14 @@ const styles = StyleSheet.create({
     minWidth: 0,
     height: normalize(44),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   linkPillText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
 
   timeSection: { gap: normalize(10) },
@@ -483,21 +482,21 @@ const styles = StyleSheet.create({
   label: {
     marginBottom: normalize(2),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: '#6B7280',
   },
   timeButton: {
     height: normalize(64),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     paddingHorizontal: normalize(14),
   },
   timeText: {
     fontSize: normalize(22),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.5,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   input: {
@@ -511,8 +510,8 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(14),
     fontSize: normalize(15),
     lineHeight: normalize(22),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
     textAlignVertical: 'top',
   },
 
@@ -526,13 +525,13 @@ const styles = StyleSheet.create({
     height: normalize(52),
     paddingHorizontal: normalize(24),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   deleteText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
     color: '#DC2626',
   },
@@ -540,14 +539,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
-    color: tokens.colors.white,
+    color: '#FFFFFF',
   },
 });

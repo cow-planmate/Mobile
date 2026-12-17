@@ -4,11 +4,13 @@ import { Spinner } from '../../../components/common/LoadingSpinner';
 import { useQuery } from '@tanstack/react-query';
 import Lock from 'lucide-react-native/dist/esm/icons/lock';
 import { normalize } from '../../../utils/normalize';
-import { parseBackendError, getResourceLoadError } from '../../../utils/errorHandler';
+import {
+  parseBackendError,
+  getResourceLoadError,
+} from '../../../utils/errorHandler';
 import { fetchPublicProfile } from '../../../api/user';
 import PopupModal from '../../../components/common/PopupModal';
 import UserAvatar from './UserAvatar';
-import { tokens } from '../../../theme/tokens';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Mail from 'lucide-react-native/dist/esm/icons/mail';
@@ -36,7 +38,8 @@ export default function PublicProfileModal({
   userId,
   fallbackName,
 }: PublicProfileModalProps) {
-  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { showAlert } = useAlert();
   const myUserId = useAuthStore(state => state.user?.userId);
   const sendRequest = useSendFriendRequest();
@@ -49,21 +52,31 @@ export default function PublicProfileModal({
   });
 
   const isPrivate =
-    query.isError && parseBackendError(query.error).code === PROFILE_PRIVATE_CODE;
+    query.isError &&
+    parseBackendError(query.error).code === PROFILE_PRIVATE_CODE;
   const profile = query.data;
   const failure = getResourceLoadError(query.error, '프로필');
   // 비공개 프로필이어도 친구 요청·쪽지는 보낼 수 있다 (웹과 같다)
-  const canInteract = !!myUserId && !!userId && userId !== myUserId && !query.isLoading;
+  const canInteract =
+    !!myUserId && !!userId && userId !== myUserId && !query.isLoading;
   const nickname = profile?.nickname ?? fallbackName ?? '';
 
   const handleFriendRequest = () =>
     sendRequest.mutateAsync(userId as string).then(
       result =>
         showAlert({
-          title: result.status === 'ACCEPTED' ? '친구가 되었어요' : '친구 요청을 보냈어요',
+          title:
+            result.status === 'ACCEPTED'
+              ? '친구가 되었어요'
+              : '친구 요청을 보냈어요',
           type: 'success',
         }),
-      error => showAlert({ title: '요청 실패', message: getBackendErrorMessage(error), type: 'error' }),
+      error =>
+        showAlert({
+          title: '요청 실패',
+          message: getBackendErrorMessage(error),
+          type: 'error',
+        }),
     );
 
   const handleMessage = () => {
@@ -85,18 +98,15 @@ export default function PublicProfileModal({
     >
       {query.isLoading ? (
         <View style={styles.stateBox}>
-          <Spinner color={tokens.colors.primary} />
+          <Spinner color={'#1344FF'} />
         </View>
       ) : isPrivate ? (
         <View style={styles.stateBox}>
-          <Lock
-            size={normalize(28)}
-            color={tokens.colors.textTertiary}
-            strokeWidth={1.5}
-          />
+          <Lock size={normalize(28)} color={'#6B7280'} strokeWidth={1.5} />
           <Text style={styles.stateTitle}>비공개 프로필이에요</Text>
           <Text style={styles.stateText}>
-            {fallbackName ? `${fallbackName}님이 ` : ''}프로필을 공개하지 않았어요.
+            {fallbackName ? `${fallbackName}님이 ` : ''}프로필을 공개하지
+            않았어요.
           </Text>
         </View>
       ) : query.isError || !profile ? (
@@ -110,7 +120,9 @@ export default function PublicProfileModal({
               accessibilityState={{ disabled: query.isFetching }}
               style={styles.retryButton}
             >
-              <Text style={styles.retryText}>{query.isFetching ? '불러오는 중…' : '다시 시도'}</Text>
+              <Text style={styles.retryText}>
+                {query.isFetching ? '불러오는 중…' : '다시 시도'}
+              </Text>
             </TouchableOpacity>
           )}
         </View>
@@ -159,11 +171,15 @@ export default function PublicProfileModal({
             disabled={sendRequest.isPending}
             accessibilityRole="button"
           >
-            <UserPlus size={normalize(14)} color={tokens.colors.primary} />
+            <UserPlus size={normalize(14)} color={'#1344FF'} />
             <Text style={styles.actionText}>친구 추가</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton} onPress={handleMessage} accessibilityRole="button">
-            <Mail size={normalize(14)} color={tokens.colors.primary} />
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={handleMessage}
+            accessibilityRole="button"
+          >
+            <Mail size={normalize(14)} color={'#1344FF'} />
             <Text style={styles.actionText}>쪽지 보내기</Text>
           </TouchableOpacity>
         </View>
@@ -191,8 +207,8 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1344FF',
   },
   retryButton: {
     minHeight: 48,
@@ -200,8 +216,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
   },
   retryText: {
-    color: tokens.colors.primary,
-    fontFamily: tokens.fontFamily.semibold,
+    color: '#1344FF',
+    fontFamily: 'Pretendard-SemiBold',
   },
   stateBox: {
     alignItems: 'center',
@@ -212,13 +228,13 @@ const styles = StyleSheet.create({
   },
   stateTitle: {
     fontSize: normalize(18),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   stateText: {
     fontSize: normalize(15),
     lineHeight: normalize(23),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     textAlign: 'center',
   },
@@ -231,9 +247,9 @@ const styles = StyleSheet.create({
   },
   nickname: {
     fontSize: normalize(20),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.4,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   // 시안: 만든 일정·참여 일정이 연한 회색 상자 하나.
   statRow: {
@@ -256,13 +272,13 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: normalize(20),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   statLabel: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   themeSection: {
@@ -271,7 +287,7 @@ const styles = StyleSheet.create({
   },
   themeLabel: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#6B7280',
     marginBottom: normalize(10),
   },
@@ -281,7 +297,7 @@ const styles = StyleSheet.create({
     gap: normalize(6),
   },
   themeTag: {
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     height: normalize(30),
     justifyContent: 'center',
     paddingHorizontal: normalize(12),
@@ -289,7 +305,7 @@ const styles = StyleSheet.create({
   },
   themeTagText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
 });

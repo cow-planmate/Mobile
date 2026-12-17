@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 interface ErrorBoundaryProps {
@@ -66,33 +65,33 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: normalize(tokens.spacing.l),
-    gap: normalize(tokens.spacing.s),
-    backgroundColor: tokens.colors.background,
+    paddingHorizontal: normalize(24),
+    gap: normalize(8),
+    backgroundColor: '#FFFFFF',
   },
   title: {
-    fontSize: normalize(tokens.fontSize.ml),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(18),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     textAlign: 'center',
   },
   description: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
     textAlign: 'center',
     lineHeight: normalize(20),
   },
   retryButton: {
-    marginTop: normalize(tokens.spacing.m),
+    marginTop: normalize(16),
     paddingHorizontal: normalize(28),
     paddingVertical: normalize(13),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.primary,
+    borderRadius: 12,
+    backgroundColor: '#1344FF',
   },
   retryText: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
 });

@@ -7,7 +7,6 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export interface StatItemProps {
@@ -85,7 +84,7 @@ const styles = StyleSheet.create({
     marginTop: normalize(12),
     paddingTop: normalize(12),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
+    borderTopColor: '#E5E7EB',
   },
   item: {
     flexDirection: 'row',
@@ -93,11 +92,11 @@ const styles = StyleSheet.create({
     gap: normalize(4),
   },
   value: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
   valueActive: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
   },
 });

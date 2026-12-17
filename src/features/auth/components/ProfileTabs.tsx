@@ -7,7 +7,6 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 export interface ProfileTabItem {
@@ -120,7 +119,7 @@ const styles = StyleSheet.create({
     padding: normalize(3),
     gap: normalize(2),
     borderRadius: normalize(13),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   segTab: {
     flex: 1,
@@ -133,26 +132,26 @@ const styles = StyleSheet.create({
     borderRadius: normalize(9),
   },
   segTabActive: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   segLabel: {
     flexShrink: 1,
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   segLabelActive: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   segCount: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   segCountActive: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
   },
 
   lineTrack: {
@@ -170,24 +169,24 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   lineTabActive: {
-    borderBottomColor: tokens.colors.text,
+    borderBottomColor: '#1A1A1A',
   },
   lineLabel: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   lineLabelActive: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   lineCount: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   lineCountActive: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
   },
 });

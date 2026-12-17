@@ -18,7 +18,6 @@ import { normalize } from '../../../utils/normalize';
 import { useAlert } from '../../../contexts/AlertContext';
 import { resolveApiUrl } from '../../../utils/apiUrl';
 import { useQueryClient } from '@tanstack/react-query';
-import { tokens } from '../../../theme/tokens';
 import {
   USER_PROFILE_QUERY_KEY,
   UserProfile,
@@ -149,7 +148,7 @@ export default function UpdateThemeModal({
             accessibilityState={{ disabled: saving || loading }}
           >
             {saving ? (
-              <Spinner color={tokens.colors.white} trackColor="transparent" />
+              <Spinner color={'#FFFFFF'} trackColor="transparent" />
             ) : (
               <Text style={styles.confirmText}>완료</Text>
             )}
@@ -158,7 +157,7 @@ export default function UpdateThemeModal({
       >
         {loading ? (
           <View style={styles.loading}>
-            <Spinner color={tokens.colors.primary} />
+            <Spinner color={'#1344FF'} />
           </View>
         ) : (
           <ScrollView
@@ -236,46 +235,46 @@ const styles = StyleSheet.create({
   category: {
     width: normalize(52),
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   themes: {
     flex: 1,
     fontSize: normalize(15),
     lineHeight: normalize(22),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   empty: {
     paddingVertical: normalize(36),
     textAlign: 'center',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: '#6B7280',
   },
   selectButton: {
     height: normalize(44),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   selectButtonText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   confirmButton: {
     height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   confirmText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
-    color: tokens.colors.white,
+    color: '#FFFFFF',
   },
 });

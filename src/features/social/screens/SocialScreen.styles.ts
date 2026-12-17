@@ -1,9 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: tokens.colors.white },
+  container: { flex: 1, backgroundColor: '#FFFFFF' },
   content: { paddingBottom: normalize(32), flexGrow: 1 },
   searchWrap: {
     paddingTop: normalize(8),
@@ -17,14 +16,14 @@ export const styles = StyleSheet.create({
     height: normalize(48),
     paddingHorizontal: normalize(14),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   searchInput: {
     flex: 1,
     padding: 0,
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
   // 시안: 구역 사이를 두꺼운 회색 띠로 가른다.
   section: {
@@ -33,15 +32,19 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(6),
     borderTopWidth: normalize(10),
-    borderTopColor: tokens.colors.pageGround,
+    borderTopColor: '#F1F3F5',
   },
   sectionTitle: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
-  muted: { fontSize: normalize(13), fontFamily: tokens.fontFamily.medium, color: '#6B7280' },
+  muted: {
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
+  },
   userRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -49,11 +52,26 @@ export const styles = StyleSheet.create({
     gap: normalize(6),
     minHeight: normalize(60),
   },
-  userInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: normalize(12), minHeight: 48 },
+  userInfo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(12),
+    minHeight: 48,
+  },
   userTexts: { flex: 1, minWidth: 0, gap: normalize(2) },
-  userName: { fontSize: normalize(15), fontFamily: tokens.fontFamily.semibold, color: tokens.colors.text, flexShrink: 1 },
-  userNameUnread: { fontFamily: tokens.fontFamily.bold },
-  userSub: { fontSize: normalize(12), fontFamily: tokens.fontFamily.regular, color: tokens.colors.textTertiary },
+  userName: {
+    fontSize: normalize(15),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
+    flexShrink: 1,
+  },
+  userNameUnread: { fontFamily: 'Pretendard-Bold' },
+  userSub: {
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
+  },
   rowActions: { flexDirection: 'row', alignItems: 'center', gap: normalize(6) },
   chip: {
     flexDirection: 'row',
@@ -63,12 +81,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(13),
     borderRadius: normalize(10),
   },
-  chip_primary: { backgroundColor: tokens.colors.primary },
+  chip_primary: { backgroundColor: '#1344FF' },
   chip_soft: { backgroundColor: '#EFF6FF' },
-  chip_muted: { backgroundColor: tokens.colors.pageGround },
-  chipText: { fontSize: normalize(13), fontFamily: tokens.fontFamily.bold },
-  chipText_primary: { color: tokens.colors.white },
-  chipText_soft: { color: tokens.colors.primary },
+  chip_muted: { backgroundColor: '#F1F3F5' },
+  chipText: { fontSize: normalize(13), fontFamily: 'Pretendard-Bold' },
+  chipText_primary: { color: '#FFFFFF' },
+  chipText_soft: { color: '#1344FF' },
   chipText_muted: { color: '#666666' },
   roomGroup: {
     paddingTop: normalize(4),
@@ -82,23 +100,28 @@ export const styles = StyleSheet.create({
     minHeight: normalize(72),
     paddingHorizontal: normalize(14),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   roomRowUnread: { backgroundColor: '#F8F9FA' },
   roomTime: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   roomLast: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
-  roomLastUnread: { color: tokens.colors.text, fontFamily: tokens.fontFamily.medium },
+  roomLastUnread: { color: '#1A1A1A', fontFamily: 'Pretendard-Medium' },
   roomLastDeleted: { fontStyle: 'italic' },
-  roomTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: normalize(8) },
+  roomTop: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: normalize(8),
+  },
   unread: {
     minWidth: normalize(20),
     height: normalize(20),
@@ -106,7 +129,11 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
-  unreadText: { fontSize: normalize(11), fontFamily: tokens.fontFamily.bold, color: tokens.colors.white },
+  unreadText: {
+    fontSize: normalize(11),
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
+  },
 });

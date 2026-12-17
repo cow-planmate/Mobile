@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Bone, Skeleton } from '../../../components/ui';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 const POST_ROWS = 6;
@@ -114,8 +113,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     paddingVertical: normalize(15),
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.borderLight,
-    backgroundColor: tokens.colors.white,
+    borderBottomColor: '#F3F4F6',
+    backgroundColor: '#FFFFFF',
   },
   postLeft: {
     flex: 1,
@@ -126,8 +125,8 @@ const styles = StyleSheet.create({
     paddingTop: normalize(16),
     paddingBottom: normalize(15),
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.borderLight,
-    backgroundColor: tokens.colors.white,
+    borderBottomColor: '#F3F4F6',
+    backgroundColor: '#FFFFFF',
   },
   feedRow: {
     flexDirection: 'row',
@@ -158,7 +157,7 @@ const styles = StyleSheet.create({
   detail: {
     flex: 1,
     padding: normalize(16),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   detailBody: {
     gap: normalize(10),
@@ -174,7 +173,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
     marginVertical: normalize(14),
   },
 });

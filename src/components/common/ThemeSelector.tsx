@@ -11,7 +11,6 @@ import ArrowRight from 'lucide-react-native/dist/esm/icons/arrow-right';
 import { PreferredThemeVO, getPreferredThemes } from '../../api/themes';
 import PopupModal from './PopupModal';
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 import { useAlert } from '../../contexts/AlertContext';
 
 const MAX_PER_CATEGORY = 5;
@@ -238,7 +237,7 @@ export default function ThemeSelector({
               {isLastStep ? null : (
                 <ArrowRight
                   size={normalize(16)}
-                  color={tokens.colors.white}
+                  color={'#FFFFFF'}
                   strokeWidth={2.2}
                 />
               )}
@@ -249,7 +248,7 @@ export default function ThemeSelector({
     >
       {loading ? (
         <View style={styles.loading}>
-          <Spinner color={tokens.colors.primary} />
+          <Spinner color={'#1344FF'} />
         </View>
       ) : (
         <View style={styles.body}>
@@ -317,7 +316,7 @@ const styles = StyleSheet.create({
   },
   metaStep: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -330,13 +329,13 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     lineHeight: normalize(26),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: '#6B7280',
     backgroundColor: '#F3F4F6',
     fontVariant: ['tabular-nums'],
   },
   metaCountOn: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
     backgroundColor: '#EFF6FF',
   },
   grid: {
@@ -350,19 +349,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     justifyContent: 'center',
     borderRadius: normalize(22),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   chipOn: {
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   chipText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Medium',
+    color: '#1A1A1A',
   },
   chipTextOn: {
-    color: tokens.colors.white,
-    fontFamily: tokens.fontFamily.bold,
+    color: '#FFFFFF',
+    fontFamily: 'Pretendard-Bold',
   },
   footer: {
     flexDirection: 'row',
@@ -377,7 +376,7 @@ const styles = StyleSheet.create({
   },
   skipButtonText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#6B7280',
   },
   navButtons: {
@@ -388,21 +387,21 @@ const styles = StyleSheet.create({
     height: normalize(52),
     paddingHorizontal: normalize(18),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   prevButtonText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   nextButton: {
     height: normalize(52),
     paddingHorizontal: normalize(22),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -416,8 +415,8 @@ const styles = StyleSheet.create({
   },
   nextButtonText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
-    color: tokens.colors.white,
+    color: '#FFFFFF',
   },
 });

@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 export const styles = StyleSheet.create({
   topBarActions: {
@@ -52,7 +71,7 @@ export const styles = StyleSheet.create({
   },
   topBarTitle: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
 
@@ -65,13 +84,13 @@ export const styles = StyleSheet.create({
   },
   stateText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textTertiary,
     textAlign: 'center',
   },
   stateLink: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.primary,
   },
 
@@ -83,7 +102,7 @@ export const styles = StyleSheet.create({
   title: {
     fontSize: normalize(24),
     lineHeight: normalize(32),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
     letterSpacing: -0.6,
   },
@@ -106,18 +125,18 @@ export const styles = StyleSheet.create({
   chipDuration: { backgroundColor: COLORS.pageGround },
   chipRegionText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.primary,
   },
   chipDurationText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   tagLine: {
     marginTop: normalize(6),
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.primary,
   },
 
@@ -136,7 +155,7 @@ export const styles = StyleSheet.create({
   },
   authorActionText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   authorActionDanger: {},
@@ -155,13 +174,13 @@ export const styles = StyleSheet.create({
   },
   metaAuthor: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   metaText: {
     marginTop: normalize(12),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -186,7 +205,7 @@ export const styles = StyleSheet.create({
   },
   forkButtonText: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
   forkButtonTextOff: {
@@ -213,13 +232,13 @@ export const styles = StyleSheet.create({
   },
   sectionSubtitle: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   sectionTitle: {
     fontSize: normalize(18),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   dayTabs: {
@@ -240,7 +259,7 @@ export const styles = StyleSheet.create({
   },
   dayTabText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   dayTabTextActive: {
@@ -283,7 +302,7 @@ export const styles = StyleSheet.create({
   },
   reactionText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#666666',
     fontVariant: ['tabular-nums'],
   },
@@ -291,7 +310,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     paddingTop: normalize(16),
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
     letterSpacing: -0.2,
   },
@@ -300,7 +319,7 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(3),
     paddingBottom: normalize(10),
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textTertiary,
   },
   similarRow: {
@@ -326,19 +345,19 @@ export const styles = StyleSheet.create({
   },
   similarTitle: {
     fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   similarMeta: {
     marginTop: normalize(2),
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textSecondary,
   },
   similarCounts: {
     marginTop: normalize(3),
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textTertiary,
   },
 

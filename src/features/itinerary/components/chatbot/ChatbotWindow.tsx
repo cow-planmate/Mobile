@@ -23,7 +23,6 @@ import Send from 'lucide-react-native/dist/esm/icons/send';
 import Sparkles from 'lucide-react-native/dist/esm/icons/sparkles';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { normalize } from '../../../../utils/normalize';
-import { tokens } from '../../../../theme/tokens';
 import { buildNaverMapUrl } from '../../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../../utils/externalLink';
 import {
@@ -837,7 +836,7 @@ export default function ChatbotWindow({
                             <View style={styles.placeAddressRow}>
                               <MapPin
                                 size={normalize(11)}
-                                color={tokens.colors.textTertiary}
+                                color={'#6B7280'}
                                 style={styles.placeAddressIcon}
                               />
                               <Text

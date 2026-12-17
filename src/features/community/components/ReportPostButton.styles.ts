@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
-const COLORS = tokens.colors;
+const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 export const styles = StyleSheet.create({
   // 상단바 오른쪽 자리(48dp)에 들어가는 글자. 신고는 가끔 쓰는 동작이라 상단바에서
@@ -15,8 +34,8 @@ export const styles = StyleSheet.create({
   },
   triggerText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#6B7280',
   },
 
   form: {
@@ -25,7 +44,7 @@ export const styles = StyleSheet.create({
   },
   intro: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textMuted,
     lineHeight: normalize(19),
     marginBottom: normalize(12),
@@ -47,7 +66,7 @@ export const styles = StyleSheet.create({
   radio: {
     width: normalize(18),
     height: normalize(18),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     borderWidth: 1.5,
     borderColor: COLORS.borderStrong,
     alignItems: 'center',
@@ -59,7 +78,7 @@ export const styles = StyleSheet.create({
   radioDot: {
     width: normalize(8),
     height: normalize(8),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     backgroundColor: COLORS.primary,
   },
   reasonTexts: {
@@ -67,13 +86,13 @@ export const styles = StyleSheet.create({
   },
   reasonLabel: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   reasonDescription: {
     marginTop: normalize(2),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textMuted,
   },
 
@@ -81,11 +100,11 @@ export const styles = StyleSheet.create({
     marginTop: normalize(16),
     marginBottom: normalize(8),
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   detailsHint: {
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textMuted,
   },
   detailsInput: {
@@ -94,7 +113,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     backgroundColor: COLORS.pageGround,
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.text,
     textAlignVertical: 'top',
   },
@@ -102,15 +121,15 @@ export const styles = StyleSheet.create({
     marginTop: normalize(4),
     textAlign: 'right',
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textMuted,
     fontVariant: ['tabular-nums'],
   },
   error: {
     marginTop: normalize(12),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.tones.danger.fg,
+    fontFamily: 'Pretendard-Medium',
+    color: '#DC2626',
   },
 
   done: {
@@ -121,12 +140,12 @@ export const styles = StyleSheet.create({
   },
   doneTitle: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   doneText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textMuted,
   },
 
@@ -146,7 +165,7 @@ export const styles = StyleSheet.create({
   },
   footerCancelText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.textLabel,
   },
   footerSubmit: {
@@ -154,7 +173,7 @@ export const styles = StyleSheet.create({
   },
   footerSubmitText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
   footerDisabled: {

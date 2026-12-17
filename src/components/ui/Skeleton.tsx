@@ -16,7 +16,6 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 /** 이 시간 안에 끝나는 로딩에는 뼈대를 보이지 않는다. 번쩍였다 사라지는 것을 막는다. */
@@ -103,7 +102,7 @@ export function Bone({ width, height, radius = 6, style }: BoneProps) {
     backgroundColor: interpolateColor(
       progress.value,
       [0, 1],
-      [tokens.colors.pageGround, tokens.colors.border],
+      ['#F1F3F5', '#E5E7EB'],
     ),
   }));
   return (

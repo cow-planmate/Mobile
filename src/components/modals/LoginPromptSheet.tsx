@@ -8,7 +8,6 @@ import {
   useLoginPromptStore,
 } from '../../store/useLoginPromptStore';
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 
 /**
  * 비회원이 로그인이 필요한 행동을 눌렀을 때 뜨는 시트.
@@ -74,7 +73,7 @@ const styles = StyleSheet.create({
   message: {
     fontSize: normalize(15),
     lineHeight: normalize(22),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#4B5563',
     letterSpacing: -0.2,
   },
@@ -84,14 +83,14 @@ const styles = StyleSheet.create({
   primaryButton: {
     height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   laterButton: {
     height: normalize(44),
@@ -100,7 +99,7 @@ const styles = StyleSheet.create({
   },
   laterText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#6B7280',
   },
 });

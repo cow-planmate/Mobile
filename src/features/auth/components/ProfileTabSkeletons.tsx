@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Bone, Skeleton } from '../../../components/ui';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 const PLAN_ROWS = 3;
@@ -111,11 +110,11 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     paddingHorizontal: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   stories: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   storiesContent: {
     gap: normalize(10),
@@ -142,7 +141,7 @@ const styles = StyleSheet.create({
     marginTop: normalize(12),
     paddingHorizontal: normalize(16),
     borderRadius: normalize(16),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   planRow: {
     flexDirection: 'row',
@@ -152,7 +151,7 @@ const styles = StyleSheet.create({
   },
   planDivider: {
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    borderTopColor: '#F3F4F6',
   },
   planBody: {
     flex: 1,
@@ -162,7 +161,7 @@ const styles = StyleSheet.create({
   card: {
     padding: normalize(18),
     borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   segment: {
     marginTop: normalize(12),
@@ -179,7 +178,7 @@ const styles = StyleSheet.create({
     gap: normalize(6),
     padding: normalize(14),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   activityMeta: {
     flexDirection: 'row',

@@ -22,7 +22,6 @@ import PopupModal from '../../../components/common/PopupModal';
 import SearchLocationModal from '../../../components/common/SearchLocationModal';
 import FeedEditor from '../components/FeedEditor';
 import { POST_TITLE_MAX_LENGTH } from '../constants/board';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { styles } from './FeedCreateScreen.styles';
 import { FeedPlanSnapshot } from '../utils/planToItinerary';
@@ -172,7 +171,7 @@ export function FeedCreateScreenView({
             accessibilityRole="button"
             accessibilityLabel="썸네일 이미지 선택"
           >
-            <ImagePlus size={normalize(18)} color={tokens.colors.textLabel} />
+            <ImagePlus size={normalize(18)} color={'#4B5563'} />
             <Text style={styles.imageSelectText}>
               {thumbnailFile ? '사진 다시 선택' : '기기에서 사진 선택'}
             </Text>
@@ -198,7 +197,7 @@ export function FeedCreateScreenView({
                 accessibilityRole="button"
                 accessibilityLabel="내 플랜 가져오기"
               >
-                <Copy size={normalize(14)} color={tokens.colors.primary} />
+                <Copy size={normalize(14)} color={'#1344FF'} />
                 <Text style={styles.importPlanButtonText}>
                   내 플랜 가져오기
                 </Text>
@@ -207,11 +206,11 @@ export function FeedCreateScreenView({
           </View>
 
           {isEditMode && isExistingPostLoading ? (
-            <Spinner color={tokens.colors.primary} />
+            <Spinner color={'#1344FF'} />
           ) : isEditMode && isExistingPostError ? (
             <Text style={styles.emptyText}>여행기를 불러올 수 없어요.</Text>
           ) : isEditMode ? null : isProfileLoading ? (
-            <Spinner color={tokens.colors.primary} />
+            <Spinner color={'#1344FF'} />
           ) : isProfileError ? (
             <Pressable onPress={onRefetchProfile}>
               <Text style={styles.emptyText}>
@@ -249,12 +248,7 @@ export function FeedCreateScreenView({
                 >
                   {destinationLabel || '어디로 여행을 다녀오셨나요?'}
                 </Text>
-                {!snapshot && (
-                  <Search
-                    size={normalize(20)}
-                    color={tokens.colors.textTertiary}
-                  />
-                )}
+                {!snapshot && <Search size={normalize(20)} color={'#6B7280'} />}
               </TouchableOpacity>
 
               <View style={styles.fieldLabelRow}>
@@ -309,9 +303,7 @@ export function FeedCreateScreenView({
             accessibilityLabel="일정의 개인 메모도 함께 공개"
           >
             <View style={[styles.memoBox, includeMemo && styles.memoBoxOn]}>
-              {includeMemo && (
-                <Check size={normalize(12)} color={tokens.colors.white} />
-              )}
+              {includeMemo && <Check size={normalize(12)} color={'#FFFFFF'} />}
             </View>
             <View style={styles.memoTextWrap}>
               <Text style={styles.memoLabel}>일정의 개인 메모도 함께 공개</Text>
@@ -393,7 +385,7 @@ export function FeedCreateScreenView({
             </View>
           ) : (
             <View style={styles.scheduleEmpty}>
-              <Clock size={normalize(32)} color={tokens.colors.textSecondary} />
+              <Clock size={normalize(32)} color={'#666666'} />
               <Text style={styles.scheduleEmptyTitle}>
                 아직 일정이 없습니다
               </Text>
@@ -412,7 +404,7 @@ export function FeedCreateScreenView({
           </View>
 
           {initialHtml === null ? (
-            <Spinner color={tokens.colors.primary} />
+            <Spinner color={'#1344FF'} />
           ) : (
             <FeedEditor
               initialHtml={initialHtml}
@@ -443,12 +435,12 @@ export function FeedCreateScreenView({
         footer={null}
       >
         <View style={styles.searchBar}>
-          <Search size={normalize(16)} color={tokens.colors.textTertiary} />
+          <Search size={normalize(16)} color={'#6B7280'} />
           <TextInput
             value={planSearch}
             onChangeText={onChangePlanSearch}
             placeholder="플랜 이름 검색..."
-            placeholderTextColor={tokens.colors.textTertiary}
+            placeholderTextColor={'#6B7280'}
             style={styles.searchInput}
           />
           {planSearch.length > 0 && (
@@ -456,7 +448,7 @@ export function FeedCreateScreenView({
               onPress={() => onChangePlanSearch('')}
               hitSlop={6}
             >
-              <X size={normalize(14)} color={tokens.colors.textTertiary} />
+              <X size={normalize(14)} color={'#6B7280'} />
             </TouchableOpacity>
           )}
         </View>
@@ -467,7 +459,7 @@ export function FeedCreateScreenView({
         >
           {isProfileLoading ? (
             <Spinner
-              color={tokens.colors.primary}
+              color={'#1344FF'}
               style={{ marginVertical: normalize(24) }}
             />
           ) : filteredPlans.length === 0 ? (
@@ -495,9 +487,9 @@ export function FeedCreateScreenView({
                     </Text>
                   </View>
                   {isLoading ? (
-                    <Spinner color={tokens.colors.primary} />
+                    <Spinner color={'#1344FF'} />
                   ) : selected ? (
-                    <Check size={20} color={tokens.colors.primary} />
+                    <Check size={20} color={'#1344FF'} />
                   ) : null}
                 </TouchableOpacity>
               );

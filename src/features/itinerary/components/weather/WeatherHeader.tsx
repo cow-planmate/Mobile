@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import WeatherIcon from './WeatherIcon';
 import { SimpleWeatherInfo, WeatherDataSource } from '../../../../api/trips';
-import { tokens } from '../../../../theme/tokens';
 import LinearGradient from 'react-native-linear-gradient';
 import { WEATHER_BAND_HEIGHT } from '../editor/editorConstants';
 
@@ -105,19 +104,19 @@ export default function WeatherHeader({
         <View style={styles.rightSection}>
           <View style={styles.tempBlock}>
             <Text style={styles.tempLabel}>최저</Text>
-            <Text style={[styles.tempValue, { color: tokens.colors.primary }]}>
+            <Text style={[styles.tempValue, { color: '#1344FF' }]}>
               {Math.round(weather.tempMin)}°C
             </Text>
           </View>
           <View style={styles.tempBlock}>
             <Text style={styles.tempLabel}>최고</Text>
-            <Text style={[styles.tempValue, { color: tokens.tones.danger.fg }]}>
+            <Text style={[styles.tempValue, { color: '#DC2626' }]}>
               {Math.round(weather.tempMax)}°C
             </Text>
           </View>
           <View style={styles.tempBlock}>
             <Text style={styles.tempLabel}>체감</Text>
-            <Text style={[styles.tempValue, { color: tokens.colors.text }]}>
+            <Text style={[styles.tempValue, { color: '#1A1A1A' }]}>
               {Math.round(weather.feelsLike ?? weather.tempMax)}°C
             </Text>
           </View>
@@ -127,7 +126,54 @@ export default function WeatherHeader({
   );
 }
 
-const { colors, fontFamily, fontSize, spacing } = tokens;
+const colors = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
+
+const fontFamily = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
+
+const fontSize = {
+  xxs: 10,
+  xs: 12,
+  s: 14,
+  m: 16,
+  ml: 18,
+  l: 20,
+  xl: 24,
+  xxl: 32,
+};
+
+const spacing = {
+  xs: 4,
+  s: 8,
+  m: 16,
+  l: 24,
+  xl: 32,
+  xxl: 40,
+};
 
 const bandStyles = StyleSheet.create({
   band: {
@@ -208,9 +254,9 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
     borderRadius: 12,
     position: 'relative',
     overflow: 'hidden',
@@ -254,17 +300,17 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontSize: 12,
-    color: tokens.colors.textSecondary,
+    color: '#666666',
     marginBottom: 0,
   },
   descriptionText: {
     fontSize: 18,
     fontWeight: '700',
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   dataSourceText: {
     fontSize: 11,
-    color: tokens.colors.textSecondary,
+    color: '#666666',
     marginTop: 1,
   },
   rightSection: {
@@ -278,7 +324,7 @@ const styles = StyleSheet.create({
   },
   tempLabel: {
     fontSize: 12,
-    color: tokens.colors.textSecondary,
+    color: '#666666',
     marginBottom: 4,
   },
   tempValue: {

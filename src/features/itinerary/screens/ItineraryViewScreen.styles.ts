@@ -1,25 +1,29 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 export const COLORS = {
-  primary: tokens.colors.primary,
-  primaryTint: tokens.colors.primaryTint,
-  background: tokens.colors.background,
-  card: tokens.colors.white,
-  text: tokens.colors.text,
-  textSecondary: tokens.colors.textSecondary,
-  textMuted: tokens.colors.textMuted,
-  textLabel: tokens.colors.textLabel,
-  placeholder: tokens.colors.textTertiary,
-  border: tokens.colors.border,
-  borderLight: tokens.colors.borderLight,
-  white: tokens.colors.white,
-  surface: tokens.colors.surface,
-  danger: tokens.tones.danger.fg,
+  primary: '#1344FF',
+  primaryTint: '#F0F4FF',
+  background: '#FFFFFF',
+  card: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textLabel: '#4B5563',
+  placeholder: '#6B7280',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  white: '#FFFFFF',
+  surface: '#F8F9FA',
+  danger: '#DC2626',
 };
 
-export const FONTS = tokens.fontFamily;
+export const FONTS = {
+  regular: 'Pretendard-Regular',
+  medium: 'Pretendard-Medium',
+  semibold: 'Pretendard-SemiBold',
+  bold: 'Pretendard-Bold',
+};
 
 export const styles = StyleSheet.create({
   container: {

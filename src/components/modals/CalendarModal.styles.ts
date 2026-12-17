@@ -1,17 +1,16 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 
 export const COLORS = {
-  primary: tokens.colors.primary,
-  primaryLight: tokens.colors.sub, 
-  white: tokens.colors.white,
-  text: tokens.colors.text,
-  subtext: tokens.colors.textSecondary,
-  subtextMuted: tokens.colors.textSecondary,
-  placeholder: tokens.colors.textTertiary,
-  border: tokens.colors.border,
-  danger: tokens.tones.danger.fg,
+  primary: '#1344FF',
+  primaryLight: '#E8EDFF',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  subtext: '#666666',
+  subtextMuted: '#666666',
+  placeholder: '#6B7280',
+  border: '#E5E7EB',
+  danger: '#DC2626',
   weekendBlue: '#2563EB',
 };
 
@@ -84,7 +83,7 @@ export const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   dayCell: {
-    width: '14.28%', 
+    width: '14.28%',
     aspectRatio: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -101,12 +100,12 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
   },
   rangeBgStart: {
-    left: '50%', 
+    left: '50%',
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: 0,
   },
   rangeBgEnd: {
-    right: '50%', 
+    right: '50%',
     borderTopRightRadius: 0,
     borderBottomRightRadius: 0,
   },
@@ -155,5 +154,4 @@ export const styles = StyleSheet.create({
   dayTextPast: {
     color: COLORS.placeholder,
   },
-
 });

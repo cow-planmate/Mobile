@@ -4,7 +4,6 @@ import { View, Text, TouchableOpacity } from 'react-native';
 
 import { styles } from './TimelineItem.styles';
 import BlockActionSheet, { type BlockAction } from './BlockActionSheet';
-import { tokens } from '../../../theme/tokens';
 import { timeToMinutes } from '../../../utils/timeUtils';
 import { useCoachmarkTarget } from '../coachmark/CoachmarkContext';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
@@ -223,7 +222,7 @@ const TimelineItem = React.memo(function TimelineItem({
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               activeOpacity={0.6}
             >
-              <Ellipsis size={20} color={tokens.colors.textMuted} />
+              <Ellipsis size={20} color={'#6B7280'} />
             </TouchableOpacity>
           </View>
         )}

@@ -14,7 +14,10 @@ import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import ThumbsDown from 'lucide-react-native/dist/esm/icons/thumbs-down';
 import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
 import { normalize } from '../../../utils/normalize';
-import { getBackendErrorMessage, getResourceLoadError } from '../../../utils/errorHandler';
+import {
+  getBackendErrorMessage,
+  getResourceLoadError,
+} from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useAlert } from '../../../contexts/AlertContext';
@@ -37,7 +40,6 @@ import SendMessageButton from '../../social/components/SendMessageButton';
 import { ReactionType } from '../types';
 import { BoardKey, boardLabel } from '../constants/board';
 import { styles, COLORS } from './PostDetailScreen.styles';
-import { tokens } from '../../../theme/tokens';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import BackTopBar from '../../../components/common/BackTopBar';
 import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
@@ -54,7 +56,14 @@ export default function PostDetailScreen() {
   const user = useAuthStore(state => state.user);
   const requireLogin = useRequireLogin();
 
-  const { data: post, isLoading, isError, error, refetch, isFetching } = usePost(postId);
+  const {
+    data: post,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = usePost(postId);
   const react = useReactToPost(postId ?? '');
   const updateAnswered = useUpdateAnswered(postId ?? '');
   const deletePost = useDeletePost();
@@ -164,7 +173,9 @@ export default function PostDetailScreen() {
               accessibilityRole="button"
               accessibilityState={{ disabled: isFetching }}
             >
-              <Text style={styles.stateLink}>{isFetching ? '불러오는 중…' : '다시 시도'}</Text>
+              <Text style={styles.stateLink}>
+                {isFetching ? '불러오는 중…' : '다시 시도'}
+              </Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -175,10 +186,9 @@ export default function PostDetailScreen() {
     );
   }
 
-
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={tokens.colors.white} />
+      <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
       {renderTopBar(
         !isAuthor && (
           <View style={styles.topBarActions}>
@@ -195,196 +205,199 @@ export default function PostDetailScreen() {
         <View style={[styles.band, styles.bandUnderTopBar]} />
 
         <View style={styles.block}>
-        <View style={styles.header}>
-          {post.category === 'qna' && (
-            <View style={styles.statusRow}>
-              <View
+          <View style={styles.header}>
+            {post.category === 'qna' && (
+              <View style={styles.statusRow}>
+                <View
                   style={[
                     styles.statusTag,
-                    post.isAnswered ? styles.statusTagAnswered : styles.statusTagPending,
+                    post.isAnswered
+                      ? styles.statusTagAnswered
+                      : styles.statusTagPending,
                   ]}
                 >
                   <Text
                     style={[
                       styles.statusTagText,
-                      post.isAnswered ? styles.statusTagTextAnswered : styles.statusTagTextPending,
+                      post.isAnswered
+                        ? styles.statusTagTextAnswered
+                        : styles.statusTagTextPending,
                     ]}
                   >
                     {post.isAnswered ? '답변완료' : '답변대기'}
                   </Text>
+                </View>
+              </View>
+            )}
+
+            <Text style={styles.title}>{post.title}</Text>
+
+            <View style={styles.metaRow}>
+              <TouchableOpacity
+                style={styles.authorTouchable}
+                onPress={() =>
+                  requireLogin('profile', () => setAuthorProfileVisible(true))
+                }
+                activeOpacity={0.7}
+                hitSlop={6}
+              >
+                <UserAvatar
+                  name={post.author}
+                  imageUrl={post.authorImage}
+                  avatarHash={post.authorAvatarHash}
+                  size={normalize(28)}
+                />
+                <Text style={styles.metaAuthor}>{post.author}</Text>
+              </TouchableOpacity>
+              <Text style={styles.metaText}>· {post.createdAt}</Text>
+              <View style={styles.metaViews}>
+                <Eye size={normalize(13)} color="#6B7280" />
+                <Text style={styles.metaText}>
+                  {post.views.toLocaleString()}
+                </Text>
               </View>
             </View>
-          )}
 
-          <Text style={styles.title}>{post.title}</Text>
-
-          <View style={styles.metaRow}>
-
-            <TouchableOpacity
-              style={styles.authorTouchable}
-              onPress={() =>
-                requireLogin('profile', () => setAuthorProfileVisible(true))
-              }
-              activeOpacity={0.7}
-              hitSlop={6}
-            >
-              <UserAvatar
-                name={post.author}
-                imageUrl={post.authorImage}
-                avatarHash={post.authorAvatarHash}
-                size={normalize(28)}
-              />
-              <Text style={styles.metaAuthor}>{post.author}</Text>
-            </TouchableOpacity>
-            <Text style={styles.metaText}>· {post.createdAt}</Text>
-            <View style={styles.metaViews}>
-              <Eye size={normalize(13)} color="#6B7280" />
-              <Text style={styles.metaText}>{post.views.toLocaleString()}</Text>
-            </View>
-          </View>
-
-          {isAuthor && (
-            <View style={styles.authorActions}>
-              {post.category === 'qna' && (
+            {isAuthor && (
+              <View style={styles.authorActions}>
+                {post.category === 'qna' && (
+                  <TouchableOpacity
+                    style={[
+                      styles.authorActionButton,
+                      styles.authorActionAccent,
+                    ]}
+                    onPress={() =>
+                      postActionLock.runExclusive(() =>
+                        updateAnswered.mutateAsync(!post.isAnswered),
+                      )
+                    }
+                    disabled={
+                      updateAnswered.isPending || postActionLock.isSubmitting
+                    }
+                    accessibilityState={{
+                      disabled:
+                        updateAnswered.isPending || postActionLock.isSubmitting,
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <CheckCircle2 size={normalize(15)} color={'#1344FF'} />
+                    <Text
+                      style={[
+                        styles.authorActionText,
+                        styles.authorActionAccentText,
+                      ]}
+                    >
+                      {post.isAnswered ? '답변대기로 변경' : '답변완료로 표시'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
-                  style={[styles.authorActionButton, styles.authorActionAccent]}
+                  style={styles.authorActionButton}
                   onPress={() =>
-                    postActionLock.runExclusive(() =>
-                      updateAnswered.mutateAsync(!post.isAnswered),
-                    )
+                    navigation.navigate('CommunityCreate', {
+                      postId: String(post.id),
+                    })
                   }
-                  disabled={
-                    updateAnswered.isPending || postActionLock.isSubmitting
-                  }
-                  accessibilityState={{
-                    disabled:
-                      updateAnswered.isPending || postActionLock.isSubmitting,
-                  }}
                   activeOpacity={0.8}
                 >
-                  <CheckCircle2
-                    size={normalize(15)}
-                    color={tokens.colors.primary}
-                  />
+                  <Text style={styles.authorActionText}>수정</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.authorActionButton, styles.authorActionDanger]}
+                  onPress={handleDelete}
+                  activeOpacity={0.8}
+                >
                   <Text
                     style={[
                       styles.authorActionText,
-                      styles.authorActionAccentText,
+                      styles.authorActionDangerText,
                     ]}
                   >
-                    {post.isAnswered ? '답변대기로 변경' : '답변완료로 표시'}
+                    삭제
                   </Text>
                 </TouchableOpacity>
-              )}
-              <TouchableOpacity
-                style={styles.authorActionButton}
-                onPress={() =>
-                  navigation.navigate('CommunityCreate', {
-                    postId: String(post.id),
-                  })
-                }
-                activeOpacity={0.8}
-              >
-                <Text style={styles.authorActionText}>수정</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.authorActionButton, styles.authorActionDanger]}
-                onPress={handleDelete}
-                activeOpacity={0.8}
-              >
-                <Text
-                  style={[
-                    styles.authorActionText,
-                    styles.authorActionDangerText,
-                  ]}
-                >
-                  삭제
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-        </View>
+              </View>
+            )}
+          </View>
         </View>
 
         <View style={styles.band} />
 
         <View style={styles.block}>
-        <View style={styles.body}>
-          <PostContentView
-            content={post.content}
-            contentText={post.contentText}
-          />
-        </View>
-
-        <View style={styles.reactionRow}>
-          <TouchableOpacity
-            style={[
-              styles.reactionButton,
-              post.myReaction === 'like' && styles.reactionButtonActive,
-            ]}
-            onPress={() => handleReact('like')}
-            activeOpacity={0.85}
-            disabled={react.isPending || reactLock.isSubmitting}
-            accessibilityState={{ disabled: react.isPending || reactLock.isSubmitting }}
-          >
-            <ThumbsUp
-              size={normalize(14)}
-              color={
-                post.myReaction === 'like'
-                  ? tokens.tones.primary.fg
-                  : COLORS.textSecondary
-              }
+          <View style={styles.body}>
+            <PostContentView
+              content={post.content}
+              contentText={post.contentText}
             />
-            <Text
+          </View>
+
+          <View style={styles.reactionRow}>
+            <TouchableOpacity
               style={[
-                styles.reactionText,
-                post.myReaction === 'like' && styles.reactionTextActive,
+                styles.reactionButton,
+                post.myReaction === 'like' && styles.reactionButtonActive,
               ]}
+              onPress={() => handleReact('like')}
+              activeOpacity={0.85}
+              disabled={react.isPending || reactLock.isSubmitting}
+              accessibilityState={{
+                disabled: react.isPending || reactLock.isSubmitting,
+              }}
             >
-              추천 {post.likes.toLocaleString()}
-            </Text>
-          </TouchableOpacity>
+              <ThumbsUp
+                size={normalize(14)}
+                color={
+                  post.myReaction === 'like' ? '#1344FF' : COLORS.textSecondary
+                }
+              />
+              <Text
+                style={[
+                  styles.reactionText,
+                  post.myReaction === 'like' && styles.reactionTextActive,
+                ]}
+              >
+                추천 {post.likes.toLocaleString()}
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[
-              styles.reactionButton,
-              post.myReaction === 'dislike' && styles.reactionButtonActiveDislike,
-            ]}
-            onPress={() => handleReact('dislike')}
-            activeOpacity={0.85}
-            disabled={react.isPending || reactLock.isSubmitting}
-            accessibilityState={{ disabled: react.isPending || reactLock.isSubmitting }}
-          >
-            <ThumbsDown
-              size={normalize(14)}
-              color={
-                post.myReaction === 'dislike'
-                  ? COLORS.text
-                  : COLORS.textSecondary
-              }
-            />
-            <Text
+            <TouchableOpacity
               style={[
-                styles.reactionText,
+                styles.reactionButton,
                 post.myReaction === 'dislike' &&
-                  styles.reactionTextActiveDislike,
+                  styles.reactionButtonActiveDislike,
               ]}
+              onPress={() => handleReact('dislike')}
+              activeOpacity={0.85}
+              disabled={react.isPending || reactLock.isSubmitting}
+              accessibilityState={{
+                disabled: react.isPending || reactLock.isSubmitting,
+              }}
             >
-              비추천 {post.dislikes}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
+              <ThumbsDown
+                size={normalize(14)}
+                color={
+                  post.myReaction === 'dislike'
+                    ? COLORS.text
+                    : COLORS.textSecondary
+                }
+              />
+              <Text
+                style={[
+                  styles.reactionText,
+                  post.myReaction === 'dislike' &&
+                    styles.reactionTextActiveDislike,
+                ]}
+              >
+                비추천 {post.dislikes}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         <View style={styles.band} />
 
         <View
-          style={[
-            styles.block,
-            otherPosts.length === 0 && styles.blockFill,
-          ]}
+          style={[styles.block, otherPosts.length === 0 && styles.blockFill]}
         >
           <CommentSection postId={post.id} commentCount={post.comments} />
         </View>

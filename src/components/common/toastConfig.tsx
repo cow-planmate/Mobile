@@ -12,7 +12,6 @@ import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
 import Info from 'lucide-react-native/dist/esm/icons/info';
 import XCircle from 'lucide-react-native/dist/esm/icons/circle-x';
 import { sf, sp } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 
 const toastStyles = StyleSheet.create({
   container: {
@@ -20,13 +19,13 @@ const toastStyles = StyleSheet.create({
     paddingVertical: sf(12),
     borderRadius: sf(14),
     marginHorizontal: sf(16),
-    marginTop: sf(tokens.spacing.s),
-    backgroundColor: tokens.colors.white,
+    marginTop: sf(8),
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'flex-start',
     flexDirection: 'row',
     // 떠 있는 요소라 테두리 대신 그림자로 바탕과 떼어 놓는다.
-    shadowColor: tokens.colors.text,
+    shadowColor: '#1A1A1A',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -38,9 +37,9 @@ const toastStyles = StyleSheet.create({
   },
   // 제목은 굵기로, 설명은 옅은 색으로 위계를 만든다.
   text: {
-    color: tokens.colors.text,
+    color: '#1A1A1A',
     fontSize: sp(15),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.2,
     textAlign: 'left',
     flexShrink: 1,
@@ -51,7 +50,7 @@ const toastStyles = StyleSheet.create({
     marginTop: sf(2),
     color: '#6B7280',
     fontSize: sp(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     textAlign: 'left',
     flexShrink: 1,
     lineHeight: sp(18),
@@ -131,7 +130,7 @@ const ToastShell = ({
 export const toastConfig: ToastConfig = {
   error: ({ text1, text2, onPress }) => (
     <ToastShell onPress={onPress}>
-      <XCircle size={20} color={tokens.tones.danger.fg} strokeWidth={2} />
+      <XCircle size={20} color={'#DC2626'} strokeWidth={2} />
       <ToastBody text1={text1} text2={text2} />
     </ToastShell>
   ),
@@ -143,7 +142,7 @@ export const toastConfig: ToastConfig = {
   ),
   info: ({ text1, text2, onPress }) => (
     <ToastShell onPress={onPress}>
-      <Info size={20} color={tokens.colors.primary} strokeWidth={2} />
+      <Info size={20} color={'#1344FF'} strokeWidth={2} />
       <ToastBody text1={text1} text2={text2} />
     </ToastShell>
   ),

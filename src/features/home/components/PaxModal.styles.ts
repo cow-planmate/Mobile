@@ -1,12 +1,11 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
 export const COLORS = {
-  text: tokens.colors.text,
-  placeholder: tokens.colors.textTertiary,
-  border: tokens.colors.border,
-  surface: tokens.colors.borderLight,
+  text: '#1A1A1A',
+  placeholder: '#6B7280',
+  border: '#E5E7EB',
+  surface: '#F3F4F6',
 };
 
 export const FONTS = {
@@ -55,7 +54,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(18),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   counterButtonDisabled: {
     opacity: 0.55,

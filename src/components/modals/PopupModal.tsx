@@ -22,9 +22,6 @@ import ArrowRight from 'lucide-react-native/dist/esm/icons/arrow-right';
 import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
-import { sheetTitle } from '../../theme/typography';
-
 type Props = {
   visible: boolean;
   title: string;
@@ -137,7 +134,10 @@ export default function PopupModal({
 
   const Root = avoidKeyboard ? KeyboardAvoidingView : View;
   const rootProps = avoidKeyboard
-    ? { behavior: Platform.OS === 'ios' ? ('padding' as const) : ('height' as const) }
+    ? {
+        behavior:
+          Platform.OS === 'ios' ? ('padding' as const) : ('height' as const),
+      }
     : {};
 
   const handleDone = () => {
@@ -176,7 +176,9 @@ export default function PopupModal({
                 ? { height: fixedHeight }
                 : {
                     height: `${Math.round(fixedHeightRatio * 100)}%` as const,
-                    maxHeight: `${Math.round(fixedHeightRatio * 100)}%` as const,
+                    maxHeight: `${Math.round(
+                      fixedHeightRatio * 100,
+                    )}%` as const,
                   }),
             cardStyle,
           ]}
@@ -203,11 +205,7 @@ export default function PopupModal({
                 accessibilityLabel="닫기"
               >
                 <View style={styles.closeMark}>
-                  <X
-                    size={normalize(22)}
-                    color="#4B5563"
-                    strokeWidth={2}
-                  />
+                  <X size={normalize(22)} color="#4B5563" strokeWidth={2} />
                 </View>
               </TouchableOpacity>
             </View>
@@ -248,11 +246,7 @@ export default function PopupModal({
                   {isNext ? (
                     <ArrowRight
                       size={normalize(15)}
-                      color={
-                        doneDisabled
-                          ? tokens.colors.textSecondary
-                          : tokens.colors.white
-                      }
+                      color={doneDisabled ? '#666666' : '#FFFFFF'}
                       strokeWidth={2.2}
                     />
                   ) : null}
@@ -283,11 +277,11 @@ const styles = StyleSheet.create({
     // 내용이 길면 안쪽 스크롤이 받아준다. 화면을 넘기지 않는 선에서 멈춘다.
     maxHeight: '80%',
     flexShrink: 1,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderRadius: normalize(20),
     overflow: 'hidden',
     // 떠 있는 창이라 그림자는 이 틀에만 둔다.
-    shadowColor: tokens.colors.text,
+    shadowColor: '#1A1A1A',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
@@ -310,7 +304,7 @@ const styles = StyleSheet.create({
   subtitle: {
     marginTop: normalize(2),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -336,7 +330,7 @@ const styles = StyleSheet.create({
   doneButton: {
     height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -344,17 +338,25 @@ const styles = StyleSheet.create({
   },
   doneButtonText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
-    color: tokens.colors.white,
+    color: '#FFFFFF',
   },
   doneButtonDisabled: {
-    backgroundColor: tokens.colors.disabled,
+    backgroundColor: '#E5E7EB',
   },
   doneButtonTextDisabled: {
-    color: tokens.colors.textSecondary,
+    color: '#666666',
   },
-  title: { ...sheetTitle, fontSize: normalize(20) },
+  title: {
+    ...{
+      fontSize: normalize(18),
+      fontFamily: 'Pretendard-Bold',
+      color: '#1A1A1A',
+      letterSpacing: -0.4,
+    },
+    fontSize: normalize(20),
+  },
   // 시안: 배경 없는 X. 눌리는 자리는 44.
   closeMark: {
     width: normalize(44),

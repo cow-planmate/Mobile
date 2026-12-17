@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 /**
@@ -39,20 +38,20 @@ const styles = StyleSheet.create({
     height: normalize(36),
     justifyContent: 'center',
     paddingHorizontal: normalize(14),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.pageGround,
+    borderRadius: 9999,
+    backgroundColor: '#F1F3F5',
   },
   optionSelected: {
-    backgroundColor: tokens.colors.text,
+    backgroundColor: '#1A1A1A',
   },
   // 회색 면 위 글자라 textLabel(6.8:1)을 쓴다.
   optionText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
   optionTextSelected: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#FFFFFF',
   },
 });

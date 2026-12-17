@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../../theme/tokens';
 import { normalize } from '../../../../utils/normalize';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 /**
  * 창이 자리를 두는 법.
@@ -24,8 +43,8 @@ export const styles = StyleSheet.create({
     zIndex: 41,
     borderRadius: normalize(24),
     borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
 
@@ -38,8 +57,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(14),
     paddingVertical: normalize(12),
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.borderLight,
-    backgroundColor: tokens.colors.white,
+    borderBottomColor: '#F3F4F6',
+    backgroundColor: '#FFFFFF',
   },
   identity: {
     flex: 1,
@@ -53,7 +72,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(13),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.primarySurface,
+    backgroundColor: '#EFF6FF',
   },
   avatarDot: {
     position: 'absolute',
@@ -64,12 +83,12 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(6),
     backgroundColor: '#10B981',
     borderWidth: 2,
-    borderColor: tokens.colors.white,
+    borderColor: '#FFFFFF',
   },
   headTitle: {
     fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   headSubtitle: {
     flexDirection: 'row',
@@ -79,8 +98,8 @@ export const styles = StyleSheet.create({
   },
   headSubtitleText: {
     fontSize: normalize(10.5),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   headActions: {
     flexDirection: 'row',
@@ -92,10 +111,10 @@ export const styles = StyleSheet.create({
     height: normalize(30),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.m,
+    borderRadius: 8,
   },
 
-  scroll: { flex: 1, backgroundColor: tokens.colors.surface },
+  scroll: { flex: 1, backgroundColor: '#F8F9FA' },
   body: {
     paddingHorizontal: normalize(14),
     paddingVertical: normalize(14),
@@ -112,11 +131,11 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(16),
   },
   bubbleMine: {
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     borderBottomRightRadius: normalize(5),
   },
   bubbleBot: {
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     borderBottomLeftRadius: normalize(5),
   },
   /** 카드 다음에 이어지는 글. 카드에 붙어 버리지 않게 한 칸 띄운다. */
@@ -124,20 +143,20 @@ export const styles = StyleSheet.create({
   bubbleText: {
     fontSize: normalize(13),
     lineHeight: normalize(19),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
   },
   bubbleTextMine: {
-    color: tokens.colors.white,
-    fontFamily: tokens.fontFamily.medium,
+    color: '#FFFFFF',
+    fontFamily: 'Pretendard-Medium',
   },
   /** 서버가 **로 강조한 자리. 색은 둘러싼 글에서 물려받는다. */
   bubbleStrong: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   bubbleStrongMine: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
   },
   // 웹은 모든 말풍선에 "방금"을 붙이지만, 지난 대화에도 방금이라 적히면
   // 거짓이 된다. 자리는 웹과 같게 두고 값만 실제 시각으로 찍는다.
@@ -149,8 +168,8 @@ export const styles = StyleSheet.create({
   },
   stampText: {
     fontSize: normalize(9.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
   stampTextMine: { color: '#C7D2FE' },
 
@@ -162,14 +181,14 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(11),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.pageGround,
+    borderRadius: 12,
+    backgroundColor: '#F1F3F5',
   },
   promptText: {
     flex: 1,
     fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#666666',
   },
 
   pending: {
@@ -179,7 +198,7 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(11),
     borderRadius: normalize(16),
     borderBottomLeftRadius: normalize(5),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   pendingLine: {
     flexDirection: 'row',
@@ -188,14 +207,14 @@ export const styles = StyleSheet.create({
   },
   pendingText: {
     fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#666666',
   },
   pendingSub: {
     marginTop: normalize(3),
     fontSize: normalize(10.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
 
   notice: {
@@ -203,14 +222,14 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: normalize(8),
     padding: normalize(11),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
   },
   noticeText: {
     flex: 1,
     fontSize: normalize(12),
     lineHeight: normalize(17),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
   },
 
   /**
@@ -225,20 +244,20 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(10),
     padding: normalize(10),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
   },
   placeThumb: {
     width: normalize(54),
     height: normalize(54),
-    borderRadius: tokens.radius.m,
+    borderRadius: 8,
   },
   placeThumbEmpty: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   placeBody: { flex: 1, gap: normalize(2) },
   placeTitleRow: {
@@ -262,8 +281,8 @@ export const styles = StyleSheet.create({
   },
   placeAddressText: {
     fontSize: normalize(10.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
     flex: 1,
   },
   placeAction: {
@@ -271,29 +290,29 @@ export const styles = StyleSheet.create({
     height: normalize(30),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.m,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
   },
   placeCategory: {
     fontSize: normalize(10.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   placeTitle: {
     flex: 1,
     fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
 
   // 아직 반영하지 않은 제안
   preview: {
-    borderRadius: tokens.radius.xl,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: tokens.colors.sub,
-    backgroundColor: tokens.colors.white,
+    borderColor: '#E8EDFF',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   previewHead: {
@@ -303,18 +322,18 @@ export const styles = StyleSheet.create({
     gap: normalize(10),
     paddingHorizontal: normalize(13),
     paddingVertical: normalize(11),
-    backgroundColor: tokens.colors.primaryTint,
+    backgroundColor: '#F0F4FF',
   },
   previewEyebrow: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   previewTitle: {
     marginTop: normalize(3),
     fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   /** 반영하거나 취소한 제안. 기록으로만 남으므로 한 걸음 물러나 보이게 둔다. */
   previewDone: {
@@ -326,23 +345,23 @@ export const styles = StyleSheet.create({
   previewBadge: {
     paddingHorizontal: normalize(9),
     paddingVertical: normalize(4),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.white,
+    borderRadius: 9999,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: tokens.colors.sub,
+    borderColor: '#E8EDFF',
   },
   previewBadgeText: {
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
   /** 반영한 것만 색을 준다 - 되돌릴 수 없는 일이라 눈에 띄어야 한다. */
   previewBadgeApplied: {
-    backgroundColor: tokens.tones.success.bg,
-    borderColor: tokens.tones.success.bg,
+    backgroundColor: '#F0FDF4',
+    borderColor: '#F0FDF4',
   },
   previewBadgeAppliedText: {
-    color: tokens.tones.success.fg,
+    color: '#15803D',
   },
   previewBody: {
     paddingHorizontal: normalize(13),
@@ -358,7 +377,7 @@ export const styles = StyleSheet.create({
     gap: normalize(5),
     paddingTop: normalize(9),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    borderTopColor: '#F3F4F6',
   },
   previewBlockCard: {
     flexDirection: 'row',
@@ -368,38 +387,38 @@ export const styles = StyleSheet.create({
     paddingLeft: normalize(10),
     paddingRight: normalize(6),
     paddingVertical: normalize(6),
-    borderRadius: tokens.radius.m,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: tokens.colors.borderLight,
-    backgroundColor: tokens.colors.surface,
+    borderColor: '#F3F4F6',
+    backgroundColor: '#F8F9FA',
   },
   previewBlockTime: {
     width: normalize(78),
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#6B7280',
   },
   previewBlockName: {
     flex: 1,
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Bold',
+    color: '#4B5563',
   },
   previewBlockInfo: {
     width: normalize(32),
     height: normalize(32),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.m,
-    backgroundColor: tokens.colors.primarySurface,
+    borderRadius: 8,
+    backgroundColor: '#EFF6FF',
   },
   previewBlockMap: {
     width: normalize(32),
     height: normalize(32),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.m,
-    backgroundColor: tokens.colors.surface,
+    borderRadius: 8,
+    backgroundColor: '#F8F9FA',
   },
   previewDay: {
     gap: normalize(5),
@@ -407,18 +426,18 @@ export const styles = StyleSheet.create({
   /** 며칠차인지. 이틀 이상일 때만 붙어 같은 시각이 두 번 나오는 것을 가른다. */
   previewDayLabel: {
     fontSize: normalize(10.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   previewHint: {
     paddingHorizontal: normalize(11),
     paddingVertical: normalize(8),
-    borderRadius: tokens.radius.m,
-    backgroundColor: tokens.colors.surface,
+    borderRadius: 8,
+    backgroundColor: '#F8F9FA',
     fontSize: normalize(10.5),
     lineHeight: normalize(16),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Medium',
+    color: '#666666',
   },
   previewFoot: {
     flexDirection: 'row',
@@ -426,17 +445,17 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
     padding: normalize(11),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
+    borderTopColor: '#F3F4F6',
   },
   previewDiscard: {
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(11),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
   },
   previewDiscardText: {
     fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
   previewApply: {
     flex: 1,
@@ -445,13 +464,13 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: normalize(6),
     paddingVertical: normalize(11),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.primary,
+    borderRadius: 12,
+    backgroundColor: '#1344FF',
   },
   previewApplyText: {
     fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   previewBusy: { opacity: 0.6 },
 
@@ -462,11 +481,11 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
     paddingHorizontal: normalize(24),
     paddingVertical: normalize(32),
-    borderRadius: tokens.radius.xl,
+    borderRadius: 16,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
   },
   emptyIcon: {
     width: normalize(46),
@@ -474,28 +493,28 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(14),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.primarySurface,
+    backgroundColor: '#EFF6FF',
   },
   emptyTitle: {
     marginTop: normalize(4),
     fontSize: normalize(13.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   emptyBody: {
     fontSize: normalize(12),
     lineHeight: normalize(18),
     textAlign: 'center',
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
   },
 
   // 밑줄 입력칸
   foot: {
     padding: normalize(12),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.borderLight,
-    backgroundColor: tokens.colors.white,
+    borderTopColor: '#F3F4F6',
+    backgroundColor: '#FFFFFF',
   },
   carry: {
     flexDirection: 'row',
@@ -506,8 +525,8 @@ export const styles = StyleSheet.create({
   },
   carryText: {
     fontSize: normalize(10.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   composer: {
     flexDirection: 'row',
@@ -520,11 +539,11 @@ export const styles = StyleSheet.create({
     maxHeight: normalize(110),
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(10),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.pageGround,
+    borderRadius: 12,
+    backgroundColor: '#F1F3F5',
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
     textAlignVertical: 'top',
   },
   send: {
@@ -532,15 +551,15 @@ export const styles = StyleSheet.create({
     height: normalize(40),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.primary,
+    borderRadius: 12,
+    backgroundColor: '#1344FF',
   },
-  sendOff: { backgroundColor: tokens.colors.disabled },
+  sendOff: { backgroundColor: '#E5E7EB' },
   disclaimer: {
     marginTop: normalize(8),
     textAlign: 'center',
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
 });

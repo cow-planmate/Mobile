@@ -13,7 +13,6 @@ import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import PopupModal from '../../../components/common/PopupModal';
 import { SectionHeader } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 import { useAlert } from '../../../contexts/AlertContext';
 import {
   timeToMinutes,
@@ -252,11 +251,7 @@ export default function ScheduleEditModal({
                 >
                   <Minus
                     size={normalize(15)}
-                    color={
-                      days.length <= 1
-                        ? tokens.colors.textTertiary
-                        : tokens.colors.text
-                    }
+                    color={days.length <= 1 ? '#6B7280' : '#1A1A1A'}
                     strokeWidth={2}
                   />
                 </TouchableOpacity>
@@ -271,7 +266,7 @@ export default function ScheduleEditModal({
                 >
                   <Plus
                     size={normalize(15)}
-                    color={tokens.colors.text}
+                    color={'#1A1A1A'}
                     strokeWidth={2}
                   />
                 </TouchableOpacity>
@@ -372,7 +367,7 @@ const styles = StyleSheet.create({
     marginTop: normalize(-6),
     marginBottom: normalize(10),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   countBox: {
@@ -391,7 +386,7 @@ const styles = StyleSheet.create({
     width: normalize(44),
     height: normalize(44),
     borderRadius: normalize(22),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -402,8 +397,8 @@ const styles = StyleSheet.create({
     minWidth: normalize(44),
     textAlign: 'center',
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
 
@@ -429,7 +424,7 @@ const styles = StyleSheet.create({
   // 값이 아니라 이름표라 날짜보다 작고 옅게 둔다.
   dayLabel: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#6B7280',
   },
   dateButton: {
@@ -442,8 +437,8 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   timeRow: {
@@ -456,14 +451,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: normalize(44),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   timeText: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   timeDash: {

@@ -60,7 +60,6 @@ import {
   itineraryEntries,
 } from '../utils/itineraryEntries';
 import { styles, COLORS } from './FeedDetailScreen.styles';
-import { tokens } from '../../../theme/tokens';
 
 type FeedDetailRoute = RouteProp<FeedStackParamList, 'FeedDetail'>;
 
@@ -278,11 +277,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
       >
         <ThumbsUp
           size={normalize(14)}
-          color={
-            post.myReaction === 'like'
-              ? tokens.tones.primary.fg
-              : COLORS.textSecondary
-          }
+          color={post.myReaction === 'like' ? '#1344FF' : COLORS.textSecondary}
         />
         <Text
           style={[
@@ -341,10 +336,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
 
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={tokens.colors.white}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
       {renderTopBar(
         !isAuthor && (
           <View style={styles.topBarActions}>

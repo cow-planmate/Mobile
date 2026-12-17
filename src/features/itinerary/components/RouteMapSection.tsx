@@ -40,7 +40,6 @@ import {
   RouteProfile,
 } from '../../../api/route';
 import { laneColor } from '../constants/transit';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { formatMinutes } from '../utils/formatDuration';
 import {
@@ -373,7 +372,7 @@ export default function RouteMapSection({
             accessibilityLabel="구간 정보 펼치기"
             accessibilityState={{ expanded: isSheetVisible }}
           >
-            <RouteIcon size={normalize(16)} color={tokens.colors.primary} />
+            <RouteIcon size={normalize(16)} color={'#1344FF'} />
             <Text style={sectionStyles.segmentButtonText}>구간 정보</Text>
           </TouchableOpacity>
         )}
@@ -396,9 +395,9 @@ export default function RouteMapSection({
                 accessibilityState={{ disabled: isOptimizing }}
               >
                 {isOptimizing ? (
-                  <Spinner color={tokens.colors.primary} />
+                  <Spinner color={'#1344FF'} />
                 ) : (
-                  <Wand2 size={normalize(20)} color={tokens.colors.primary} />
+                  <Wand2 size={normalize(20)} color={'#1344FF'} />
                 )}
               </TouchableOpacity>
             )}
@@ -413,12 +412,9 @@ export default function RouteMapSection({
               accessibilityState={{ disabled: isLocating }}
             >
               {isLocating ? (
-                <Spinner color={tokens.colors.primary} />
+                <Spinner color={'#1344FF'} />
               ) : (
-                <LocateFixed
-                  size={normalize(20)}
-                  color={tokens.colors.primary}
-                />
+                <LocateFixed size={normalize(20)} color={'#1344FF'} />
               )}
             </TouchableOpacity>
           </View>
@@ -441,7 +437,7 @@ export default function RouteMapSection({
               <View style={sectionStyles.summaryGrabber} />
             </View>
             <View style={sectionStyles.summaryIcon}>
-              <RouteIcon size={normalize(16)} color={tokens.colors.primary} />
+              <RouteIcon size={normalize(16)} color={'#1344FF'} />
             </View>
             <View style={sectionStyles.summaryText}>
               <Text style={sectionStyles.summaryTitle}>구간별 이동</Text>
@@ -449,10 +445,7 @@ export default function RouteMapSection({
                 {collapsedSummary}
               </Text>
             </View>
-            <ChevronUp
-              size={normalize(20)}
-              color={tokens.colors.textTertiary}
-            />
+            <ChevronUp size={normalize(20)} color={'#6B7280'} />
           </TouchableOpacity>
         )}
 
@@ -465,7 +458,7 @@ export default function RouteMapSection({
             accessibilityLabel="경로 순서 최적화"
             accessibilityState={{ disabled: isOptimizing }}
           >
-            <Wand2 size={normalize(13)} color={tokens.colors.primary} />
+            <Wand2 size={normalize(13)} color={'#1344FF'} />
             <Text style={sectionStyles.segmentButtonText}>
               {isOptimizing ? '계산 중…' : '순서 최적화'}
             </Text>
@@ -513,9 +506,18 @@ const sectionStyles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: normalize(22),
     borderWidth: 1,
-    borderColor: tokens.colors.border,
-    backgroundColor: tokens.colors.white,
-    ...tokens.shadows.md,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
   },
   summaryBar: {
     position: 'absolute',
@@ -529,8 +531,17 @@ const sectionStyles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     borderTopLeftRadius: normalize(20),
     borderTopRightRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
-    ...tokens.shadows.md,
+    backgroundColor: '#FFFFFF',
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
   },
   summaryGrabberRow: {
     position: 'absolute',
@@ -543,7 +554,7 @@ const sectionStyles = StyleSheet.create({
     width: normalize(36),
     height: normalize(4),
     borderRadius: normalize(2),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
   },
   summaryIcon: {
     width: normalize(36),
@@ -551,20 +562,20 @@ const sectionStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: normalize(18),
-    backgroundColor: tokens.colors.primarySurface,
+    backgroundColor: '#EFF6FF',
   },
   summaryText: { flex: 1, minWidth: 0 },
   summaryTitle: {
     fontSize: normalize(14.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   summaryMeta: {
     marginTop: normalize(2),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   edgeMap: { borderRadius: 0 },
   segmentButton: {
@@ -576,10 +587,10 @@ const sectionStyles = StyleSheet.create({
     gap: normalize(5),
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(7),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -595,10 +606,10 @@ const sectionStyles = StyleSheet.create({
     gap: normalize(5),
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(7),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -607,7 +618,7 @@ const sectionStyles = StyleSheet.create({
   },
   segmentButtonText: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#4B5563',
   },
 });

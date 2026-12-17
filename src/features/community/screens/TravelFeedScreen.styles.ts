@@ -1,12 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CREATE_BUTTON_COLLAPSED } from '../../itinerary/utils/createButtonCollapse';
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   body: {
     flex: 1,
@@ -21,20 +20,20 @@ export const styles = StyleSheet.create({
     bottom: normalize(16),
     height: normalize(CREATE_BUTTON_COLLAPSED),
     borderRadius: normalize(24),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: tokens.colors.text,
+    shadowColor: '#1A1A1A',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.16,
     shadowRadius: 8,
     elevation: 3,
   },
   createButtonText: {
-    color: tokens.colors.white,
+    color: '#FFFFFF',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
   },
 
   // 시안(여행기 B): 검색칸과 '필터' 단추. 흰 바탕 한 줄, 둘 다 높이 40에 모서리 12의 회색 면이다.
@@ -45,7 +44,7 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(4),
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(12),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   searchField: {
     flex: 1,
@@ -56,7 +55,7 @@ export const styles = StyleSheet.create({
     height: normalize(40),
     paddingHorizontal: normalize(12),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   searchInput: {
     flex: 1,
@@ -64,8 +63,8 @@ export const styles = StyleSheet.create({
     height: '100%',
     padding: 0,
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
     letterSpacing: -0.2,
   },
   filterButton: {
@@ -75,12 +74,12 @@ export const styles = StyleSheet.create({
     height: normalize(40),
     paddingHorizontal: normalize(12),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   filterButtonText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   // 걸어 둔 조건 수. 경고가 아니라 상태라서 파랑 대신 검정이다.
   filterBadge: {
@@ -90,13 +89,13 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(9),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.text,
+    backgroundColor: '#1A1A1A',
   },
   filterBadgeText: {
     fontSize: normalize(11),
     lineHeight: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
     fontVariant: ['tabular-nums'],
   },
 
@@ -119,56 +118,55 @@ export const styles = StyleSheet.create({
     paddingRight: normalize(10),
     borderRadius: normalize(16),
     borderWidth: 1,
-    borderColor: tokens.colors.borderStrong,
-    backgroundColor: tokens.colors.white,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#FFFFFF',
   },
   appliedChipText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
 
   filterBody: {
     flexShrink: 1,
   },
   filterBodyContent: {
-    paddingHorizontal: normalize(tokens.spacing.m),
-    paddingTop: normalize(tokens.spacing.s),
+    paddingHorizontal: normalize(16),
+    paddingTop: normalize(8),
   },
   filterSection: {
     marginBottom: normalize(28),
   },
   filterSectionLabel: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     marginBottom: normalize(12),
   },
   optionsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: normalize(tokens.spacing.s),
+    gap: normalize(8),
   },
   resetLink: {
     minHeight: 48,
     justifyContent: 'center',
   },
   resetLinkText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
   applyButton: {
     height: 56,
-    borderRadius: tokens.radius.xl,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   applyButtonText: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.white,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#FFFFFF',
   },
-
 });

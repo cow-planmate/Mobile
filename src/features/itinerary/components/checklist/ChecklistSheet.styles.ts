@@ -1,9 +1,27 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../../theme/tokens';
 import { normalize } from '../../../../utils/normalize';
-import { sheetTitle } from '../../../../theme/typography';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 /** 여행 준비 창 높이. 편집 화면의 다른 창(접속자 등)도 이 높이에 맞춘다. */
 export const CHECKLIST_POPUP_HEIGHT = normalize(560);
 
@@ -50,8 +68,13 @@ export const styles = StyleSheet.create({
   heading: { flex: 1 },
   // 공용 시트 제목보다 한 단계 키운다. 창에 제목 말고 머릿글이 따로 없어서다.
   title: {
-    ...sheetTitle,
-    fontSize: normalize(tokens.fontSize.l),
+    ...{
+      fontSize: normalize(18),
+      fontFamily: 'Pretendard-Bold',
+      color: '#1A1A1A',
+      letterSpacing: -0.4,
+    },
+    fontSize: normalize(20),
     lineHeight: normalize(26),
   },
   // 누르는 자리는 44를 지키되, 위아래를 제목 줄 높이(26)만큼만 차지하게 해서
@@ -74,7 +97,7 @@ export const styles = StyleSheet.create({
     paddingBottom: normalize(10),
     fontSize: normalize(13),
     lineHeight: normalize(18),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   listScroll: { flex: 1 },
@@ -99,7 +122,16 @@ export const styles = StyleSheet.create({
   // 웹은 끌고 있는 줄을 파란 면(#EFF6FF)으로 알린다.
   // 안드로이드는 elevation만 읽으므로 짙은 그림자 대신 sm 한 단계만 얹는다.
   itemRowActive: {
-    ...tokens.shadows.sm,
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 1,
+      },
+      shadowOpacity: 0.04,
+      shadowRadius: 3,
+      elevation: 1,
+    },
     backgroundColor: COLORS.primarySurface,
   },
   itemToggle: {
@@ -127,7 +159,7 @@ export const styles = StyleSheet.create({
     marginLeft: normalize(11),
     fontSize: normalize(15),
     lineHeight: normalize(21),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.text,
   },
   itemTextChecked: {
@@ -160,8 +192,8 @@ export const styles = StyleSheet.create({
     flex: 1,
     minHeight: normalize(44),
     paddingVertical: normalize(4),
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.regular,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.text,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.primary,
@@ -173,17 +205,17 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(12),
   },
   emptyTitle: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
     lineHeight: normalize(20),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textSecondary,
   },
   stateText: {
     marginTop: normalize(10),
     textAlign: 'center',
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
     lineHeight: normalize(20),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textSecondary,
   },
   retryButton: {
@@ -195,8 +227,8 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   retryLabel: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.text,
   },
   // 키보드가 열려도 가리지 않게 목록 위에 둔다. 위(탭·설명과 10씩)보다 아래를
@@ -213,7 +245,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     backgroundColor: COLORS.pageGround,
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.text,
   },
   addButton: {

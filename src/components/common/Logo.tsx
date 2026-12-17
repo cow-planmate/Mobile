@@ -1,6 +1,5 @@
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
-import { tokens } from '../../theme/tokens';
 
 export interface LogoProps {
   width?: number;
@@ -11,7 +10,7 @@ export interface LogoProps {
 const Logo: React.FC<LogoProps> = ({
   width = 95,
   height = 21,
-  color = tokens.colors.primary,
+  color = '#1344FF',
 }) => {
   return (
     <Svg width={width} height={height} viewBox="0 0 109 24" fill="none">

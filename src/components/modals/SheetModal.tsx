@@ -23,9 +23,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
-import { sheetTitle } from '../../theme/typography';
-
 type Props = {
   visible: boolean;
   title: string;
@@ -111,7 +108,10 @@ export default function SheetModal({
 
   const Root = avoidKeyboard ? KeyboardAvoidingView : View;
   const rootProps = avoidKeyboard
-    ? { behavior: Platform.OS === 'ios' ? ('padding' as const) : ('height' as const) }
+    ? {
+        behavior:
+          Platform.OS === 'ios' ? ('padding' as const) : ('height' as const),
+      }
     : {};
 
   return (
@@ -175,20 +175,13 @@ export default function SheetModal({
                 accessibilityLabel="닫기"
               >
                 <View style={styles.closeMark}>
-                  <X
-                    size={normalize(16)}
-                    color={tokens.colors.textMuted}
-                    strokeWidth={2}
-                  />
+                  <X size={normalize(16)} color={'#6B7280'} strokeWidth={2} />
                 </View>
               </TouchableOpacity>
             </View>
           </View>
 
-          <View
-            testID="sheet-body"
-            style={styles.body}
-          >
+          <View testID="sheet-body" style={styles.body}>
             {children}
           </View>
 
@@ -211,17 +204,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(12, 15, 20, 0.28)',
   },
   sheet: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: normalize(20),
     borderTopRightRadius: normalize(20),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
+    borderTopColor: '#E5E7EB',
   },
   grabber: {
     width: normalize(36),
     height: normalize(4),
     borderRadius: normalize(2),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
     alignSelf: 'center',
     marginTop: normalize(9),
   },
@@ -248,21 +241,26 @@ const styles = StyleSheet.create({
   subtitle: {
     marginTop: normalize(2),
     fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(14),
   },
-  title: sheetTitle,
+  title: {
+    fontSize: normalize(18),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+    letterSpacing: -0.4,
+  },
   // 닫기는 입력칸과 같은 회색 면 위에 둬서 누르는 곳이 눈에 띈다.
   closeMark: {
     width: normalize(32),
     height: normalize(32),
     borderRadius: normalize(16),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -277,7 +275,7 @@ const styles = StyleSheet.create({
     marginHorizontal: normalize(16),
     paddingTop: normalize(12),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
+    borderTopColor: '#E5E7EB',
     marginTop: normalize(8),
   },
 });

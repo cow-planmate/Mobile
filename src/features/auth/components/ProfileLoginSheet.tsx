@@ -7,7 +7,6 @@ import { useAlert } from '../../../contexts/AlertContext';
 import { useGoogleLogin } from '../hooks/useGoogleLogin';
 import type { AppStackParamList } from '../../../navigation/types';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 import GoogleIcon from './GoogleIcon';
 import SnsLoginModal from './SnsLoginModal';
 
@@ -106,7 +105,7 @@ const styles = StyleSheet.create({
   googleButton: {
     height: normalize(52),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -117,26 +116,26 @@ const styles = StyleSheet.create({
     width: normalize(28),
     height: normalize(28),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   googleText: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   emailButton: {
     height: normalize(52),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   emailText: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   signupButton: {
     minHeight: normalize(44),
@@ -145,7 +144,7 @@ const styles = StyleSheet.create({
   },
   signupText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
     textDecorationLine: 'underline',
   },

@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
-const COLORS = tokens.colors;
+const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 export const styles = StyleSheet.create({
   form: {
@@ -11,7 +30,7 @@ export const styles = StyleSheet.create({
   },
   intro: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textMuted,
     lineHeight: normalize(19),
     marginBottom: normalize(12),
@@ -19,21 +38,21 @@ export const styles = StyleSheet.create({
   input: {
     minHeight: normalize(48),
     paddingHorizontal: normalize(12),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.text,
   },
   inputError: {
-    borderColor: tokens.tones.danger.fg,
+    borderColor: '#DC2626',
   },
   error: {
     marginTop: normalize(8),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.tones.danger.fg,
+    fontFamily: 'Pretendard-Medium',
+    color: '#DC2626',
   },
   removeButton: {
     alignSelf: 'flex-start',
@@ -42,8 +61,8 @@ export const styles = StyleSheet.create({
   },
   removeText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.tones.danger.fg,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#DC2626',
   },
 
   footerRow: {
@@ -55,14 +74,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: normalize(13),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
   },
   footerCancel: {
     backgroundColor: COLORS.borderLight,
   },
   footerCancelText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.textLabel,
   },
   footerApply: {
@@ -70,7 +89,7 @@ export const styles = StyleSheet.create({
   },
   footerApplyText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
 });

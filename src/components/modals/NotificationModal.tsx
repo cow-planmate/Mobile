@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import PopupModal from './PopupModal';
 import { normalize } from '../../utils/normalize';
-import { tokens } from '../../theme/tokens';
 import {
   CollaborationRequestType,
   describeCollaborationRequest,
@@ -98,7 +97,9 @@ const NotificationModal = ({
               >
                 <Text style={styles.inviteText}>
                   <Text style={styles.highlight}>{invite.senderNickname}</Text>
-                  님이 <Text style={styles.highlight}>{invite.planName}</Text>{' '}
+                  님이 <Text style={styles.highlight}>
+                    {invite.planName}
+                  </Text>{' '}
                   {describeCollaborationRequest(invite.type)}
                 </Text>
                 <View style={styles.actions}>
@@ -140,15 +141,15 @@ const styles = StyleSheet.create({
   closeButton: {
     height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   list: {
     paddingHorizontal: normalize(16),
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: '#6B7280',
   },
   // 시안: 알림 한 건이 연한 회색 상자 하나.
@@ -175,12 +176,12 @@ const styles = StyleSheet.create({
   inviteText: {
     fontSize: normalize(15),
     lineHeight: normalize(22),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
   highlight: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   // 같은 요청에 대한 두 동작은 같은 크기로 나란히 둔다.
   actions: {
@@ -197,19 +198,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   accept: {
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   acceptText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   reject: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   rejectText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
   },
 });

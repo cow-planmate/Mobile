@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { tokens } from '../../theme/tokens';
 
 /**
  * 화면 맨 아래, 내비게이션 바·홈 인디케이터 자리를 흰색으로 채운다.
@@ -33,7 +32,7 @@ const BottomInsetFiller = () => {
 };
 
 const styles = StyleSheet.create({
-  filler: { backgroundColor: tokens.colors.white },
+  filler: { backgroundColor: '#FFFFFF' },
 });
 
 export default BottomInsetFiller;

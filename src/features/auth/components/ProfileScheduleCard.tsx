@@ -10,7 +10,6 @@ import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import { useChecklist } from '../../itinerary/hooks/useChecklistQueries';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { getPlanPeriodShort, getUpcomingRail } from '../utils/planRow';
 
@@ -112,7 +111,7 @@ export default function ProfileScheduleCard({
           <Text style={styles.headActionText}>전체 보기</Text>
           <ChevronRight
             size={normalize(16)}
-            color={tokens.colors.textMuted}
+            color={'#6B7280'}
             strokeWidth={2}
           />
         </TouchableOpacity>
@@ -132,7 +131,7 @@ export default function ProfileScheduleCard({
         <View style={styles.empty}>
           <CalendarPlus
             size={normalize(26)}
-            color={tokens.colors.textTertiary}
+            color={'#6B7280'}
             strokeWidth={1.8}
           />
           <Text style={styles.emptyTitle}>예정된 여행 일정이 없어요</Text>
@@ -146,11 +145,7 @@ export default function ProfileScheduleCard({
             accessibilityRole="button"
             accessibilityLabel="새로운 여행 계획하기"
           >
-            <Plus
-              size={normalize(13)}
-              color={tokens.colors.white}
-              strokeWidth={2.4}
-            />
+            <Plus size={normalize(13)} color={'#FFFFFF'} strokeWidth={2.4} />
             <Text style={styles.createButtonText}>새로운 여행 계획하기</Text>
           </TouchableOpacity>
         </View>
@@ -177,8 +172,8 @@ const styles = StyleSheet.create({
   },
   headTitle: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Bold',
+    color: '#4B5563',
   },
   headAction: {
     flexDirection: 'row',
@@ -188,9 +183,9 @@ const styles = StyleSheet.create({
     paddingLeft: normalize(8),
   },
   headActionText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   tiles: {
     gap: normalize(10),
@@ -202,7 +197,7 @@ const styles = StyleSheet.create({
     gap: normalize(6),
     padding: normalize(14),
     borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   tileTop: {
     flexDirection: 'row',
@@ -210,36 +205,36 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   dday: {
-    fontSize: normalize(tokens.fontSize.l),
-    fontFamily: tokens.fontFamily.bold,
+    fontSize: normalize(20),
+    fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.4,
-    color: tokens.colors.primary,
+    color: '#1344FF',
     fontVariant: ['tabular-nums'],
   },
   tag: {
     paddingHorizontal: normalize(6),
     paddingVertical: normalize(2),
-    borderRadius: tokens.radius.xs,
-    backgroundColor: tokens.tones.primary.bg,
+    borderRadius: 4,
+    backgroundColor: '#EFF6FF',
   },
   tagText: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.tones.primary.fg,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   // 제목이 한 줄이어도 아래 정보가 같은 자리에 오도록 두 줄 높이를 잡아 둔다.
   tileTitle: {
     height: normalize(44),
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-SemiBold',
     lineHeight: normalize(22),
     letterSpacing: -0.3,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   period: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   progress: {
@@ -251,18 +246,18 @@ const styles = StyleSheet.create({
     flex: 1,
     height: normalize(6),
     borderRadius: normalize(3),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
     borderRadius: normalize(3),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   count: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
     fontVariant: ['tabular-nums'],
   },
   empty: {
@@ -272,19 +267,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(20),
     borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   emptyTitle: {
     marginTop: normalize(4),
     fontSize: normalize(14.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   emptyDescription: {
     marginBottom: normalize(4),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     textAlign: 'center',
   },
   createButton: {
@@ -295,11 +290,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(9.5),
     borderRadius: normalize(10),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   createButtonText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
 });

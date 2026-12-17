@@ -26,7 +26,6 @@ import gravatarUrl from '../../utils/gravatarUrl';
 import FallbackImage from './FallbackImage';
 import Logo from './Logo';
 import { TOP_BAR_METRICS } from './BackTopBar';
-import { tokens } from '../../theme/tokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // 작게 시작해 아바타 쪽 모서리에서 펼쳐진다. 너무 작으면 튀어 보여 0.9에서 시작한다.
@@ -198,14 +197,12 @@ const Header: React.FC<HeaderProps> = ({
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               accessibilityRole="button"
               accessibilityLabel={
-                pendingRequestsCount > 0 ? `알림 ${pendingRequestsCount}건` : '알림'
+                pendingRequestsCount > 0
+                  ? `알림 ${pendingRequestsCount}건`
+                  : '알림'
               }
             >
-              <Bell
-                size={24}
-                color={tokens.colors.text}
-                strokeWidth={1.6}
-              />
+              <Bell size={24} color={'#1A1A1A'} strokeWidth={1.6} />
               {pendingRequestsCount > 0 && (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{pendingRequestsCount}</Text>
@@ -224,7 +221,7 @@ const Header: React.FC<HeaderProps> = ({
                   : '친구·쪽지'
               }
             >
-              <Mail size={24} color={tokens.colors.text} strokeWidth={1.6} />
+              <Mail size={24} color={'#1A1A1A'} strokeWidth={1.6} />
               {unreadMessages > 0 && (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>
@@ -245,18 +242,16 @@ const Header: React.FC<HeaderProps> = ({
               <View
                 ref={profileRef}
                 collapsable={false}
-                style={[styles.userAvatar, menuVisible && styles.userAvatarActive]}
+                style={[
+                  styles.userAvatar,
+                  menuVisible && styles.userAvatarActive,
+                ]}
               >
                 <FallbackImage
                   uri={email ? gravatarUrl(email, 100) : null}
                   style={styles.avatarImage}
                   accessible={false}
-                  fallback={
-                    <UserIcon
-                      size={normalize(14)}
-                      color={tokens.colors.textTertiary}
-                    />
-                  }
+                  fallback={<UserIcon size={normalize(14)} color={'#6B7280'} />}
                 />
               </View>
             </TouchableOpacity>
@@ -308,12 +303,7 @@ const Header: React.FC<HeaderProps> = ({
                   uri={email ? gravatarUrl(email, 80) : null}
                   style={styles.avatarImage}
                   accessible={false}
-                  fallback={
-                    <UserIcon
-                      size={normalize(18)}
-                      color={tokens.colors.textTertiary}
-                    />
-                  }
+                  fallback={<UserIcon size={normalize(18)} color={'#6B7280'} />}
                 />
               </View>
               <View style={styles.accountTextGroup}>
@@ -340,10 +330,7 @@ const Header: React.FC<HeaderProps> = ({
               activeOpacity={0.65}
             >
               <Text style={styles.menuText}>마이페이지</Text>
-              <ChevronRight
-                size={normalize(16)}
-                color={tokens.colors.textTertiary}
-              />
+              <ChevronRight size={normalize(16)} color={'#6B7280'} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -368,9 +355,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: TOP_BAR_METRICS.horizontalPadding,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    borderBottomColor: '#E5E7EB',
     zIndex: 10,
   },
   topBarNoDivider: {
@@ -392,8 +379,8 @@ const styles = StyleSheet.create({
   },
   loginButtonText: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   profileButton: {
     width: TOP_BAR_METRICS.actionSize,
@@ -405,7 +392,7 @@ const styles = StyleSheet.create({
     width: normalize(28),
     height: normalize(28),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -413,7 +400,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   userAvatarActive: {
-    borderColor: tokens.colors.primary,
+    borderColor: '#1344FF',
   },
   avatarImage: {
     width: '100%',
@@ -429,14 +416,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: normalize(6),
     right: normalize(4),
-    backgroundColor: tokens.tones.danger.fg,
+    backgroundColor: '#DC2626',
     borderRadius: 10,
     minWidth: 18,
     height: 18,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: tokens.colors.white,
+    borderColor: '#FFFFFF',
   },
   badgeText: {
     color: 'white',
@@ -451,7 +438,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     // 창이 아바타에서 열린 것으로 보이도록 크기 변화의 기준점을 오른쪽 위로 둔다.
     transformOrigin: 'top right',
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderRadius: normalize(18),
     paddingHorizontal: normalize(10),
     paddingTop: normalize(10),
@@ -459,7 +446,7 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(4),
     width: normalize(208),
     maxWidth: '90%',
-    shadowColor: tokens.colors.text,
+    shadowColor: '#1A1A1A',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
     shadowRadius: 16,
@@ -474,13 +461,13 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(10),
     marginBottom: normalize(2),
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    borderBottomColor: '#E5E7EB',
   },
   accountAvatar: {
     width: normalize(36),
     height: normalize(36),
     borderRadius: normalize(18),
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -491,15 +478,15 @@ const styles = StyleSheet.create({
   },
   accountName: {
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.2,
   },
   accountEmail: {
     marginTop: normalize(2),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
   menuItem: {
     flexDirection: 'row',
@@ -513,13 +500,13 @@ const styles = StyleSheet.create({
   menuText: {
     flex: 1,
     fontSize: normalize(15),
-    color: tokens.colors.text,
-    fontFamily: tokens.fontFamily.medium,
+    color: '#1A1A1A',
+    fontFamily: 'Pretendard-Medium',
   },
   logoutText: {
     fontSize: normalize(15),
-    color: tokens.tones.danger.fg,
-    fontFamily: tokens.fontFamily.medium,
+    color: '#DC2626',
+    fontFamily: 'Pretendard-Medium',
   },
 });
 

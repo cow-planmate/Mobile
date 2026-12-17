@@ -25,7 +25,6 @@ import {
   TAGS,
   quickSortLabel,
 } from '../constants/travelFeed';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { styles } from './TravelFeedScreen.styles';
 
@@ -144,7 +143,7 @@ export default function TravelFeedScreenView({
 }: TravelFeedScreenViewProps) {
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={tokens.colors.white} />
+      <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
       <Header
         nickname={nickname}
         email={email}
@@ -158,17 +157,13 @@ export default function TravelFeedScreenView({
         {/* 시안(여행기 B): 흰 바탕에 검색칸과 '필터' 단추가 한 줄. 둘 다 높이 40, 모서리 12의 회색 면이다. */}
         <View style={styles.searchRow}>
           <View style={styles.searchField}>
-            <Search
-              size={normalize(18)}
-              color={tokens.colors.textMuted}
-              strokeWidth={2}
-            />
+            <Search size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={onChangeSearchQuery}
               placeholder="제목, 지역, 작성자로 검색"
-              placeholderTextColor={tokens.colors.textMuted}
+              placeholderTextColor={'#6B7280'}
               accessibilityLabel="여행기 검색"
               returnKeyType="search"
             />
@@ -186,7 +181,7 @@ export default function TravelFeedScreenView({
           >
             <SlidersHorizontal
               size={normalize(18)}
-              color={tokens.colors.text}
+              color={'#1A1A1A'}
               strokeWidth={1.8}
             />
             <Text style={styles.filterButtonText}>필터</Text>
@@ -216,11 +211,7 @@ export default function TravelFeedScreenView({
                 accessibilityLabel={`${chip.label} 필터 지우기`}
               >
                 <Text style={styles.appliedChipText}>{chip.label}</Text>
-                <X
-                  size={normalize(14)}
-                  color={tokens.colors.text}
-                  strokeWidth={2.2}
-                />
+                <X size={normalize(14)} color={'#1A1A1A'} strokeWidth={2.2} />
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -249,7 +240,7 @@ export default function TravelFeedScreenView({
           accessibilityRole="button"
           accessibilityLabel="여행기 쓰기"
         >
-          <Plus size={normalize(20)} color={tokens.colors.white} strokeWidth={2.4} />
+          <Plus size={normalize(20)} color={'#FFFFFF'} strokeWidth={2.4} />
           {/* 접힐 때 글자 너비까지 0으로 줄여야 +가 한가운데에 온다 */}
           <Animated.Text
             style={[styles.createButtonText, createLabelStyle]}

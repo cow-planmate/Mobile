@@ -8,7 +8,6 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Spinner } from '../common/LoadingSpinner';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export interface EmptyStateProps {
@@ -32,7 +31,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <View style={[styles.container, style]}>
-      {loading ? <Spinner color={tokens.colors.primary} /> : icon}
+      {loading ? <Spinner color={'#1344FF'} /> : icon}
       <Text style={styles.title}>{title}</Text>
       {description ? (
         <Text style={styles.description}>{description}</Text>
@@ -58,33 +57,33 @@ const styles = StyleSheet.create({
     gap: normalize(8),
     paddingVertical: normalize(40),
     paddingHorizontal: normalize(24),
-    backgroundColor: tokens.colors.white,
-    borderRadius: tokens.radius.l,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
   },
   title: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
     textAlign: 'center',
   },
   description: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     textAlign: 'center',
   },
   action: {
     marginTop: normalize(8),
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(10),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.primary,
+    borderRadius: 12,
+    backgroundColor: '#1344FF',
   },
   actionText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
 });

@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Bone, Skeleton } from '../../../components/ui';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 /** 카드 머릿줄 한 칸(내 활동·내 취향·계정). */
@@ -95,7 +94,7 @@ export default function ProfileSkeleton() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   // 뼈대 안쪽 묶음에 간격을 줘야 카드 사이가 벌어진다.
   content: {
@@ -108,7 +107,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(6),
     borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   // 실제 화면의 프로필 줄(editButton)과 같은 여백.
   head: {
@@ -135,7 +134,7 @@ const styles = StyleSheet.create({
     paddingTop: normalize(6),
     paddingBottom: normalize(18),
     borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   scheduleHead: {
     flexDirection: 'row',
@@ -155,6 +154,6 @@ const styles = StyleSheet.create({
     gap: normalize(10),
     padding: normalize(14),
     borderRadius: normalize(16),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
 });

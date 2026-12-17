@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Flame from 'lucide-react-native/dist/esm/icons/flame';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
 
@@ -122,11 +121,7 @@ export default function HotPostTicker({
       accessibilityRole="button"
       accessibilityLabel={`지금 뜨는 글: ${label}`}
     >
-      <Flame
-        size={normalize(18)}
-        color={tokens.colors.danger}
-        strokeWidth={2.2}
-      />
+      <Flame size={normalize(18)} color={'#DC2626'} strokeWidth={2.2} />
       <View style={styles.window}>
         <Animated.View style={{ transform: [{ translateY: offset }] }}>
           {slides.map((post, i) => (
@@ -141,11 +136,7 @@ export default function HotPostTicker({
           ))}
         </Animated.View>
       </View>
-      <ChevronRight
-        size={normalize(18)}
-        color={tokens.colors.textMuted}
-        strokeWidth={2}
-      />
+      <ChevronRight size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
     </Pressable>
   );
 }
@@ -156,13 +147,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(10),
     height: TICKER_HEIGHT,
-    paddingLeft: normalize(tokens.spacing.m),
+    paddingLeft: normalize(16),
     paddingRight: normalize(12),
-    borderRadius: tokens.radius.xl,
-    backgroundColor: tokens.colors.white,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
   },
   rowPressed: {
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   // 순위는 회색 면 위 14 굵은 숫자. 앞머리는 글자 대신 빨간 불꽃 아이콘.
   rankBox: {
@@ -170,8 +161,8 @@ const styles = StyleSheet.create({
     height: normalize(24),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.s,
-    backgroundColor: tokens.colors.pageGround,
+    borderRadius: 6,
+    backgroundColor: '#F1F3F5',
   },
   window: {
     flex: 1,
@@ -186,15 +177,15 @@ const styles = StyleSheet.create({
     height: TICKER_HEIGHT,
   },
   rank: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   title: {
     flex: 1,
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
 });

@@ -22,10 +22,15 @@ import {
   Easing,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { CalendarModal, Header, Invitation, NotificationModal, SearchLocationModal } from '../../../components/common';
+import {
+  CalendarModal,
+  Header,
+  Invitation,
+  NotificationModal,
+  SearchLocationModal,
+} from '../../../components/common';
 import PaxModal from '../components/PaxModal';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 import { styles } from './HomeScreen.styles';
 import {
   getRegionSpots,
@@ -82,11 +87,7 @@ const InputRow = ({
       accessibilityLabel={`${a11yLabel}, ${hasValue ? value : a11yPlaceholder}`}
     >
       <View style={styles.formRowLabel}>
-        <Icon
-          size={normalize(18)}
-          color={tokens.colors.textLabel}
-          strokeWidth={1.8}
-        />
+        <Icon size={normalize(18)} color={'#4B5563'} strokeWidth={1.8} />
         <Text style={styles.formRowLabelText}>{label}</Text>
       </View>
       <Text
@@ -98,7 +99,7 @@ const InputRow = ({
       {/* 화살표 그림은 칸 오른쪽에 빈 공간이 있어, 왼쪽 아이콘과 눈에 보이는 여백이 같도록 당긴다. */}
       <ChevronRight
         size={normalize(18)}
-        color={tokens.colors.textMuted}
+        color={'#6B7280'}
         strokeWidth={2}
         style={{ marginRight: -normalize(4) }}
       />
@@ -250,7 +251,10 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
       }
       heroIndexRef.current = index;
       setHeroIndex(index);
-      flatListRef.current?.scrollToOffset({ offset: index * step, animated: false });
+      flatListRef.current?.scrollToOffset({
+        offset: index * step,
+        animated: false,
+      });
     },
     [step, spots, reduceMotion, startFade],
   );
@@ -384,7 +388,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={tokens.colors.white} />
+      <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
 
       <Header
         nickname={nickname}

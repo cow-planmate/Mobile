@@ -6,7 +6,6 @@ import { BlockInlineContent, ContentBlock } from '../types';
 import { asBlocks, inlineToText } from '../utils/blocks';
 import { isUnreachableHostUrl } from '../utils/avatar';
 import { openExternalUrl } from '../../../utils/externalLink';
-import { tokens } from '../../../theme/tokens';
 
 interface PostContentViewProps {
   content: unknown;
@@ -176,7 +175,6 @@ function BlockItem({
         return <View style={styles.divider} />;
 
       default: {
-
         const text = inlineToText(block.content);
         if (!text) {
           if (VISUAL_BLOCK_TYPES.has(type)) return null;
@@ -218,7 +216,6 @@ function BlockList({
   return (
     <>
       {blocks.map((block, index) => {
-
         if (block?.type === 'numberedListItem') {
           ordinal += 1;
         } else {
@@ -259,8 +256,8 @@ export default function PostContentView({
 
 const styles = StyleSheet.create({
   block: {
-    color: tokens.colors.text,
-    fontFamily: tokens.fontFamily.regular,
+    color: '#1A1A1A',
+    fontFamily: 'Pretendard-Regular',
   },
   paragraph: {
     fontSize: normalize(14),
@@ -274,27 +271,27 @@ const styles = StyleSheet.create({
   heading1: {
     fontSize: normalize(20),
     lineHeight: normalize(28),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     marginTop: normalize(6),
     marginBottom: normalize(8),
   },
   heading2: {
     fontSize: normalize(17),
     lineHeight: normalize(25),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     marginTop: normalize(6),
     marginBottom: normalize(7),
   },
   heading3: {
     fontSize: normalize(15),
     lineHeight: normalize(23),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     marginTop: normalize(4),
     marginBottom: normalize(6),
   },
 
   bold: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
   },
   italic: {
     fontStyle: 'italic',
@@ -307,11 +304,11 @@ const styles = StyleSheet.create({
   },
   inlineCode: {
     fontFamily: 'monospace',
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
     color: '#B91C1C',
   },
   link: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
     textDecorationLine: 'underline',
   },
 
@@ -323,8 +320,8 @@ const styles = StyleSheet.create({
     minWidth: normalize(18),
     fontSize: normalize(14),
     lineHeight: normalize(22),
-    color: tokens.colors.textSecondary,
-    fontFamily: tokens.fontFamily.regular,
+    color: '#666666',
+    fontFamily: 'Pretendard-Regular',
   },
   listText: {
     flex: 1,
@@ -332,25 +329,25 @@ const styles = StyleSheet.create({
     lineHeight: normalize(22),
   },
   checked: {
-    color: tokens.colors.textTertiary,
+    color: '#6B7280',
     textDecorationLine: 'line-through',
   },
 
   quote: {
     borderLeftWidth: normalize(3),
-    borderLeftColor: tokens.colors.borderStrong,
+    borderLeftColor: '#D1D5DB',
     paddingLeft: normalize(10),
     marginBottom: normalize(10),
   },
   quoteText: {
     fontSize: normalize(14),
     lineHeight: normalize(22),
-    color: tokens.colors.textSecondary,
+    color: '#666666',
   },
 
   codeBlock: {
-    backgroundColor: tokens.colors.text,
-    borderRadius: tokens.radius.m,
+    backgroundColor: '#1A1A1A',
+    borderRadius: 8,
     padding: normalize(12),
     marginBottom: normalize(10),
   },
@@ -358,7 +355,7 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     fontSize: normalize(12),
     lineHeight: normalize(18),
-    color: tokens.colors.border,
+    color: '#E5E7EB',
   },
 
   imageWrap: {
@@ -367,20 +364,20 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: normalize(200),
-    borderRadius: tokens.radius.l,
-    backgroundColor: tokens.colors.borderLight,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F6',
   },
   caption: {
     marginTop: normalize(5),
     fontSize: normalize(11),
-    color: tokens.colors.textTertiary,
-    fontFamily: tokens.fontFamily.regular,
+    color: '#6B7280',
+    fontFamily: 'Pretendard-Regular',
     textAlign: 'center',
   },
 
   divider: {
     height: 1,
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
     marginVertical: normalize(14),
   },
 });

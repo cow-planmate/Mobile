@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 export const styles = StyleSheet.create({
   inlinePanel: {
@@ -47,12 +66,12 @@ export const styles = StyleSheet.create({
   },
   inlineTitle: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   inlineCount: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -91,10 +110,10 @@ export const styles = StyleSheet.create({
   modeTabText: {
     flexShrink: 1,
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textMuted,
   },
-  modeTabTextActive: { color: COLORS.text, fontFamily: tokens.fontFamily.bold },
+  modeTabTextActive: { color: COLORS.text, fontFamily: 'Pretendard-Bold' },
   modeTabActive: { backgroundColor: COLORS.white },
   modeTabUnderline: {
     position: 'absolute',
@@ -114,12 +133,12 @@ export const styles = StyleSheet.create({
   },
   modeSummaryValue: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   modeSummarySecondary: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textMuted,
   },
   roadOptions: {
@@ -130,7 +149,7 @@ export const styles = StyleSheet.create({
   },
   roadOptionsTitle: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.textLabel,
   },
   roadOption: {
@@ -139,7 +158,7 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(9),
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: tokens.radius.m,
+    borderRadius: 8,
     backgroundColor: COLORS.white,
   },
   roadOptionSelected: {
@@ -153,33 +172,33 @@ export const styles = StyleSheet.create({
   },
   roadOptionTitle: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   roadOptionBadge: {
     paddingHorizontal: normalize(6),
     paddingVertical: normalize(2),
-    borderRadius: tokens.radius.s,
+    borderRadius: 6,
     backgroundColor: COLORS.primary,
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.white,
   },
   roadOptionMeta: {
     marginTop: normalize(3),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textSecondary,
   },
   transitEmpty: { padding: normalize(14), gap: normalize(6) },
   transitEmptyTitle: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.textLabel,
   },
   transitEmptyHint: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textMuted,
     lineHeight: normalize(17),
   },
@@ -204,10 +223,10 @@ export const styles = StyleSheet.create({
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     backgroundColor: COLORS.primary,
   },
-  retryText: { color: COLORS.white, fontFamily: tokens.fontFamily.semibold },
+  retryText: { color: COLORS.white, fontFamily: 'Pretendard-SemiBold' },
   partialError: {
     color: COLORS.textSecondary,
     marginBottom: normalize(16),
@@ -223,7 +242,7 @@ export const styles = StyleSheet.create({
   },
   summary: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textSecondary,
     marginBottom: normalize(20),
   },
@@ -244,7 +263,7 @@ export const styles = StyleSheet.create({
   },
   segmentCaption: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textSecondary,
     marginBottom: normalize(8),
   },
@@ -266,7 +285,7 @@ export const styles = StyleSheet.create({
   },
   stateText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textTertiary,
     textAlign: 'center',
   },
@@ -285,7 +304,7 @@ export const styles = StyleSheet.create({
   segmentPlaceName: {
     flexShrink: 1,
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
   numberBadge: {
@@ -299,7 +318,7 @@ export const styles = StyleSheet.create({
   },
   numberBadgeText: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
 
@@ -312,13 +331,13 @@ export const styles = StyleSheet.create({
   modeLabel: {
     width: normalize(52),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textSecondary,
   },
   modeValue: {
     flex: 1,
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textLabel,
   },
   modeValueMuted: {
@@ -334,7 +353,7 @@ export const styles = StyleSheet.create({
   },
   expandButtonText: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.primary,
   },
 
@@ -350,7 +369,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: normalize(10),
     paddingVertical: normalize(5),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     backgroundColor: COLORS.borderLight,
   },
   chipActive: {
@@ -358,7 +377,7 @@ export const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textSecondary,
   },
   chipTextActive: {
@@ -369,7 +388,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     padding: normalize(12),
     marginTop: normalize(8),
   },
@@ -380,25 +399,25 @@ export const styles = StyleSheet.create({
   },
   routeTotalTime: {
     fontSize: normalize(16),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
   routePayment: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.textLabel,
   },
   routeSubtitle: {
     marginTop: normalize(2),
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textTertiary,
   },
 
   bar: {
     flexDirection: 'row',
     height: normalize(18),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     overflow: 'hidden',
     marginTop: normalize(8),
     marginBottom: normalize(8),
@@ -411,7 +430,7 @@ export const styles = StyleSheet.create({
   },
   barSegmentText: {
     fontSize: normalize(9),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.white,
   },
   barSegmentTextWalk: {
@@ -430,11 +449,11 @@ export const styles = StyleSheet.create({
   stepTag: {
     paddingHorizontal: normalize(6),
     paddingVertical: normalize(1),
-    borderRadius: tokens.radius.xs,
+    borderRadius: 4,
   },
   stepTagText: {
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.white,
   },
   stepBusTag: {
@@ -448,21 +467,21 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(1),
     borderWidth: 1,
     borderColor: COLORS.borderStrong,
-    borderRadius: tokens.radius.xs,
+    borderRadius: 4,
   },
   stepLaneBadgeText: {
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.textLabel,
   },
   stepText: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textSecondary,
   },
   stepTextMuted: {
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textTertiary,
   },
 
@@ -474,7 +493,7 @@ export const styles = StyleSheet.create({
   },
   passStopsButtonText: {
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textTertiary,
   },
   passStopsList: {
@@ -484,7 +503,7 @@ export const styles = StyleSheet.create({
   },
   passStopItem: {
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textSecondary,
   },
 
@@ -493,7 +512,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: normalize(10),
     paddingVertical: normalize(7),
-    borderRadius: tokens.radius.m,
+    borderRadius: 8,
     backgroundColor: COLORS.borderLight,
     alignItems: 'center',
   },
@@ -502,7 +521,7 @@ export const styles = StyleSheet.create({
   },
   mapToggleText: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: COLORS.textSecondary,
   },
   mapToggleTextActive: {
@@ -517,7 +536,7 @@ export const styles = StyleSheet.create({
   lastEndStation: {
     marginTop: normalize(6),
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: COLORS.textTertiary,
   },
 });

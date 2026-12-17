@@ -1,9 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: tokens.colors.pageGround },
+  container: { flex: 1, backgroundColor: '#F1F3F5' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { flexGrow: 1, padding: normalize(16), gap: normalize(10) },
   flipped: { transform: [{ scaleY: -1 }] },
@@ -11,8 +10,8 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: normalize(40),
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: normalize(6) },
   rowMine: { flexDirection: 'row-reverse' },
@@ -22,22 +21,25 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(10),
     borderRadius: normalize(16),
   },
-  bubbleMine: { backgroundColor: tokens.colors.primary, borderBottomRightRadius: normalize(4) },
+  bubbleMine: {
+    backgroundColor: '#1344FF',
+    borderBottomRightRadius: normalize(4),
+  },
   bubbleTheirs: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderBottomLeftRadius: normalize(4),
   },
   bubbleText: {
     fontSize: normalize(15),
     lineHeight: normalize(22),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
-  bubbleTextMine: { color: tokens.colors.white },
+  bubbleTextMine: { color: '#FFFFFF' },
   deletedText: { fontStyle: 'italic', color: '#6B7280' },
   time: {
     fontSize: normalize(11),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -48,7 +50,7 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(10),
     paddingHorizontal: normalize(12),
     paddingBottom: normalize(14),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   input: {
     flex: 1,
@@ -57,10 +59,10 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(14),
     paddingVertical: normalize(11),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
   sendButton: {
     width: 44,
@@ -68,7 +70,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   sendButtonDisabled: { backgroundColor: '#E5E7EB' },
 });

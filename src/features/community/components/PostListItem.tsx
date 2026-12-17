@@ -4,7 +4,6 @@ import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
 import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
 import FallbackImage from '../../../components/common/FallbackImage';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { BoardKey } from '../constants/board';
 import { CommunityPostSummary } from '../types';
@@ -40,7 +39,7 @@ const PostListItem = React.memo(function PostListItem({
 
   const iconProps = {
     size: normalize(13),
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
     strokeWidth: 2,
   };
 
@@ -119,17 +118,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(14),
     minHeight: normalize(88),
-    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingHorizontal: normalize(16),
     paddingVertical: normalize(12),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   divider: {
     height: 1,
-    marginHorizontal: normalize(tokens.spacing.m),
-    backgroundColor: tokens.colors.border,
+    marginHorizontal: normalize(16),
+    backgroundColor: '#E5E7EB',
   },
   rowPressed: {
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   left: {
     flex: 1,
@@ -137,9 +136,9 @@ const styles = StyleSheet.create({
     gap: normalize(6),
   },
   title: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     lineHeight: normalize(22),
     letterSpacing: -0.3,
   },
@@ -156,22 +155,22 @@ const styles = StyleSheet.create({
   },
   meta: {
     flexShrink: 0,
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   author: {
     flexShrink: 1,
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
   thumbnail: {
     width: normalize(68),
     height: normalize(68),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
   },
   thumbnailFallback: {
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
 });

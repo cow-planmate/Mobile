@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
 /** 프로필 탭의 행 묶음을 담는 흰 카드. 회색 바탕 위에 올라온다. */
@@ -59,11 +58,7 @@ export function ProfileMenuRow({
         <View style={styles.rowSpacer} />
       )}
       {onPress && chevron ? (
-        <ChevronRight
-          size={normalize(18)}
-          color={tokens.colors.textMuted}
-          strokeWidth={2}
-        />
+        <ChevronRight size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
       ) : null}
     </>
   );
@@ -90,14 +85,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(6),
     borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   label: {
     paddingTop: normalize(12),
     paddingBottom: normalize(4),
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Bold',
+    color: '#4B5563',
   },
   row: {
     flexDirection: 'row',
@@ -107,21 +102,21 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     flexShrink: 0,
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.text,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Medium',
+    color: '#1A1A1A',
   },
   rowValue: {
     flex: 1,
     textAlign: 'right',
     fontSize: normalize(15),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   rowAction: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1344FF',
   },
   rowSpacer: {
     flex: 1,

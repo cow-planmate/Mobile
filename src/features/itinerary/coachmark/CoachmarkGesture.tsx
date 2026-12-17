@@ -6,7 +6,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { CATEGORY_COLORS } from '../components/TimelineItem.styles';
 import {
   HOUR_HEIGHT,
@@ -19,7 +18,27 @@ import type { CoachmarkDemo } from './coachmarkSteps';
 import { resolveDemoTravel } from './demoTravel';
 import type { CoachmarkRect } from './measureTarget';
 
-const COLORS = tokens.colors;
+const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 /** 시간표에 놓인 관광지 블록과 같은 색. 흉내가 진짜와 달라 보이면 안 된다. */
 const BLOCK = CATEGORY_COLORS[0];
 

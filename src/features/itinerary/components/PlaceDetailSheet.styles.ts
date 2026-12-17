@@ -1,8 +1,27 @@
 import { StyleSheet } from 'react-native';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 
-export const COLORS = tokens.colors;
+export const COLORS = {
+  primary: '#1344FF',
+  primaryPressed: '#0D34CC',
+  primaryTint: '#F0F4FF',
+  primarySurface: '#EFF6FF',
+  sub: '#E8EDFF',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  pageGround: '#F1F3F5',
+  white: '#FFFFFF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textMuted: '#6B7280',
+  textTertiary: '#6B7280',
+  textLabel: '#4B5563',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  borderStrong: '#D1D5DB',
+  disabled: '#E5E7EB',
+  danger: '#DC2626',
+};
 
 export const styles = StyleSheet.create({
   scroll: {
@@ -27,7 +46,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   photoEmptyText: {
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     fontSize: normalize(12),
     color: COLORS.textTertiary,
   },
@@ -42,7 +61,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(26, 26, 26, 0.6)',
   },
   photoCountText: {
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     fontSize: normalize(12),
     color: COLORS.white,
   },
@@ -57,7 +76,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(26, 26, 26, 0.6)',
   },
   photoCopyrightText: {
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     fontSize: normalize(11),
     color: COLORS.white,
   },
@@ -77,12 +96,12 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.pageGround,
   },
   chipText: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(12),
     color: '#4B5563',
   },
   name: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(22),
     lineHeight: normalize(28),
     letterSpacing: -0.5,
@@ -95,7 +114,7 @@ export const styles = StyleSheet.create({
   },
   address: {
     flex: 1,
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     fontSize: normalize(14),
     lineHeight: normalize(20),
     color: '#6B7280',
@@ -111,18 +130,18 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
   },
   sectionTitle: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(15),
     color: COLORS.text,
   },
   overview: {
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     fontSize: normalize(15),
     lineHeight: normalize(24),
     color: COLORS.text,
   },
   moreText: {
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     fontSize: normalize(14),
     color: COLORS.primary,
   },
@@ -132,19 +151,19 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: normalize(10),
     padding: normalize(11),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: tokens.tones.warning.bg,
-    backgroundColor: tokens.tones.warning.bg,
+    borderColor: '#FFFBEB',
+    backgroundColor: '#FFFBEB',
   },
   menuLabel: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(10.5),
-    color: tokens.tones.warning.fg,
+    color: '#B45309',
   },
   menuName: {
     marginTop: normalize(2),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(13),
     color: COLORS.text,
   },
@@ -156,11 +175,11 @@ export const styles = StyleSheet.create({
   pill: {
     paddingHorizontal: normalize(10),
     paddingVertical: normalize(6),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     backgroundColor: COLORS.white,
   },
   pillText: {
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     fontSize: normalize(12),
     color: COLORS.textLabel,
   },
@@ -178,13 +197,13 @@ export const styles = StyleSheet.create({
   },
   infoLabel: {
     width: normalize(74),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     fontSize: normalize(14),
     color: '#6B7280',
   },
   infoValue: {
     flex: 1,
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     fontSize: normalize(15),
     lineHeight: normalize(22),
     color: COLORS.text,
@@ -197,30 +216,30 @@ export const styles = StyleSheet.create({
     borderBottomColor: COLORS.borderLight,
   },
   noticeName: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(11.5),
     color: COLORS.textTertiary,
   },
   noticeText: {
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     fontSize: normalize(12.5),
     lineHeight: normalize(19),
     color: COLORS.textLabel,
   },
   roomCard: {
     padding: normalize(12),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
     gap: normalize(3),
   },
   roomTitle: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(13),
     color: COLORS.text,
   },
   roomMeta: {
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     fontSize: normalize(12),
     color: COLORS.textTertiary,
   },
@@ -236,7 +255,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
   },
   homepageText: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(17),
     color: COLORS.white,
   },
@@ -249,7 +268,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(28),
   },
   stateText: {
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     fontSize: normalize(13),
     lineHeight: normalize(20),
     textAlign: 'center',
@@ -265,12 +284,12 @@ export const styles = StyleSheet.create({
     minHeight: normalize(46),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   footButtonText: {
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     fontSize: normalize(13),
     color: COLORS.textSecondary,
   },
@@ -287,7 +306,7 @@ export const styles = StyleSheet.create({
     paddingBottom: normalize(6),
   },
   sourceNoticeText: {
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     fontSize: normalize(12),
     lineHeight: normalize(17),
     color: '#6B7280',

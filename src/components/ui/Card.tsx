@@ -6,7 +6,6 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export type CardVariant = 'elevated' | 'outlined' | 'flat';
@@ -65,14 +64,32 @@ export default function Card({
 
 const styles = StyleSheet.create({
   base: {
-    backgroundColor: tokens.colors.white,
-    borderRadius: tokens.radius.l,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
     overflow: 'hidden',
   },
-  elevated: tokens.shadows.md,
+  elevated: {
+    shadowColor: '#1A1A1A',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
   outlined: {
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
   },
-  flat: tokens.shadows.none,
+  flat: {
+    shadowColor: 'transparent',
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0,
+  },
 });

@@ -7,7 +7,6 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export interface SegmentedTabItem {
@@ -74,8 +73,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: normalize(3),
     gap: normalize(2),
-    borderRadius: normalize(tokens.radius.l),
-    backgroundColor: tokens.colors.pageGround,
+    borderRadius: normalize(12),
+    backgroundColor: '#F1F3F5',
   },
   tab: {
     flex: 1,
@@ -84,26 +83,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(5),
-    borderRadius: normalize(tokens.radius.m),
+    borderRadius: normalize(8),
   },
   tabActive: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   label: {
     flexShrink: 1,
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
   labelActive: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   meta: {
     flexShrink: 0,
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
 });

@@ -11,10 +11,9 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { tokens } from '../../theme/tokens';
 
-const PRIMARY = tokens.colors.primary;
-const TRACK = tokens.colors.border;
+const PRIMARY = '#1344FF';
+const TRACK = '#E5E7EB';
 
 /** 큰 것은 화면 한가운데, 작은 것은 줄 사이에 놓는다. */
 const SIZES = {

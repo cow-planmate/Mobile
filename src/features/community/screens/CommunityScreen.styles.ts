@@ -1,16 +1,15 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
 export const COLORS = {
-  primary: tokens.colors.primary,
-  text: tokens.colors.text,
-  textSecondary: tokens.colors.textSecondary,
-  textTertiary: tokens.colors.textTertiary,
-  border: tokens.colors.border,
-  background: tokens.colors.background,
-  surface: tokens.colors.surface,
-  white: tokens.colors.white,
+  primary: '#1344FF',
+  text: '#1A1A1A',
+  textSecondary: '#666666',
+  textTertiary: '#6B7280',
+  border: '#E5E7EB',
+  background: '#FFFFFF',
+  surface: '#F8F9FA',
+  white: '#FFFFFF',
 };
 
 export const styles = StyleSheet.create({
@@ -18,7 +17,7 @@ export const styles = StyleSheet.create({
   // 시안(커뮤니티 A): 바탕은 회색, 뜨는 글 카드와 글 목록 면만 흰색.
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
 
   listHeaderContainer: {
@@ -34,7 +33,7 @@ export const styles = StyleSheet.create({
     height: normalize(8),
     borderTopLeftRadius: normalize(20),
     borderTopRightRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
 
   // 시안(커뮤니티 C) 고정 바: 헤더 아래 흰 바탕 한 줄. 위 4 · 옆 16 · 아래 12, 칸 사이 8.
@@ -45,7 +44,7 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(4),
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(12),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   topBarSpacer: { flex: 1 },
   // 게시판 토글: 높이 40에 모서리 12 안에 높이 32에 모서리 8 칸. 고른 칸만 흰 면에 굵게. 여행기 상단바와 같은 굴곡.
@@ -55,7 +54,7 @@ export const styles = StyleSheet.create({
     height: normalize(40),
     padding: normalize(4),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   toggleTab: {
     height: normalize(32),
@@ -65,16 +64,16 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   toggleTabOn: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   toggleText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#6B7280',
   },
   toggleTextOn: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   searchPill: {
     width: normalize(40),
@@ -82,7 +81,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   sortPill: {
     flexDirection: 'row',
@@ -92,12 +91,12 @@ export const styles = StyleSheet.create({
     paddingLeft: normalize(14),
     paddingRight: normalize(10),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   sortPillText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
   // 검색 아이콘을 누르면 토글 자리까지 늘어나는 검색칸.
   searchOpen: {
@@ -110,7 +109,7 @@ export const styles = StyleSheet.create({
     paddingLeft: normalize(14),
     paddingRight: normalize(12),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   searchInput: {
     flex: 1,
@@ -118,8 +117,8 @@ export const styles = StyleSheet.create({
     height: '100%',
     padding: 0,
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
     letterSpacing: -0.2,
   },
 
@@ -127,22 +126,22 @@ export const styles = StyleSheet.create({
   sortOptions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: normalize(tokens.spacing.s),
-    paddingHorizontal: normalize(tokens.spacing.m),
-    paddingTop: normalize(tokens.spacing.s),
-    paddingBottom: normalize(tokens.spacing.s),
+    gap: normalize(8),
+    paddingHorizontal: normalize(16),
+    paddingTop: normalize(8),
+    paddingBottom: normalize(8),
   },
 
   // 옆 16을 비워 목록 면이 화면 가장자리에서 떨어지게 한다. 아래는 listFootRoom이 채운다.
   postList: {
-    paddingHorizontal: normalize(tokens.spacing.m),
+    paddingHorizontal: normalize(16),
   },
   // 글 사이 선. 선 옆 빈 자리에 바탕 회색이 비치지 않게 흰 면을 깐다.
   separatorFace: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   listFoot: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   listFootRoom: {
     height: normalize(96),
@@ -151,22 +150,31 @@ export const styles = StyleSheet.create({
   // 높이 52 · 오른쪽 16 · 아래 20. 그림자는 tokens.shadows.md 하나만 쓴다 — 안드로이드는 elevation만 읽는다.
   fab: {
     position: 'absolute',
-    right: normalize(tokens.spacing.m),
+    right: normalize(16),
     bottom: normalize(20),
     height: normalize(52),
     paddingHorizontal: normalize(22),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.primary,
+    borderRadius: 9999,
+    backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(tokens.spacing.s),
-    ...tokens.shadows.md,
+    gap: normalize(8),
+    ...{
+      shadowColor: '#1A1A1A',
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+      elevation: 2,
+    },
   },
   fabText: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
 
   listFooterLoading: {
@@ -178,6 +186,6 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(20),
   },
   listEmptyFace: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
 });

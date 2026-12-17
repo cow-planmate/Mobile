@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   Images,
@@ -12,7 +18,6 @@ import {
 } from '@10play/tentap-editor';
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImagePlus from 'lucide-react-native/dist/esm/icons/image-plus';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { uploadCommunityImage } from '../services/communityApi';
@@ -339,7 +344,7 @@ const styles = StyleSheet.create({
   },
   toolbarLabel: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   headingActions: {
@@ -351,7 +356,7 @@ const styles = StyleSheet.create({
     height: normalize(36),
     paddingHorizontal: normalize(10),
     borderRadius: normalize(10),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(5),
@@ -361,15 +366,15 @@ const styles = StyleSheet.create({
   },
   photoButtonText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   imageError: {
     paddingHorizontal: normalize(4),
     paddingBottom: normalize(6),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.tones.danger.fg,
+    fontFamily: 'Pretendard-Medium',
+    color: '#DC2626',
   },
   moreButton: {
     height: normalize(36),
@@ -378,7 +383,7 @@ const styles = StyleSheet.create({
   },
   moreButtonText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
   surface: {

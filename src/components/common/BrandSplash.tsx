@@ -1,8 +1,10 @@
 import React from 'react';
 import { StatusBar, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  SharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 import Logo from './Logo';
-import { tokens } from '../../theme/tokens';
 
 // 로고 SVG의 가로세로 비율(viewBox 109x24).
 const LOGO_RATIO = 24 / 109;
@@ -22,7 +24,11 @@ interface BrandSplashProps {
  * 앱을 켜면 메인 화면 앞에 보이는 시작 화면. 로고가 처음부터 그대로 보이고,
  * 진행값이 오르면 커튼처럼 위로 걷히며 메인이 올라온다.
  */
-export default function BrandSplash({ progress, mounted, blocking = false }: BrandSplashProps) {
+export default function BrandSplash({
+  progress,
+  mounted,
+  blocking = false,
+}: BrandSplashProps) {
   const { height } = useWindowDimensions();
 
   const containerStyle = useAnimatedStyle(() => ({
@@ -45,7 +51,7 @@ export default function BrandSplash({ progress, mounted, blocking = false }: Bra
         <Logo
           width={LOGO_WIDTH}
           height={LOGO_WIDTH * LOGO_RATIO}
-          color={tokens.colors.white}
+          color={'#FFFFFF'}
         />
       </View>
     </Animated.View>
@@ -55,7 +61,7 @@ export default function BrandSplash({ progress, mounted, blocking = false }: Bra
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },

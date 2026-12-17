@@ -7,7 +7,6 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export type ChipVariant = 'solid' | 'soft';
@@ -86,7 +85,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(5),
-    borderRadius: tokens.radius.round,
+    borderRadius: 9999,
     borderWidth: 1,
   },
   sizeS: {
@@ -98,43 +97,43 @@ const styles = StyleSheet.create({
     paddingVertical: normalize(8),
   },
   solidIdle: {
-    backgroundColor: tokens.colors.white,
-    borderColor: tokens.colors.border,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
   },
   solidSelected: {
-    backgroundColor: tokens.colors.primary,
-    borderColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
+    borderColor: '#1344FF',
   },
   softIdle: {
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
     borderColor: 'transparent',
   },
   softSelected: {
-    backgroundColor: tokens.colors.primaryTint,
-    borderColor: tokens.colors.primary,
+    backgroundColor: '#F0F4FF',
+    borderColor: '#1344FF',
   },
   icon: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
   labelS: {
-    fontSize: normalize(tokens.fontSize.xs),
+    fontSize: normalize(12),
   },
   labelM: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
   },
   count: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#6B7280',
   },
   solidSelectedText: {
-    color: tokens.colors.white,
+    color: '#FFFFFF',
   },
   softSelectedText: {
-    color: tokens.colors.primary,
+    color: '#1344FF',
   },
 });

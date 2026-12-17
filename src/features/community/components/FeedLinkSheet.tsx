@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import SheetModal from '../../../components/modals/SheetModal';
-import { tokens } from '../../../theme/tokens';
 import { normalizeLinkUrl } from '../utils/linkUrl';
 import { styles } from './FeedLinkSheet.styles';
 
@@ -79,7 +78,7 @@ export default function FeedLinkSheet({
             if (error) setError('');
           }}
           placeholder="https://"
-          placeholderTextColor={tokens.colors.textTertiary}
+          placeholderTextColor={'#6B7280'}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"

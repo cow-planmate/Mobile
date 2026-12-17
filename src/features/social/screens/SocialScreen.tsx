@@ -18,7 +18,6 @@ import { EmptyState, UnderlineTabs } from '../../../components/ui';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { useAuthStore } from '../../../store/useAuthStore';
-import { tokens } from '../../../theme/tokens';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { normalize } from '../../../utils/normalize';
 import type { AppStackParamList } from '../../../navigation/types';
@@ -164,10 +163,7 @@ export default function SocialScreen() {
 
   return (
     <View style={[styles.container, screenInsets]}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={tokens.colors.white}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
       <BackTopBar title="친구·쪽지" onBack={() => navigation.goBack()} />
       <UnderlineTabs
         items={[
@@ -219,10 +215,7 @@ export default function SocialScreen() {
                           '친구 요청',
                           () => handleRequest(user),
                           'soft',
-                          <UserPlus
-                            size={normalize(13)}
-                            color={tokens.colors.primary}
-                          />,
+                          <UserPlus size={normalize(13)} color={'#1344FF'} />,
                         )
                       ),
                     ),
@@ -268,12 +261,7 @@ export default function SocialScreen() {
                 <EmptyState
                   title="아직 친구가 없어요"
                   description="닉네임으로 찾아 친구 요청을 보내보세요."
-                  icon={
-                    <Users
-                      size={normalize(28)}
-                      color={tokens.colors.textTertiary}
-                    />
-                  }
+                  icon={<Users size={normalize(28)} color={'#6B7280'} />}
                 />
               ) : (
                 friends.map(friend =>
@@ -284,10 +272,7 @@ export default function SocialScreen() {
                         '쪽지',
                         () => openChat(friend),
                         'soft',
-                        <Mail
-                          size={normalize(13)}
-                          color={tokens.colors.primary}
-                        />,
+                        <Mail size={normalize(13)} color={'#1344FF'} />,
                       )}
                       {chip('삭제', () => handleRemove(friend), 'muted')}
                     </>,
@@ -300,9 +285,7 @@ export default function SocialScreen() {
           <EmptyState
             title="주고받은 쪽지가 없어요"
             description="게시글 작성자나 친구에게 쪽지를 보내보세요."
-            icon={
-              <Mail size={normalize(28)} color={tokens.colors.textTertiary} />
-            }
+            icon={<Mail size={normalize(28)} color={'#6B7280'} />}
           />
         ) : (
           <View style={styles.roomGroup}>

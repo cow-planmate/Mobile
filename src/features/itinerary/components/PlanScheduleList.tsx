@@ -10,7 +10,6 @@ import MessageSquareText from 'lucide-react-native/dist/esm/icons/message-square
 import Sparkles from 'lucide-react-native/dist/esm/icons/sparkles';
 import Utensils from 'lucide-react-native/dist/esm/icons/utensils';
 import FallbackImage from '../../../components/common/FallbackImage';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
@@ -158,9 +157,7 @@ const ScheduleRow = React.memo(
                 : [
                     styles.railDot,
                     {
-                      backgroundColor: isFirst
-                        ? tokens.colors.primary
-                        : '#D1D5DB',
+                      backgroundColor: isFirst ? '#1344FF' : '#D1D5DB',
                     },
                   ]
             }
@@ -209,7 +206,7 @@ const ScheduleRow = React.memo(
                 {!plain && (
                   <MessageSquareText
                     size={normalize(13)}
-                    color={tokens.colors.primary}
+                    color={'#1344FF'}
                     strokeWidth={2}
                   />
                 )}
@@ -230,7 +227,7 @@ const ScheduleRow = React.memo(
                 {!plain && (
                   <ExternalLink
                     size={normalize(13)}
-                    color={tokens.colors.primary}
+                    color={'#1344FF'}
                     strokeWidth={2}
                   />
                 )}
@@ -385,14 +382,14 @@ const styles = StyleSheet.create({
   startTime: {
     fontSize: normalize(15),
     lineHeight: normalize(19),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   endTime: {
     marginTop: normalize(1),
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.medium,
+    fontFamily: 'Pretendard-Medium',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -401,12 +398,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(6),
     paddingVertical: normalize(2),
     borderRadius: normalize(4),
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
   },
   badgeText: {
     fontSize: normalize(9.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
 
   rail: {
@@ -433,8 +430,8 @@ const styles = StyleSheet.create({
     height: normalize(12),
     borderRadius: normalize(6),
     borderWidth: 3,
-    borderColor: tokens.colors.primary,
-    backgroundColor: tokens.colors.white,
+    borderColor: '#1344FF',
+    backgroundColor: '#FFFFFF',
   },
   railLineBottomPlain: {
     top: normalize(21),
@@ -489,7 +486,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(7),
     borderRadius: normalize(6),
   },
-  chipCard: { backgroundColor: tokens.colors.white },
+  chipCard: { backgroundColor: '#FFFFFF' },
   chipPlain: {
     height: normalize(20),
     paddingHorizontal: normalize(6),
@@ -497,16 +494,16 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
   },
-  chipTextPlain: { fontFamily: tokens.fontFamily.semibold },
+  chipTextPlain: { fontFamily: 'Pretendard-SemiBold' },
   name: {
     flex: 1,
     marginTop: normalize(6),
     fontSize: normalize(16),
     lineHeight: normalize(22),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   // 주소는 한 단 물러난다 — 눈이 이름과 메모에 먼저 가야 한다.
@@ -522,7 +519,7 @@ const styles = StyleSheet.create({
     marginTop: normalize(2),
     fontSize: normalize(13),
     lineHeight: normalize(18),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   memoRow: {
@@ -530,7 +527,7 @@ const styles = StyleSheet.create({
     paddingVertical: normalize(8),
     paddingHorizontal: normalize(10),
     borderRadius: normalize(10),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: normalize(6),
@@ -546,7 +543,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: normalize(13),
     lineHeight: normalize(19),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#4B5563',
   },
   mapLink: {
@@ -563,10 +560,10 @@ const styles = StyleSheet.create({
   },
   mapLinkText: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
-  mapLinkTextPlain: { fontFamily: tokens.fontFamily.semibold },
+  mapLinkTextPlain: { fontFamily: 'Pretendard-SemiBold' },
 
   photo: {
     width: normalize(64),
@@ -574,7 +571,7 @@ const styles = StyleSheet.create({
     borderRadius: normalize(10),
   },
   photoEmpty: {
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
   },
 
   endRow: {
@@ -586,7 +583,7 @@ const styles = StyleSheet.create({
     width: normalize(46),
     textAlign: 'right',
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.bold,
+    fontFamily: 'Pretendard-Bold',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
@@ -601,11 +598,11 @@ const styles = StyleSheet.create({
     top: 0,
     height: normalize(4),
     width: 1,
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
   },
   endTimeTextPlain: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
   },
   endDotPlain: { backgroundColor: '#D1D5DB' },
   endLabelPlain: { color: '#4B5563' },
@@ -614,12 +611,12 @@ const styles = StyleSheet.create({
     width: DOT,
     height: DOT,
     borderRadius: DOT / 2,
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
   },
   endLabel: {
     flex: 1,
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
+    fontFamily: 'Pretendard-SemiBold',
     color: '#6B7280',
   },
 
@@ -627,7 +624,7 @@ const styles = StyleSheet.create({
     paddingVertical: normalize(48),
     textAlign: 'center',
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textTertiary,
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
   },
 });

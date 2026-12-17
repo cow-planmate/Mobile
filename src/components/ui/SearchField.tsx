@@ -8,13 +8,16 @@ import {
   ViewStyle,
 } from 'react-native';
 import Search from 'lucide-react-native/dist/esm/icons/search';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export interface SearchFieldProps
   extends Pick<
     TextInputProps,
-    'value' | 'onChangeText' | 'placeholder' | 'returnKeyType' | 'onSubmitEditing'
+    | 'value'
+    | 'onChangeText'
+    | 'placeholder'
+    | 'returnKeyType'
+    | 'onSubmitEditing'
   > {
   /** 화면 낭독기가 읽을 칸 이름. 안내 문구는 입력하면 사라지므로 따로 둔다. */
   accessibilityLabel: string;
@@ -37,15 +40,11 @@ export default function SearchField({
 
   return (
     <View style={[styles.field, focused && styles.fieldFocused, style]}>
-      <Search
-        size={normalize(20)}
-        color={tokens.colors.textLabel}
-        strokeWidth={2}
-      />
+      <Search size={normalize(20)} color={'#4B5563'} strokeWidth={2} />
       <TextInput
         {...inputProps}
         style={styles.input}
-        placeholderTextColor={tokens.colors.textLabel}
+        placeholderTextColor={'#4B5563'}
         accessibilityLabel={accessibilityLabel}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -60,24 +59,24 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(tokens.spacing.s),
+    gap: normalize(8),
     height: normalize(48),
     paddingHorizontal: normalize(14),
-    borderRadius: tokens.radius.l,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: tokens.colors.pageGround,
-    backgroundColor: tokens.colors.pageGround,
+    borderColor: '#F1F3F5',
+    backgroundColor: '#F1F3F5',
   },
   fieldFocused: {
-    borderColor: tokens.colors.primary,
+    borderColor: '#1344FF',
   },
   input: {
     flex: 1,
     minWidth: 0,
     height: '100%',
     padding: 0,
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
 });

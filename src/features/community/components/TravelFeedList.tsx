@@ -18,7 +18,6 @@ import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import { EmptyState } from '../../../components/ui';
 import FallbackImage from '../../../components/common/FallbackImage';
 import { FeedListSkeleton } from './CommunitySkeletons';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import {
   fitRoutePreview,
@@ -113,7 +112,7 @@ const FeedThumbnail = ({
           pointerEvents="none"
           style={[StyleSheet.absoluteFillObject, styles.thumbnailLoading]}
         >
-          <Spinner color={tokens.colors.primary} />
+          <Spinner color={'#1344FF'} />
         </View>
       )}
     </View>
@@ -183,9 +182,7 @@ const FeedByline = ({ item }: { item: TravelFeedItem }) => (
     <View style={styles.fork}>
       <Copy
         size={normalize(13)}
-        color={
-          item.forks > 0 ? tokens.colors.primary : tokens.colors.textTertiary
-        }
+        color={item.forks > 0 ? '#1344FF' : '#6B7280'}
         strokeWidth={1.8}
       />
       <Text style={[styles.forkText, item.forks === 0 && styles.forkTextZero]}>
@@ -259,11 +256,7 @@ const FeedCard = ({
 
         {stops.length > 0 ? (
           <View style={styles.cardRoute}>
-            <MapPin
-              size={normalize(14)}
-              color={tokens.colors.textMuted}
-              strokeWidth={2}
-            />
+            <MapPin size={normalize(14)} color={'#6B7280'} strokeWidth={2} />
             {/* 이름이 길면 장소 이름만 줄이고 '외 N곳'은 늘 보이게 따로 둔다. */}
             <Text style={styles.cardRouteNames} numberOfLines={1}>
               {stops.map((place, index) => (
@@ -296,9 +289,7 @@ const FeedCard = ({
           >
             <Copy
               size={normalize(13)}
-              color={
-                item.forks > 0 ? tokens.colors.primary : tokens.colors.textMuted
-              }
+              color={item.forks > 0 ? '#1344FF' : '#6B7280'}
               strokeWidth={2}
             />
             <Text
@@ -392,7 +383,7 @@ export default function TravelFeedList({
     if (!isLoadingMore) return null;
     return (
       <View style={styles.footerLoading}>
-        <Spinner color={tokens.colors.primary} />
+        <Spinner color={'#1344FF'} />
       </View>
     );
   }, [isLoadingMore]);
@@ -448,8 +439,8 @@ export default function TravelFeedList({
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={onRefresh}
-            colors={[tokens.colors.primary]}
-            tintColor={tokens.colors.primary}
+            colors={['#1344FF']}
+            tintColor={'#1344FF'}
           />
         }
         contentContainerStyle={styles.listContent}
@@ -462,7 +453,7 @@ const styles = StyleSheet.create({
   // 시안은 회색 바탕 위에 흰 카드를 올린다.
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   // 카드 위 12. 떠 있는 여행기 쓰기 단추(아래 16 + 높이 48)보다 높게 비워, 맨 아래까지
   // 내리면 마지막 카드가 단추 위로 올라오게 한다.
@@ -471,7 +462,7 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(88),
   },
   skeletonSurface: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
 
   // 여행기 C 시안 카드. 흰 면, 둥근 모서리 20, 카드 사이 12.
@@ -480,15 +471,15 @@ const styles = StyleSheet.create({
     marginBottom: normalize(12),
     borderRadius: normalize(20),
     overflow: 'hidden',
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   cardPressed: {
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   cardPhoto: {
     width: '100%',
     height: normalize(180),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
   },
   cardKicker: {
     position: 'absolute',
@@ -498,12 +489,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(10),
     borderRadius: normalize(13),
     justifyContent: 'center',
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   cardKickerText: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   cardBody: {
     paddingTop: normalize(16),
@@ -513,8 +504,8 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: normalize(18),
     lineHeight: normalize(25),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.5,
   },
   cardRoute: {
@@ -527,26 +518,26 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: normalize(13),
     lineHeight: normalize(20),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#4B5563',
   },
   cardRouteArrow: {
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.borderStrong,
+    fontFamily: 'Pretendard-Regular',
+    color: '#D1D5DB',
   },
   cardRouteRest: {
     fontSize: normalize(13),
     lineHeight: normalize(20),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   cardDescription: {
     marginTop: normalize(8),
     fontSize: normalize(14),
     lineHeight: normalize(21),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
   },
   cardByline: {
     flexDirection: 'row',
@@ -558,7 +549,7 @@ const styles = StyleSheet.create({
     width: normalize(22),
     height: normalize(22),
     borderRadius: normalize(11),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
   },
   cardAvatarFallback: {
     alignItems: 'center',
@@ -566,20 +557,20 @@ const styles = StyleSheet.create({
   },
   cardAvatarText: {
     fontSize: normalize(10),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
   cardAuthor: {
     flex: 1,
     minWidth: 0,
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#4B5563',
   },
   cardReactions: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   cardFork: {
@@ -589,19 +580,19 @@ const styles = StyleSheet.create({
     height: normalize(28),
     paddingHorizontal: normalize(10),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.primaryTint,
+    backgroundColor: '#F0F4FF',
   },
   cardForkZero: {
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   cardForkText: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
     fontVariant: ['tabular-nums'],
   },
   cardForkTextZero: {
-    color: tokens.colors.textMuted,
+    color: '#6B7280',
   },
 
   // 카드 테두리 대신 전체 폭 구분선 하나로 나눈다.
@@ -610,62 +601,62 @@ const styles = StyleSheet.create({
     paddingTop: normalize(16),
     paddingBottom: normalize(15),
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.borderLight,
-    backgroundColor: tokens.colors.white,
+    borderBottomColor: '#F3F4F6',
+    backgroundColor: '#FFFFFF',
   },
   itemPressed: {
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
 
   hero: {
     width: '100%',
     aspectRatio: 16 / 9,
     borderRadius: normalize(10),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   gridBody: {
     marginTop: normalize(11),
   },
   gridTitle: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     lineHeight: normalize(23),
     letterSpacing: -0.3,
   },
 
   kicker: {
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
     marginBottom: normalize(3),
   },
   // 설명이 한 줄이거나 아예 없어도 두 줄 자리를 지킨다. 그래야 카드마다
   // 코스 줄과 작성자 줄이 같은 높이에서 시작한다.
   description: {
     fontSize: normalize(12.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
     lineHeight: normalize(19),
     minHeight: normalize(19) * 2,
     marginTop: normalize(4),
   },
   route: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
     lineHeight: normalize(18),
     marginTop: normalize(8),
   },
   routeDay: {
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   routeArrow: {
-    color: tokens.colors.borderStrong,
+    color: '#D1D5DB',
   },
   routeRest: {
-    color: tokens.colors.textSecondary,
+    color: '#666666',
   },
 
   byline: {
@@ -685,24 +676,24 @@ const styles = StyleSheet.create({
   bylineText: {
     flex: 1,
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
   },
   bylineAuthor: {
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#666666',
   },
   bylineReactions: {
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
     fontVariant: ['tabular-nums'],
   },
   avatar: {
     width: normalize(18),
     height: normalize(18),
     borderRadius: normalize(9),
-    backgroundColor: tokens.colors.border,
+    backgroundColor: '#E5E7EB',
   },
   avatarFallback: {
     justifyContent: 'center',
@@ -710,11 +701,11 @@ const styles = StyleSheet.create({
   },
   avatarFallbackText: {
     fontSize: normalize(9),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.textSecondary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
   },
   thumbnailFallback: {
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   thumbnailFrame: {
     overflow: 'hidden',
@@ -722,7 +713,7 @@ const styles = StyleSheet.create({
   thumbnailLoading: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
 
   fork: {
@@ -732,11 +723,11 @@ const styles = StyleSheet.create({
   },
   forkText: {
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   forkTextZero: {
-    color: tokens.colors.textSecondary,
+    color: '#666666',
   },
 
   footerLoading: {

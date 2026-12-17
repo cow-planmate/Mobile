@@ -12,7 +12,6 @@ import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import SheetModal from '../../../components/modals/SheetModal';
-import { tokens } from '../../../theme/tokens';
 import { useReportPost } from '../hooks/queries';
 import { ReportReason } from '../types';
 import {
@@ -28,7 +27,10 @@ interface ReportPostButtonProps {
   feed?: boolean;
 }
 
-export default function ReportPostButton({ postId, feed = false }: ReportPostButtonProps) {
+export default function ReportPostButton({
+  postId,
+  feed = false,
+}: ReportPostButtonProps) {
   const requireLogin = useRequireLogin();
   const report = useReportPost(postId, feed);
   const submitLock = useSubmitLock();
@@ -39,7 +41,8 @@ export default function ReportPostButton({ postId, feed = false }: ReportPostBut
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
-  const canSubmit = canSubmitReport(reason, details) && !submitLock.isSubmitting;
+  const canSubmit =
+    canSubmitReport(reason, details) && !submitLock.isSubmitting;
 
   const handleOpen = () =>
     requireLogin('report', () => {
@@ -135,11 +138,13 @@ export default function ReportPostButton({ postId, feed = false }: ReportPostBut
           <View style={styles.done}>
             <CheckCircle2
               size={normalize(44)}
-              color={tokens.colors.primary}
+              color={'#1344FF'}
               strokeWidth={1.6}
             />
             <Text style={styles.doneTitle}>신고가 접수되었습니다</Text>
-            <Text style={styles.doneText}>신고 내용은 검토를 위해 저장되었어요.</Text>
+            <Text style={styles.doneText}>
+              신고 내용은 검토를 위해 저장되었어요.
+            </Text>
           </View>
         ) : (
           <ScrollView
@@ -157,19 +162,26 @@ export default function ReportPostButton({ postId, feed = false }: ReportPostBut
                 return (
                   <TouchableOpacity
                     key={item.value}
-                    style={[styles.reasonItem, selected && styles.reasonItemSelected]}
+                    style={[
+                      styles.reasonItem,
+                      selected && styles.reasonItemSelected,
+                    ]}
                     onPress={() => setReason(item.value)}
                     disabled={submitLock.isSubmitting}
                     activeOpacity={0.8}
                     accessibilityRole="radio"
                     accessibilityState={{ selected }}
                   >
-                    <View style={[styles.radio, selected && styles.radioSelected]}>
+                    <View
+                      style={[styles.radio, selected && styles.radioSelected]}
+                    >
                       {selected && <View style={styles.radioDot} />}
                     </View>
                     <View style={styles.reasonTexts}>
                       <Text style={styles.reasonLabel}>{item.label}</Text>
-                      <Text style={styles.reasonDescription}>{item.description}</Text>
+                      <Text style={styles.reasonDescription}>
+                        {item.description}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 );
@@ -190,11 +202,12 @@ export default function ReportPostButton({ postId, feed = false }: ReportPostBut
               editable={!submitLock.isSubmitting}
               multiline
               placeholder="신고 내용을 자세히 알려주세요."
-              placeholderTextColor={tokens.colors.textTertiary}
+              placeholderTextColor={'#6B7280'}
               accessibilityLabel="신고 상세 내용"
             />
             <Text style={styles.detailsCounter}>
-              {details.length.toLocaleString()} / {REPORT_DETAILS_MAX_LENGTH.toLocaleString()}
+              {details.length.toLocaleString()} /{' '}
+              {REPORT_DETAILS_MAX_LENGTH.toLocaleString()}
             </Text>
 
             {!!error && (

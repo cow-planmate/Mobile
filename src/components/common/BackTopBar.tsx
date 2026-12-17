@@ -2,7 +2,6 @@ import React, { ReactNode } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { tokens } from '../../theme/tokens';
 
 export const TOP_BAR_METRICS = {
   height: 56,
@@ -53,7 +52,7 @@ const BackTopBar = ({
         accessibilityLabel="뒤로 가기"
         accessibilityState={{ disabled: backDisabled }}
       >
-        <ChevronLeft size={24} color={tokens.colors.text} />
+        <ChevronLeft size={24} color={'#1A1A1A'} />
       </TouchableOpacity>
 
       <View pointerEvents="none" style={[styles.titleWrap, { top: topInset }]}>
@@ -71,9 +70,9 @@ const styles = StyleSheet.create({
   container: {
     height: TOP_BAR_METRICS.height,
     paddingHorizontal: 8,
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.border,
+    borderBottomColor: '#E5E7EB',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -96,8 +95,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: TOP_BAR_METRICS.titleFontSize,
     lineHeight: TOP_BAR_METRICS.titleLineHeight,
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     textAlign: 'center',
   },
   // 고정 폭이면 "등록"처럼 글자가 든 단추가 48dp 안에 눌려 줄이 꺾인다.

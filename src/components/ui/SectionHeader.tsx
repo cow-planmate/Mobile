@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import { tokens } from '../../theme/tokens';
 import { normalize } from '../../utils/normalize';
 
 export interface SectionHeaderProps {
@@ -86,38 +85,38 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    fontSize: normalize(tokens.fontSize.ml),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(18),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   divider: {
     marginTop: normalize(14),
     paddingTop: normalize(14),
     borderTopWidth: 1,
-    borderTopColor: tokens.colors.border,
+    borderTopColor: '#E5E7EB',
   },
   titleCompact: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
   },
   descriptionCompact: {
-    fontSize: normalize(tokens.fontSize.xs),
+    fontSize: normalize(12),
   },
   countBadge: {
     paddingHorizontal: normalize(7),
     paddingVertical: normalize(2),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.primaryTint,
+    borderRadius: 9999,
+    backgroundColor: '#F0F4FF',
   },
   countText: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   description: {
     marginTop: normalize(4),
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
   },
   right: {
     flexShrink: 0,

@@ -12,7 +12,6 @@ import PopupModal from '../../../components/common/PopupModal';
 import { FEEDBACK_MAX_LENGTH, submitFeedback } from '../../../api/feedback';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 
 type FeedbackModalProps = {
   visible: boolean;
@@ -76,7 +75,7 @@ export default function FeedbackModal({
           accessibilityState={{ disabled: !canSend }}
         >
           {isSending ? (
-            <Spinner color={tokens.colors.white} trackColor="transparent" />
+            <Spinner color={'#FFFFFF'} trackColor="transparent" />
           ) : (
             <Text
               style={[
@@ -96,7 +95,7 @@ export default function FeedbackModal({
           value={content}
           onChangeText={setContent}
           placeholder="불편한 점이나 개선 아이디어를 적어주세요"
-          placeholderTextColor={tokens.colors.textTertiary}
+          placeholderTextColor={'#6B7280'}
           multiline
           textAlignVertical="top"
           maxLength={FEEDBACK_MAX_LENGTH}
@@ -116,19 +115,19 @@ const styles = StyleSheet.create({
   input: {
     height: normalize(190),
     borderRadius: normalize(16),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
     paddingHorizontal: normalize(16),
     paddingTop: normalize(14),
     paddingBottom: normalize(14),
     fontSize: normalize(15),
     lineHeight: normalize(23),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Regular',
+    color: '#1A1A1A',
   },
   sendButton: {
     height: normalize(52),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -137,8 +136,8 @@ const styles = StyleSheet.create({
   },
   sendButtonText: {
     fontSize: normalize(17),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.white,
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
   sendButtonTextDisabled: {
     color: '#6B7280',

@@ -11,7 +11,6 @@ import {
   useMyPosts,
 } from '../../community/hooks/queries';
 import { CommunityComment, CommunityPostSummary } from '../../community/types';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { ProfileSegmentTabs } from './ProfileTabs';
 import { ActivityRowsSkeleton } from './ProfileTabSkeletons';
@@ -61,9 +60,9 @@ const PostRow = ({
       {post.title}
     </Text>
     <View style={styles.counts}>
-      <Heart size={normalize(12)} color={tokens.colors.textSecondary} />
+      <Heart size={normalize(12)} color={'#666666'} />
       <Text style={styles.countText}>{post.likes.toLocaleString()}</Text>
-      <MessageCircle size={normalize(12)} color={tokens.colors.textSecondary} />
+      <MessageCircle size={normalize(12)} color={'#666666'} />
       <Text style={styles.countText}>{post.comments.toLocaleString()}</Text>
     </View>
   </TouchableOpacity>
@@ -449,13 +448,13 @@ const styles = StyleSheet.create({
   card: {
     padding: normalize(18),
     borderRadius: normalize(20),
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   cardTitle: {
     marginBottom: normalize(12),
-    fontSize: normalize(tokens.fontSize.ml),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(18),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   cardBody: {
     marginTop: normalize(12),
@@ -471,12 +470,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: normalize(2),
     borderRadius: normalize(12),
-    backgroundColor: tokens.colors.pageGround,
+    backgroundColor: '#F1F3F5',
   },
   loadMoreText: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#4B5563',
   },
 
   planBarHidden: {
@@ -495,31 +494,31 @@ const styles = StyleSheet.create({
   footprintMarker: {
     width: normalize(10),
     height: normalize(10),
-    borderRadius: tokens.radius.round,
-    backgroundColor: tokens.colors.primaryTint,
+    borderRadius: 9999,
+    backgroundColor: '#F0F4FF',
     borderWidth: 3,
-    borderColor: tokens.colors.primary,
+    borderColor: '#1344FF',
   },
   footprintText: {
     flex: 1,
   },
   footprintName: {
-    fontSize: normalize(tokens.fontSize.s),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   footprintDate: {
     marginTop: normalize(2),
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
   },
 
   activityRow: {
     gap: normalize(5),
     padding: normalize(14),
     borderRadius: normalize(14),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
   },
   rowMeta: {
     flexDirection: 'row',
@@ -527,23 +526,23 @@ const styles = StyleSheet.create({
     gap: normalize(8),
   },
   category: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.primary,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
     fontVariant: ['tabular-nums'],
   },
   date: {
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   rowTitle: {
-    fontSize: normalize(tokens.fontSize.m),
-    fontFamily: tokens.fontFamily.semibold,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-SemiBold',
     lineHeight: normalize(22),
     letterSpacing: -0.3,
-    color: tokens.colors.text,
+    color: '#1A1A1A',
   },
   counts: {
     flexDirection: 'row',
@@ -552,15 +551,15 @@ const styles = StyleSheet.create({
   },
   countText: {
     marginRight: normalize(6),
-    fontSize: normalize(tokens.fontSize.xs),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textSecondary,
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Regular',
+    color: '#666666',
     fontVariant: ['tabular-nums'],
   },
   commentText: {
-    fontSize: normalize(tokens.fontSize.s),
+    fontSize: normalize(14),
     lineHeight: normalize(20),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
   },
 });

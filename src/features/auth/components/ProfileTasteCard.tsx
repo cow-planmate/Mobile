@@ -4,7 +4,6 @@ import Landmark from 'lucide-react-native/dist/esm/icons/landmark';
 import BedDouble from 'lucide-react-native/dist/esm/icons/bed-double';
 import Utensils from 'lucide-react-native/dist/esm/icons/utensils';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
-import { tokens } from '../../../theme/tokens';
 import { normalize } from '../../../utils/normalize';
 import { TasteGroup, countPreferredThemes } from '../utils/profileTaste';
 
@@ -18,8 +17,8 @@ import { TasteGroup, countPreferredThemes } from '../utils/profileTaste';
 const ICONS = {
   관광지: {
     Icon: Landmark,
-    bg: tokens.colors.primaryTint,
-    fg: tokens.colors.primary,
+    bg: '#F0F4FF',
+    fg: '#1344FF',
   },
   숙소: { Icon: BedDouble, bg: '#F3EEFF', fg: '#7B52C9' },
   식당: { Icon: Utensils, bg: '#FFF1E8', fg: '#D1703A' },
@@ -101,7 +100,7 @@ export default function ProfileTasteCard({
                   >
                     <Plus
                       size={normalize(11)}
-                      color={tokens.colors.primary}
+                      color={'#1344FF'}
                       strokeWidth={2.2}
                     />
                     <Text style={styles.addPillText}>취향 추가</Text>
@@ -118,7 +117,7 @@ export default function ProfileTasteCard({
 
 const styles = StyleSheet.create({
   block: {
-    backgroundColor: tokens.colors.white,
+    backgroundColor: '#FFFFFF',
   },
   header: {
     flexDirection: 'row',
@@ -134,30 +133,30 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: normalize(16.5),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
     letterSpacing: -0.4,
   },
   subtitle: {
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     marginTop: normalize(2),
   },
   editButton: {
     paddingHorizontal: normalize(10),
     paddingVertical: normalize(4.5),
     borderRadius: normalize(8),
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#F8F9FA',
     borderWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: '#E5E7EB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   editText: {
     fontSize: normalize(12),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#4B5563',
   },
   rows: {
     paddingHorizontal: normalize(16),
@@ -170,7 +169,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: normalize(11),
     borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.borderLight,
+    borderBottomColor: '#F3F4F6',
   },
   rowLast: {
     borderBottomWidth: 0,
@@ -190,13 +189,13 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     fontSize: normalize(13),
-    fontFamily: tokens.fontFamily.bold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   rowHint: {
     fontSize: normalize(10.5),
-    fontFamily: tokens.fontFamily.regular,
-    color: tokens.colors.textMuted,
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
     marginTop: normalize(1),
   },
   rowRight: {
@@ -214,12 +213,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(8),
     paddingVertical: normalize(3),
     borderRadius: normalize(6),
-    backgroundColor: tokens.colors.borderLight,
+    backgroundColor: '#F3F4F6',
   },
   pillText: {
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.textLabel,
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
   addPillButton: {
     flexDirection: 'row',
@@ -234,7 +233,7 @@ const styles = StyleSheet.create({
   },
   addPillText: {
     fontSize: normalize(11.5),
-    fontFamily: tokens.fontFamily.medium,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-Medium',
+    color: '#1344FF',
   },
 });

@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
-import { tokens } from '../../../theme/tokens';
 import { formatPeriod } from '../../../utils/timeUtils';
 
 type PlanInfoModalProps = {
@@ -94,15 +93,15 @@ const styles = StyleSheet.create({
   },
   editText: {
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.primary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1344FF',
   },
   guide: {
     marginHorizontal: normalize(20),
     marginBottom: normalize(10),
     fontSize: normalize(13),
     lineHeight: normalize(19),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   // 시안: 네 줄이 연한 회색 상자 하나 안에 선 없이 선다.
@@ -124,15 +123,15 @@ const styles = StyleSheet.create({
   label: {
     width: normalize(72),
     fontSize: normalize(14),
-    fontFamily: tokens.fontFamily.regular,
+    fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   value: {
     flex: 1,
     fontSize: normalize(15),
     lineHeight: normalize(21),
-    fontFamily: tokens.fontFamily.semibold,
-    color: tokens.colors.text,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
 });
