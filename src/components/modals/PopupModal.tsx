@@ -24,7 +24,10 @@ import X from 'lucide-react-native/dist/esm/icons/x';
 import { normalize } from '../../utils/normalize';
 type Props = {
   visible: boolean;
-  title: string;
+  /** 없으면 머릿줄에 오른쪽 단추만 남는다. 이때는 accessibilityLabel로 창 이름을 알린다. */
+  title?: string;
+  /** 제목을 화면에 쓰지 않는 창의 스크린 리더용 이름. */
+  accessibilityLabel?: string;
   /** 제목 아래에 작게 붙는 보조 줄. 무엇에 대한 창인지 알릴 때 쓴다. */
   subtitle?: string;
   /** 머릿줄 오른쪽, 닫기 왼쪽 자리. 창 전체에 걸리는 일(예: 초기화)만 둔다. */
@@ -85,6 +88,7 @@ const EXIT_MS = 160;
 export default function PopupModal({
   visible,
   title,
+  accessibilityLabel,
   subtitle,
   headerAction,
   onClose,
@@ -169,6 +173,7 @@ export default function PopupModal({
 
         <Animated.View
           testID="popup-card"
+          accessibilityLabel={title ? undefined : accessibilityLabel}
           style={[
             styles.card,
             size === 'fixed' &&
@@ -193,10 +198,12 @@ export default function PopupModal({
                   {subtitle}
                 </Text>
               </View>
-            ) : (
+            ) : title ? (
               <Text style={styles.title}>{title}</Text>
-            )}
-            <View style={styles.headerRight}>
+            ) : null}
+            <View
+              style={[styles.headerRight, !title && styles.headerRightAlone]}
+            >
               {headerAction}
               <TouchableOpacity
                 onPress={onClose}
@@ -312,6 +319,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(4),
+  },
+  headerRightAlone: {
+    marginLeft: 'auto',
   },
   // 내용이 길면 여기가 줄어들면서 안쪽 스크롤을 내준다.
   // 밑줄과 머릿줄은 줄어들지 않아 항상 보인다.

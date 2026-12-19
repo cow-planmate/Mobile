@@ -22,19 +22,19 @@ export const SORT_PARAMS: Record<string, string> = {
 export const ALL = '전체';
 
 /**
- * 상세 필터에 늘 펴 두는 지역. 웹과 같은 열일곱 시·도다.
+ * 상세 필터에 늘 펴 두는 지역. 백엔드 여행지의 시·도 노드 열여섯 개와 이름이 같다.
  *
- * 서버는 글이 있는 지역만 세어 주므로 그것만 늘어놓으면 목록이 들쭉날쭉하고,
- * 방금 비워진 지역은 고를 수조차 없다. 이름은 regionCoords가 이미 쓰는 축약형과
- * 같아야 지도 좌표가 붙는다.
+ * 여행기의 지역은 일정의 여행지 이름이 그대로 저장되고 필터는 그 이름과 글자가 같아야
+ * 걸러 준다. 그래서 '전남'·'광주'·'제주'가 아니라 백엔드의 '전남광주'·'제주도'를 쓴다.
+ * 서버가 세어 주는 이 밖의 이름(시·군, 옛 이름)은 화면이 뒤에 붙인다.
+ * 이름은 regionCoords가 쓰는 이름과 같아야 지도 좌표가 붙는다.
  */
 export const FEED_REGIONS = [
   '서울',
   '부산',
-  '인천',
   '대구',
+  '인천',
   '대전',
-  '광주',
   '울산',
   '세종',
   '경기',
@@ -42,14 +42,28 @@ export const FEED_REGIONS = [
   '충북',
   '충남',
   '전북',
-  '전남',
+  '전남광주',
   '경북',
   '경남',
-  '제주',
+  '제주도',
 ];
+
 export const TAGS = ['#뚜벅이최적화', '#극한의J', '#여유로운P', '#동선낭비없는'];
 export const DURATIONS = [ALL, '1일', '2-3일', '4일 이상'];
 export const SORT_OPTIONS = ['최신순', '인기순', '좋아요순', '가져가기순'];
+
+/** 필터 창의 정렬 선택지. 기준과 순서를 한 줄에서 함께 고른다. */
+export const SORT_CHOICES: {
+  label: string;
+  sortBy: string;
+  order: 'asc' | 'desc';
+}[] = [
+  { label: '최신순', sortBy: '최신순', order: 'desc' },
+  { label: '오래된순', sortBy: '최신순', order: 'asc' },
+  { label: '인기순', sortBy: '인기순', order: 'desc' },
+  { label: '좋아요순', sortBy: '좋아요순', order: 'desc' },
+  { label: '가져간 순', sortBy: '가져가기순', order: 'desc' },
+];
 
 /** 정렬의 기본 기준. 순서의 기본은 내림차순이다. */
 export const DEFAULT_SORT_BY = SORT_OPTIONS[0];

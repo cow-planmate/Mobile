@@ -17,6 +17,8 @@ export interface EmptyStateProps {
   loading?: boolean;
   actionLabel?: string;
   onAction?: () => void;
+  /** 'neutral'은 회색 면 단추. 같은 화면에 강조 단추가 따로 있을 때 쓴다. */
+  actionTone?: 'primary' | 'neutral';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -27,6 +29,7 @@ export default function EmptyState({
   loading = false,
   actionLabel,
   onAction,
+  actionTone = 'primary',
   style,
 }: EmptyStateProps) {
   return (
@@ -38,12 +41,22 @@ export default function EmptyState({
       ) : null}
       {actionLabel && onAction ? (
         <TouchableOpacity
-          style={styles.action}
+          style={[
+            styles.action,
+            actionTone === 'neutral' && styles.actionNeutral,
+          ]}
           onPress={onAction}
           activeOpacity={0.85}
           accessibilityRole="button"
         >
-          <Text style={styles.actionText}>{actionLabel}</Text>
+          <Text
+            style={[
+              styles.actionText,
+              actionTone === 'neutral' && styles.actionTextNeutral,
+            ]}
+          >
+            {actionLabel}
+          </Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -81,9 +94,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#1344FF',
   },
+  actionNeutral: {
+    backgroundColor: '#F1F3F5',
+  },
   actionText: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
+  },
+  actionTextNeutral: {
+    color: '#1A1A1A',
   },
 });

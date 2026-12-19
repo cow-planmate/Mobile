@@ -110,7 +110,6 @@ describe('community mutation cache invalidation', () => {
 
 describe.each([
   ['커뮤니티', () => usePosts('free'), fetchPosts],
-  ['여행기', () => useFeedPosts({}), fetchFeedPosts],
 ] as const)('%s 외부 변경 동기화', (_label, renderList, fetchList) => {
   let client: QueryClient;
   let unsubscribe: (() => void) | undefined;
@@ -183,5 +182,53 @@ describe.each([
     await jest.advanceTimersByTimeAsync(0);
     expect(api).toHaveBeenCalledTimes(3);
     expect(observer.getCurrentResult().data?.pages).toEqual([page(3)]);
+  });
+});
+
+// 여행기 목록은 주기적으로 받지 않는다. 화면이 돌아올 때 직접 새로 받는다.
+describe('여행기 목록 갱신', () => {
+  let client: QueryClient;
+  let unsubscribe: (() => void) | undefined;
+  let wasServer: boolean;
+  const api = fetchFeedPosts as jest.Mock;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+    wasServer = environmentManager.isServer();
+    environmentManager.setIsServer(() => false);
+    focusManager.setFocused(true);
+    client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 300_000 } },
+    });
+    client.mount();
+    api.mockResolvedValue({ items: [{ id: 1 }], page: 0, totalPages: 1 });
+  });
+
+  afterEach(() => {
+    unsubscribe?.();
+    client.unmount();
+    client.clear();
+    focusManager.setFocused(undefined);
+    environmentManager.setIsServer(() => wasServer);
+    jest.useRealTimers();
+  });
+
+  it('시간이 지나도 앱에 돌아와도 스스로 다시 받지 않는다', async () => {
+    useFeedPosts({});
+    const options = (useInfiniteQuery as jest.Mock).mock.calls.at(-1)[0];
+    expect(options.refetchInterval).toBe(false);
+    expect(options.refetchOnWindowFocus).toBe(false);
+
+    const observer = new InfiniteQueryObserver(client, options);
+    unsubscribe = observer.subscribe(() => undefined);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(api).toHaveBeenCalledTimes(1);
+
+    await jest.advanceTimersByTimeAsync(120_000);
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(api).toHaveBeenCalledTimes(1);
   });
 });

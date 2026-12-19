@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
 import FastImage, { ImageStyle } from 'react-native-fast-image';
 import {
   View,
@@ -62,6 +62,8 @@ interface TravelFeedListProps {
   onLoadMore?: () => void;
   /** 목록이 굴러간 세로 거리. 화면이 여행기 쓰기 단추를 접는 데 쓴다. */
   onScrollOffset?: (offsetY: number) => void;
+  /** 조건에 맞는 결과가 없을 때 '조건 지우기' 단추가 부른다. */
+  onClearFilters?: () => void;
 }
 
 // 코스 줄 글자 크기와 카드 좌우 여백. 한 줄에 들어가는 폭을 어림하는 데 쓴다.
@@ -81,43 +83,26 @@ const FeedAvatar = ({ uri, name }: { uri: string; name: string }) => (
   />
 );
 
+// 사진이 올라오기 전에는 회색 바탕만 보인다. 카드마다 로딩 표시를 돌리면 목록이 번쩍여 보여서 두지 않는다.
 const FeedThumbnail = ({
   uri,
   style,
 }: {
   uri: string;
   style: StyleProp<ImageStyle>;
-}) => {
-  const [isLoading, setIsLoading] = useState(Boolean(uri));
-
-  useEffect(() => {
-    setIsLoading(Boolean(uri));
-  }, [uri]);
-
-  return (
-    <View style={[style, styles.thumbnailFrame]}>
-      <FallbackImage
-        uri={uri}
-        style={StyleSheet.absoluteFillObject}
-        onLoad={() => setIsLoading(false)}
-        onError={() => setIsLoading(false)}
-        fallback={
-          <View
-            style={[StyleSheet.absoluteFillObject, styles.thumbnailFallback]}
-          />
-        }
-      />
-      {isLoading && (
+}) => (
+  <View style={[style, styles.thumbnailFrame]}>
+    <FallbackImage
+      uri={uri}
+      style={StyleSheet.absoluteFillObject}
+      fallback={
         <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFillObject, styles.thumbnailLoading]}
-        >
-          <Spinner color={'#1344FF'} />
-        </View>
-      )}
-    </View>
-  );
-};
+          style={[StyleSheet.absoluteFillObject, styles.thumbnailFallback]}
+        />
+      }
+    />
+  </View>
+);
 
 /** 지역과 기간. 제목 위에 작게 올린다. */
 const FeedKicker = ({ item }: { item: TravelFeedItem }) => {
@@ -360,6 +345,7 @@ export default function TravelFeedList({
   onRefresh,
   onLoadMore,
   onScrollOffset,
+  onClearFilters,
 }: TravelFeedListProps) {
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -391,8 +377,9 @@ export default function TravelFeedList({
   const renderEmpty = useCallback(() => {
     if (isLoading) {
       return (
-        <View style={styles.skeletonSurface}>
-          <FeedListSkeleton isGrid={viewMode === 'grid'} />
+        <View style={viewMode === 'grid' ? styles.skeletonSurface : undefined}>
+          {/* 불러오는 중임을 바로 알리도록 기다리지 않고 그린다. */}
+          <FeedListSkeleton isGrid={viewMode === 'grid'} delayMs={0} />
         </View>
       );
     }
@@ -404,22 +391,36 @@ export default function TravelFeedList({
           loading={isRefreshing}
           actionLabel={isRefreshing ? undefined : '다시 시도'}
           onAction={onRefresh}
+          actionTone="neutral"
+          style={styles.emptyCard}
         />
       );
     }
     return (
       <EmptyState
         title={
-          isFiltered ? '조건에 맞는 여행기가 없어요' : '등록된 여행기가 없어요'
+          isFiltered ? '조건에 맞는 여행기가 없어요' : '아직 여행기가 없어요'
         }
         description={
           isFiltered
-            ? '필터를 조정하면 더 많은 여행기를 볼 수 있어요.'
-            : '첫 여행기를 써 보세요.'
+            ? '지역이나 기간을 바꿔서 다시 찾아보세요.'
+            : '첫 여행기를 남겨 보세요. 아래 글쓰기 버튼으로 시작할 수 있어요.'
         }
+        actionLabel={isFiltered && onClearFilters ? '조건 지우기' : undefined}
+        onAction={isFiltered ? onClearFilters : undefined}
+        actionTone="neutral"
+        style={styles.emptyCard}
       />
     );
-  }, [isLoading, isFiltered, isError, isRefreshing, onRefresh, viewMode]);
+  }, [
+    isLoading,
+    isFiltered,
+    isError,
+    isRefreshing,
+    onRefresh,
+    onClearFilters,
+    viewMode,
+  ]);
 
   return (
     <View style={styles.container}>
@@ -460,6 +461,14 @@ const styles = StyleSheet.create({
   listContent: {
     paddingTop: normalize(12),
     paddingBottom: normalize(88),
+  },
+  // 안내 카드는 목록 카드와 같은 좌우 여백과 모서리로 둔다. 화면 끝까지 퍼지지 않게 한다.
+  emptyCard: {
+    marginHorizontal: normalize(16),
+    paddingVertical: normalize(32),
+    borderRadius: normalize(20),
+    borderWidth: 0,
+    flexGrow: 0,
   },
   skeletonSurface: {
     backgroundColor: '#FFFFFF',
@@ -543,7 +552,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
-    marginTop: normalize(16),
+    marginTop: normalize(12),
+    paddingTop: normalize(12),
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
   },
   cardAvatar: {
     width: normalize(22),
@@ -709,11 +721,6 @@ const styles = StyleSheet.create({
   },
   thumbnailFrame: {
     overflow: 'hidden',
-  },
-  thumbnailLoading: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F8F9FA',
   },
 
   fork: {

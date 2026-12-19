@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import Check from 'lucide-react-native/dist/esm/icons/check';
 import { normalize } from '../../../utils/normalize';
 
 /**
@@ -11,10 +12,13 @@ export default function FilterOption({
   label,
   selected,
   onPress,
+  showCheck = false,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** 고른 칩에 체크를 붙여 색만으로 알리지 않는다. */
+  showCheck?: boolean;
 }) {
   return (
     <TouchableOpacity
@@ -26,6 +30,9 @@ export default function FilterOption({
       accessibilityRole="button"
       accessibilityState={{ selected }}
     >
+      {showCheck && selected ? (
+        <Check size={normalize(14)} color={'#FFFFFF'} strokeWidth={3} />
+      ) : null}
       <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
         {label}
       </Text>
@@ -36,7 +43,10 @@ export default function FilterOption({
 const styles = StyleSheet.create({
   option: {
     height: normalize(36),
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: normalize(4),
     paddingHorizontal: normalize(14),
     borderRadius: 9999,
     backgroundColor: '#F1F3F5',

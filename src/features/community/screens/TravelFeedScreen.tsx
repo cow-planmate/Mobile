@@ -13,7 +13,7 @@ import {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
@@ -29,6 +29,7 @@ import {
 import {
   useFeedPosts,
   useFeedRegionCounts,
+  useFeedResultCount,
 } from '../hooks/queries';
 import { formatDuration } from '../services/communityApi';
 import { resolveAvatarUrl } from '../utils/avatar';
@@ -51,9 +52,14 @@ import {
   FEED_REGIONS,
   SORT_PARAMS,
   DEFAULT_SORT_BY,
-  sortButtonLabel,
 } from '../constants/travelFeed';
-import TravelFeedScreenView, { AppliedChip } from './TravelFeedScreen.view';
+import TravelFeedScreenView from './TravelFeedScreen.view';
+
+// 돌아와서 목록을 새로 받을 때 뼈대 카드를 최소로 보여 주는 시간.
+const SKELETON_MIN_MS = 700;
+
+// 화면을 떠나는 전환이 끝나기를 기다리는 시간. 이 뒤에 목록을 뼈대로 바꿔 둔다.
+const LEAVE_TRANSITION_MS = 500;
 
 // 접고 펼치는 데 걸리는 시간. 단추 하나가 움직이는 것이라 길게 잡으면 굼뜬다.
 const CREATE_BUTTON_MOTION_MS = 240;
@@ -107,33 +113,6 @@ export default function TravelFeedScreen() {
     (filterRegion !== ALL ? 1 : 0) +
     (selectedTag ? 1 : 0) +
     (isSortChanged ? 1 : 0);
-
-  /** 목록 위에 늘어놓는 걸어 둔 조건. ×를 누르면 그 조건만 푼다. */
-  const appliedChips = [
-    filterRegion !== ALL && {
-      key: 'region',
-      label: filterRegion,
-      clear: () => setFilterRegion(ALL),
-    },
-    filterDuration !== ALL && {
-      key: 'duration',
-      label: filterDuration,
-      clear: () => setFilterDuration(ALL),
-    },
-    selectedTag && {
-      key: 'tag',
-      label: selectedTag,
-      clear: () => setSelectedTag(null),
-    },
-    isSortChanged && {
-      key: 'sort',
-      label: sortButtonLabel(sortBy, sortOrder),
-      clear: () => {
-        setSortBy(DEFAULT_SORT_BY);
-        setSortOrder('desc');
-      },
-    },
-  ].filter(Boolean) as AppliedChip[];
 
   const [debouncedQuery, setDebouncedQuery] = useState('');
   useEffect(() => {
@@ -253,7 +232,73 @@ export default function TravelFeedScreen() {
   ]);
 
   const feedQuery = useFeedPosts(feedFilters);
-  const totalCount = feedQuery.data?.pages[0]?.totalElements;
+
+  // 화면으로 돌아올 때마다 목록을 비우고 처음부터 새로 받는다. 비우는 동안 불러오는 중
+  // 화면(뼈대 카드)이 보인다. 처음 열 때는 위 쿼리가 이미 받으므로 건너뛴다.
+  const feedQueryKey = useRef<readonly unknown[]>([]);
+  feedQueryKey.current = ['community', 'posts', 'feed', feedFilters, 12];
+  const refetchRegions = useRef(regionCountsQuery.refetch);
+  refetchRegions.current = regionCountsQuery.refetch;
+  const hasFocusedOnce = useRef(false);
+  // 응답이 빨라도 뼈대 카드가 눈에 띄도록 돌아올 때는 최소 이 시간만큼 보여 준다.
+  const [holdSkeleton, setHoldSkeleton] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+  useFocusEffect(
+    useCallback(() => {
+      if (hasFocusedOnce.current) {
+        // 떠날 때 이미 뼈대로 바꿔 두었으므로, 돌아오는 화면 전환 중에 이전 목록이 보였다가
+        // 뼈대로 바뀌는 일이 없다. 여기서는 새로 받고 최소 시간만 채운다.
+        clearTimeout(holdTimer.current);
+        holdTimer.current = setTimeout(
+          () => setHoldSkeleton(false),
+          SKELETON_MIN_MS,
+        );
+        void queryClient.resetQueries({
+          queryKey: feedQueryKey.current,
+          exact: true,
+        });
+        void refetchRegions.current();
+      }
+      hasFocusedOnce.current = true;
+      // 화면을 떠난 뒤(상세로 들어가거나 다른 탭으로 간 뒤) 목록을 뼈대로 바꿔 둔다.
+      // 떠나는 화면 전환이 끝나 목록이 가려진 다음에 바꿔야 전환 중에 번쩍이지 않는다.
+      return () => {
+        clearTimeout(holdTimer.current);
+        holdTimer.current = setTimeout(
+          () => setHoldSkeleton(true),
+          LEAVE_TRANSITION_MS,
+        );
+      };
+    }, [queryClient]),
+  );
+
+  // 필터 창에서 지금 고른 조건으로 걸러지는 수. 단추 문구 "여행기 N개 보기"에 쓴다.
+  const tempFeedFilters: FeedFilterParams = useMemo(() => {
+    const duration = DURATION_RANGES[tempDuration];
+    return {
+      region: tempRegion === ALL ? undefined : tempRegion,
+      minDays: duration?.minDays,
+      maxDays: duration?.maxDays,
+      tag: tempTag ?? undefined,
+      sort: SORT_PARAMS[tempSortBy] ?? 'latest',
+      order: tempSortOrder,
+      q: debouncedQuery || undefined,
+    };
+  }, [
+    tempRegion,
+    tempDuration,
+    tempTag,
+    tempSortBy,
+    tempSortOrder,
+    debouncedQuery,
+  ]);
+  const resultCountQuery = useFeedResultCount(
+    tempFeedFilters,
+    isFilterModalVisible,
+  );
 
   const feedItems: TravelFeedItem[] = useMemo(
     () =>
@@ -281,6 +326,18 @@ export default function TravelFeedScreen() {
         })),
     [feedQuery.data],
   );
+
+  // 위쪽 당김 표시는 사용자가 직접 당겼을 때만 돈다. 화면으로 돌아와 새로 받거나
+  // 뒤에서 다시 받을 때는 목록 위에 표시가 번쩍이지 않게 따로 센다.
+  const [isPulling, setPulling] = useState(false);
+  const handlePullRefresh = useCallback(async () => {
+    setPulling(true);
+    try {
+      await feedQuery.refetch();
+    } finally {
+      setPulling(false);
+    }
+  }, [feedQuery]);
 
   const handleLoadMore = useCallback(() => {
     if (feedQuery.hasNextPage && !feedQuery.isFetchingNextPage) {
@@ -388,6 +445,16 @@ export default function TravelFeedScreen() {
     setTempSortOrder('desc');
   };
 
+  // 결과 없음 화면의 '조건 지우기'. 검색어와 필터, 정렬을 모두 처음으로 돌린다.
+  const clearAllConditions = () => {
+    setSearchQuery('');
+    setFilterRegion(ALL);
+    setFilterDuration(ALL);
+    setSelectedTag(null);
+    setSortBy(DEFAULT_SORT_BY);
+    setSortOrder('desc');
+  };
+
   return (
     <TravelFeedScreenView
       nickname={user?.nickname}
@@ -399,16 +466,16 @@ export default function TravelFeedScreen() {
       onChangeSearchQuery={setSearchQuery}
       activeFilterCount={activeFilterCount}
       onOpenFilter={openFilterModal}
-      totalCount={totalCount}
-      appliedChips={appliedChips}
-      feedItems={feedItems}
+      resultCount={resultCountQuery.data}
+      onClearFilters={clearAllConditions}
+      feedItems={holdSkeleton ? [] : feedItems}
       onItemPress={handleFeedItemPress}
-      isLoading={feedQuery.isLoading}
+      isLoading={feedQuery.isLoading || holdSkeleton}
       isError={feedQuery.isError}
       isLoadingMore={feedQuery.isFetchingNextPage}
-      isRefreshing={feedQuery.isRefetching && !feedQuery.isFetchingNextPage}
+      isRefreshing={isPulling}
       isFiltered={isFilterApplied || !!debouncedQuery}
-      onRefresh={() => feedQuery.refetch()}
+      onRefresh={handlePullRefresh}
       onLoadMore={handleLoadMore}
       onScrollOffset={handleFeedScroll}
       createButtonStyle={createButtonStyle}

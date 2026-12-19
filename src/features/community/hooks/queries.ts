@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -73,11 +74,33 @@ export const useFeedPosts = (filters: FeedFilterParams, size = 12) =>
   useInfiniteQuery({
     queryKey: ['community', 'posts', 'feed', filters, size] as const,
     ...LIST_REFRESH_OPTIONS,
+    // 여행기 목록은 주기적으로 받지 않는다. 화면으로 돌아올 때 화면이 직접 새로 받는다.
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
+    // 검색어·필터가 바뀌어도 새 결과가 올 때까지 이전 목록을 둔다. 글자를 칠 때마다
+    // 뼈대 카드와 빈 결과가 번갈아 나오는 것을 막는다.
+    placeholderData: keepPreviousData,
     queryFn: ({ pageParam, signal }) =>
       fetchFeedPosts(pageParam as number, size, filters, signal),
     initialPageParam: 0,
     getNextPageParam: lastPage =>
       lastPage.page + 1 < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    staleTime: 30_000,
+  });
+
+/**
+ * 필터 창에서 지금 고른 조건으로 걸러지는 여행기 수. 한 건만 받아 총 개수만 쓴다.
+ * 창이 열려 있을 때만 부른다.
+ */
+export const useFeedResultCount = (
+  filters: FeedFilterParams,
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: ['community', 'posts', 'feed', 'count', filters] as const,
+    queryFn: ({ signal }) => fetchFeedPosts(0, 1, filters, signal),
+    select: page => page.totalElements,
+    enabled,
     staleTime: 30_000,
   });
 
@@ -107,6 +130,8 @@ export const useFeedRegionCounts = () =>
   useQuery({
     queryKey: ['community', 'feed-regions'],
     ...LIST_REFRESH_OPTIONS,
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
     queryFn: ({ signal }) => fetchFeedRegionCounts(signal),
     staleTime: 60_000,
   });

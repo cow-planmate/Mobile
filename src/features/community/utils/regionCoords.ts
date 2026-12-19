@@ -22,6 +22,7 @@ export const REGION_COORDINATES: Record<string, RegionCoord> = {
   충남: { lat: 36.5184, lng: 126.8 },
   전북: { lat: 35.7175, lng: 127.153 },
   전남: { lat: 34.8679, lng: 126.991 },
+  전남광주: { lat: 34.643, lng: 126.4014 },
   경북: { lat: 36.4919, lng: 128.8889 },
   경남: { lat: 35.4606, lng: 128.2132 },
   제주: { lat: 33.4996, lng: 126.5312 },

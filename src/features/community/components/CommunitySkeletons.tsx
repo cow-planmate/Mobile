@@ -29,9 +29,19 @@ export function PostListSkeleton() {
 }
 
 /** 여행기 목록의 카드 모양. 목록 보기는 글자 뒤에 사진, 격자 보기는 큰 사진 아래 글자다. */
-export function FeedListSkeleton({ isGrid = false }: { isGrid?: boolean }) {
+export function FeedListSkeleton({
+  isGrid = false,
+  delayMs,
+}: {
+  isGrid?: boolean;
+  /** 뼈대를 그리기 전에 기다리는 시간. 비우면 기본 기준 시간을 쓴다. */
+  delayMs?: number;
+}) {
+  if (!isGrid) {
+    return <FeedCardSkeleton delayMs={delayMs} />;
+  }
   return (
-    <Skeleton label="여행기를 불러오는 중">
+    <Skeleton label="여행기를 불러오는 중" delayMs={delayMs}>
       {Array.from({ length: FEED_CARDS }, (_, index) => (
         <View key={index} style={styles.feedCard}>
           {isGrid ? (
@@ -101,7 +111,63 @@ export function DetailSkeleton({ label }: { label: string }) {
   );
 }
 
+/** 여행기 카드 모양. 위에 사진 자리, 아래에 제목·설명·코스 줄과 작성자 줄이 있다. */
+function FeedCardSkeleton({ delayMs }: { delayMs?: number }) {
+  return (
+    <Skeleton label="여행기를 불러오는 중" delayMs={delayMs}>
+      {Array.from({ length: FEED_CARDS }, (_, index) => (
+        <View key={index} style={styles.card}>
+          {/* 사진 자리는 회색 바탕(#F1F3F5)과 같은 색이면 사라져 보여서 실제 카드의 사진 자리 색을 쓴다. */}
+          <View style={styles.cardPhoto} />
+          <View style={styles.cardBody}>
+            <Bone width="88%" height={18} />
+            <Bone width="62%" height={18} />
+            <Bone width="94%" height={14} style={styles.cardLine} />
+            <Bone width="52%" height={13} style={styles.cardLine} />
+            <View style={styles.cardByline}>
+              <Bone width={22} height={22} radius={11} />
+              <Bone width={56} height={12} />
+              <View style={styles.spacer} />
+              <Bone width={96} height={12} />
+            </View>
+          </View>
+        </View>
+      ))}
+    </Skeleton>
+  );
+}
+
 const styles = StyleSheet.create({
+  card: {
+    marginHorizontal: normalize(16),
+    marginBottom: normalize(12),
+    borderRadius: normalize(20),
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+  },
+  cardPhoto: {
+    height: normalize(180),
+    backgroundColor: '#E5E7EB',
+  },
+  cardBody: {
+    padding: normalize(16),
+    gap: normalize(8),
+  },
+  cardLine: {
+    marginTop: normalize(4),
+  },
+  cardByline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(8),
+    marginTop: normalize(12),
+    paddingTop: normalize(12),
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+  },
+  spacer: {
+    flex: 1,
+  },
   inline: {
     flexDirection: 'row',
     alignItems: 'center',

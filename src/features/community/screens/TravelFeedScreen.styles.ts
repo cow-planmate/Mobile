@@ -41,7 +41,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
-    paddingTop: normalize(4),
+    paddingTop: normalize(8),
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(12),
     backgroundColor: '#FFFFFF',
@@ -68,6 +68,8 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   filterButton: {
+    // 개수 배지를 이 단추 모서리에 얹는 기준이다.
+    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(6),
@@ -82,11 +84,17 @@ export const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   // 걸어 둔 조건 수. 경고가 아니라 상태라서 파랑 대신 검정이다.
+  // 단추 오른쪽 위 모서리에 얹어, 개수가 붙어도 단추 너비가 변하지 않는다.
   filterBadge: {
-    minWidth: normalize(18),
-    height: normalize(18),
+    position: 'absolute',
+    top: normalize(-7),
+    right: normalize(-5),
+    minWidth: normalize(20),
+    height: normalize(20),
     paddingHorizontal: normalize(5),
-    borderRadius: normalize(9),
+    borderRadius: normalize(10),
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#1A1A1A',
@@ -99,49 +107,39 @@ export const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
 
-  // 걸어 둔 조건 칩 줄. 검색 줄 아래 회색 바탕 위에 놓이고, 칩 아래 12는 목록이 가진다.
-  chipScroll: {
-    flexGrow: 0,
-    flexShrink: 0,
-    paddingTop: normalize(12),
-  },
-  chipRow: {
-    gap: normalize(6),
-    paddingHorizontal: normalize(16),
-  },
-  appliedChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
-    height: normalize(32),
-    paddingLeft: normalize(12),
-    paddingRight: normalize(10),
-    borderRadius: normalize(16),
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#FFFFFF',
-  },
-  appliedChipText: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#1A1A1A',
-  },
-
   filterBody: {
     flexShrink: 1,
   },
   filterBodyContent: {
     paddingHorizontal: normalize(16),
-    paddingTop: normalize(8),
+    paddingTop: normalize(16),
+    paddingBottom: normalize(20),
   },
-  filterSection: {
-    marginBottom: normalize(28),
+  filterSection: {},
+  // 섹션 사이는 여백만이 아니라 선으로 나눈다.
+  filterSectionLine: {
+    paddingBottom: normalize(20),
+    marginBottom: normalize(20),
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
   },
   filterSectionLabel: {
-    fontSize: normalize(14),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
+    marginBottom: normalize(14),
+  },
+  headerDivider: {
+    height: 1,
+    marginHorizontal: normalize(16),
+    backgroundColor: '#E5E7EB',
+  },
+  // 목록과 아래 단추 사이 선. 단추 영역 위쪽 여백(12)을 거슬러 올라 목록 끝에 붙인다.
+  footerDivider: {
+    height: 1,
+    marginTop: normalize(-12),
     marginBottom: normalize(12),
+    backgroundColor: '#E5E7EB',
   },
   optionsRow: {
     flexDirection: 'row',
@@ -150,7 +148,9 @@ export const styles = StyleSheet.create({
   },
   resetLink: {
     minHeight: 48,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(4),
   },
   resetLinkText: {
     fontSize: normalize(14),

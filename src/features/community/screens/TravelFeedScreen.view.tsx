@@ -11,20 +11,13 @@ import {
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
-import X from 'lucide-react-native/dist/esm/icons/x';
-import Plus from 'lucide-react-native/dist/esm/icons/plus';
+import Pen from 'lucide-react-native/dist/esm/icons/pen';
+import RotateCcw from 'lucide-react-native/dist/esm/icons/rotate-ccw';
 import { Header, NotificationModal } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
 import FilterOption from '../components/FilterOption';
 import TravelFeedList, { TravelFeedItem } from '../components/TravelFeedList';
-import { orderLabelsFor } from '../services/communityApi';
-import {
-  ALL,
-  DURATIONS,
-  SORT_OPTIONS,
-  TAGS,
-  quickSortLabel,
-} from '../constants/travelFeed';
+import { ALL, DURATIONS, SORT_CHOICES, TAGS } from '../constants/travelFeed';
 import { normalize } from '../../../utils/normalize';
 import { styles } from './TravelFeedScreen.styles';
 
@@ -33,7 +26,7 @@ const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 type AnimatedStyle = ReturnType<typeof useAnimatedStyle>;
 type SortOrder = 'asc' | 'desc';
 
-/** 목록 위에 늘어놓는 걸어 둔 조건. ×를 누르면 그 조건만 푼다. */
+/** 예전에 목록 위에 늘어놓던 조건 칩. 화면은 더 이상 그리지 않는다. */
 export interface AppliedChip {
   key: string;
   label: string;
@@ -51,8 +44,14 @@ export interface TravelFeedScreenViewProps {
   onChangeSearchQuery: (text: string) => void;
   activeFilterCount: number;
   onOpenFilter: () => void;
+  /** 더 이상 쓰지 않는다. 필터 창 단추는 resultCount를 쓴다. */
   totalCount?: number;
-  appliedChips: AppliedChip[];
+  /** 더 이상 그리지 않는다. */
+  appliedChips?: AppliedChip[];
+  /** 필터 창에서 지금 고른 조건으로 걸러지는 여행기 수. 아직 모르면 비운다. */
+  resultCount?: number;
+  /** 조건에 맞는 결과가 없을 때 '조건 지우기'가 부른다. */
+  onClearFilters?: () => void;
 
   feedItems: TravelFeedItem[];
   onItemPress: (item: TravelFeedItem) => void;
@@ -104,8 +103,8 @@ export default function TravelFeedScreenView({
   onChangeSearchQuery,
   activeFilterCount,
   onOpenFilter,
-  totalCount,
-  appliedChips,
+  resultCount,
+  onClearFilters,
   feedItems,
   onItemPress,
   isLoading,
@@ -193,30 +192,6 @@ export default function TravelFeedScreenView({
           </TouchableOpacity>
         </View>
 
-        {/* 걸어 둔 조건 칩. 개수는 상세 필터 창 제목 아래에 보인다. */}
-        {appliedChips.length > 0 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.chipScroll}
-            contentContainerStyle={styles.chipRow}
-          >
-            {appliedChips.map(chip => (
-              <TouchableOpacity
-                key={chip.key}
-                style={styles.appliedChip}
-                onPress={chip.clear}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`${chip.label} 필터 지우기`}
-              >
-                <Text style={styles.appliedChipText}>{chip.label}</Text>
-                <X size={normalize(14)} color={'#1A1A1A'} strokeWidth={2.2} />
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        )}
-
         <View style={styles.content}>
           <TravelFeedList
             items={feedItems}
@@ -229,6 +204,7 @@ export default function TravelFeedScreenView({
             onRefresh={onRefresh}
             onLoadMore={onLoadMore}
             onScrollOffset={onScrollOffset}
+            onClearFilters={onClearFilters}
           />
         </View>
 
@@ -240,26 +216,21 @@ export default function TravelFeedScreenView({
           accessibilityRole="button"
           accessibilityLabel="여행기 쓰기"
         >
-          <Plus size={normalize(20)} color={'#FFFFFF'} strokeWidth={2.4} />
-          {/* 접힐 때 글자 너비까지 0으로 줄여야 +가 한가운데에 온다 */}
+          <Pen size={normalize(18)} color={'#FFFFFF'} strokeWidth={2.2} />
+          {/* 접힐 때 글자 너비까지 0으로 줄여야 아이콘이 한가운데에 온다 */}
           <Animated.Text
             style={[styles.createButtonText, createLabelStyle]}
             numberOfLines={1}
             onLayout={onCreateLabelLayout}
           >
-            여행기 쓰기
+            글쓰기
           </Animated.Text>
         </AnimatedTouchable>
       </View>
 
       <PopupModal
         visible={isFilterVisible}
-        title="상세 필터"
-        subtitle={
-          totalCount !== undefined
-            ? `${totalCount.toLocaleString()}개의 여행기`
-            : undefined
-        }
+        accessibilityLabel="상세 필터"
         onClose={onCloseFilter}
         size="fixed"
         fixedHeightRatio={0.7}
@@ -271,27 +242,40 @@ export default function TravelFeedScreenView({
             accessibilityRole="button"
             accessibilityLabel="필터 초기화"
           >
+            <RotateCcw
+              size={normalize(16)}
+              color={'#4B5563'}
+              strokeWidth={1.8}
+            />
             <Text style={styles.resetLinkText}>초기화</Text>
           </TouchableOpacity>
         }
         footer={
-          <TouchableOpacity
-            style={styles.applyButton}
-            onPress={onApplyFilters}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="필터 적용"
-          >
-            <Text style={styles.applyButtonText}>적용하기</Text>
-          </TouchableOpacity>
+          <>
+            <View style={styles.footerDivider} />
+            <TouchableOpacity
+              style={styles.applyButton}
+              onPress={onApplyFilters}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="필터 적용"
+            >
+              <Text style={styles.applyButtonText}>
+                {resultCount !== undefined
+                  ? `여행기 ${resultCount.toLocaleString()}개 보기`
+                  : '여행기 보기'}
+              </Text>
+            </TouchableOpacity>
+          </>
         }
       >
+        <View style={styles.headerDivider} />
         <ScrollView
           style={styles.filterBody}
           contentContainerStyle={styles.filterBodyContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.filterSection}>
+          <View style={[styles.filterSection, styles.filterSectionLine]}>
             <Text style={styles.filterSectionLabel}>지역</Text>
             <View style={styles.optionsRow}>
               {regions.map(region => (
@@ -300,12 +284,13 @@ export default function TravelFeedScreenView({
                   label={region}
                   selected={tempRegion === region}
                   onPress={() => onSelectRegion(region)}
+                  showCheck
                 />
               ))}
             </View>
           </View>
 
-          <View style={styles.filterSection}>
+          <View style={[styles.filterSection, styles.filterSectionLine]}>
             <Text style={styles.filterSectionLabel}>여행 기간</Text>
             <View style={styles.optionsRow}>
               {DURATIONS.map(duration => (
@@ -314,18 +299,20 @@ export default function TravelFeedScreenView({
                   label={duration}
                   selected={tempDuration === duration}
                   onPress={() => onSelectDuration(duration)}
+                  showCheck
                 />
               ))}
             </View>
           </View>
 
-          <View style={styles.filterSection}>
+          <View style={[styles.filterSection, styles.filterSectionLine]}>
             <Text style={styles.filterSectionLabel}>여행 스타일</Text>
             <View style={styles.optionsRow}>
               <FilterOption
                 label={ALL}
                 selected={tempTag === null}
                 onPress={() => onSelectTag(null)}
+                showCheck
               />
               {TAGS.map(tag => (
                 <FilterOption
@@ -333,39 +320,33 @@ export default function TravelFeedScreenView({
                   label={tag}
                   selected={tempTag === tag}
                   onPress={() => onSelectTag(tag)}
+                  showCheck
                 />
               ))}
             </View>
           </View>
 
-          {/* 정렬도 조건의 하나라 같은 창에서 고른다. 기준을 고르고, 그 기준의 순서를 고른다. */}
+          {/* 정렬도 조건의 하나라 같은 창에서 고른다. 기준과 순서를 한 줄에서 함께 고른다. */}
           <View style={styles.filterSection}>
-            <Text style={styles.filterSectionLabel}>정렬 기준</Text>
+            <Text style={styles.filterSectionLabel}>정렬</Text>
             <View
               style={styles.optionsRow}
               accessibilityRole="radiogroup"
-              accessibilityLabel="정렬 기준"
+              accessibilityLabel="정렬"
             >
-              {SORT_OPTIONS.map(option => (
+              {SORT_CHOICES.map(choice => (
                 <FilterOption
-                  key={option}
-                  label={quickSortLabel(option)}
-                  selected={tempSortBy === option}
-                  onPress={() => onSelectSortBy(option)}
-                />
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.filterSection}>
-            <Text style={styles.filterSectionLabel}>순서</Text>
-            <View style={styles.optionsRow}>
-              {(['desc', 'asc'] as const).map(order => (
-                <FilterOption
-                  key={order}
-                  label={orderLabelsFor(tempSortBy)[order]}
-                  selected={tempSortOrder === order}
-                  onPress={() => onSelectSortOrder(order)}
+                  key={choice.label}
+                  label={choice.label}
+                  selected={
+                    tempSortBy === choice.sortBy &&
+                    tempSortOrder === choice.order
+                  }
+                  onPress={() => {
+                    onSelectSortBy(choice.sortBy);
+                    onSelectSortOrder(choice.order);
+                  }}
+                  showCheck
                 />
               ))}
             </View>
