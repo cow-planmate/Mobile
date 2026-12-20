@@ -6,24 +6,19 @@ import {
   ScrollView,
   Text,
   TextInput,
-  LayoutChangeEvent,
 } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
-import Pen from 'lucide-react-native/dist/esm/icons/pen';
 import RotateCcw from 'lucide-react-native/dist/esm/icons/rotate-ccw';
 import { Header, NotificationModal } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
+import CollapsibleWriteButton from '../components/CollapsibleWriteButton';
 import FilterOption from '../components/FilterOption';
 import TravelFeedList, { TravelFeedItem } from '../components/TravelFeedList';
 import { ALL, DURATIONS, SORT_CHOICES, TAGS } from '../constants/travelFeed';
 import { normalize } from '../../../utils/normalize';
 import { styles } from './TravelFeedScreen.styles';
 
-const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
-
-type AnimatedStyle = ReturnType<typeof useAnimatedStyle>;
 type SortOrder = 'asc' | 'desc';
 
 /** 예전에 목록 위에 늘어놓던 조건 칩. 화면은 더 이상 그리지 않는다. */
@@ -64,10 +59,7 @@ export interface TravelFeedScreenViewProps {
   onLoadMore: () => void;
   onScrollOffset: (offsetY: number) => void;
 
-  createButtonStyle: AnimatedStyle;
-  createLabelStyle: AnimatedStyle;
-  onCreateButtonLayout: (event: LayoutChangeEvent) => void;
-  onCreateLabelLayout: (event: LayoutChangeEvent) => void;
+  isCreateOpen: boolean;
   onCreatePress: () => void;
 
   isFilterVisible: boolean;
@@ -115,10 +107,7 @@ export default function TravelFeedScreenView({
   onRefresh,
   onLoadMore,
   onScrollOffset,
-  createButtonStyle,
-  createLabelStyle,
-  onCreateButtonLayout,
-  onCreateLabelLayout,
+  isCreateOpen,
   onCreatePress,
   isFilterVisible,
   onCloseFilter,
@@ -208,24 +197,11 @@ export default function TravelFeedScreenView({
           />
         </View>
 
-        <AnimatedTouchable
-          style={[styles.createButton, createButtonStyle]}
-          onLayout={onCreateButtonLayout}
-          onPress={onCreatePress}
-          activeOpacity={0.85}
-          accessibilityRole="button"
+        <CollapsibleWriteButton
+          open={isCreateOpen}
           accessibilityLabel="여행기 쓰기"
-        >
-          <Pen size={normalize(18)} color={'#FFFFFF'} strokeWidth={2.2} />
-          {/* 접힐 때 글자 너비까지 0으로 줄여야 아이콘이 한가운데에 온다 */}
-          <Animated.Text
-            style={[styles.createButtonText, createLabelStyle]}
-            numberOfLines={1}
-            onLayout={onCreateLabelLayout}
-          >
-            글쓰기
-          </Animated.Text>
-        </AnimatedTouchable>
+          onPress={onCreatePress}
+        />
       </View>
 
       <PopupModal

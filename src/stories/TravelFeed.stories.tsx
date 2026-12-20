@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Image } from 'react-native';
-import { useAnimatedStyle } from 'react-native-reanimated';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from 'storybook/actions';
 import TravelFeedScreenView, {
@@ -8,7 +7,6 @@ import TravelFeedScreenView, {
   TravelFeedScreenViewProps,
 } from '../features/community/screens/TravelFeedScreen.view';
 import type { TravelFeedItem } from '../features/community/components/TravelFeedList';
-import { normalize } from '../utils/normalize';
 import {
   ALL,
   FEED_REGIONS,
@@ -220,16 +218,6 @@ function TravelFeedHarness({
   ].filter(Boolean) as AppliedChip[];
   const activeFilterCount = appliedChips.length;
 
-  // 펼친 단추의 안쪽 여백(시안: 왼쪽 14, 오른쪽 18). 접힘 애니메이션은 화면 본체에만 있다.
-  // normalize는 UI 스레드에서 부를 수 없어 애니메이션 밖에서 미리 계산한다.
-  const paddingLeft = normalize(14);
-  const paddingRight = normalize(18);
-  const createButtonStyle = useAnimatedStyle(() => ({
-    paddingLeft,
-    paddingRight,
-  }));
-  const createLabelStyle = useAnimatedStyle(() => ({}));
-
   const props: TravelFeedScreenViewProps = {
     nickname: '민영',
     email: 'minyeong@planmate.app',
@@ -262,10 +250,7 @@ function TravelFeedHarness({
     onLoadMore: action('다음 페이지 로드'),
     onScrollOffset: () => {},
 
-    createButtonStyle,
-    createLabelStyle,
-    onCreateButtonLayout: () => {},
-    onCreateLabelLayout: () => {},
+    isCreateOpen: true,
     onCreatePress: action('여행기 쓰기'),
 
     isFilterVisible: filterOpen,

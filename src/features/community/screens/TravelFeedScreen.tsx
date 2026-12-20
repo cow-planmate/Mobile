@@ -5,14 +5,6 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import { AccessibilityInfo, LayoutChangeEvent } from 'react-native';
-import {
-  Easing,
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthStore } from '../../../store/useAuthStore';
@@ -35,16 +27,12 @@ import { formatDuration } from '../services/communityApi';
 import { resolveAvatarUrl } from '../utils/avatar';
 import { buildFeedRegionOptions } from '../utils/feedRegions';
 import { FeedFilterParams } from '../types';
-import { normalize } from '../../../utils/normalize';
 import {
   acceptedInviteTarget,
   describeAcceptResult,
   describeRejectResult,
 } from '../../../utils/collaborationRequest';
-import {
-  CREATE_BUTTON_COLLAPSED,
-  shouldOpenCreateButton,
-} from '../../itinerary/utils/createButtonCollapse';
+import { shouldOpenCreateButton } from '../../itinerary/utils/createButtonCollapse';
 import {
   ALL,
   DURATION_RANGES,
@@ -60,9 +48,6 @@ const SKELETON_MIN_MS = 700;
 
 // 화면을 떠나는 전환이 끝나기를 기다리는 시간. 이 뒤에 목록을 뼈대로 바꿔 둔다.
 const LEAVE_TRANSITION_MS = 500;
-
-// 접고 펼치는 데 걸리는 시간. 단추 하나가 움직이는 것이라 길게 잡으면 굼뜬다.
-const CREATE_BUTTON_MOTION_MS = 240;
 
 export default function TravelFeedScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
@@ -120,90 +105,9 @@ export default function TravelFeedScreen() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // 목록을 내리는 동안에는 여행기 쓰기 단추를 동그랗게 접어 카드를 덜 가린다.
-  // 펼친 너비와 글자 너비는 첫 배치에서 재 둔다 — 글자 크기 설정에 따라
-  // 달라지므로 숫자로 박지 않는다.
+  // 목록을 내리는 동안에는 글쓰기 단추를 동그랗게 접어 카드를 덜 가린다.
   const [isCreateOpen, setCreateOpen] = useState(true);
-  const [createWidth, setCreateWidth] = useState<number | null>(null);
-  const [createLabelWidth, setCreateLabelWidth] = useState<number | null>(null);
-  // 1이면 펼침, 0이면 접힘. UI 스레드에서 돌려 목록이 스크롤되는 중에도
-  // 자바스크립트 부하와 상관없이 프레임이 끊기지 않게 한다.
-  const createProgress = useSharedValue(1);
   const lastFeedOffset = useRef(0);
-  const reduceMotion = useRef(false);
-
-  useEffect(() => {
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(enabled => {
-      if (alive) reduceMotion.current = enabled;
-    });
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      enabled => {
-        reduceMotion.current = enabled;
-      },
-    );
-    return () => {
-      alive = false;
-      subscription.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    createProgress.value = withTiming(isCreateOpen ? 1 : 0, {
-      duration: reduceMotion.current ? 0 : CREATE_BUTTON_MOTION_MS,
-      easing: Easing.out(Easing.cubic),
-    });
-  }, [isCreateOpen, createProgress]);
-
-  // normalize는 UI 스레드에서 부를 수 없어 애니메이션 밖에서 미리 계산한다.
-  // 시안(여행기 C)의 펼친 단추는 안쪽 여백이 왼쪽 14, 오른쪽 18이다.
-  const createPaddingLeftOpen = normalize(14);
-  const createPaddingRightOpen = normalize(18);
-  const createDiameter = normalize(CREATE_BUTTON_COLLAPSED);
-  const createLabelGap = normalize(6);
-
-  const createButtonStyle = useAnimatedStyle(() => ({
-    paddingLeft: interpolate(
-      createProgress.value,
-      [0, 1],
-      [0, createPaddingLeftOpen],
-    ),
-    paddingRight: interpolate(
-      createProgress.value,
-      [0, 1],
-      [0, createPaddingRightOpen],
-    ),
-    ...(createWidth !== null && {
-      width: interpolate(
-        createProgress.value,
-        [0, 1],
-        [createDiameter, createWidth],
-      ),
-    }),
-  }));
-
-  // 글자는 단추가 줄어들기 전에 먼저 사라지고, 펼칠 때는 거의 다 펴진 뒤에
-  // 나타난다. 줄어드는 도중 글자가 잘려 "…"로 보이는 순간이 없게 한다.
-  const createLabelStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(createProgress.value, [0, 0.55, 1], [0, 0, 1]),
-    ...(createLabelWidth !== null && {
-      width: interpolate(createProgress.value, [0, 1], [0, createLabelWidth]),
-      marginLeft: interpolate(createProgress.value, [0, 1], [0, createLabelGap]),
-    }),
-  }));
-
-  const handleCreateButtonLayout = (event: LayoutChangeEvent) => {
-    if (createWidth === null) {
-      setCreateWidth(event.nativeEvent.layout.width);
-    }
-  };
-
-  const handleCreateLabelLayout = (event: LayoutChangeEvent) => {
-    if (createLabelWidth === null) {
-      setCreateLabelWidth(event.nativeEvent.layout.width);
-    }
-  };
 
   const handleFeedScroll = useCallback((offsetY: number) => {
     const previous = lastFeedOffset.current;
@@ -478,10 +382,7 @@ export default function TravelFeedScreen() {
       onRefresh={handlePullRefresh}
       onLoadMore={handleLoadMore}
       onScrollOffset={handleFeedScroll}
-      createButtonStyle={createButtonStyle}
-      createLabelStyle={createLabelStyle}
-      onCreateButtonLayout={handleCreateButtonLayout}
-      onCreateLabelLayout={handleCreateLabelLayout}
+      isCreateOpen={isCreateOpen}
       onCreatePress={handleCreateFeed}
       isFilterVisible={isFilterModalVisible}
       onCloseFilter={() => setFilterModalVisible(false)}

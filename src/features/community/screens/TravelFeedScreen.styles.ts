@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
-import { CREATE_BUTTON_COLLAPSED } from '../../itinerary/utils/createButtonCollapse';
 
 export const styles = StyleSheet.create({
   container: {
@@ -13,29 +12,6 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  // 시안(여행기 C): 오른쪽·아래 16, 높이 48, 그림자는 떠 있는 단추라 진하게(0.16).
-  createButton: {
-    position: 'absolute',
-    right: normalize(16),
-    bottom: normalize(16),
-    height: normalize(CREATE_BUTTON_COLLAPSED),
-    borderRadius: normalize(24),
-    backgroundColor: '#1344FF',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#1A1A1A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.16,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  createButtonText: {
-    color: '#FFFFFF',
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-Bold',
-  },
-
   // 시안(여행기 B): 검색칸과 '필터' 단추. 흰 바탕 한 줄, 둘 다 높이 40에 모서리 12의 회색 면이다.
   searchRow: {
     flexDirection: 'row',
