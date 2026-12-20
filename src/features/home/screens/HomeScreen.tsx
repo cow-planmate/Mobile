@@ -97,6 +97,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const [isPaxModalVisible, setPaxModalVisible] = useState(false);
 
   const [destination, setDestination] = useState('');
+  // 고른 여행지의 소속 시·도. 사진이 없는 곳에서 같은 시·도의 대표 사진을 찾는 데 쓴다.
+  const [destinationSido, setDestinationSido] = useState('');
   const [travelId, setTravelId] = useState<number>(0);
 
   const [isSearchModalVisible, setSearchModalVisible] = useState(false);
@@ -499,8 +501,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     setSearchModalVisible(true);
   };
 
-  const onSelectLocation = (location: string, id?: number) => {
+  const onSelectLocation = (location: string, id?: number, sido?: string) => {
     setDestination(location);
+    setDestinationSido(sido ?? '');
     if (id !== undefined) setTravelId(id);
   };
 
@@ -515,6 +518,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       const matchedId = matched?.id ?? 0;
 
       setDestination(targetRegion);
+      setDestinationSido('');
       if (matchedId > 0) {
         setTravelId(matchedId);
       }
@@ -536,6 +540,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         email={user?.email}
         pendingRequestsCount={pendingRequests.length}
         destination={destination}
+        destinationSido={destinationSido}
         dateText={getDateText()}
         paxText={getPaxText()}
         isFormValid={isFormValid}

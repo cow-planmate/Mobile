@@ -207,6 +207,15 @@ export const styles = StyleSheet.create({
     color: '#FFFFFF',
     letterSpacing: -0.3,
   },
+  // 버튼이 막힌 이유. 위 간격(12)을 당겨 버튼에 붙여 읽히게 한다.
+  submitHint: {
+    marginTop: normalize(-4),
+    textAlign: 'center',
+    fontSize: normalize(12),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
+  },
   // 회색 면(#E5E7EB) 위라 textMuted(대비 약 3.9)는 흐리다. textLabel로 진하게 해 약 6.1을 맞춘다.
   submitButtonTextMuted: {
     color: '#4B5563',

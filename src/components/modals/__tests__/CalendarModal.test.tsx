@@ -54,13 +54,13 @@ describe('CalendarModal', () => {
     act(() => tree.unmount());
   });
 
-  it('고르기 전 안내는 제목을 되풀이하지 않고 고르는 방법을 알려 준다', () => {
+  it('고르기 전에는 달력 위에 보조 설명을 두지 않는다', () => {
     const tree = mount(jest.fn());
     const texts = tree.root
       .findAll(n => (n.type as unknown) === 'Text')
       .map(n => [n.props.children].flat().join(''));
     expect(texts).not.toContain('날짜를 선택하세요');
-    expect(texts).toContain('가는 날과 오는 날을 차례로 눌러요');
+    expect(texts).not.toContain('가는 날과 오는 날을 차례로 눌러요');
     act(() => tree.unmount());
   });
 

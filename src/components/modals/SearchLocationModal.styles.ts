@@ -4,10 +4,11 @@ import { normalize } from '../../utils/normalize';
 export const COLORS = {
   primary: '#1344FF',
   text: '#1A1A1A',
-  subtext: '#666666',
+  subtext: '#4B5563',
   placeholder: '#6B7280',
   white: '#FFFFFF',
-  cell: '#F6F7F9',
+  cell: '#F1F3F5',
+  line: '#E5E7EB',
   disabled: '#C3C8D0',
 };
 
@@ -24,80 +25,84 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(8),
     marginHorizontal: normalize(16),
-    marginBottom: normalize(10),
-    paddingHorizontal: normalize(12),
-    height: normalize(42),
-    borderRadius: 8,
+    paddingLeft: normalize(12),
+    paddingRight: normalize(4),
+    height: normalize(44),
+    borderRadius: normalize(12),
+    borderWidth: 1,
+    borderColor: 'transparent',
     backgroundColor: COLORS.cell,
+  },
+  // 입력 중에는 파란 테두리로 지금 글자를 치는 칸임을 알린다.
+  searchBoxActive: {
+    borderColor: COLORS.primary,
   },
   searchInput: {
     flex: 1,
     padding: 0,
-    fontSize: normalize(13.5),
+    fontSize: normalize(14),
     fontFamily: FONTS.medium,
     color: COLORS.text,
   },
-  chipScroll: {
-    flexGrow: 0,
-    marginBottom: normalize(8),
-  },
-  chipRow: {
-    paddingHorizontal: normalize(16),
-    gap: normalize(6),
-  },
-  chip: {
-    paddingVertical: normalize(6),
-    paddingHorizontal: normalize(12),
-    borderRadius: 9999,
-    backgroundColor: COLORS.cell,
-  },
-  chipActive: {
-    backgroundColor: '#F0F4FF',
-  },
-  chipText: {
-    fontSize: normalize(12.5),
-    fontFamily: FONTS.medium,
-    color: COLORS.subtext,
-  },
-  chipTextActive: {
-    fontFamily: FONTS.semibold,
-    color: COLORS.primary,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  clearButton: {
+    width: normalize(36),
+    height: normalize(36),
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  gridScroll: {
-    paddingHorizontal: normalize(13),
-    paddingBottom: normalize(4),
+  divider: {
+    height: 1,
+    marginHorizontal: normalize(16),
+    backgroundColor: COLORS.line,
   },
+  sectionLabel: {
+    paddingHorizontal: normalize(16),
+    marginBottom: normalize(10),
+    fontSize: normalize(14),
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+  },
+  sectionLabelCount: {
+    fontFamily: FONTS.medium,
+    color: COLORS.placeholder,
+  },
+  scrollContent: {
+    paddingTop: normalize(16),
+    paddingBottom: normalize(12),
+  },
+  sectionGap: {
+    height: normalize(20),
+  },
+
+  // 셀 안쪽 여백으로 간격을 만들어 4열이 정확히 맞아떨어지게 한다.
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    paddingHorizontal: normalize(12),
   },
-  // 셀 안쪽 여백으로 간격을 만들어 4열이 정확히 맞아떨어지게 한다.
   gridCell: {
     width: '25%',
     padding: normalize(4),
   },
-  // 고른 칸의 테두리가 생겨도 크기가 변하지 않도록 투명 테두리를 미리 둔다.
+  gridCellWide: {
+    width: '50%',
+    padding: normalize(4),
+  },
   cell: {
-    backgroundColor: COLORS.cell,
-    minHeight: normalize(42),
+    minHeight: normalize(44),
     paddingHorizontal: normalize(4),
     borderRadius: normalize(12),
-    borderWidth: 1.5,
-    borderColor: 'transparent',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: normalize(4),
+    backgroundColor: COLORS.cell,
   },
   cellSelected: {
     backgroundColor: '#F0F4FF',
-    borderColor: COLORS.primary,
   },
   cellText: {
-    fontSize: normalize(13.5),
+    fontSize: normalize(14),
     fontFamily: FONTS.medium,
     color: COLORS.subtext,
   },
@@ -106,15 +111,64 @@ export const styles = StyleSheet.create({
     color: COLORS.primary,
   },
 
-  inlineLoaderContainer: {
+  resultRow: {
+    minHeight: normalize(56),
+    marginHorizontal: normalize(16),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.line,
+  },
+  resultRowLast: {
+    borderBottomWidth: 0,
+  },
+  resultName: {
+    fontSize: normalize(15),
+    fontFamily: FONTS.semibold,
+    color: COLORS.text,
+  },
+  resultNameSelected: {
+    fontFamily: FONTS.bold,
+    color: COLORS.primary,
+  },
+  resultParent: {
+    marginLeft: normalize(6),
+    fontSize: normalize(13),
+    fontFamily: FONTS.regular,
+    color: COLORS.placeholder,
+  },
+
+  centerBox: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: normalize(8),
+    paddingHorizontal: normalize(24),
   },
   loaderText: {
-    fontSize: normalize(12.5),
+    fontSize: normalize(14),
+    fontFamily: FONTS.bold,
+    color: '#666666',
+    textAlign: 'center',
+  },
+  loaderSub: {
+    fontSize: normalize(12),
     fontFamily: FONTS.regular,
+    lineHeight: normalize(18),
     color: COLORS.placeholder,
+    textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: normalize(8),
+    paddingHorizontal: normalize(18),
+    paddingVertical: normalize(10),
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.cell,
+  },
+  retryText: {
+    fontSize: normalize(14),
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
   },
 });

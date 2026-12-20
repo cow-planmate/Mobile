@@ -31,10 +31,12 @@ import {
 } from '../../../components/common';
 import PaxModal from '../components/PaxModal';
 import { normalize } from '../../../utils/normalize';
+import { buildSubmitHint } from '../utils/submitHint';
 import { styles } from './HomeScreen.styles';
 import {
   getRegionSpots,
   getShowcaseSpots,
+  hasRegionSpots,
   RegionSpot,
 } from '../constants/regionSpots';
 
@@ -112,6 +114,8 @@ export interface HomeScreenViewProps {
   email?: string;
   pendingRequestsCount: number;
   destination: string;
+  /** 고른 여행지의 소속 시·도. 사진이 없는 곳은 이 시·도의 대표 사진을 보여 준다. */
+  destinationSido?: string;
   dateText: string;
   paxText: string;
   isFormValid: boolean;
@@ -132,7 +136,7 @@ export interface HomeScreenViewProps {
   onOpenSearchModal: () => void;
   onCloseSearchModal: () => void;
   onDoneSearchModal?: () => void;
-  onSelectLocation: (location: string, id?: number) => void;
+  onSelectLocation: (location: string, id?: number, sido?: string) => void;
   onOpenCalendar: () => void;
   onCloseCalendar: () => void;
   onDoneCalendar?: () => void;
@@ -151,6 +155,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   email,
   pendingRequestsCount,
   destination,
+  destinationSido,
   dateText,
   paxText,
   isFormValid,
@@ -211,11 +216,11 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   // 사진이 먼저 보여야 어디로 갈지 떠올릴 수 있다.
   const spots = useMemo(() => {
     if (!destination) return getShowcaseSpots();
-    const list = getRegionSpots(destination);
+    const list = getRegionSpots(destination, destinationSido);
     if (!pinned || pinned.region !== destination) return list;
     const rest = list.filter(spot => spot.place !== pinned.place);
     return [{ ...pinned, region: undefined }, ...rest].slice(0, list.length);
-  }, [destination, pinned]);
+  }, [destination, destinationSido, pinned]);
   const spotCount = spots.length;
   const currentSpot = spots[Math.min(heroIndex, spotCount - 1)];
 
@@ -385,6 +390,10 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   }, []);
 
   const isReady = isFormValid && !isCreating;
+  const submitHint =
+    isReady || isCreating
+      ? ''
+      : buildSubmitHint(destination, dateText, paxText);
 
   return (
     <View style={styles.container}>
@@ -514,7 +523,11 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                     numberOfLines={1}
                   >
                     {destination
-                      ? `${destination}의 대표 명소`
+                      ? `${
+                          hasRegionSpots(destination)
+                            ? destination
+                            : destinationSido || destination
+                        }의 대표 명소`
                       : '이런 곳은 어떠세요?'}
                   </Animated.Text>
                   <Animated.Text
@@ -605,6 +618,9 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
             {isCreating ? '일정을 만드는 중…' : '나만의 일정 만들기'}
           </Text>
         </TouchableOpacity>
+        {submitHint !== '' && (
+          <Text style={styles.submitHint}>{submitHint}</Text>
+        )}
       </ScrollView>
 
       <SearchLocationModal

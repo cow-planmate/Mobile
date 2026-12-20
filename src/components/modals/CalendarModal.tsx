@@ -185,7 +185,7 @@ export default function CalendarModal({
   };
 
   const formatSelectedRange = () => {
-    if (!startDate) return '가는 날과 오는 날을 차례로 눌러요';
+    if (!startDate) return '';
     const fmt = (d: Date) => {
       const m = d.getMonth() + 1;
       const day = d.getDate();
@@ -209,7 +209,8 @@ export default function CalendarModal({
   return (
     <PopupModal
       visible={visible}
-      title="여행 기간 선택"
+      accessibilityLabel="여행 기간 선택"
+      footerDivider
       onClose={handleClose}
       onDone={handleDone}
       // 일정 생성 흐름(select)에서는 다음 팝업이 이어지고, 피드에서 일정을 가져올
@@ -219,15 +220,17 @@ export default function CalendarModal({
       size="fixed"
       fixedHeightRatio={0.6}
     >
-      <Text
-        style={[
-          styles.rangeLabel,
-          notice == null && !startDate && styles.rangeLabelEmpty,
-          notice != null && styles.rangeLabelNotice,
-        ]}
-      >
-        {notice ?? formatSelectedRange()}
-      </Text>
+      {/* 아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. 고른 뒤에는 고른 기간을 보여 준다. */}
+      {(notice != null || startDate) && (
+        <Text
+          style={[
+            styles.rangeLabel,
+            notice != null && styles.rangeLabelNotice,
+          ]}
+        >
+          {notice ?? formatSelectedRange()}
+        </Text>
+      )}
 
       <ScrollView showsVerticalScrollIndicator={false}>
           <View style={styles.calendarContainer}>

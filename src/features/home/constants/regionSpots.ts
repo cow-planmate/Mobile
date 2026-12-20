@@ -396,13 +396,69 @@ export const REGION_SPOTS: Record<string, RegionSpot[]> = {
 
 export const MAX_REGION_SPOTS = 5;
 
-export const getRegionSpots = (destination: string): RegionSpot[] => {
-  const spots = REGION_SPOTS[destination];
-  if (!spots) return [];
-  return spots.slice(0, MAX_REGION_SPOTS);
+/**
+ * 시·도별로 사진이 있는 도시. 시·도 자체나 사진이 없는 도시를 골랐을 때 같은 시·도의
+ * 대표 사진을 보여 주는 데 쓴다. 키는 백엔드 여행지 트리의 시·도 이름이다.
+ * 울산·세종·충북은 사진이 있는 도시가 없어 비워 둔다.
+ */
+export const SIDO_PHOTO_CITIES: Record<string, string[]> = {
+  서울: ['서울'],
+  부산: ['부산'],
+  대구: ['대구'],
+  인천: ['인천'],
+  대전: ['대전'],
+  울산: [],
+  세종: [],
+  경기: ['수원', '가평'],
+  강원: ['강릉', '속초', '춘천', '평창', '양양'],
+  충북: [],
+  충남: ['공주', '부여', '태안'],
+  전북: ['전주'],
+  전남광주: ['광주', '목포', '여수', '순천', '담양'],
+  경북: ['경주', '안동'],
+  경남: ['통영', '거제', '남해'],
+  제주도: ['제주', '서귀포'],
 };
 
-const pickRandom = <T,>(list: readonly T[]): T =>
+/** 이 이름의 사진이 따로 있는지. 없으면 소속 시·도의 대표 사진으로 대신한다. */
+export const hasRegionSpots = (destination: string): boolean =>
+  Array.isArray(REGION_SPOTS[destination]);
+
+/** 도시마다 한 장씩 번갈아 모아, 한 도시 사진만 이어지지 않게 한다. */
+const collectSidoSpots = (sido: string): RegionSpot[] => {
+  const lists = (SIDO_PHOTO_CITIES[sido] ?? [])
+    .map(city => REGION_SPOTS[city])
+    .filter((list): list is RegionSpot[] => Array.isArray(list));
+  const picked: RegionSpot[] = [];
+  for (let round = 0; picked.length < MAX_REGION_SPOTS; round += 1) {
+    let added = false;
+    for (const list of lists) {
+      if (round < list.length && picked.length < MAX_REGION_SPOTS) {
+        picked.push(list[round]);
+        added = true;
+      }
+    }
+    if (!added) break;
+  }
+  return picked;
+};
+
+/**
+ * 고른 여행지의 명소 사진. 그 이름의 사진이 없으면 소속 시·도(sido)의 대표 사진으로,
+ * 시·도 자체를 골랐다면 그 시·도의 대표 사진으로 대신한다.
+ */
+export const getRegionSpots = (
+  destination: string,
+  sido?: string,
+): RegionSpot[] => {
+  const spots = REGION_SPOTS[destination];
+  if (spots) return spots.slice(0, MAX_REGION_SPOTS);
+  return collectSidoSpots(
+    SIDO_PHOTO_CITIES[destination] ? destination : sido ?? '',
+  );
+};
+
+const pickRandom = <T>(list: readonly T[]): T =>
   list[Math.floor(Math.random() * list.length)];
 
 /**

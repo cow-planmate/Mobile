@@ -38,6 +38,7 @@ jest.mock('../../constants/regionSpots', () => ({
           { place: '동궁과 월지', image: 4 },
         ]
       : [],
+  hasRegionSpots: (region: string) => region === '경주',
 }));
 
 const baseProps = (

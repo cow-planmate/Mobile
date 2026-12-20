@@ -54,6 +54,8 @@ type Props = {
    * 나란히 놓아야 하는 곳도 있다. 그런 곳은 이 자리를 직접 채운다.
    */
   footer?: React.ReactNode;
+  /** 아래 버튼 바로 위에 구분선을 긋는다. 선은 버튼 영역 위쪽 여백을 거슬러 올라 내용 끝에 붙는다. */
+  footerDivider?: boolean;
   /**
    * 'fit'은 내용만큼(기본), 'fixed'는 내용과 상관없이 같은 크기다.
    * 탭·검색·토글로 내용이 바뀌는 창은 'fixed'로 두어 크기가 출렁이지 않게 한다.
@@ -97,6 +99,7 @@ export default function PopupModal({
   doneLabel,
   doneDisabled = false,
   footer,
+  footerDivider = false,
   size = 'fit',
   fixedHeightRatio = 0.8,
   fixedHeight,
@@ -227,6 +230,7 @@ export default function PopupModal({
 
           {footer !== null && (
             <View style={styles.footer}>
+              {footerDivider && <View style={styles.footerDivider} />}
               {footer !== undefined ? (
                 footer
               ) : (
@@ -336,6 +340,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     paddingTop: normalize(12),
     paddingBottom: normalize(18),
+  },
+  footerDivider: {
+    height: 1,
+    marginTop: normalize(-12),
+    marginBottom: normalize(12),
+    backgroundColor: '#E5E7EB',
   },
   doneButton: {
     height: normalize(52),

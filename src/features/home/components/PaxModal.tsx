@@ -107,7 +107,8 @@ export default function PaxModal({
   return (
     <PopupModal
       visible={visible}
-      title="인원 선택"
+      accessibilityLabel="인원 선택"
+      footerDivider
       onClose={handleClose}
       onDone={onDone}
     >

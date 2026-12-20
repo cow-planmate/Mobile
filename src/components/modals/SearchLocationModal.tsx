@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   View,
@@ -9,85 +9,93 @@ import {
 } from 'react-native';
 import { Spinner } from '../common/LoadingSpinner';
 import axios from 'axios';
+import Check from 'lucide-react-native/dist/esm/icons/check';
+import CircleX from 'lucide-react-native/dist/esm/icons/circle-x';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 
 import PopupModal from './PopupModal';
 import { styles, COLORS } from './SearchLocationModal.styles';
-import { DESTINATIONS_28, REGION_GROUPS } from '../../constants/regions';
 import { isRegionMatch } from '../../utils/regionMatcher';
 import { resolveApiUrl } from '../../utils/apiUrl';
 import { normalize } from '../../utils/normalize';
 
-interface DestinationDto {
-  destinationId: number;
-  destinationName: string;
-}
-
-interface TravelVO {
-  travelId: number;
-  travelName: string;
-  region?: string;
-  travelCategoryId?: number;
-  travelCategoryName?: string;
-  travelImg?: string;
+/** 백엔드 여행지 트리의 한 칸. 시·도 아래에 시·군이 붙는다. */
+export interface DestinationNode {
+  id: number;
+  name: string;
+  children: DestinationNode[];
 }
 
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onSelect: (location: string, id?: number) => void;
+  /** sido는 고른 곳이 속한 시·도 이름이다. 시·도를 직접 골랐으면 그 이름과 같다. */
+  onSelect: (location: string, id?: number, sido?: string) => void;
   currentValue?: string;
   onDone?: () => void;
 };
 
-const toTravelVO = (item: any): TravelVO => {
-  const dId = item.destinationId ?? item.travelId ?? -1;
-  const dName = item.destinationName ?? item.travelName ?? '';
-  const fallbackObj = DESTINATIONS_28.find(d => isRegionMatch(d.name, dName));
-  return {
-    travelId: dId,
-    travelName: dName,
-    region: fallbackObj?.region || '기타',
-    travelCategoryId: item.travelCategoryId ?? 0,
-    travelCategoryName: item.travelCategoryName ?? '',
-    travelImg: item.travelImg,
-  };
+const fetchDestinationTree = async (
+  signal?: AbortSignal,
+): Promise<DestinationNode[]> => {
+  const response = await axios.get(resolveApiUrl('/api/destination/tree'), {
+    signal,
+  });
+  const sidos = response.data?.sidos;
+  if (!Array.isArray(sidos)) throw new Error('여행지 목록 형식이 달라요');
+  return sidos.map((sido: any) => ({
+    id: sido.destinationId,
+    name: sido.destinationName,
+    children: (Array.isArray(sido.children) ? sido.children : []).map(
+      (child: any) => ({
+        id: child.destinationId,
+        name: child.destinationName,
+        children: [],
+      }),
+    ),
+  }));
 };
 
-const FALLBACK_DESTINATIONS: TravelVO[] = DESTINATIONS_28.map(d => ({
-  travelId: d.id,
-  travelName: d.name,
-  region: d.region,
-}));
-
-/** 이름을 한국어 가나다 순으로 놓는다. 받은 배열은 건드리지 않는다. */
-export const sortDestinations = (list: TravelVO[]): TravelVO[] =>
-  [...list].sort((a, b) => a.travelName.localeCompare(b.travelName, 'ko'));
-
-const fetchDestinations = async (signal?: AbortSignal): Promise<TravelVO[]> => {
-  try {
-    const response = await axios.get(resolveApiUrl('/api/destination'), { signal });
-
-    const rawList: DestinationDto[] = response.data.destinations || [];
-
-    const serverData = rawList.map(toTravelVO);
-
-    return sortDestinations(serverData.length > 0 ? serverData : FALLBACK_DESTINATIONS);
-  } catch (error) {
-    if (axios.isCancel(error)) throw error;
-    console.error('Failed to fetch destinations:', error);
-    return sortDestinations(FALLBACK_DESTINATIONS);
-  }
-};
-
-const useDestinations = (enabled: boolean) =>
+const useDestinationTree = (enabled: boolean) =>
   useQuery({
-    queryKey: ['destinations'],
-    queryFn: ({ signal }) => fetchDestinations(signal),
+    queryKey: ['destinations', 'tree'],
+    queryFn: ({ signal }) => fetchDestinationTree(signal),
     enabled,
     staleTime: 1000 * 60 * 60,
     gcTime: 1000 * 60 * 60,
   });
+
+const Tile = ({
+  label,
+  selected,
+  wide = false,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  wide?: boolean;
+  onPress: () => void;
+}) => (
+  <TouchableOpacity
+    style={wide ? styles.gridCellWide : styles.gridCell}
+    onPress={onPress}
+    activeOpacity={0.7}
+    accessibilityRole="button"
+    accessibilityState={{ selected }}
+  >
+    <View style={[styles.cell, selected && styles.cellSelected]}>
+      {selected && (
+        <Check size={normalize(14)} color={COLORS.primary} strokeWidth={3} />
+      )}
+      <Text
+        style={[styles.cellText, selected && styles.cellTextSelected]}
+        numberOfLines={1}
+      >
+        {label}
+      </Text>
+    </View>
+  </TouchableOpacity>
+);
 
 export default function SearchLocationModal({
   visible,
@@ -96,148 +104,266 @@ export default function SearchLocationModal({
   currentValue,
   onDone,
 }: Props) {
-  const [selectedDestination, setSelectedDestination] = useState<TravelVO | null>(null);
-  const [query, setQuery] = useState('');
-  const [region, setRegion] = useState(REGION_GROUPS[0]);
-
-  const { data, isLoading } = useDestinations(visible);
-  const destinations = data ?? [];
-
-  // 고른 지역 안에서 이름에 검색어가 들어 있는 곳만 보여준다.
-  const keyword = query.trim();
-  const filtered = destinations.filter(
-    d =>
-      (region === REGION_GROUPS[0] || d.region === region) &&
-      d.travelName.includes(keyword),
+  const [selectedSido, setSelectedSido] = useState<DestinationNode | null>(
+    null,
   );
+  const [selected, setSelected] = useState<DestinationNode | null>(null);
+  const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+
+  const { data, isLoading, isError, refetch } = useDestinationTree(visible);
+  const sidos = useMemo(() => data ?? [], [data]);
+
+  const keyword = query.trim();
+
+  // 검색은 시·도와 시·군 모두에서 이름을 본다. 이름이 겹치는 곳은 소속 시·도를 함께 보인다.
+  const results = useMemo(() => {
+    if (!keyword) return [];
+    const hits: { node: DestinationNode; parent?: DestinationNode }[] = [];
+    sidos.forEach(sido => {
+      if (sido.name.includes(keyword)) hits.push({ node: sido });
+    });
+    sidos.forEach(sido => {
+      sido.children.forEach(child => {
+        if (child.name.includes(keyword))
+          hits.push({ node: child, parent: sido });
+      });
+    });
+    return hits;
+  }, [keyword, sidos]);
 
   useEffect(() => {
     if (visible) {
-      setSelectedDestination(null);
+      setSelectedSido(null);
+      setSelected(null);
       setQuery('');
-      setRegion(REGION_GROUPS[0]);
     }
   }, [visible]);
 
+  // 이미 고른 여행지가 있으면 그 시·도와 지역을 미리 선택해 둔다.
   useEffect(() => {
-    if (!visible || !currentValue || !data) return;
-    const initialMatch = data.find(d => isRegionMatch(d.travelName, currentValue));
-    if (initialMatch) {
-      setSelectedDestination(initialMatch);
+    if (!visible || !currentValue || sidos.length === 0) return;
+    for (const sido of sidos) {
+      if (
+        sido.name === currentValue ||
+        isRegionMatch(sido.name, currentValue)
+      ) {
+        setSelectedSido(sido);
+        setSelected(sido);
+        return;
+      }
+      const child = sido.children.find(
+        c => c.name === currentValue || isRegionMatch(c.name, currentValue),
+      );
+      if (child) {
+        setSelectedSido(sido);
+        setSelected(child);
+        return;
+      }
     }
-  }, [visible, currentValue, data]);
+  }, [visible, currentValue, sidos]);
 
   // 탭이 곧 선택이다. 팝업은 열린 채로 두어 뒤쪽 명소 사진이 바뀌는 것을 바로 보여준다.
-  const handleDestinationSelect = (item: TravelVO) => {
-    setSelectedDestination(item);
-    onSelect(item.travelName, item.travelId);
+  const choose = (node: DestinationNode, sido: DestinationNode) => {
+    setSelectedSido(sido);
+    setSelected(node);
+    onSelect(node.name, node.id, sido.name);
   };
 
   // 아무것도 고르지 않고 닫으면 다음 단계로 넘기지 않는다.
   const handleDone = () => {
-    if (selectedDestination) onDone?.();
+    if (selected) onDone?.();
   };
 
-  return (
-    <PopupModal
-      visible={visible}
-      title="여행지 선택"
-      onClose={onClose}
-      onDone={handleDone}
-      doneAction="next"
-      doneDisabled={!selectedDestination}
-      size="fixed"
-    >
-      {isLoading ? (
-        <View style={styles.inlineLoaderContainer}>
+  const renderBody = () => {
+    if (isLoading) {
+      return (
+        <View style={styles.centerBox}>
           <Spinner color={COLORS.primary} />
-          <Text style={styles.loaderText}>불러오는 중...</Text>
+          <Text style={styles.loaderSub}>불러오는 중...</Text>
         </View>
-      ) : (
-        <>
-          <View style={styles.searchBox}>
-            <Search
-              size={normalize(16)}
-              color={COLORS.placeholder}
-              strokeWidth={2}
-            />
-            <TextInput
-              style={styles.searchInput}
-              value={query}
-              onChangeText={setQuery}
-              placeholder="여행지를 검색해 보세요"
-              placeholderTextColor={COLORS.placeholder}
-              returnKeyType="search"
-              autoCorrect={false}
-              accessibilityLabel="여행지 검색"
-            />
-          </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            style={styles.chipScroll}
-            contentContainerStyle={styles.chipRow}
+      );
+    }
+    if (isError) {
+      return (
+        <View style={styles.centerBox}>
+          <Text style={styles.loaderText}>여행지를 불러오지 못했어요</Text>
+          <Text style={styles.loaderSub}>
+            연결 상태를 확인하고 다시 시도해 주세요.
+          </Text>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => refetch()}
+            activeOpacity={0.85}
+            accessibilityRole="button"
           >
-            {REGION_GROUPS.map(group => {
-              const isActive = region === group;
-              return (
-                <TouchableOpacity
-                  key={group}
-                  style={[styles.chip, isActive && styles.chipActive]}
-                  onPress={() => setRegion(group)}
-                  activeOpacity={0.7}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                >
-                  <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
-                    {group}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-          {filtered.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.loaderText}>검색 결과가 없어요</Text>
+            <Text style={styles.retryText}>다시 시도</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    return (
+      <>
+        <View
+          style={[
+            styles.searchBox,
+            (focused || query) && styles.searchBoxActive,
+          ]}
+        >
+          <Search
+            size={normalize(16)}
+            color={COLORS.placeholder}
+            strokeWidth={2}
+          />
+          <TextInput
+            style={styles.searchInput}
+            value={query}
+            onChangeText={setQuery}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder="여행지를 검색해 보세요"
+            placeholderTextColor={COLORS.placeholder}
+            returnKeyType="search"
+            autoCorrect={false}
+            accessibilityLabel="여행지 검색"
+          />
+          {query.length > 0 && (
+            <TouchableOpacity
+              style={styles.clearButton}
+              onPress={() => setQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="검색어 지우기"
+            >
+              <CircleX
+                size={normalize(18)}
+                color={COLORS.placeholder}
+                strokeWidth={2}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View style={[styles.divider, { marginTop: normalize(16) }]} />
+
+        {keyword ? (
+          results.length === 0 ? (
+            <View style={styles.centerBox}>
+              <Text style={styles.loaderText}>
+                {`‘${keyword}’에 맞는 여행지가 없어요`}
+              </Text>
+              <Text style={styles.loaderSub}>
+                다른 이름으로 검색하거나 시·도에서 직접 골라 보세요.
+              </Text>
             </View>
           ) : (
             <ScrollView
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.gridScroll}
+              contentContainerStyle={styles.scrollContent}
             >
-              <View style={styles.grid}>
-                {filtered.map(item => {
-                  const isSelected = selectedDestination?.travelId === item.travelId;
-                  return (
-                    <TouchableOpacity
-                      key={item.travelId > 0 ? item.travelId : item.travelName}
-                      style={styles.gridCell}
-                      onPress={() => handleDestinationSelect(item)}
-                      activeOpacity={0.7}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isSelected }}
-                    >
-                      <View style={[styles.cell, isSelected && styles.cellSelected]}>
-                        <Text
-                          style={[
-                            styles.cellText,
-                            isSelected && styles.cellTextSelected,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {item.travelName}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+              <Text style={styles.sectionLabel}>
+                검색 결과{' '}
+                <Text
+                  style={styles.sectionLabelCount}
+                >{`${results.length}곳`}</Text>
+              </Text>
+              {results.map(({ node, parent }, index) => {
+                const isSelected = selected?.id === node.id;
+                return (
+                  <TouchableOpacity
+                    key={node.id}
+                    style={[
+                      styles.resultRow,
+                      index === results.length - 1 && styles.resultRowLast,
+                    ]}
+                    onPress={() => choose(node, parent ?? node)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                  >
+                    <Text>
+                      <Text
+                        style={[
+                          styles.resultName,
+                          isSelected && styles.resultNameSelected,
+                        ]}
+                      >
+                        {node.name}
+                      </Text>
+                      {parent && (
+                        <Text style={styles.resultParent}>{parent.name}</Text>
+                      )}
+                    </Text>
+                    {isSelected && (
+                      <Check
+                        size={normalize(18)}
+                        color={COLORS.primary}
+                        strokeWidth={3}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
             </ScrollView>
-          )}
-        </>
-      )}
+          )
+        ) : (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.scrollContent}
+          >
+            <Text style={styles.sectionLabel}>시·도</Text>
+            <View style={styles.grid}>
+              {sidos.map(sido => (
+                <Tile
+                  key={sido.id}
+                  label={sido.name}
+                  selected={selectedSido?.id === sido.id}
+                  onPress={() => choose(sido, sido)}
+                />
+              ))}
+            </View>
+            {selectedSido && (
+              <>
+                <View style={styles.sectionGap} />
+                <View style={styles.divider} />
+                <View style={styles.sectionGap} />
+                <Text style={styles.sectionLabel}>세부 지역</Text>
+                <View style={styles.grid}>
+                  <Tile
+                    label={`${selectedSido.name} 전체`}
+                    selected={selected?.id === selectedSido.id}
+                    wide
+                    onPress={() => choose(selectedSido, selectedSido)}
+                  />
+                  {selectedSido.children.map(child => (
+                    <Tile
+                      key={child.id}
+                      label={child.name}
+                      selected={selected?.id === child.id}
+                      onPress={() => choose(child, selectedSido)}
+                    />
+                  ))}
+                </View>
+              </>
+            )}
+          </ScrollView>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <PopupModal
+      visible={visible}
+      accessibilityLabel="여행지 선택"
+      onClose={onClose}
+      onDone={handleDone}
+      doneAction="next"
+      doneDisabled={!selected}
+      footerDivider
+      size="fixed"
+    >
+      {renderBody()}
     </PopupModal>
   );
 }
