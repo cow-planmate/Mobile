@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, Text } from 'react-native';
+import { Text } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import AppNavigator from '../AppNavigator';
 
@@ -44,11 +44,6 @@ const render = async () => {
 };
 
 describe('AppNavigator 시작 화면', () => {
-  beforeEach(() => {
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
-  });
-  afterEach(() => jest.restoreAllMocks());
-
   it('로그인 정보를 읽는 동안은 시작 화면만 있고 메인은 그리지 않는다', async () => {
     mockInitializing = true;
     mockGateVisible = true;
@@ -65,20 +60,17 @@ describe('AppNavigator 시작 화면', () => {
     expect(hasSplash(tree)).toBe(true);
   });
 
-  it('게이트가 닫혀 있는 동안은 시작 화면이 터치를 막고 열리면 통과시킨다', async () => {
+  it('게이트가 닫혀 있는 동안은 시작 화면이 터치를 막고 열리면 움직임 없이 바로 사라진다', async () => {
     mockInitializing = false;
     mockGateVisible = true;
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
-    jest
-      .spyOn(require('react-native-reanimated'), 'withTiming')
-      .mockImplementation((toValue: unknown) => toValue);
     const tree = await render();
     expect(tree.root.findByProps({ accessibilityLabel: 'planMate' }).props.pointerEvents).toBe('auto');
     mockGateVisible = false;
     await act(async () => {
       tree.update(<AppNavigator />);
     });
-    expect(tree.root.findByProps({ accessibilityLabel: 'planMate' }).props.pointerEvents).toBe('none');
+    expect(hasSplash(tree)).toBe(false);
+    expect(texts(tree)).toContain('메인화면');
     act(() => tree.unmount());
   });
 
