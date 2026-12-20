@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     marginHorizontal: normalize(16),
     paddingVertical: normalize(32),
-    borderRadius: normalize(20),
+    borderRadius: normalize(24),
     borderWidth: 0,
     flexGrow: 0,
   },
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: normalize(16),
     marginBottom: normalize(12),
-    borderRadius: normalize(20),
+    borderRadius: normalize(24),
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
   },

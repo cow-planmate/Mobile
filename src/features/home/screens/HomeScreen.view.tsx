@@ -407,6 +407,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         onNavigateProfile={onNavigateProfile}
         showDivider={false}
       />
+      <View style={styles.headerGap} />
 
       <ScrollView
         style={styles.scroll}

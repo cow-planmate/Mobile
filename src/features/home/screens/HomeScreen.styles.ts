@@ -35,6 +35,11 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F1F3F5',
   },
+  // 헤더 아래 흰 띠. 여행기·커뮤니티는 상단바가 이 자리를 채워, 헤더와 첫 카드 사이가 비슷하게 벌어진다.
+  headerGap: {
+    height: normalize(12),
+    backgroundColor: '#FFFFFF',
+  },
   scroll: {
     flex: 1,
     backgroundColor: '#F1F3F5',
@@ -50,7 +55,7 @@ export const styles = StyleSheet.create({
   // 시안 글자 13·15·17은 fontSize 토큰 단계에 없지만 시안 그대로 둔다.
   heroCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: normalize(20),
+    borderRadius: normalize(24),
     overflow: 'hidden',
   },
   heroPhotoArea: {
@@ -145,7 +150,7 @@ export const styles = StyleSheet.create({
 
   formCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: normalize(20),
+    borderRadius: normalize(24),
     // 칸마다 높이 60 안에서 글자가 가운데에 있어 위아래 빈 공간이 이미 크다. 안쪽 여백은 조금만 둔다.
     paddingVertical: normalize(4),
     paddingHorizontal: normalize(16),
