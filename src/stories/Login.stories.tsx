@@ -7,10 +7,7 @@ import {
 } from '../features/auth/screens/LoginScreen.view';
 
 type Initial = Partial<
-  Pick<
-    LoginScreenViewProps,
-    'form' | 'errors' | 'isLoading' | 'lastLoginMethod' | 'focused'
-  >
+  Pick<LoginScreenViewProps, 'form' | 'errors' | 'isLoading' | 'focused'>
 >;
 
 /**
@@ -38,7 +35,6 @@ function LoginHarness({ initial = {} }: { initial?: Initial }) {
       onNavigateToForgotPassword={action('비밀번호 찾기 이동')}
       onBack={action('뒤로')}
       onGoogleLogin={action('구글로 로그인')}
-      lastLoginMethod={initial.lastLoginMethod ?? null}
       snsAuthUrl={null}
       onSnsClose={action('소셜 로그인 닫기')}
       onSnsNavigationStateChange={action('소셜 로그인 이동')}
@@ -103,9 +99,4 @@ export const Case05Loading: Story = {
       isLoading: true,
     },
   },
-};
-
-export const Case06LastGoogle: Story = {
-  name: '06. 지난번에 구글로 로그인',
-  args: { initial: { lastLoginMethod: 'google' } },
 };

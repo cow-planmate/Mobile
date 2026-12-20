@@ -18,6 +18,7 @@ import AuthFilledField, {
 import FormErrorBanner from '../components/FormErrorBanner';
 import SnsLoginModal from '../components/SnsLoginModal';
 import GoogleIcon from '../components/GoogleIcon';
+import Logo from '../../../components/common/Logo';
 
 const InlineError = ({ message }: { message: string }) => (
   <Animated.View
@@ -54,7 +55,6 @@ export interface LoginScreenViewProps {
   onBack: () => void;
   onGoogleLogin: () => void;
 
-  lastLoginMethod: 'email' | 'google' | null;
   snsAuthUrl: string | null;
   onSnsClose: () => void;
   onSnsNavigationStateChange: (navState: any) => void;
@@ -74,7 +74,6 @@ export const LoginScreenView = ({
   onNavigateToForgotPassword,
   onBack,
   onGoogleLogin,
-  lastLoginMethod,
   snsAuthUrl,
   onSnsClose,
   onSnsNavigationStateChange,
@@ -119,8 +118,8 @@ export const LoginScreenView = ({
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: sf(40) + insets.top,
-            paddingBottom: sf(32) + insets.bottom,
+            paddingTop: sf(12) + insets.top,
+            paddingBottom: sf(20) + insets.bottom,
           },
         ]}
         keyboardShouldPersistTaps="handled"
@@ -137,93 +136,87 @@ export const LoginScreenView = ({
           <ChevronLeft size={sf(24)} color={AUTH_A.text} />
         </Pressable>
 
-        <Animated.Text style={styles.title} entering={revealStep(0)}>
-          로그인
-        </Animated.Text>
+        {/* 제목 대신 로고. 흰 바탕에 카드 없이 입력칸만 둔다. */}
+        <Animated.View style={styles.logo} entering={revealStep(0)}>
+          <Logo width={sf(124)} height={sf(124) * (24 / 109)} />
+        </Animated.View>
 
-        <Animated.View entering={revealStep(1)}>
+        <Animated.View entering={revealStep(1)} style={styles.form}>
           {!!errors.form && <FormErrorBanner message={errors.form} />}
 
-          <View style={[styles.card, styles.form]}>
-            <View>
-              <AuthFilledField label="이메일" state={emailState}>
-                <TextInput
-                  ref={emailRef}
-                  style={styles.input}
-                  placeholder="example@email.com"
-                  value={form.email}
-                  onChangeText={text => onChange('email', text)}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  spellCheck={false}
-                  autoComplete="email"
-                  importantForAutofill="yes"
-                  returnKeyType="next"
-                  onSubmitEditing={() => passwordRef.current?.focus()}
-                  onFocus={() => onFocus('email')}
-                  onBlur={onBlur}
-                  editable={!isLoading}
-                  placeholderTextColor={AUTH_A.textMuted}
-                  accessibilityLabel="이메일"
-                />
-              </AuthFilledField>
-              {!!errors.email && <InlineError message={errors.email} />}
-            </View>
-
-            <View>
-              <AuthFilledField label="비밀번호" state={passwordState}>
-                <TextInput
-                  ref={passwordRef}
-                  style={styles.input}
-                  placeholder="비밀번호 입력"
-                  value={form.password}
-                  onChangeText={text => onChange('password', text)}
-                  secureTextEntry={!isPasswordVisible}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="password"
-                  importantForAutofill="yes"
-                  returnKeyType="go"
-                  onSubmitEditing={onLogin}
-                  onFocus={() => onFocus('password')}
-                  onBlur={onBlur}
-                  editable={!isLoading}
-                  placeholderTextColor={AUTH_A.textMuted}
-                  accessibilityLabel="비밀번호"
-                />
-                <Pressable
-                  style={styles.eyeButton}
-                  onPress={() => setPasswordVisible(v => !v)}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    isPasswordVisible ? '비밀번호 숨기기' : '비밀번호 표시'
-                  }
-                >
-                  {isPasswordVisible ? (
-                    <EyeOff size={sf(20)} color={AUTH_A.eye} />
-                  ) : (
-                    <Eye size={sf(20)} color={AUTH_A.eye} />
-                  )}
-                </Pressable>
-              </AuthFilledField>
-              {!!errors.password && <InlineError message={errors.password} />}
-            </View>
+          <View>
+            <AuthFilledField
+              label="이메일"
+              state={emailState}
+              variant="underline"
+            >
+              <TextInput
+                ref={emailRef}
+                style={styles.input}
+                placeholder="example@email.com"
+                value={form.email}
+                onChangeText={text => onChange('email', text)}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                spellCheck={false}
+                autoComplete="email"
+                importantForAutofill="yes"
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                onFocus={() => onFocus('email')}
+                onBlur={onBlur}
+                editable={!isLoading}
+                placeholderTextColor={AUTH_A.textMuted}
+                accessibilityLabel="이메일"
+              />
+            </AuthFilledField>
+            {!!errors.email && <InlineError message={errors.email} />}
           </View>
 
-          <View style={styles.submitButtonWrapper}>
-            {lastLoginMethod === 'email' && (
-              <View style={styles.lastUsedTooltip}>
-                <Text style={styles.lastUsedTooltipText}>최근 로그인</Text>
-              </View>
-            )}
-            <AuthPrimaryButton
-              label="로그인"
-              onPress={onLogin}
-              loading={isLoading}
-              muted={!form.email || !form.password}
-            />
+          <View>
+            <AuthFilledField
+              label="비밀번호"
+              state={passwordState}
+              variant="underline"
+            >
+              <TextInput
+                ref={passwordRef}
+                style={styles.input}
+                placeholder="비밀번호 입력"
+                value={form.password}
+                onChangeText={text => onChange('password', text)}
+                secureTextEntry={!isPasswordVisible}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="password"
+                importantForAutofill="yes"
+                returnKeyType="go"
+                onSubmitEditing={onLogin}
+                onFocus={() => onFocus('password')}
+                onBlur={onBlur}
+                editable={!isLoading}
+                placeholderTextColor={AUTH_A.textMuted}
+                accessibilityLabel="비밀번호"
+              />
+              <Pressable
+                style={styles.eyeButton}
+                onPress={() => setPasswordVisible(v => !v)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isPasswordVisible ? '비밀번호 숨기기' : '비밀번호 표시'
+                }
+              >
+                {isPasswordVisible ? (
+                  <EyeOff size={sf(20)} color={AUTH_A.eye} />
+                ) : (
+                  <Eye size={sf(20)} color={AUTH_A.eye} />
+                )}
+              </Pressable>
+            </AuthFilledField>
+            {!!errors.password && <InlineError message={errors.password} />}
           </View>
+
           <View style={styles.fieldAssistRow}>
             <Pressable
               style={styles.forgotButton}
@@ -237,49 +230,37 @@ export const LoginScreenView = ({
           </View>
         </Animated.View>
 
+        {/* 주요 동작은 엄지가 닿는 아래쪽에 모은다. */}
         <Animated.View entering={revealStep(2)} style={styles.bottomArea}>
-          <View style={styles.socialContainer}>
-            <View style={styles.socialTitleRow}>
-              <View style={styles.socialLine} />
-              <Text style={styles.socialTitle}>소셜 계정으로 로그인</Text>
-              <View style={styles.socialLine} />
-            </View>
-            <View style={styles.socialButtons}>
-              {socialOptions.map(option => {
-                const isLastUsed = lastLoginMethod === option.method;
-                return (
-                  <View key={option.method} style={styles.socialButtonWrapper}>
-                    {isLastUsed && (
-                      <View style={styles.lastUsedTooltip}>
-                        <Text style={styles.lastUsedTooltipText}>
-                          최근 로그인
-                        </Text>
-                      </View>
-                    )}
-                    <PressableScale
-                      style={styles.socialButton}
-                      baseColor={AUTH_A.white}
-                      pressedColor={AUTH_A.white}
-                      scaleTo={0.98}
-                      onPress={option.onPress}
-                      disabled={isLoading}
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        isLastUsed
-                          ? `${option.label}, 최근 사용한 로그인 수단`
-                          : option.label
-                      }
-                    >
-                      {option.icon}
-                      <Text style={styles.socialButtonText}>
-                        {option.label}
-                      </Text>
-                    </PressableScale>
-                  </View>
-                );
-              })}
-            </View>
+          <AuthPrimaryButton
+            label="로그인"
+            onPress={onLogin}
+            loading={isLoading}
+            muted={!form.email || !form.password}
+          />
+
+          <View style={styles.orRow}>
+            <View style={styles.orLine} />
+            <Text style={styles.orText}>또는</Text>
+            <View style={styles.orLine} />
           </View>
+
+          {socialOptions.map(option => (
+            <PressableScale
+              key={option.method}
+              style={styles.socialButton}
+              baseColor={AUTH_A.white}
+              pressedColor={AUTH_A.panel}
+              scaleTo={0.98}
+              onPress={option.onPress}
+              disabled={isLoading}
+              accessibilityRole="button"
+              accessibilityLabel={option.label}
+            >
+              {option.icon}
+              <Text style={styles.socialButtonText}>{option.label}</Text>
+            </PressableScale>
+          ))}
 
           <View style={styles.signupRow}>
             <Text style={styles.signupHint}>계정이 없으신가요?</Text>

@@ -16,6 +16,8 @@ interface AuthFilledFieldProps {
   label: string;
   state?: FilledFieldState;
   style?: StyleProp<ViewStyle>;
+  /** 'filled'는 회색 면 칸, 'underline'은 흰 바탕 위 밑줄 칸(로그인·회원가입). */
+  variant?: 'filled' | 'underline';
   children: React.ReactNode;
 }
 
@@ -30,6 +32,7 @@ export default function AuthFilledField({
   label,
   state = 'default',
   style,
+  variant = 'filled',
   children,
 }: AuthFilledFieldProps) {
   const [focused, setFocused] = useState(false);
@@ -59,6 +62,31 @@ export default function AuthFilledField({
   const actionItems = items.filter(isAction);
   const ring = state === 'default' && focused ? AUTH_A.primary : RING[state];
 
+  if (variant === 'underline') {
+    // 이름표와 밑줄 색이 함께 바뀐다: 입력 중 파랑, 오류 빨강, 평소 회색. 색만이 아니라 두께도 달라진다.
+    const active = state !== 'default' || focused;
+    const lineColor = active ? ring : AUTH_A.underline;
+    const labelColor = active ? ring : AUTH_A.textMuted;
+    return (
+      <View style={style}>
+        <Text style={[styles.underlineLabel, { color: labelColor }]}>
+          {label}
+        </Text>
+        <View
+          style={[
+            styles.underlineRow,
+            {
+              borderBottomColor: lineColor,
+              borderBottomWidth: active ? 2 : 1.5,
+            },
+          ]}
+        >
+          {items}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={style}>
       <View style={[styles.box, { borderColor: ring }]}>
@@ -86,6 +114,18 @@ export const filledInputStyle = {
 } as const;
 
 const styles = StyleSheet.create({
+  underlineLabel: {
+    fontSize: sp(13),
+    fontFamily: FONTS.medium,
+    marginBottom: sf(4),
+  },
+  underlineRow: {
+    minHeight: sf(44),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: sf(6),
+    paddingBottom: sf(2),
+  },
   box: {
     minHeight: sf(64),
     borderRadius: sf(16),

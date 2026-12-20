@@ -4,9 +4,10 @@ import { sf, sp } from '../../../utils/normalize';
 
 // 시안 A안(로그인)의 값을 그대로 옮겼다.
 export const styles = StyleSheet.create({
+  // 흰 바탕에 카드 없이 입력칸만 둔다(시안 A안).
   container: {
     flex: 1,
-    backgroundColor: AUTH_A.ground,
+    backgroundColor: AUTH_A.white,
   },
 
   scroll: {
@@ -15,7 +16,7 @@ export const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: sf(AUTH_A.cardGap + 4),
+    paddingHorizontal: sf(20),
   },
 
   // 메인 위에 올라오는 화면이라 되돌아갈 길을 맨 위에 둔다.
@@ -28,23 +29,13 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  title: {
-    fontSize: sp(28),
-    fontFamily: FONTS.bold,
-    lineHeight: sp(36),
-    letterSpacing: -0.6,
-    marginBottom: sf(20),
-    color: AUTH_A.text,
-  },
-
-  // 홈·여행기와 같은 흰 카드.
-  card: {
-    padding: sf(AUTH_A.cardPadding),
-    borderRadius: sf(AUTH_A.cardRadius),
-    backgroundColor: AUTH_A.white,
+  logo: {
+    marginTop: sf(8),
+    marginBottom: sf(28),
+    marginLeft: sf(4),
   },
   form: {
-    gap: sf(14),
+    gap: sf(24),
   },
 
   inputRow: {
@@ -89,12 +80,13 @@ export const styles = StyleSheet.create({
   },
 
   // 비밀번호 찾기는 카드 밖 가운데에 둔다. 카드 안에는 입력과 로그인만 남긴다.
+  // 비밀번호 찾기는 입력칸 아래 오른쪽에 둔다.
   fieldAssistRow: {
-    alignItems: 'center',
+    alignItems: 'flex-end',
+    marginTop: -sf(12),
   },
   forgotButton: {
     minHeight: sf(44),
-    paddingHorizontal: sf(8),
     justifyContent: 'center',
   },
   forgotText: {
@@ -104,48 +96,35 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
 
-  submitButtonWrapper: {
-    width: '100%',
-    position: 'relative',
-    marginTop: sf(AUTH_A.cardGap),
-  },
-
-  // 카드 없이 선으로만 나눈다. 아래 회원가입 줄은 화면 맨 아래에 붙는다.
+  // 로그인 · 또는 · Google · 회원가입은 화면 맨 아래로 모은다.
   bottomArea: {
     flex: 1,
+    justifyContent: 'flex-end',
+    gap: sf(12),
+    paddingTop: sf(24),
   },
-  socialContainer: {
-    marginTop: sf(AUTH_A.cardGap + 8),
-  },
-  socialTitleRow: {
+  orRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: sf(12),
-    marginBottom: sf(12),
+    marginVertical: sf(4),
   },
-  socialLine: {
+  orLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: AUTH_A.line,
   },
-  socialTitle: {
+  orText: {
     fontSize: sp(13),
     fontFamily: FONTS.medium,
     color: AUTH_A.textMuted,
-    letterSpacing: -0.2,
-  },
-  socialButtons: {
-    width: '100%',
-    gap: sf(10),
-  },
-  socialButtonWrapper: {
-    width: '100%',
-    position: 'relative',
   },
   socialButton: {
     width: '100%',
     height: sf(56),
     borderRadius: sf(16),
+    borderWidth: 1.5,
+    borderColor: AUTH_A.line,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
@@ -159,31 +138,11 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
 
-  lastUsedTooltip: {
-    position: 'absolute',
-    top: -sf(12),
-    right: sf(12),
-    zIndex: 10,
-    height: sf(24),
-    paddingHorizontal: sf(9),
-    borderRadius: sf(12),
-    justifyContent: 'center',
-    backgroundColor: AUTH_A.primary,
-  },
-  lastUsedTooltipText: {
-    fontSize: sp(12),
-    fontFamily: FONTS.bold,
-    color: AUTH_A.white,
-    letterSpacing: -0.2,
-  },
-
   signupRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: sf(2),
-    marginTop: 'auto',
-    paddingTop: sf(24),
   },
   signupHint: {
     fontSize: sp(14),

@@ -96,6 +96,8 @@ export const AUTH_A = {
   fill: '#F1F3F5',
   panel: '#F8F9FA',
   line: '#E5E7EB',
+  // 흰 바탕 위 밑줄 입력칸의 평소 선. 흰색 위에서도 보이도록 line보다 진하다.
+  underline: '#D1D5DB',
   error: '#DC2626',
   eye: '#666666',
   tint: '#EFF6FF',

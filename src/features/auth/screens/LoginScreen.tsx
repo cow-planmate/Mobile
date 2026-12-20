@@ -21,7 +21,10 @@ type LoginScreenProps = {
 
 export default function LoginScreen({ navigation }: LoginScreenProps) {
   const lastLoginEmail = useAuthStore(state => state.lastLoginEmail);
-  const [form, setForm] = useState({ email: lastLoginEmail || '', password: '' });
+  const [form, setForm] = useState({
+    email: lastLoginEmail || '',
+    password: '',
+  });
   const [focused, setFocused] = useState<string | null>(null);
 
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -29,7 +32,6 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
 
   const login = useAuthStore(state => state.login);
   const isLoading = useAuthStore(state => state.isLoading);
-  const lastLoginMethod = useAuthStore(state => state.lastLoginMethod);
   const {
     snsAuthUrl,
     startGoogleLogin,
@@ -82,7 +84,6 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       try {
         await login(email, form.password);
       } catch (e) {
-
         const { code } = parseBackendError(e);
         const isBadCredentials = code === INVALID_CREDENTIALS_CODE;
 
@@ -113,7 +114,6 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       onNavigateToForgotPassword={() => navigation.navigate('ForgotPassword')}
       onBack={() => navigation.goBack()}
       onGoogleLogin={startGoogleLogin}
-      lastLoginMethod={lastLoginMethod}
       snsAuthUrl={snsAuthUrl}
       onSnsClose={closeSns}
       onSnsNavigationStateChange={handleSnsNavigationStateChange}

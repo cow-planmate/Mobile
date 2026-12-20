@@ -2,9 +2,9 @@ import { StyleSheet } from 'react-native';
 import { AUTH_A, FONTS } from '../authTokens';
 import { sf, sp } from '../../../utils/normalize';
 
-// 시안 A안(회원가입)의 값에 홈·여행기와 같은 회색 바탕 + 흰 카드 구성을 얹었다.
+// 시안 A안(회원가입): 흰 바탕에 카드 없이 밑줄 입력칸만 둔다. 주요 버튼은 아래에 고정한다.
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: AUTH_A.ground },
+  container: { flex: 1, backgroundColor: AUTH_A.white },
   flex1: { flex: 1 },
 
   // 뒤로 가기와 제목 자리는 로그인과 같다. 단계 막대는 뒤로 가기와 같은 줄에 둔다.
@@ -32,7 +32,7 @@ export const styles = StyleSheet.create({
   },
 
   scrollContainer: {
-    paddingHorizontal: sf(16),
+    paddingHorizontal: sf(20),
     paddingBottom: sf(24),
   },
   title: {
@@ -51,13 +51,10 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
 
-  // 홈·여행기와 같은 흰 카드.
+  // 카드 없이 입력칸 사이만 띄운다.
   card: {
-    marginTop: sf(20),
-    padding: sf(AUTH_A.cardPadding),
-    borderRadius: sf(AUTH_A.cardRadius),
-    backgroundColor: AUTH_A.white,
-    gap: sf(18),
+    marginTop: sf(28),
+    gap: sf(24),
   },
 
   authInputRow: {
@@ -94,14 +91,14 @@ export const styles = StyleSheet.create({
   },
 
   inlineButton: {
-    height: sf(44),
-    paddingHorizontal: sf(14),
+    height: sf(36),
+    paddingHorizontal: sf(12),
     borderRadius: sf(10),
     justifyContent: 'center',
     alignItems: 'center',
   },
   inlineButtonText: {
-    fontSize: sp(14),
+    fontSize: sp(13),
     fontFamily: FONTS.bold,
     letterSpacing: -0.2,
   },
@@ -218,11 +215,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: sf(6),
-    paddingVertical: sf(4),
-    paddingLeft: sf(14),
-    paddingRight: sf(8),
-    borderRadius: sf(12),
-    backgroundColor: AUTH_A.fill,
+    minHeight: sf(48),
   },
   checkboxHit: {
     flex: 1,
@@ -273,6 +266,13 @@ export const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: sf(16),
     paddingTop: sf(12),
-    backgroundColor: AUTH_A.ground,
+    backgroundColor: AUTH_A.white,
+  },
+  footerHint: {
+    textAlign: 'center',
+    fontSize: sp(13),
+    fontFamily: FONTS.regular,
+    color: AUTH_A.textMuted,
+    marginBottom: sf(10),
   },
 });

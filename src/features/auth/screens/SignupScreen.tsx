@@ -1,4 +1,10 @@
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, {
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  useEffect,
+} from 'react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import axios from 'axios';
@@ -9,11 +15,14 @@ import {
   parseBackendError,
   getDisplayErrorMessage,
 } from '../../../utils/errorHandler';
-import { toBirthdateString } from '../../../utils/birthdate';
+import { isValidBirthdate, toBirthdateString } from '../../../utils/birthdate';
 import { getNicknameLengthError } from '../../../utils/nickname';
 import { getPasswordRequirements } from '../../../utils/passwordPolicy';
 import { verifyNicknameAvailable } from '../../../api/auth';
-import { setAdjustNothing, setAdjustResize } from '../../../utils/softInputMode';
+import {
+  setAdjustNothing,
+  setAdjustResize,
+} from '../../../utils/softInputMode';
 import { deadlineFromNow, secondsUntil } from '../../../utils/countdown';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 
@@ -92,10 +101,13 @@ export default function SignupScreen() {
   const nicknameSeqRef = useRef(0);
   const verificationSeqRef = useRef(0);
 
-  const setFieldError = useCallback((field: keyof SignupErrors, message: string) => {
-    setErrors(prev => ({ ...prev, [field]: message }));
-    setFocusSeq(seq => seq + 1);
-  }, []);
+  const setFieldError = useCallback(
+    (field: keyof SignupErrors, message: string) => {
+      setErrors(prev => ({ ...prev, [field]: message }));
+      setFocusSeq(seq => seq + 1);
+    },
+    [],
+  );
 
   const clearError = useCallback((field: keyof SignupErrors) => {
     setErrors(prev => {
@@ -214,12 +226,7 @@ export default function SignupScreen() {
           setIsSendingEmail(false);
         }
       }),
-    [
-      form.email,
-      setFieldError,
-      clearError,
-      runSendEmailExclusive,
-    ],
+    [form.email, setFieldError, clearError, runSendEmailExclusive],
   );
 
   const handleVerifyCode = useCallback(async () => {
@@ -358,7 +365,12 @@ export default function SignupScreen() {
       return;
     }
     if (!form.birthdate) {
-      setFieldError('birthdate', '생년월일을 선택해 주세요.');
+      setFieldError('birthdate', '생년월일 8자리를 입력해 주세요.');
+      return;
+    }
+
+    if (!isValidBirthdate(form.birthdate)) {
+      setFieldError('birthdate', '생년월일을 다시 확인해 주세요.');
       return;
     }
 
@@ -389,7 +401,6 @@ export default function SignupScreen() {
         try {
           setNeedsThemeSelection(true);
           await login(form.email.trim(), form.password);
-
         } catch (loginError) {
           setNeedsThemeSelection(false);
           showAlert({
@@ -436,8 +447,7 @@ export default function SignupScreen() {
 
   const isPasswordMatch = useMemo(
     () =>
-      form.confirmPassword.length > 0 &&
-      form.password === form.confirmPassword,
+      form.confirmPassword.length > 0 && form.password === form.confirmPassword,
     [form.password, form.confirmPassword],
   );
 
@@ -474,7 +484,10 @@ export default function SignupScreen() {
       }
     }
     if (step === 2) {
-      if (!passwordRequirements.hasMinLength || !passwordRequirements.hasCombination) {
+      if (
+        !passwordRequirements.hasMinLength ||
+        !passwordRequirements.hasCombination
+      ) {
         setFieldError('password', '비밀번호 조건을 모두 채워 주세요.');
         return;
       }

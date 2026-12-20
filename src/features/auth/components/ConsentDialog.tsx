@@ -1,0 +1,186 @@
+import React from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import X from 'lucide-react-native/dist/esm/icons/x';
+import { AUTH_A, COLORS, FONTS } from '../authTokens';
+import { sf, sp } from '../../../utils/normalize';
+
+interface ConsentSection {
+  title: string;
+  bullets: string[];
+}
+
+const SUMMARY =
+  '가입과 서비스 제공을 위해 아래 정보를 수집하고, 탈퇴하면 바로 삭제해요.';
+
+const SECTIONS: ConsentSection[] = [
+  {
+    title: '1. 수집·이용 목적',
+    bullets: [
+      '회원 관리 및 서비스 제공',
+      '문의 대응 및 공지사항 전달',
+      '맞춤형 서비스 제공',
+    ],
+  },
+  {
+    title: '2. 수집하는 개인정보 항목',
+    bullets: ['필수 항목: 이메일, 비밀번호, 닉네임, 생년월일, 성별'],
+  },
+  {
+    title: '3. 개인정보 보유·이용 기간',
+    bullets: [
+      '회원 탈퇴 시 지체 없이 파기',
+      '단, 관련 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관',
+    ],
+  },
+  {
+    title: '4. 동의 거부 권리 및 불이익 안내',
+    bullets: [
+      '동의를 거부할 수 있으며, 필수 항목 동의를 거부하면 회원가입이 불가합니다.',
+    ],
+  },
+];
+
+interface ConsentDialogProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+/** 회원가입 개인정보 수집·이용 동의 내용을 보여 주는 가운데 창. 닫아도 동의는 자동으로 체크되지 않는다. */
+export default function ConsentDialog({
+  visible,
+  onClose,
+}: ConsentDialogProps) {
+  const { width, height } = useWindowDimensions();
+  const cardWidth = width - sf(20) * 2;
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <View style={styles.overlay} accessibilityViewIsModal>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessible={false}
+          importantForAccessibility="no"
+        />
+        <View
+          style={[styles.card, { width: cardWidth, maxHeight: height * 0.82 }]}
+        >
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeButton}
+              accessibilityRole="button"
+              accessibilityLabel="개인정보 수집·이용 동의 닫기"
+            >
+              <X size={sf(20)} color={AUTH_A.text} />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.divider} />
+
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator
+          >
+            <Text style={styles.name}>개인정보 수집·이용 동의</Text>
+            <Text style={styles.summary}>{SUMMARY}</Text>
+            {SECTIONS.map(section => (
+              <View key={section.title} style={styles.section}>
+                <Text style={styles.sectionTitle}>{section.title}</Text>
+                {section.bullets.map(bullet => (
+                  <Text key={bullet} style={styles.bullet}>
+                    · {bullet}
+                  </Text>
+                ))}
+              </View>
+            ))}
+          </ScrollView>
+          <View style={styles.divider} />
+          <View style={styles.bottomSpace} />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.3)',
+  },
+  card: {
+    backgroundColor: COLORS.surfaceRaised,
+    borderRadius: sf(20),
+    overflow: 'hidden',
+    // 떠 있는 창이라 그림자를 쓴다.
+    elevation: 8,
+  },
+  header: {
+    height: sf(48),
+    paddingTop: sf(4),
+    paddingRight: sf(8),
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  closeButton: {
+    width: sf(44),
+    height: sf(44),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginHorizontal: sf(20),
+    backgroundColor: AUTH_A.line,
+  },
+  scroll: { flexShrink: 1, flexGrow: 0 },
+  bottomSpace: { height: sf(20) },
+  scrollContent: {
+    paddingHorizontal: sf(20),
+    paddingTop: sf(16),
+    paddingBottom: sf(24),
+  },
+  name: {
+    fontSize: sp(13),
+    fontFamily: FONTS.medium,
+    color: AUTH_A.textMuted,
+    marginBottom: sf(8),
+  },
+  summary: {
+    fontSize: sp(15),
+    lineHeight: sf(22),
+    fontFamily: FONTS.semibold,
+    color: AUTH_A.text,
+    marginBottom: sf(20),
+  },
+  section: { marginBottom: sf(20) },
+  sectionTitle: {
+    fontSize: sp(15),
+    fontFamily: FONTS.bold,
+    color: AUTH_A.text,
+    marginBottom: sf(6),
+  },
+  bullet: {
+    fontSize: sp(14),
+    lineHeight: sf(21),
+    fontFamily: FONTS.regular,
+    color: AUTH_A.textMuted,
+    marginBottom: sf(4),
+  },
+});

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   Pressable,
   ScrollView,
   Dimensions,
@@ -17,7 +16,6 @@ import Animated, {
   FadeOutLeft,
   FadeOutRight,
 } from 'react-native-reanimated';
-import DatePicker from 'react-native-date-picker';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
@@ -37,14 +35,13 @@ import AuthFilledField, {
 } from '../components/AuthFilledField';
 import AuthRule from '../components/AuthRule';
 import AuthProgressBar from '../components/AuthProgressBar';
-import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
+import ConsentDialog from '../components/ConsentDialog';
 import { PASSWORD_MAX_LENGTH } from '../../../utils/passwordPolicy';
 import { NICKNAME_MAX_LENGTH } from '../../../utils/nickname';
 import { revealStep } from '../motion';
 import {
-  formatBirthdate,
-  parseBirthdate,
-  toBirthdateString,
+  birthdateFromInput,
+  formatBirthdateInput,
 } from '../../../utils/birthdate';
 import type { NicknameStatus } from './SignupScreen';
 
@@ -144,6 +141,7 @@ export const SignupScreenView = ({
   onEditEmail,
   onNextStep,
   onPrevStep,
+  focusedField,
   setFocusedField,
   setIsPasswordVisible,
   setIsConfirmPasswordVisible,
@@ -151,7 +149,11 @@ export const SignupScreenView = ({
 }: SignupScreenViewProps) => {
   const insets = useSafeAreaInsets();
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
-  const [isBirthdatePickerOpen, setBirthdatePickerOpen] = useState(false);
+  // 생년월일은 점이 들어간 글자(2000.05.15)로 보여 주고, 폼에는 8자리가 차면 2000-05-15로 넣는다.
+  const [birthdateText, setBirthdateText] = useState(
+    form.birthdate ? form.birthdate.replace(/-/g, '.') : '',
+  );
+  const birthdateRef = useRef<TextInput>(null);
 
   const [screenHeight] = useState(() => Dimensions.get('window').height);
 
@@ -294,6 +296,7 @@ export const SignupScreenView = ({
               <>
                 <View>
                   <AuthFilledField
+                    variant="underline"
                     label="이메일"
                     state={fieldState(!!errors.email)}
                   >
@@ -350,6 +353,7 @@ export const SignupScreenView = ({
                         disabled={!isEmailFormatValid || isSendingEmail}
                         accessibilityRole="button"
                         accessibilityLabel="인증번호 요청"
+                        hitSlop={{ top: 4, bottom: 4 }}
                       >
                         {isSendingEmail ? (
                           <Spinner
@@ -367,7 +371,7 @@ export const SignupScreenView = ({
                               },
                             ]}
                           >
-                            인증요청
+                            인증번호 받기
                           </Text>
                         )}
                       </PressableScale>
@@ -384,6 +388,7 @@ export const SignupScreenView = ({
                           onPress={onEditEmail}
                           accessibilityRole="button"
                           accessibilityLabel="이메일 수정"
+                          hitSlop={{ top: 4, bottom: 4 }}
                         >
                           <Text
                             style={[
@@ -402,7 +407,11 @@ export const SignupScreenView = ({
 
                 {showVerificationInput && (
                   <Animated.View entering={FadeInDown.duration(220)}>
-                    <AuthFilledField label="인증번호" state={codeState}>
+                    <AuthFilledField
+                      variant="underline"
+                      label="인증번호"
+                      state={codeState}
+                    >
                       <TextInput
                         ref={codeRef}
                         style={[
@@ -496,6 +505,7 @@ export const SignupScreenView = ({
               <>
                 <View>
                   <AuthFilledField
+                    variant="underline"
                     label="비밀번호"
                     state={fieldState(!!errors.password)}
                   >
@@ -549,6 +559,7 @@ export const SignupScreenView = ({
 
                 <View>
                   <AuthFilledField
+                    variant="underline"
                     label="비밀번호 확인"
                     state={
                       errors.confirmPassword ||
@@ -604,7 +615,11 @@ export const SignupScreenView = ({
             {step === 3 && (
               <>
                 <View>
-                  <AuthFilledField label="닉네임" state={nicknameState}>
+                  <AuthFilledField
+                    variant="underline"
+                    label="닉네임"
+                    state={nicknameState}
+                  >
                     <TextInput
                       ref={nicknameRef}
                       style={styles.authInput}
@@ -615,7 +630,7 @@ export const SignupScreenView = ({
                       autoComplete="username"
                       importantForAutofill="yes"
                       returnKeyType="next"
-                      onSubmitEditing={() => setBirthdatePickerOpen(true)}
+                      onSubmitEditing={() => birthdateRef.current?.focus()}
                       maxLength={NICKNAME_MAX_LENGTH}
                       onFocus={() => setFocusedField('nickname')}
                       onBlur={() => setFocusedField(null)}
@@ -630,32 +645,36 @@ export const SignupScreenView = ({
 
                 <View>
                   <AuthFilledField
+                    variant="underline"
                     label="생년월일"
                     state={fieldState(!!errors.birthdate)}
                   >
-                    <TouchableOpacity
-                      style={styles.authInputRow}
-                      onPress={() => setBirthdatePickerOpen(true)}
-                      disabled={isSubmitting}
-                      activeOpacity={0.7}
-                      accessibilityRole="button"
-                      accessibilityLabel="생년월일 선택"
-                      accessibilityState={{ disabled: isSubmitting }}
-                    >
-                      <Text
-                        style={[
-                          styles.authInput,
-                          !form.birthdate && styles.authInputPlaceholder,
-                        ]}
-                      >
-                        {form.birthdate
-                          ? formatBirthdate(form.birthdate)
-                          : '생년월일 선택'}
-                      </Text>
-                    </TouchableOpacity>
+                    <TextInput
+                      ref={birthdateRef}
+                      style={styles.authInput}
+                      placeholder="예) 2000.01.15"
+                      placeholderTextColor={AUTH_A.textMuted}
+                      value={birthdateText}
+                      onChangeText={v => {
+                        const text = formatBirthdateInput(v);
+                        setBirthdateText(text);
+                        onChange('birthdate', birthdateFromInput(text));
+                      }}
+                      keyboardType="number-pad"
+                      maxLength={10}
+                      onFocus={() => setFocusedField('birthdate')}
+                      onBlur={() => setFocusedField(null)}
+                      editable={!isSubmitting}
+                      accessibilityLabel="생년월일"
+                    />
                   </AuthFilledField>
                   {!!errors.birthdate && (
                     <InlineError message={errors.birthdate} />
+                  )}
+                  {!errors.birthdate && focusedField === 'birthdate' && (
+                    <Text style={[styles.statusText, styles.statusTextMuted]}>
+                      숫자만 입력하면 점(.)이 자동으로 들어가요
+                    </Text>
                   )}
                 </View>
 
@@ -756,8 +775,13 @@ export const SignupScreenView = ({
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: sf(24) + insets.bottom }]}>
+        {step === totalSteps && (
+          <Text style={styles.footerHint}>
+            닉네임, 생년월일, 성별을 정하고 동의하면 가입할 수 있어요
+          </Text>
+        )}
         <AuthPrimaryButton
-          label={step === totalSteps ? '회원가입 완료' : '다음'}
+          label={step === totalSteps ? '가입하기' : '다음'}
           onPress={onNextStep}
           loading={isSubmitting}
           muted={!isNextEnabled}
@@ -765,27 +789,9 @@ export const SignupScreenView = ({
         />
       </View>
 
-      <PrivacyPolicyModal
+      <ConsentDialog
         visible={showPrivacyModal}
         onClose={() => setShowPrivacyModal(false)}
-        variant="consent"
-      />
-
-      <DatePicker
-        modal
-        mode="date"
-        title="생년월일 선택"
-        confirmText="확인"
-        cancelText="취소"
-        locale="ko"
-        maximumDate={new Date()}
-        open={isBirthdatePickerOpen}
-        date={parseBirthdate(form.birthdate)}
-        onConfirm={date => {
-          setBirthdatePickerOpen(false);
-          onChange('birthdate', toBirthdateString(date));
-        }}
-        onCancel={() => setBirthdatePickerOpen(false)}
       />
     </View>
   );
