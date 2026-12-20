@@ -58,10 +58,19 @@ const KEYS = {
     [feed ? 'feed' : 'community', 'comments', String(postId)] as const,
 };
 
+/** 게시판 글 목록의 캐시 키. 화면이 돌아올 때 이 목록만 비워 새로 받는 데 쓴다. */
+export const postsQueryKey = KEYS.posts;
+
 export const usePosts = (category: string, sort = 'latest', q = '') =>
   useInfiniteQuery({
     queryKey: KEYS.posts(category, sort, q),
     ...LIST_REFRESH_OPTIONS,
+    // 주기적으로 받지 않는다. 화면으로 돌아올 때 화면이 직접 새로 받는다.
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
+    // 검색어·정렬이 바뀌어도 새 결과가 올 때까지 이전 목록을 둔다. 글자를 칠 때마다
+    // 뼈대와 빈 결과가 번갈아 나오는 것을 막는다.
+    placeholderData: keepPreviousData,
     queryFn: ({ pageParam, signal }) =>
       fetchPosts(category, pageParam as number, PAGE_SIZE, sort, q, signal),
     initialPageParam: 0,
@@ -140,6 +149,8 @@ export const useHotPosts = (category: string) =>
   useQuery({
     queryKey: KEYS.hot(category),
     ...LIST_REFRESH_OPTIONS,
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
     queryFn: ({ signal }) => fetchHotPosts(category, signal),
     staleTime: 60_000,
   });

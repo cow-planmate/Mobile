@@ -9,6 +9,7 @@ import {
   BOARDS,
   BoardKey,
   SortKey,
+  AnswerFilterKey,
 } from '../features/community/constants/board';
 import { CommunityPostSummary } from '../features/community/types';
 
@@ -196,7 +197,8 @@ const meta = {
     selectedCategory: 'free' as BoardKey,
     onSelectCategory: action('게시판 전환'),
     selectedSort: 'latest' as SortKey,
-    onSelectSort: action('정렬 변경'),
+    answerFilter: 'all' as AnswerFilterKey,
+    onApplyFilters: action('필터 적용'),
     searchQuery: '',
     onSearchChange: action('검색어 입력'),
     onWritePost: action('글쓰기'),

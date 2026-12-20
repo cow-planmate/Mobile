@@ -33,3 +33,12 @@ export const BOARD_TIPS: Record<BoardKey, string[]> = {
     '도움이 된 답변에는 꼭 감사의 인사를 전해주세요!',
   ],
 };
+
+// 질문 게시판의 답변 상태 조건. 서버에 상태 조건이 없어 받아 온 글에서 거른다.
+export const ANSWER_FILTERS = [
+  { key: 'all', label: '전체' },
+  { key: 'waiting', label: '답변대기' },
+  { key: 'done', label: '답변완료' },
+] as const;
+
+export type AnswerFilterKey = (typeof ANSWER_FILTERS)[number]['key'];

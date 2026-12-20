@@ -122,6 +122,7 @@ export default function HotPostTicker({
       accessibilityLabel={`지금 뜨는 글: ${label}`}
     >
       <Flame size={normalize(18)} color={'#DC2626'} strokeWidth={2.2} />
+      <Text style={styles.badge}>인기</Text>
       <View style={styles.window}>
         <Animated.View style={{ transform: [{ translateY: offset }] }}>
           {slides.map((post, i) => (
@@ -145,17 +146,22 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(10),
+    gap: normalize(8),
     height: TICKER_HEIGHT,
     paddingLeft: normalize(16),
     paddingRight: normalize(12),
-    borderRadius: 16,
+    borderRadius: 24,
     backgroundColor: '#FFFFFF',
   },
   rowPressed: {
     backgroundColor: '#F8F9FA',
   },
-  // 순위는 회색 면 위 14 굵은 숫자. 앞머리는 글자 대신 빨간 불꽃 아이콘.
+  // 순위는 회색 면 위 14 굵은 숫자. 앞머리는 빨간 불꽃 아이콘과 '인기' 글자.
+  badge: {
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Bold',
+    color: '#DC2626',
+  },
   rankBox: {
     width: normalize(24),
     height: normalize(24),

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -8,19 +8,30 @@ import {
   StatusBar,
   RefreshControl,
   LayoutAnimation,
+  ScrollView,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
-import Plus from 'lucide-react-native/dist/esm/icons/plus';
-import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
+import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
+import RotateCcw from 'lucide-react-native/dist/esm/icons/rotate-ccw';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { styles } from './CommunityScreen.styles';
+import { shouldOpenCreateButton } from '../../itinerary/utils/createButtonCollapse';
 import { Header, NotificationModal } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
 import { EmptyState } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
 import { CommunityPostSummary } from '../types';
-import { BoardKey, SortKey, SORT_OPTIONS } from '../constants/board';
+import {
+  AnswerFilterKey,
+  ANSWER_FILTERS,
+  BoardKey,
+  SortKey,
+  SORT_OPTIONS,
+} from '../constants/board';
+import CollapsibleWriteButton from '../components/CollapsibleWriteButton';
 import FilterOption from '../components/FilterOption';
 import PostListItem, { PostListDivider } from '../components/PostListItem';
 import { PostListSkeleton } from '../components/CommunitySkeletons';
@@ -33,7 +44,8 @@ export interface CommunityScreenViewProps {
   selectedCategory: BoardKey;
   onSelectCategory: (category: BoardKey) => void;
   selectedSort: SortKey;
-  onSelectSort: (sort: SortKey) => void;
+  answerFilter: AnswerFilterKey;
+  onApplyFilters: (sort: SortKey, answer: AnswerFilterKey) => void;
   searchQuery: string;
   onSearchChange: (text: string) => void;
   onWritePost: () => void;
@@ -63,7 +75,8 @@ export default function CommunityScreenView({
   selectedCategory,
   onSelectCategory,
   selectedSort,
-  onSelectSort,
+  answerFilter,
+  onApplyFilters,
   searchQuery,
   onSearchChange,
   onWritePost,
@@ -85,11 +98,41 @@ export default function CommunityScreenView({
 }: CommunityScreenViewProps) {
   const selectedLabel =
     boards.find(board => board.key === selectedCategory)?.label ?? '';
-  const sortLabel =
-    SORT_OPTIONS.find(option => option.key === selectedSort)?.label ?? '';
-  const [isSortSheetVisible, setSortSheetVisible] = useState(false);
+  const isQna = selectedCategory === 'qna';
+  // 걸어 둔 조건 수. 기본값(최신순, 전체)이 아닌 것만 센다.
+  const activeFilterCount =
+    (selectedSort !== 'latest' ? 1 : 0) + (answerFilter !== 'all' ? 1 : 0);
+  const [isFilterVisible, setFilterVisible] = useState(false);
+  // 시트 안에서 고르는 값은 '보기'를 눌러야 적용한다.
+  const [tempSort, setTempSort] = useState<SortKey>(selectedSort);
+  const [tempAnswer, setTempAnswer] = useState<AnswerFilterKey>(answerFilter);
+  const openFilter = () => {
+    setTempSort(selectedSort);
+    setTempAnswer(answerFilter);
+    setFilterVisible(true);
+  };
+  const applyFilters = () => {
+    onApplyFilters(tempSort, isQna ? tempAnswer : 'all');
+    setFilterVisible(false);
+  };
+  const resetFilters = () => {
+    setTempSort('latest');
+    setTempAnswer('all');
+  };
   // 검색칸은 평소 아이콘으로 접혀 있고, 검색어가 있으면 펼친 채로 시작한다.
   const [isSearchOpen, setSearchOpen] = useState(searchQuery.length > 0);
+  // 목록을 내리는 동안에는 글쓰기 단추를 동그랗게 접어 글을 덜 가린다(여행기와 같은 규칙).
+  const [isWriteOpen, setWriteOpen] = useState(true);
+  const lastScrollOffset = useRef(0);
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offset = event.nativeEvent.contentOffset.y;
+      const previous = lastScrollOffset.current;
+      lastScrollOffset.current = offset;
+      setWriteOpen(open => shouldOpenCreateButton(previous, offset, open));
+    },
+    [],
+  );
 
   const openSearch = () => {
     // 검색칸이 옆으로 늘어나며 토글 자리를 차지한다.
@@ -151,17 +194,22 @@ export default function CommunityScreenView({
     );
   }, [isFetchingNextPage]);
 
-  // 흰 면이 화면 맨 아래까지 이어지도록 글쓰기 단추 자리를 흰 칸으로 둔다.
+  // 목록은 마지막 글에서 닫히고 아래 모서리가 둥글다. 그 밑 회색 자리는 글쓰기 단추가 가리지 않게 비워 둔다.
   const listFooterWithRoom = (
-    <View style={styles.listFoot}>
+    <View>
       {listFooter}
+      <View style={styles.listFootClose} />
       <View style={styles.listFootRoom} />
     </View>
   );
 
+  // 정렬을 바꾸는 것은 조건이 아니라 순서라서, 글이 없는 이유는 답변 상태 조건만 따진다.
+  const isFiltered = answerFilter !== 'all';
+
   const listEmpty = useMemo(() => {
     if (isLoading) {
-      return <PostListSkeleton />;
+      // 불러오는 중임을 바로 알리도록 기다리지 않고 그린다.
+      return <PostListSkeleton delayMs={0} />;
     }
     if (isError) {
       return (
@@ -171,6 +219,19 @@ export default function CommunityScreenView({
           loading={isRefreshing}
           actionLabel={isRefreshing ? undefined : '다시 시도'}
           onAction={onRefresh}
+          actionTone="neutral"
+          style={styles.listStateBox}
+        />
+      );
+    }
+    if (isFiltered) {
+      return (
+        <EmptyState
+          title="조건에 맞는 글이 없어요"
+          description="필터를 바꿔 보세요."
+          actionLabel="조건 지우기"
+          onAction={() => onApplyFilters('latest', 'all')}
+          actionTone="neutral"
           style={styles.listStateBox}
         />
       );
@@ -181,12 +242,15 @@ export default function CommunityScreenView({
         description={searchQuery ? undefined : '첫 글을 작성해보세요!'}
         actionLabel={searchQuery ? '검색어 지우기' : undefined}
         onAction={searchQuery ? () => onSearchChange('') : undefined}
+        actionTone="neutral"
         style={styles.listStateBox}
       />
     );
   }, [
     isLoading,
     isError,
+    isFiltered,
+    onApplyFilters,
     searchQuery,
     isRefreshing,
     onRefresh,
@@ -270,15 +334,27 @@ export default function CommunityScreenView({
           </>
         )}
         <TouchableOpacity
-          style={styles.sortPill}
-          onPress={() => setSortSheetVisible(true)}
-          hitSlop={{ top: 2, bottom: 2 }}
+          style={styles.filterButton}
+          onPress={openFilter}
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel={`정렬: ${sortLabel}`}
+          accessibilityLabel={
+            activeFilterCount > 0
+              ? `필터, ${activeFilterCount}개 적용됨`
+              : '필터'
+          }
         >
-          <Text style={styles.sortPillText}>{sortLabel}</Text>
-          <ChevronDown size={normalize(16)} color={'#1A1A1A'} strokeWidth={2} />
+          <SlidersHorizontal
+            size={normalize(18)}
+            color={'#1A1A1A'}
+            strokeWidth={1.8}
+          />
+          <Text style={styles.filterButtonText}>필터</Text>
+          {activeFilterCount > 0 && (
+            <View style={styles.filterBadge}>
+              <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
 
@@ -290,6 +366,8 @@ export default function CommunityScreenView({
         contentContainerStyle={styles.postList}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={listHeader}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         ListFooterComponent={listFooterWithRoom}
         ListEmptyComponent={
           <View style={styles.listEmptyFace}>{listEmpty}</View>
@@ -309,41 +387,89 @@ export default function CommunityScreenView({
         }
       />
 
-      <TouchableOpacity
-        style={styles.fab}
-        onPress={onWritePost}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel="글쓰기"
-      >
-        <Plus size={normalize(20)} color={'#FFFFFF'} strokeWidth={2.4} />
-        <Text style={styles.fabText}>글쓰기</Text>
-      </TouchableOpacity>
+      <CollapsibleWriteButton open={isWriteOpen} onPress={onWritePost} />
 
-      {/* 고르면 바로 적용하고 닫는다. 기준 하나만 고르는 창이라 적용 단추를 두지 않는다. */}
+      {/* 여행기 상세 필터와 같은 틀. 질문 게시판만 답변 상태 줄이 더 있다. */}
       <PopupModal
-        visible={isSortSheetVisible}
-        title="정렬"
-        onClose={() => setSortSheetVisible(false)}
-        footer={null}
-      >
-        <View
-          style={styles.sortOptions}
-          accessibilityRole="radiogroup"
-          accessibilityLabel="정렬 기준"
-        >
-          {SORT_OPTIONS.map(option => (
-            <FilterOption
-              key={option.key}
-              label={option.label}
-              selected={selectedSort === option.key}
-              onPress={() => {
-                onSelectSort(option.key);
-                setSortSheetVisible(false);
-              }}
+        visible={isFilterVisible}
+        accessibilityLabel="필터"
+        onClose={() => setFilterVisible(false)}
+        headerAction={
+          <TouchableOpacity
+            style={styles.resetLink}
+            onPress={resetFilters}
+            hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}
+            accessibilityRole="button"
+            accessibilityLabel="필터 초기화"
+          >
+            <RotateCcw
+              size={normalize(16)}
+              color={'#4B5563'}
+              strokeWidth={1.8}
             />
-          ))}
-        </View>
+            <Text style={styles.resetLinkText}>초기화</Text>
+          </TouchableOpacity>
+        }
+        footer={
+          <>
+            <View style={styles.footerDivider} />
+            <TouchableOpacity
+              style={styles.applyButton}
+              onPress={applyFilters}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="필터 적용"
+            >
+              <Text style={styles.applyButtonText}>게시글 보기</Text>
+            </TouchableOpacity>
+          </>
+        }
+      >
+        <View style={styles.headerDivider} />
+        <ScrollView
+          style={styles.filterBody}
+          contentContainerStyle={styles.filterBodyContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {isQna ? (
+            <View style={[styles.filterSection, styles.filterSectionLine]}>
+              <Text style={styles.filterSectionLabel}>답변 상태</Text>
+              <View
+                style={styles.optionsRow}
+                accessibilityRole="radiogroup"
+                accessibilityLabel="답변 상태"
+              >
+                {ANSWER_FILTERS.map(option => (
+                  <FilterOption
+                    key={option.key}
+                    label={option.label}
+                    selected={tempAnswer === option.key}
+                    onPress={() => setTempAnswer(option.key)}
+                    showCheck
+                  />
+                ))}
+              </View>
+            </View>
+          ) : null}
+          <View style={styles.filterSection}>
+            <Text style={styles.filterSectionLabel}>정렬</Text>
+            <View
+              style={styles.optionsRow}
+              accessibilityRole="radiogroup"
+              accessibilityLabel="정렬 기준"
+            >
+              {SORT_OPTIONS.map(option => (
+                <FilterOption
+                  key={option.key}
+                  label={option.label}
+                  selected={tempSort === option.key}
+                  onPress={() => setTempSort(option.key)}
+                  showCheck
+                />
+              ))}
+            </View>
+          </View>
+        </ScrollView>
       </PopupModal>
 
       <NotificationModal

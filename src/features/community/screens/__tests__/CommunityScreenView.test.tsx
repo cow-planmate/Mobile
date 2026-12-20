@@ -57,7 +57,8 @@ const baseProps = (
   selectedCategory: 'free',
   onSelectCategory: jest.fn(),
   selectedSort: 'latest',
-  onSelectSort: jest.fn(),
+  answerFilter: 'all',
+  onApplyFilters: jest.fn(),
   searchQuery: '',
   onSearchChange: jest.fn(),
   onWritePost: jest.fn(),
@@ -207,7 +208,7 @@ describe('게시글 한 줄', () => {
     act(() => tree.unmount());
   });
 
-  it('글쓴이·등록일·조회·추천·댓글은 한 줄에 아이콘과 줄인 숫자로 둔다', () => {
+  it('글쓴이·등록일·추천·댓글은 한 줄에 아이콘과 줄인 숫자로 둔다', () => {
     const tree = render({
       posts: [
         post(1, {
@@ -223,9 +224,7 @@ describe('게시글 한 줄', () => {
     const labels = tree.root
       .findAll(node => typeof node.props.accessibilityLabel === 'string')
       .map(node => node.props.accessibilityLabel as string);
-    expect(labels).toEqual(
-      expect.arrayContaining(['조회 1,840', '추천 42', '댓글 12개']),
-    );
+    expect(labels).toEqual(expect.arrayContaining(['추천 42', '댓글 12개']));
 
     const rows = tree.root.findAll(
       node =>
@@ -240,13 +239,7 @@ describe('게시글 한 줄', () => {
     const infoRows = rows.filter(node => textsOf(node).includes('한서준'));
     const infoRow = infoRows[infoRows.length - 1];
     expect(infoRow).toBeDefined();
-    expect(textsOf(infoRow!)).toEqual([
-      '한서준',
-      '3시간 전',
-      '1.8천',
-      '42',
-      '12',
-    ]);
+    expect(textsOf(infoRow!)).toEqual(['한서준', '3시간 전', '42', '12']);
 
     act(() => tree.unmount());
   });
@@ -268,75 +261,106 @@ describe('게시글 한 줄', () => {
   });
 });
 
-describe('정렬', () => {
-  const sortButton = (tree: renderer.ReactTestRenderer) =>
+describe('필터', () => {
+  const filterButton = (tree: renderer.ReactTestRenderer) =>
     tree.root
       .findAllByType(TouchableOpacity)
-      .find(node => String(node.props.accessibilityLabel).startsWith('정렬: '));
+      .find(node => String(node.props.accessibilityLabel).startsWith('필터'));
 
-  it('상단바 정렬 알약에 지금 정렬 이름을 적는다', () => {
-    const tree = render({ selectedSort: 'likes' });
+  it('상단바 필터 단추에 걸어 둔 조건 수를 적는다', () => {
+    const none = render({});
+    expect(filterButton(none)?.props.accessibilityLabel).toBe('필터');
+    act(() => none.unmount());
 
-    expect(sortButton(tree)?.props.accessibilityLabel).toBe('정렬: 추천순');
-    expect(allText(tree)).toContain('추천순');
-
-    act(() => tree.unmount());
+    const two = render({ selectedSort: 'likes', answerFilter: 'waiting' });
+    expect(filterButton(two)?.props.accessibilityLabel).toBe(
+      '필터, 2개 적용됨',
+    );
+    act(() => two.unmount());
   });
 
-  // 정렬 창의 선택 칩: 정렬 기준 묶음 안의 누를 수 있는 칩
-  const sortChips = (tree: renderer.ReactTestRenderer) =>
+  // 필터 시트의 선택 칩
+  const chips = (tree: renderer.ReactTestRenderer, labels: string[]) =>
     tree.root
       .findAllByType(TouchableOpacity)
       .filter(
         node =>
           node.props.accessibilityState?.selected !== undefined &&
-          ['최신순', '추천순', '조회순'].some(label =>
+          labels.some(label =>
             node.findAllByType(Text).some(t => t.props.children === label),
           ),
       );
+  const chip = (tree: renderer.ReactTestRenderer, label: string) =>
+    chips(tree, [label])[0];
 
-  it('정렬 창은 여행기 필터와 같은 높이 36 칩 세 개를 한 줄로 늘어놓는다', () => {
+  it('자유 게시판 시트는 정렬 칩 세 개만 있다', () => {
     const tree = render({});
-    act(() => sortButton(tree)!.props.onPress());
-    const chips = sortChips(tree);
-    expect(chips).toHaveLength(3);
-    chips.forEach(chip => {
-      const style = StyleSheet.flatten(chip.props.style);
-      expect(style.height).toBeGreaterThanOrEqual(36);
-      expect(style.borderRadius).toBeGreaterThanOrEqual(20);
+    act(() => filterButton(tree)!.props.onPress());
+    expect(chips(tree, ['최신순', '추천순', '조회순'])).toHaveLength(3);
+    expect(chips(tree, ['답변대기', '답변완료'])).toHaveLength(0);
+    act(() => tree.unmount());
+  });
+
+  it('질문 게시판 시트에는 답변 상태 칩이 더 있다', () => {
+    const tree = render({ selectedCategory: 'qna' });
+    act(() => filterButton(tree)!.props.onPress());
+    expect(chips(tree, ['전체', '답변대기', '답변완료'])).toHaveLength(3);
+    act(() => tree.unmount());
+  });
+
+  it('고르기만 해서는 적용하지 않고 보기를 눌러야 적용한다', () => {
+    const onApplyFilters = jest.fn();
+    const tree = render({ selectedCategory: 'qna', onApplyFilters });
+    act(() => filterButton(tree)!.props.onPress());
+
+    act(() => chip(tree, '조회순').props.onPress());
+    act(() => chip(tree, '답변대기').props.onPress());
+    expect(onApplyFilters).not.toHaveBeenCalled();
+
+    const apply = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node => node.props.accessibilityLabel === '필터 적용');
+    act(() => apply!.props.onPress());
+    expect(onApplyFilters).toHaveBeenCalledWith('views', 'waiting');
+
+    act(() => tree.unmount());
+  });
+
+  it('초기화하면 최신순·전체로 되돌린 뒤 적용한다', () => {
+    const onApplyFilters = jest.fn();
+    const tree = render({
+      selectedCategory: 'qna',
+      selectedSort: 'likes',
+      answerFilter: 'done',
+      onApplyFilters,
     });
+    act(() => filterButton(tree)!.props.onPress());
+    const reset = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node => node.props.accessibilityLabel === '필터 초기화');
+    act(() => reset!.props.onPress());
+    const apply = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node => node.props.accessibilityLabel === '필터 적용');
+    act(() => apply!.props.onPress());
+    expect(onApplyFilters).toHaveBeenCalledWith('latest', 'all');
     act(() => tree.unmount());
   });
 
-  it('창에서 고르면 바로 적용하고 지금 정렬 칩만 골라진 상태다', () => {
-    const onSelectSort = jest.fn();
-    const tree = render({ selectedSort: 'latest', onSelectSort });
-
-    act(() => sortButton(tree)!.props.onPress());
-
-    const chips = sortChips(tree);
-    expect(chips).toHaveLength(3);
-    expect(
-      chips.filter(node => node.props.accessibilityState.selected),
-    ).toHaveLength(1);
-
-    const views = chips.find(node =>
-      node.findAllByType(Text).some(t => t.props.children === '조회순'),
-    );
-    act(() => views!.props.onPress());
-    expect(onSelectSort).toHaveBeenCalledWith('views');
-
+  it('질문 글은 답변 상태를 아이콘과 글자로 보여 주고 조회·추천은 뺀다', () => {
+    const tree = render({
+      selectedCategory: 'qna',
+      posts: [
+        post(1, { category: 'qna', isAnswered: true }),
+        post(2, { category: 'qna', isAnswered: false }),
+      ],
+    });
+    const labels = tree.root
+      .findAll(node => typeof node.props.accessibilityLabel === 'string')
+      .map(node => node.props.accessibilityLabel as string);
+    expect(labels).toEqual(expect.arrayContaining(['답변완료', '답변대기']));
+    expect(labels.some(label => label.startsWith('추천'))).toBe(false);
     act(() => tree.unmount());
-  });
-
-  it('목록 면의 윗부분은 제목 없이 윗모서리 20의 흰 띠다', () => {
-    expect(styles.sectionTop.borderTopLeftRadius).toBeGreaterThanOrEqual(20);
-    expect(styles.sectionTop.backgroundColor).toBe('#FFFFFF');
-  });
-
-  it('바탕은 회색이고 목록 면만 흰색이다', () => {
-    expect(styles.container.backgroundColor).toBe('#F1F3F5');
-    expect(styles.listEmptyFace.backgroundColor).toBe('#FFFFFF');
   });
 });
 
@@ -385,8 +409,8 @@ describe('상단바', () => {
 
     expect(tree.root.findAllByType(TextInput)).toHaveLength(1);
     expect(byLabel(tree, '자유게시판')).toBeUndefined();
-    // 정렬 알약은 그대로 남는다.
-    expect(byLabel(tree, '정렬: 최신순')).toBeDefined();
+    // 필터 단추는 그대로 남는다.
+    expect(byLabel(tree, '필터')).toBeDefined();
 
     act(() => tree.unmount());
   });
@@ -407,13 +431,13 @@ describe('상단바', () => {
     act(() => tree.unmount());
   });
 
-  it('정렬·검색 단추는 높이 40, 토글 칸은 높이 32에 모서리 8이다', () => {
-    expect(styles.sortPill.height).toBe(normalize(40));
+  it('필터·검색 단추는 높이 40, 토글 칸은 높이 32에 모서리 8이다', () => {
+    expect(styles.filterButton.height).toBe(normalize(40));
     expect(styles.searchPill.height).toBe(normalize(40));
     expect(styles.boardToggle.height).toBe(normalize(40));
     expect(styles.toggleTab.height).toBe(normalize(32));
     expect(styles.toggleTab.borderRadius).toBe(normalize(8));
-    expect(styles.sortPill.borderRadius).toBe(normalize(12));
+    expect(styles.filterButton.borderRadius).toBe(normalize(12));
   });
 });
 

@@ -8,20 +8,27 @@ const FEED_CARDS = 3;
 const BODY_LINES = [100, 96, 100, 72, 90, 48] as const;
 
 /** 게시판 목록의 글 한 줄 모양. 제목, 글쓴이 줄 순이고 일부 글은 오른쪽에 사진이 붙는다. */
-export function PostListSkeleton() {
+export function PostListSkeleton({ delayMs }: { delayMs?: number }) {
   return (
-    <Skeleton label="게시글을 불러오는 중">
+    <Skeleton label="게시글을 불러오는 중" delayMs={delayMs}>
       {Array.from({ length: POST_ROWS }, (_, index) => (
-        <View key={index} style={styles.postRow}>
-          <View style={styles.postLeft}>
-            <Bone width={index % 2 === 0 ? '78%' : '52%'} height={16} />
-            <View style={styles.inline}>
-              <Bone width={20} height={20} radius={10} />
-              <Bone width={170} height={11} />
+        <View key={index}>
+          {index > 0 && <View style={styles.postDivider} />}
+          <View style={styles.postRow}>
+            <View style={styles.postLeft}>
+              {/* 실제 글 줄과 같은 줄 높이(제목 22, 정보 22) 안에 막대를 가운데로 둔다. */}
+              <View style={styles.postTitleLine}>
+                <Bone width={index % 2 === 0 ? '78%' : '52%'} height={16} />
+              </View>
+              <View style={styles.postMetaLine}>
+                <Bone width={36} height={11} />
+                <Bone width={64} height={11} />
+                <Bone width={28} height={11} />
+              </View>
             </View>
+            {/* 사진이 있는 글과 없는 글이 섞이는 목록이라 가끔만 둔다. */}
+            {index % 3 === 1 && <Bone width={68} height={68} radius={12} />}
           </View>
-          {/* 사진이 있는 글과 없는 글이 섞이는 목록이라 가끔만 둔다. */}
-          {index % 3 === 1 && <Bone width={72} height={72} radius={10} />}
         </View>
       ))}
     </Skeleton>
@@ -119,16 +126,30 @@ function FeedCardSkeleton({ delayMs }: { delayMs?: number }) {
         <View key={index} style={styles.card}>
           {/* 사진 자리는 회색 바탕(#F1F3F5)과 같은 색이면 사라져 보여서 실제 카드의 사진 자리 색을 쓴다. */}
           <View style={styles.cardPhoto} />
+          {/* 실제 카드와 같은 줄 높이로 쌓는다: 제목 2줄(25), 설명 2줄(21), 코스 1줄(20), 작성자 줄(28). */}
           <View style={styles.cardBody}>
-            <Bone width="88%" height={18} />
-            <Bone width="62%" height={18} />
-            <Bone width="94%" height={14} style={styles.cardLine} />
-            <Bone width="52%" height={13} style={styles.cardLine} />
+            <View style={styles.titleLine}>
+              <Bone width="88%" height={18} />
+            </View>
+            <View style={styles.titleLine}>
+              <Bone width="62%" height={18} />
+            </View>
+            <View style={styles.cardDescLines}>
+              <View style={styles.descLine}>
+                <Bone width="94%" height={13} />
+              </View>
+              <View style={styles.descLine}>
+                <Bone width="52%" height={13} />
+              </View>
+            </View>
+            <View style={styles.routeLine}>
+              <Bone width="70%" height={13} />
+            </View>
             <View style={styles.cardByline}>
               <Bone width={22} height={22} radius={11} />
               <Bone width={56} height={12} />
               <View style={styles.spacer} />
-              <Bone width={96} height={12} />
+              <Bone width={64} height={28} radius={14} />
             </View>
           </View>
         </View>
@@ -141,7 +162,7 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: normalize(16),
     marginBottom: normalize(12),
-    borderRadius: normalize(20),
+    borderRadius: normalize(24),
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
   },
@@ -151,10 +172,22 @@ const styles = StyleSheet.create({
   },
   cardBody: {
     padding: normalize(16),
-    gap: normalize(8),
   },
-  cardLine: {
-    marginTop: normalize(4),
+  titleLine: {
+    height: normalize(25),
+    justifyContent: 'center',
+  },
+  cardDescLines: {
+    marginTop: normalize(8),
+  },
+  descLine: {
+    height: normalize(21),
+    justifyContent: 'center',
+  },
+  routeLine: {
+    height: normalize(20),
+    marginTop: normalize(16),
+    justifyContent: 'center',
   },
   cardByline: {
     flexDirection: 'row',
@@ -173,18 +206,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(6),
   },
+  // 실제 글 줄(PostListItem)과 같은 치수: 높이 88 이상, 위아래 12, 옆 16, 사진과 간격 14.
   postRow: {
     flexDirection: 'row',
-    gap: normalize(12),
+    alignItems: 'center',
+    gap: normalize(14),
+    minHeight: normalize(88),
     paddingHorizontal: normalize(16),
-    paddingVertical: normalize(15),
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    paddingVertical: normalize(12),
     backgroundColor: '#FFFFFF',
   },
   postLeft: {
     flex: 1,
-    gap: normalize(8),
+    gap: normalize(6),
+  },
+  postTitleLine: {
+    height: normalize(22),
+    justifyContent: 'center',
+  },
+  postMetaLine: {
+    height: normalize(22),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+  },
+  postDivider: {
+    height: 1,
+    marginHorizontal: normalize(16),
+    backgroundColor: '#E5E7EB',
   },
   feedCard: {
     paddingHorizontal: normalize(16),
