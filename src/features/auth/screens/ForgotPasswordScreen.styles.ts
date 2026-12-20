@@ -42,9 +42,9 @@ export const styles = StyleSheet.create({
     backgroundColor: AUTH_A.white,
   },
   title: {
-    fontSize: sp(24),
+    fontSize: sp(28),
     fontFamily: FONTS.bold,
-    lineHeight: sp(31),
+    lineHeight: sp(36),
     letterSpacing: -0.6,
     color: AUTH_A.text,
   },

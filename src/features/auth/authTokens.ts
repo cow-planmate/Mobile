@@ -102,7 +102,7 @@ export const AUTH_A = {
   white: '#FFFFFF',
   // 홈·여행기처럼 회색 바탕 위에 흰 카드를 올리는 화면 구성에 쓴다.
   ground: '#F1F3F5',
-  cardRadius: 20,
+  cardRadius: 24,
   cardPadding: 16,
   cardGap: 12,
 } as const;

@@ -29,11 +29,11 @@ export const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: sp(24),
+    fontSize: sp(28),
     fontFamily: FONTS.bold,
-    lineHeight: sp(31),
+    lineHeight: sp(36),
     letterSpacing: -0.6,
-    marginBottom: sf(24),
+    marginBottom: sf(20),
     color: AUTH_A.text,
   },
 
@@ -88,19 +88,19 @@ export const styles = StyleSheet.create({
     lineHeight: sp(18),
   },
 
+  // 비밀번호 찾기는 카드 밖 가운데에 둔다. 카드 안에는 입력과 로그인만 남긴다.
   fieldAssistRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
+    alignItems: 'center',
   },
   forgotButton: {
     minHeight: sf(44),
-    paddingHorizontal: sf(2),
+    paddingHorizontal: sf(8),
     justifyContent: 'center',
   },
   forgotText: {
     fontSize: sp(14),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.textStrong,
+    fontFamily: FONTS.medium,
+    color: AUTH_A.textMuted,
     letterSpacing: -0.2,
   },
 
@@ -110,17 +110,28 @@ export const styles = StyleSheet.create({
     marginTop: sf(AUTH_A.cardGap),
   },
 
+  // 카드 없이 선으로만 나눈다. 아래 회원가입 줄은 화면 맨 아래에 붙는다.
+  bottomArea: {
+    flex: 1,
+  },
   socialContainer: {
-    marginTop: sf(AUTH_A.cardGap),
-    padding: sf(AUTH_A.cardPadding),
-    borderRadius: sf(AUTH_A.cardRadius),
-    backgroundColor: AUTH_A.white,
+    marginTop: sf(AUTH_A.cardGap + 8),
+  },
+  socialTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: sf(12),
+    marginBottom: sf(12),
+  },
+  socialLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#D1D5DB',
   },
   socialTitle: {
-    marginBottom: sf(12),
-    fontSize: sp(14),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.textStrong,
+    fontSize: sp(13),
+    fontFamily: FONTS.medium,
+    color: AUTH_A.textMuted,
     letterSpacing: -0.2,
   },
   socialButtons: {
@@ -133,12 +144,12 @@ export const styles = StyleSheet.create({
   },
   socialButton: {
     width: '100%',
-    height: sf(52),
-    borderRadius: sf(12),
+    height: sf(56),
+    borderRadius: sf(16),
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: AUTH_A.fill,
+    backgroundColor: AUTH_A.white,
     gap: sf(10),
   },
   socialButtonText: {
@@ -171,10 +182,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: sf(2),
-    marginTop: sf(12),
+    marginTop: 'auto',
+    paddingTop: sf(24),
   },
   signupHint: {
-    fontSize: sp(15),
+    fontSize: sp(14),
     fontFamily: FONTS.regular,
     color: AUTH_A.textMuted,
     letterSpacing: -0.2,
@@ -185,9 +197,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   signupButtonText: {
-    fontSize: sp(15),
+    fontSize: sp(14),
     fontFamily: FONTS.bold,
-    color: AUTH_A.primary,
+    color: AUTH_A.text,
     letterSpacing: -0.2,
   },
 });

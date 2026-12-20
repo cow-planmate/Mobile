@@ -36,9 +36,9 @@ export const styles = StyleSheet.create({
     paddingBottom: sf(24),
   },
   title: {
-    fontSize: sp(24),
+    fontSize: sp(28),
     fontFamily: FONTS.bold,
-    lineHeight: sp(31),
+    lineHeight: sp(36),
     letterSpacing: -0.6,
     color: AUTH_A.text,
   },

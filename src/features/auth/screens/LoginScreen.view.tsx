@@ -176,6 +176,7 @@ export const LoginScreenView = ({
                 <TextInput
                   ref={passwordRef}
                   style={styles.input}
+                  placeholder="비밀번호 입력"
                   value={form.password}
                   onChangeText={text => onChange('password', text)}
                   secureTextEntry={!isPasswordVisible}
@@ -207,18 +208,6 @@ export const LoginScreenView = ({
                 </Pressable>
               </AuthFilledField>
               {!!errors.password && <InlineError message={errors.password} />}
-
-              <View style={styles.fieldAssistRow}>
-                <Pressable
-                  style={styles.forgotButton}
-                  onPress={onNavigateToForgotPassword}
-                  disabled={isLoading}
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: isLoading }}
-                >
-                  <Text style={styles.forgotText}>비밀번호를 잊으셨나요?</Text>
-                </Pressable>
-              </View>
             </View>
           </View>
 
@@ -235,11 +224,26 @@ export const LoginScreenView = ({
               muted={!form.email || !form.password}
             />
           </View>
+          <View style={styles.fieldAssistRow}>
+            <Pressable
+              style={styles.forgotButton}
+              onPress={onNavigateToForgotPassword}
+              disabled={isLoading}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: isLoading }}
+            >
+              <Text style={styles.forgotText}>비밀번호를 잊으셨나요?</Text>
+            </Pressable>
+          </View>
         </Animated.View>
 
-        <Animated.View entering={revealStep(2)}>
+        <Animated.View entering={revealStep(2)} style={styles.bottomArea}>
           <View style={styles.socialContainer}>
-            <Text style={styles.socialTitle}>소셜 계정으로 로그인</Text>
+            <View style={styles.socialTitleRow}>
+              <View style={styles.socialLine} />
+              <Text style={styles.socialTitle}>소셜 계정으로 로그인</Text>
+              <View style={styles.socialLine} />
+            </View>
             <View style={styles.socialButtons}>
               {socialOptions.map(option => {
                 const isLastUsed = lastLoginMethod === option.method;
@@ -254,8 +258,8 @@ export const LoginScreenView = ({
                     )}
                     <PressableScale
                       style={styles.socialButton}
-                      baseColor={AUTH_A.fill}
-                      pressedColor={AUTH_A.fill}
+                      baseColor={AUTH_A.white}
+                      pressedColor={AUTH_A.white}
                       scaleTo={0.98}
                       onPress={option.onPress}
                       disabled={isLoading}
