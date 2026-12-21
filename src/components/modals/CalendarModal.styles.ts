@@ -22,16 +22,28 @@ export const FONTS = {
 };
 
 export const styles = StyleSheet.create({
-  // 고른 범위와 30일 경고가 들어가는 자리. 헤더는 세 팝업이 동일해야 하므로 밖으로 뺐다.
-  rangeLabel: {
-    paddingHorizontal: normalize(16),
-    paddingBottom: normalize(6),
-    fontSize: normalize(12.5),
-    fontFamily: FONTS.medium,
-    color: COLORS.primary,
+  // 머릿줄과 달력 사이 구분선. 아래 버튼 위 구분선과 같은 모양이다.
+  headerDivider: {
+    height: 1,
+    marginHorizontal: normalize(16),
+    backgroundColor: COLORS.border,
   },
-  rangeLabelEmpty: {
-    color: COLORS.placeholder,
+  // 고른 범위와 30일 경고가 들어가는 자리. 비어 있어도 높이를 지켜 달력이 밀리지 않게 한다.
+  rangeSlot: {
+    height: normalize(38),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(16),
+    paddingTop: normalize(8),
+  },
+  rangeLabel: {
+    fontSize: normalize(15),
+    lineHeight: normalize(22),
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+  },
+  rangeDuration: {
+    fontFamily: FONTS.medium,
+    color: '#4B5563',
   },
   rangeLabelNotice: {
     color: COLORS.danger,
@@ -81,6 +93,8 @@ export const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
+    // 6주짜리 달에서 마지막 줄이 구분선에 붙지 않게 아래를 띄운다.
+    paddingBottom: normalize(16),
   },
   dayCell: {
     width: '14.28%',

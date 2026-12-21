@@ -48,9 +48,9 @@ describe('CalendarModal', () => {
     const tree = mount(jest.fn());
     const heightOf = () =>
       StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height;
-    expect(heightOf()).toBe('60%');
+    expect(heightOf()).toBe('67%');
     press(tree, '다음 달');
-    expect(heightOf()).toBe('60%');
+    expect(heightOf()).toBe('67%');
     act(() => tree.unmount());
   });
 

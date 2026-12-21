@@ -184,17 +184,25 @@ export default function CalendarModal({
     onClose();
   };
 
+  // 고른 기간을 "12월 23일(수) ~ 28일(월)"과 "5박 6일"로 나눠 만든다.
   const formatSelectedRange = () => {
-    if (!startDate) return '';
-    const fmt = (d: Date) => {
-      const m = d.getMonth() + 1;
-      const day = d.getDate();
-      return `${m}월 ${day}일`;
-    };
-    if (!endDate || startDate.getTime() === endDate.getTime()) {
-      return fmt(startDate);
+    if (!startDate) return null;
+    const fmt = (d: Date, withMonth: boolean) =>
+      `${withMonth ? `${d.getMonth() + 1}월 ` : ''}${d.getDate()}일(${
+        WEEK_DAYS[d.getDay()]
+      })`;
+    if (!endDate) return { range: fmt(startDate, true), duration: null };
+    const nights = daysBetween(startDate, endDate);
+    if (nights === 0) {
+      return { range: fmt(startDate, true), duration: '당일치기' };
     }
-    return `${fmt(startDate)} ~ ${fmt(endDate)}`;
+    const sameMonth =
+      startDate.getFullYear() === endDate.getFullYear() &&
+      startDate.getMonth() === endDate.getMonth();
+    return {
+      range: `${fmt(startDate, true)} ~ ${fmt(endDate, !sameMonth)}`,
+      duration: `${nights}박 ${nights + 1}일`,
+    };
   };
 
   const isToday = (date: Date) => {
@@ -205,6 +213,8 @@ export default function CalendarModal({
       date.getFullYear() === today.getFullYear()
     );
   };
+
+  const selectedRange = formatSelectedRange();
 
   return (
     <PopupModal
@@ -218,19 +228,30 @@ export default function CalendarModal({
       doneAction={applyOn === 'select' ? 'next' : 'last'}
       doneDisabled={!startDate}
       size="fixed"
-      fixedHeightRatio={0.6}
+      fixedHeightRatio={0.67}
     >
-      {/* 아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. 고른 뒤에는 고른 기간을 보여 준다. */}
-      {(notice != null || startDate) && (
-        <Text
-          style={[
-            styles.rangeLabel,
-            notice != null && styles.rangeLabelNotice,
-          ]}
-        >
-          {notice ?? formatSelectedRange()}
-        </Text>
-      )}
+      <View style={styles.headerDivider} />
+      {/* 글자 자리는 처음부터 잡아 둔다. 날짜를 고를 때 달력이 밀리지 않게 하기 위해서다.
+          아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. */}
+      <View style={styles.rangeSlot}>
+        {notice != null ? (
+          <Text style={[styles.rangeLabel, styles.rangeLabelNotice]}>
+            {notice}
+          </Text>
+        ) : (
+          selectedRange && (
+            <Text style={styles.rangeLabel}>
+              {selectedRange.range}
+              {selectedRange.duration && (
+                <Text style={styles.rangeDuration}>
+                  {' · '}
+                  {selectedRange.duration}
+                </Text>
+              )}
+            </Text>
+          )
+        )}
+      </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
           <View style={styles.calendarContainer}>
