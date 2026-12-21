@@ -18,7 +18,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import ArrowRight from 'lucide-react-native/dist/esm/icons/arrow-right';
 import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { normalize } from '../../utils/normalize';
@@ -254,13 +253,6 @@ export default function PopupModal({
                   >
                     {doneLabel ?? (isNext ? '다음' : '완료')}
                   </Text>
-                  {isNext ? (
-                    <ArrowRight
-                      size={normalize(15)}
-                      color={doneDisabled ? '#666666' : '#FFFFFF'}
-                      strokeWidth={2.2}
-                    />
-                  ) : null}
                 </TouchableOpacity>
               )}
             </View>
