@@ -76,6 +76,15 @@ export const formatMonthDayWeekday = (
   return `${formatMonthDayDot(date)}(${WEEKDAYS[date.getDay()]})`;
 };
 
+/** `8.22(토)` — 앞자리 0 없이 짧게 써서 일차 탭이 한 화면에 더 보이게 한다 */
+export const formatShortMonthDayWeekday = (
+  value: Date | string | null | undefined,
+): string => {
+  const date = toDate(value);
+  if (!date) return '';
+  return `${date.getMonth() + 1}.${date.getDate()}(${WEEKDAYS[date.getDay()]})`;
+};
+
 /** `2026.08.22 ~ 2026.08.25` — 같은 날이거나 한쪽만 있으면 날짜 하나만 */
 export const formatPeriod = (
   start: Date | string | null | undefined,

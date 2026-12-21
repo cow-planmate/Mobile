@@ -1,21 +1,17 @@
 /**
- * 두 번째 붙는 자리의 높이(dp). 안내 문구와 장소 행 둘이 잘리지 않고 들어가는 만큼이다.
+ * 두 번째 붙는 자리의 높이(dp). 갈래 줄과 장소 행 셋이 잘리지 않고 들어가는 만큼이다.
  * 비율로 두면 화면 크기에 따라 보이는 장소 수가 달라져 목록이라는 것이 안 드러난다.
  */
-export const SHEET_PEEK_HEIGHT = 216;
+export const SHEET_PEEK_HEIGHT = 260;
 
 /**
- * 시트 최대 높이에서 붙는 자리를 뽑는다 - 접힘 / 장소 둘이 보이는 높이 / 2·3 / 최대 확장.
- * 작은 화면에서도 두 번째 자리가 세 번째보다 낮도록 최대 높이의 절반을 넘지 않게 한다.
+ * 시트 최대 높이에서 붙는 자리를 뽑는다 - 1단계 접힘(손잡이·되돌리기·다시 하기·
+ * 도움말만) / 2단계 장소 셋이 보이는 높이 / 3단계 날씨 띠 바로 밑까지.
+ * 작은 화면에서도 2단계가 3단계보다 낮도록 최대 높이의 절반을 넘지 않게 한다.
  */
 export const getSheetSnaps = (max: number) => {
   const top = Math.round(max);
-  return [
-    0,
-    Math.min(SHEET_PEEK_HEIGHT, Math.round(top / 2)),
-    Math.round((top * 2) / 3),
-    top,
-  ];
+  return [0, Math.min(SHEET_PEEK_HEIGHT, Math.round(top / 2)), top];
 };
 
 /**

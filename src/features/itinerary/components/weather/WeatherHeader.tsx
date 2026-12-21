@@ -18,6 +18,13 @@ const DATA_SOURCE_LABELS: Record<WeatherDataSource, string | null> = {
   SEASONAL_AVERAGE: '계절 평균 추정',
 };
 
+// 일정 편집의 한 줄 띠는 자리가 좁아서 짧게 쓴다. 예보는 문구가 없다.
+const BAND_SOURCE_LABELS: Record<WeatherDataSource, string | null> = {
+  FORECAST: null,
+  LAST_YEAR_ACTUAL: '작년 기록',
+  SEASONAL_AVERAGE: '계절 평균',
+};
+
 export default function WeatherHeader({
   dayNumber,
   weather,
@@ -28,8 +35,45 @@ export default function WeatherHeader({
     ? DATA_SOURCE_LABELS[weather.dataSource]
     : null;
 
-  if (appearance === 'band' || appearance === 'card') {
-    const isCard = appearance === 'card';
+  if (appearance === 'band') {
+    const bandSource = weather.dataSource
+      ? BAND_SOURCE_LABELS[weather.dataSource]
+      : null;
+    const tempMin = Math.round(weather.tempMin);
+    const tempMax = Math.round(weather.tempMax);
+    return (
+      <View style={bandStyles.band}>
+        <View style={bandStyles.bandIcon}>
+          <WeatherIcon description={weather.description} size={42} />
+        </View>
+        <Text style={bandStyles.bandDescription} numberOfLines={1}>
+          {weather.description}
+        </Text>
+        {/* 최저·최고 글자를 붙여 어느 쪽이 낮은지 알린다. 색은 쓰지 않는다. */}
+        <View
+          style={bandStyles.bandTemps}
+          accessible
+          accessibilityLabel={`최저 ${tempMin}도, 최고 ${tempMax}도`}
+        >
+          <Text style={bandStyles.bandTempLabel}>최저</Text>
+          <Text style={bandStyles.bandTemp}>{tempMin}°</Text>
+          <Text style={[bandStyles.bandTempLabel, bandStyles.bandTempGap]}>
+            최고
+          </Text>
+          <Text style={bandStyles.bandTemp}>{tempMax}°</Text>
+        </View>
+        <View style={bandStyles.bandSpacer} />
+        {bandSource && (
+          <Text style={bandStyles.bandSource} numberOfLines={1}>
+            {bandSource}
+          </Text>
+        )}
+      </View>
+    );
+  }
+
+  if (appearance === 'card') {
+    const isCard = true;
     return (
       <View style={[bandStyles.band, isCard && bandStyles.card]}>
         <View style={bandStyles.tempBlock}>
@@ -180,7 +224,7 @@ const bandStyles = StyleSheet.create({
     height: WEATHER_BAND_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.m,
+    gap: spacing.s,
     paddingHorizontal: spacing.m,
     backgroundColor: colors.white,
     borderBottomWidth: 1,
@@ -197,6 +241,44 @@ const bandStyles = StyleSheet.create({
     borderRadius: 14,
     borderBottomWidth: 0,
     backgroundColor: '#F8F9FA',
+  },
+  // 일정 편집 한 줄 띠. 아이콘은 크게 그리고 여백을 음수로 줘서 줄 높이를 넘지 않게 한다.
+  bandIcon: {
+    marginVertical: -8,
+    marginLeft: -8,
+    marginRight: -6,
+  },
+  bandDescription: {
+    flexShrink: 1,
+    fontFamily: fontFamily.bold,
+    fontSize: fontSize.m - 1,
+    color: colors.text,
+  },
+  bandTemps: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginLeft: spacing.s,
+  },
+  bandTempLabel: {
+    marginRight: spacing.xs,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.xs + 1,
+    color: colors.textLabel,
+  },
+  bandTempGap: {
+    marginLeft: spacing.s + spacing.xs,
+  },
+  bandTemp: {
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.m - 1,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  bandSpacer: { flex: 1 },
+  bandSource: {
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.xs + 1,
+    color: colors.textLabel,
   },
   tempCard: { fontSize: 26, lineHeight: 30 },
   descCard: { fontSize: 15 },

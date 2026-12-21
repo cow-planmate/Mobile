@@ -26,6 +26,7 @@ import {
 } from '../../coachmark/CoachmarkContext';
 import TimeGridBackground from './TimeGridBackground';
 import DraggableTimelineItem from './DraggableTimelineItem';
+import SeamHandle from './SeamHandle';
 import AnimatedPlacementPreview from './AnimatedPlacementPreview';
 import DemoTimelineBlock from './DemoTimelineBlock';
 
@@ -99,6 +100,18 @@ const TimelineComponent = React.memo(
       },
       ref,
     ) => {
+      // 경계 손잡이를 끄는 동안 두 블록이 같이 변하도록 거리를 나눠 갖는다.
+      const seamDelta = useSharedValue(0);
+      const seamIds = useSharedValue({ upper: '', lower: '' });
+      /** 경계를 옮겨 새 시간을 기다리는 두 블록. 둘 다 받으면 끌린 거리를 비운다. */
+      const seamPending = useRef<Set<string>>(new Set());
+      const settleSeam = useCallback(
+        (placeId: string) => {
+          seamPending.current.delete(placeId);
+          if (seamPending.current.size === 0) seamDelta.value = 0;
+        },
+        [seamDelta],
+      );
       const bannerOpacity = useSharedValue(0);
       const bannerTranslateY = useSharedValue(20);
       const bannerAnimStyle = useAnimatedStyle(() => ({
@@ -211,6 +224,58 @@ const TimelineComponent = React.memo(
       const [draggingPlaceId, setDraggingPlaceId] = useState<string | null>(
         null,
       );
+      /**
+       * 끝과 시작이 맞닿은 이웃끼리는 경계 손잡이를 하나만 둔다.
+       * 각 블록의 위·아래 손잡이는 감추고 이 경계 손잡이가 둘을 함께 움직인다.
+       */
+      const seams = React.useMemo(() => {
+        const sorted = [...(selectedDay?.places ?? [])].sort(
+          (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime),
+        );
+        const out: {
+          upper: Place;
+          lower: Place;
+          boundary: number;
+        }[] = [];
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const upper = sorted[i];
+          const lower = sorted[i + 1];
+          const boundary = timeToMinutes(upper.endTime);
+          if (boundary === timeToMinutes(lower.startTime)) {
+            out.push({ upper, lower, boundary });
+          }
+        }
+        return out;
+      }, [selectedDay?.places]);
+      const seamBelow = new Set(seams.map(s => s.upper.id));
+      const seamAbove = new Set(seams.map(s => s.lower.id));
+
+      /**
+       * 경계를 옮긴다. 두 번에 나눠 보내되, 줄어드는 쪽을 먼저 바꿔 중간에
+       * 두 블록이 겹치지 않게 한다. 겹치면 충돌 정리가 이웃을 밀어 버린다.
+       */
+      const moveSeam = useCallback(
+        (upper: Place, lower: Place, boundary: number, next: number) => {
+          const upperStart = timeToMinutes(upper.startTime);
+          const lowerEnd = timeToMinutes(lower.endTime);
+          seamPending.current = new Set([upper.id, lower.id]);
+          // 반영이 안 되는 경우에도 끌린 채로 남지 않게 한다.
+          setTimeout(() => {
+            if (seamPending.current.size === 0) return;
+            seamPending.current.clear();
+            seamDelta.value = withTiming(0, { duration: 200 });
+          }, 800);
+          if (next > boundary) {
+            onUpdatePlaceTimes(lower.id, next, lowerEnd);
+            onUpdatePlaceTimes(upper.id, upperStart, next);
+          } else {
+            onUpdatePlaceTimes(upper.id, upperStart, next);
+            onUpdatePlaceTimes(lower.id, next, lowerEnd);
+          }
+        },
+        [onUpdatePlaceTimes, seamDelta],
+      );
+
       const isItemDragging = draggingPlaceId !== null;
       const handleItemDragStart = useCallback(
         (placeId?: string) => {
@@ -333,6 +398,32 @@ const TimelineComponent = React.memo(
                       isDragging ||
                       (isItemDragging && draggingPlaceId !== place.id)
                     }
+                    hideTopHandle={seamAbove.has(place.id)}
+                    hideBottomHandle={seamBelow.has(place.id)}
+                    seamDelta={seamDelta}
+                    seamIds={seamIds}
+                    seamPending={seamPending}
+                    onSeamSettled={settleSeam}
+                  />
+                ))}
+                {seams.map(({ upper, lower, boundary }) => (
+                  <SeamHandle
+                    key={`${upper.id}-${lower.id}`}
+                    upperId={upper.id}
+                    lowerId={lower.id}
+                    seamDelta={seamDelta}
+                    seamIds={seamIds}
+                    boundaryMinutes={boundary}
+                    upperStartMinutes={timeToMinutes(upper.startTime)}
+                    lowerEndMinutes={timeToMinutes(lower.endTime)}
+                    offsetMinutes={offsetMinutes}
+                    disabled={
+                      isDragging ||
+                      (isItemDragging && draggingPlaceId !== lower.id)
+                    }
+                    onMove={next => moveSeam(upper, lower, boundary, next)}
+                    onDragStart={() => handleItemDragStart(lower.id)}
+                    onDragEnd={handleItemDragEnd}
                   />
                 ))}
 

@@ -54,9 +54,12 @@ export const GRID_TOP_OFFSET = normalize(24);
 export const TIMELINE_BLOCK_LEFT = normalize(60);
 export const TIMELINE_BLOCK_RIGHT = normalize(15);
 export const TIMELINE_BLOCK_RADIUS = normalize(12);
+/** 붙은 두 블록의 경계 손잡이를 잡는 자리의 높이. */
+export const SEAM_TOUCH_HEIGHT = normalize(28);
 export const BOTTOM_TAB_BAR_HEIGHT = Platform.OS === 'ios' ? 85 : 60;
-// 머릿줄(되돌리기·다시 실행·사용법이 들어가는 줄) 44 + 갈래 줄.
-export const SHEET_HANDLE_HEIGHT = normalize(80);
+// 1단계(접힘)의 높이. 손잡이 줄 16 + 머릿줄(되돌리기·다시 실행·사용법) 44만 보인다.
+// 갈래 줄은 2단계부터 보인다.
+export const SHEET_HANDLE_HEIGHT = normalize(60);
 
 export const styles = StyleSheet.create({
   container: {
@@ -110,17 +113,23 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     minWidth: 0,
   },
-  // 도구 줄. 왼쪽에는 제목 아래 부제가, 오른쪽 끝에는 도구와 완료가 선다.
+  // 도구 줄. 도구는 왼쪽부터 선다. 완료는 제목 줄 오른쪽 끝에 있다.
   // 제목 줄과 한 묶음으로 읽히도록 두 줄 사이를 좁힌다.
   toolbarToolsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'flex-start',
     marginTop: -normalize(6),
   },
   toolbarRightGroup: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  toolbarDivider: {
+    width: 1,
+    height: normalize(20),
+    marginHorizontal: normalize(4),
+    backgroundColor: COLORS.border,
   },
   toolbarTitleButton: {
     flexShrink: 1,
@@ -200,18 +209,15 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.background,
   },
   doneButton: {
-    height: normalize(40),
+    width: normalize(36),
+    height: normalize(36),
     marginLeft: normalize(6),
-    paddingHorizontal: normalize(18),
-    borderRadius: normalize(20),
+    // 오른쪽 끝이 화면 끝에서 16dp 떨어지게 한다(제목 줄 오른쪽 여백 12 + 4).
+    marginRight: normalize(4),
+    borderRadius: normalize(18),
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: COLORS.primary,
-  },
-  doneButtonText: {
-    fontSize: normalize(15),
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
   },
   toolbarBadgeText: {
     color: COLORS.white,
@@ -257,8 +263,6 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingTop: normalize(6),
-    paddingBottom: normalize(10),
-    paddingRight: normalize(8),
   },
   dayTabsContainer: {
     alignItems: 'center',
@@ -281,7 +285,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.pageGround,
   },
   dayTabSelected: {
-    backgroundColor: COLORS.text,
+    backgroundColor: '#374151',
   },
   // 밑줄은 쓰지 않는다. 자리 계산을 위해 요소만 남긴다.
   dayTabIndicator: {
@@ -311,22 +315,12 @@ export const styles = StyleSheet.create({
   },
   dayTabDateInline: {
     fontSize: normalize(13),
-    fontFamily: FONTS.regular,
+    fontFamily: FONTS.medium,
     color: '#4B5563',
-    opacity: 0.8,
     fontVariant: ['tabular-nums'],
   },
   dayTabDateInlineSelected: {
     color: COLORS.white,
-  },
-  dayEditButton: {
-    width: normalize(44),
-    height: normalize(44),
-    borderRadius: normalize(12),
-    backgroundColor: COLORS.pageGround,
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   bottomTabBar: {
     backgroundColor: COLORS.white,
@@ -499,13 +493,14 @@ export const styles = StyleSheet.create({
     left: normalize(60),
     right: normalize(15),
   },
+  // 15분선은 옅게 보이고 정시선은 더 진해서 끌어 놓을 때 붙는 자리를 가늠하기 쉽다.
   quarterBlock: {
     height: HOUR_HEIGHT / 4,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: '#DDE1E6',
   },
   firstQuarterBlock: {
-    borderTopColor: COLORS.borderStrong,
+    borderTopColor: '#B8BFC9',
   },
   lastHourBorder: {
     borderTopWidth: 1,
@@ -642,6 +637,20 @@ export const styles = StyleSheet.create({
   resizeHandleBottomCompact: {
     height: normalize(14),
     paddingBottom: normalize(5),
+  },
+  // 붙은 두 블록의 경계에 하나만 놓는 손잡이. 블록 위에 걸쳐 가운데만 잡는다.
+  seamHandleRow: {
+    position: 'absolute',
+    height: SEAM_TOUCH_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
+  },
+  seamHandleTouch: {
+    width: normalize(60),
+    height: SEAM_TOUCH_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   // 흰 블록 위에서 보이도록 진한 회색이다(대비 3:1). 모든 블록에서 크기가 같다.
   resizeHandleIndicator: {
@@ -871,7 +880,7 @@ export const styles = StyleSheet.create({
     left: 0,
   },
   dayTabsFadeOverlayRight: {
-    right: normalize(44),
+    right: 0,
   },
 
   pendingPlaceBanner: {
@@ -926,11 +935,12 @@ export const styles = StyleSheet.create({
   },
   // 잡는 자리는 막대만. 갈래 줄까지 여기 넣으면 갈래를 누를 때 시트가 여닫힌다.
   sheetGrabArea: {
-    height: normalize(44),
-    // 머릿줄이 늘어도 막대는 예전 자리(맨 위에서 13dp)에 둔다. 양 끝 단추만
-    // 늘어난 줄의 가운데에 선다.
+    // 잡는 자리는 막대 줄(16)뿐이다. 머릿줄(44)은 그 밑에 단추가 얹히므로 흐름에서만
+    // 자리를 비워 둔다. 단추까지 잡는 자리로 덮으면 단추를 누를 때 시트가 여닫힌다.
+    height: normalize(16),
+    marginBottom: normalize(44),
     justifyContent: 'flex-start',
-    paddingTop: normalize(11),
+    paddingTop: normalize(8),
     alignItems: 'center',
     backgroundColor: COLORS.white,
   },
@@ -938,7 +948,7 @@ export const styles = StyleSheet.create({
   // 눌러도 시트가 끌리지 않게 한다.
   sheetHeaderLeft: {
     position: 'absolute',
-    top: 0,
+    top: normalize(16),
     left: normalize(8),
     height: normalize(44),
     flexDirection: 'row',
@@ -946,7 +956,7 @@ export const styles = StyleSheet.create({
   },
   sheetHeaderRight: {
     position: 'absolute',
-    top: 0,
+    top: normalize(16),
     right: normalize(8),
     height: normalize(44),
     justifyContent: 'center',
@@ -964,7 +974,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.border,
   },
   sheetCats: {
-    height: normalize(40),
+    height: normalize(48),
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(6),
@@ -979,6 +989,29 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(12),
     backgroundColor: COLORS.pageGround,
   },
+  sheetCatsSpacer: {
+    flex: 1,
+  },
+  // 직접 추가·검색은 칩이 아니라 테두리가 있는 직사각 단추다.
+  sheetAct: {
+    height: normalize(32),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(4),
+    paddingHorizontal: normalize(8),
+    borderRadius: normalize(8),
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: COLORS.white,
+  },
+  sheetActOn: {
+    borderColor: 'transparent',
+  },
+  sheetActText: {
+    fontSize: normalize(13),
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+  },
   sheetCatText: {
     fontSize: normalize(13),
     fontFamily: FONTS.semibold,
@@ -986,18 +1019,6 @@ export const styles = StyleSheet.create({
   },
   sheetCatTextOn: {
     color: COLORS.white,
-    fontFamily: FONTS.bold,
-  },
-  sheetHint: {
-    // 왼쪽은 칩 줄과 같은 선에 맞추고, 위는 띄워 칩이 아닌 목록의 머리글로 읽히게 한다.
-    paddingHorizontal: normalize(14),
-    paddingTop: normalize(4),
-    paddingBottom: normalize(8),
-    fontSize: normalize(12),
-    color: COLORS.textMuted,
-  },
-  sheetHintStrong: {
-    color: COLORS.textLabel,
     fontFamily: FONTS.bold,
   },
   sheetBody: {

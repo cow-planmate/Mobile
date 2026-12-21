@@ -80,8 +80,11 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     borderRadius: 12,
-    paddingLeft: 12,
-    paddingRight: 4,
+    // 얇은 테두리로 회색 바탕과 붙은 블록을 갈라 보인다. 안쪽 위치는 그대로다.
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingLeft: 11,
+    paddingRight: 3,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
   },
@@ -160,9 +163,10 @@ export const styles = StyleSheet.create({
     marginTop: 2,
     color: '#6B7280',
   },
+  // 이름표·시간 줄(위에서 12 + 높이 20의 가운데 22)과 "···"(높이 26)의 가운데를 맞춘다.
   actionContainer: {
     marginLeft: 4,
-    marginTop: 4,
+    marginTop: 9,
   },
   actionCompact: {
     marginTop: 0,

@@ -1322,10 +1322,9 @@ describe('일정 편집기 제스처 및 UI 동작 개선', () => {
     expect(source).toContain('isDeletingRef.current');
   });
 
-  it('장소 추가 시트가 날씨 헤더 바로 밑까지 최대 확장되며 1.0 스냅을 지원한다', () => {
-    expect(source).toContain('(top * 2) / 3');
+  it('장소 추가 시트가 날씨 띠 바로 밑까지 최대 확장되는 3단계로 붙는다', () => {
     expect(source).toContain(
-      'sheetTopGap = hasWeather ? normalize(72) : normalize(8)',
+      'sheetTopGap = hasWeather ? WEATHER_BAND_HEIGHT : normalize(8)',
     );
   });
 });

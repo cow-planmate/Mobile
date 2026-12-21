@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Animated, {
+  type SharedValue,
   useSharedValue,
   useAnimatedStyle,
   withSpring,
@@ -50,6 +51,12 @@ const DraggableTimelineItem = React.memo(
     disabled = false,
     isTourAnchor = false,
     isTourRunning = false,
+    hideTopHandle = false,
+    hideBottomHandle = false,
+    seamDelta,
+    seamIds,
+    seamPending,
+    onSeamSettled,
   }: {
     place: Place;
     offsetMinutes: number;
@@ -79,6 +86,15 @@ const DraggableTimelineItem = React.memo(
     /** 첫 진입 안내는 그날 첫 블록 하나만 짚는다. */
     isTourAnchor?: boolean;
     isTourRunning?: boolean;
+    /** 붙은 블록과의 경계 손잡이는 시간표가 따로 그린다. 그쪽 손잡이는 감춘다. */
+    hideTopHandle?: boolean;
+    hideBottomHandle?: boolean;
+    /** 이웃과의 경계 손잡이를 끄는 동안 이 블록이 따라 늘고 줄 거리. */
+    seamDelta?: SharedValue<number>;
+    seamIds?: SharedValue<{ upper: string; lower: string }>;
+    /** 경계 손잡이로 바뀐 시간을 기다리는 블록들. 여기 있으면 애니메이션 없이 바로 받는다. */
+    seamPending?: React.MutableRefObject<Set<string>>;
+    onSeamSettled?: (placeId: string) => void;
   }) => {
     const blockTarget = useCoachmarkTarget('timelineBlock', isTourAnchor);
     const MIN_TOP_PX =
@@ -110,6 +126,15 @@ const DraggableTimelineItem = React.memo(
       const newCalculatedHeight = newDurationMinutes * MINUTE_HEIGHT;
       const newHeight = Math.max(newCalculatedHeight, MIN_ITEM_HEIGHT);
 
+      if (seamPending?.current.has(place.id)) {
+        // 경계 손잡이로 끌어 이미 그 자리에 보이는 중이다. 다시 움직이면 되튄다.
+        top.value = newTop;
+        height.value = newHeight;
+        previewHeight.value = newHeight;
+        onSeamSettled?.(place.id);
+        return;
+      }
+
       if (top.value !== newTop) {
         top.value = withSpring(newTop);
       }
@@ -118,6 +143,9 @@ const DraggableTimelineItem = React.memo(
       }
       previewHeight.value = newHeight;
     }, [
+      place.id,
+      seamPending,
+      onSeamSettled,
       place.startTime,
       place.endTime,
       offsetMinutes,
@@ -509,10 +537,15 @@ const DraggableTimelineItem = React.memo(
       });
 
     const animatedStyle = useAnimatedStyle(() => {
+      // 경계 손잡이를 끄는 동안: 위 블록은 끝이, 아래 블록은 시작이 같이 움직인다.
+      const delta = seamDelta ? seamDelta.value : 0;
+      const ids = seamIds ? seamIds.value : null;
+      const isUpper = !!ids && ids.upper === placeId;
+      const isLower = !!ids && ids.lower === placeId;
       return {
         position: 'absolute',
-        top: top.value,
-        height: height.value,
+        top: top.value + (isLower ? delta : 0),
+        height: height.value + (isUpper ? delta : 0) - (isLower ? delta : 0),
         left: TIMELINE_BLOCK_LEFT,
         right: TIMELINE_BLOCK_RIGHT,
         opacity: exitOpacity.value * dragOpacity.value,
@@ -603,7 +636,7 @@ const DraggableTimelineItem = React.memo(
           </GestureDetector>
 
           {/* 1칸(15분) 카드는 상단 핸들을 숨겨 카드 전체 이동 및 텍스트 시인성 확보 */}
-          {!isCompact && (
+          {!isCompact && !hideTopHandle && (
             <GestureDetector gesture={panGestureResizeTop}>
               <Animated.View style={styles.resizeHandleTop}>
                 <Animated.View style={topHandleStyle}>
@@ -613,18 +646,20 @@ const DraggableTimelineItem = React.memo(
             </GestureDetector>
           )}
 
-          <GestureDetector gesture={panGestureResizeBottom}>
-            <Animated.View
-              style={[
-                styles.resizeHandleBottom,
-                isCompact && styles.resizeHandleBottomCompact,
-              ]}
-            >
-              <Animated.View style={bottomHandleStyle}>
-                <View style={styles.resizeHandleIndicator} />
+          {!hideBottomHandle && (
+            <GestureDetector gesture={panGestureResizeBottom}>
+              <Animated.View
+                style={[
+                  styles.resizeHandleBottom,
+                  isCompact && styles.resizeHandleBottomCompact,
+                ]}
+              >
+                <Animated.View style={bottomHandleStyle}>
+                  <View style={styles.resizeHandleIndicator} />
+                </Animated.View>
               </Animated.View>
-            </Animated.View>
-          </GestureDetector>
+            </GestureDetector>
+          )}
         </Animated.View>
       </>
     );

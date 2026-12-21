@@ -51,6 +51,7 @@ import {
   DEFAULT_DAY_END,
 } from '../../../utils/timeUtils';
 import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
+import CheckIcon from 'lucide-react-native/dist/esm/icons/check';
 import MapOutlineIcon from 'lucide-react-native/dist/esm/icons/map';
 import ListChecks from 'lucide-react-native/dist/esm/icons/list-checks';
 import CalendarDaysIcon from 'lucide-react-native/dist/esm/icons/calendar-days';
@@ -85,7 +86,6 @@ import {
   nearestSnap,
 } from '../components/editor/sheetSnap';
 import SheetCategoryRow from '../components/editor/SheetCategoryRow';
-import { useInlineToolbar, TitleMeasure } from '../components/InlineToolbar';
 import TimelineTabScreen from '../components/editor/TimelineTabScreen';
 
 /**
@@ -545,8 +545,8 @@ export default function ItineraryEditorScreenView({
   const hasWeather = Boolean(
     selectedDay && weatherMap && weatherMap[selectedDayDateStr],
   );
-  /** 날씨 카드가 있으면 그 바로 밑(72px), 없으면 일차 탭 바로 밑(8px)까지만 남긴다. */
-  const sheetTopGap = hasWeather ? normalize(72) : normalize(8);
+  /** 3단계는 날씨 띠가 있으면 그 바로 밑, 없으면 일차 탭 바로 밑(8px)까지 올라온다. */
+  const sheetTopGap = hasWeather ? WEATHER_BAND_HEIGHT : normalize(8);
 
   const onBodyLayout = useCallback(
     (event: any) => {
@@ -589,7 +589,9 @@ export default function ItineraryEditorScreenView({
           // 창이 떠 있는 동안에는 시트도 잠근다. 시트는 창보다 위에 있어,
           // 올리면 잠가 둔 겹을 넘어 창을 덮는다.
           .enabled(!isTimelineItemDragging && !draggingPlace && !isChatbotOpen)
-          .hitSlop({ top: 16, bottom: 16, left: 30, right: 30 })
+          // 아래로는 넓히지 않는다. 막대 줄 밑의 되돌리기·다시 실행·사용법 단추를
+          // 눌렀을 때 시트가 같이 여닫히면 안 된다.
+          .hitSlop({ top: 16, bottom: 0, left: 30, right: 30 })
           .onBegin(() => {
             sheetTouched.current = true;
             sheetStartRef.current = sheetHeightRef.current;
@@ -631,13 +633,13 @@ export default function ItineraryEditorScreenView({
         Gesture.Tap()
           .runOnJS(true)
           .enabled(!isTimelineItemDragging && !draggingPlace)
-          .hitSlop({ top: 16, bottom: 16, left: 30, right: 30 })
+          .hitSlop({ top: 16, bottom: 0, left: 30, right: 30 })
           .onEnd(() => {
             sheetTouched.current = true;
             const points = snapPoints();
             const maxPoint = points[points.length - 1];
             const peekPoint = points[1] || Math.round(maxPoint / 3);
-            // 접힌 상태면 피크(1/3)로, 이미 열려 있으면 최대로 확장, 최대면 다시 피크로 전환
+            // 접힌 상태면 2단계로, 이미 열려 있으면 최대로 확장, 최대면 다시 2단계로 전환
             if (sheetHeightRef.current <= 1) {
               setSheetHeight(peekPoint);
             } else if (sheetHeightRef.current >= maxPoint - 20) {
@@ -657,7 +659,6 @@ export default function ItineraryEditorScreenView({
   );
 
   const sheetGesture = useMemo(createSheetGesture, [createSheetGesture]);
-  const sheetHintGesture = useMemo(createSheetGesture, [createSheetGesture]);
 
   const sheetAnimStyle = useAnimatedStyle(() => ({
     height: SHEET_HANDLE_HEIGHT + sheetBody.value,
@@ -954,23 +955,12 @@ export default function ItineraryEditorScreenView({
   );
   const onCancelStable = useCallback(() => dragCallbacks.current.cancel(), []);
 
-  // 도구 단추는 제목이 짧으면 제목 줄 오른쪽에, 길면 아래 줄에 선다.
-  const {
-    inline: inlineTools,
-    onRowLayout,
-    onToolsLayout,
-    onTitleMeasure,
-  } = useInlineToolbar({
-    reservedWidth: normalize(36),
-    enabled: !isEditingTripName,
-  });
-
   if (!selectedDay) {
     return <AirplaneLoading />;
   }
 
   const toolbarTools = (
-    <View style={styles.toolbarRightGroup} onLayout={onToolsLayout}>
+    <View style={styles.toolbarRightGroup}>
       {/* 보기 화면과 같은 순서로 둔다. 동선, 체크리스트, (접속자), 공유 */}
       <ToolbarIconButton
         onPress={onOpenMap}
@@ -1001,30 +991,30 @@ export default function ItineraryEditorScreenView({
       >
         <UserPlusIcon color={'#4B5563'} size={22} strokeWidth={1.75} />
       </ToolbarIconButton>
-      <TouchableOpacity
-        ref={completeTarget}
-        style={styles.doneButton}
-        onPress={onComplete}
-        activeOpacity={0.8}
-        accessibilityRole="button"
-        accessibilityLabel="완료"
-      >
-        <Text style={styles.doneButtonText}>완료</Text>
-      </TouchableOpacity>
     </View>
+  );
+
+  // 완료는 이름 길이와 상관없이 제목 줄 오른쪽 끝에 고정한다.
+  // 이름을 고치는 동안에는 그 자리를 확인 단추가 쓰므로 숨긴다.
+  const doneButton = (
+    <TouchableOpacity
+      ref={completeTarget}
+      style={styles.doneButton}
+      onPress={onComplete}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel="편집 완료"
+    >
+      <CheckIcon color={COLORS.white} size={20} strokeWidth={2.5} />
+    </TouchableOpacity>
   );
 
   return (
     <View style={[styles.container, screenInsets]}>
-      {/* 위 줄은 뒤로가기와 일정 이름, 아래 줄은 도구와 완료다. 이름이 길어도
-          한 줄을 통째로 쓰고, 고치는 중에도 입력칸이 아이콘을 덮지 않는다. */}
+      {/* 위 줄은 뒤로가기, 일정 이름, 완료이고 아래 줄은 도구다. 이름 길이와
+          상관없이 두 줄로 고정해서 줄이 바뀌며 화면이 움직이지 않는다. */}
       <View style={styles.topToolbar}>
-        <View style={styles.toolbarTitleRow} onLayout={onRowLayout}>
-          <TitleMeasure
-            text={tripName}
-            style={styles.toolbarTitleText}
-            onMeasure={onTitleMeasure}
-          />
+        <View style={styles.toolbarTitleRow}>
           <TouchableOpacity
             style={styles.toolbarBackButton}
             onPress={() => onGoBack?.()}
@@ -1087,7 +1077,7 @@ export default function ItineraryEditorScreenView({
             )}
           </View>
 
-          {inlineTools && toolbarTools}
+          {!isEditingTripName && doneButton}
 
           {/* 키보드의 완료 말고도 끝낼 자리를 눈에 보이게 둔다. */}
           {isEditingTripName && (
@@ -1106,9 +1096,18 @@ export default function ItineraryEditorScreenView({
           )}
         </View>
 
-        {!inlineTools && (
-          <View style={styles.toolbarToolsRow}>{toolbarTools}</View>
-        )}
+        <View style={styles.toolbarToolsRow}>
+          {/* 기간 바꾸기는 일정 자체를 바꾸는 도구라 맨 앞에 두고 구분선으로 나눈다. */}
+          <ToolbarIconButton
+            onPress={() => setScheduleEditVisible(true)}
+            label="일정 기간 편집"
+            targetRef={dayPeriodTarget}
+          >
+            <CalendarDaysIcon color="#4B5563" size={22} strokeWidth={1.75} />
+          </ToolbarIconButton>
+          <View style={styles.toolbarDivider} />
+          {toolbarTools}
+        </View>
       </View>
 
       <View style={styles.dayTabsWrapper}>
@@ -1144,6 +1143,9 @@ export default function ItineraryEditorScreenView({
                   if (isSelected) moveUnderline(index, false);
                 }}
                 activeOpacity={0.7}
+                // 보이는 높이는 36이라 눌림 영역만 44로 넓힌다. 위는 도구 줄과
+                // 겹치지 않게 덜 넓힌다.
+                hitSlop={{ top: 2, bottom: 6, left: 2, right: 2 }}
                 accessibilityRole="button"
                 accessibilityLabel={`${day.dayNumber}일차 ${formatDate(
                   day.date,
@@ -1174,17 +1176,6 @@ export default function ItineraryEditorScreenView({
             style={[styles.dayTabIndicator, underlineStyle]}
           />
         </ScrollView>
-        <TouchableOpacity
-          ref={dayPeriodTarget}
-          style={styles.dayEditButton}
-          onPress={() => setScheduleEditVisible(true)}
-          activeOpacity={0.85}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="일정 기간 편집"
-        >
-          <CalendarDaysIcon color="#4B5563" size={22} strokeWidth={1.75} />
-        </TouchableOpacity>
 
         {showLeftFade && (
           <LinearGradient
@@ -1360,14 +1351,6 @@ export default function ItineraryEditorScreenView({
             <SheetCategoryRow selected={placeTab} onSelect={setPlaceTab} />
 
             <View style={styles.sheetBody}>
-              <GestureDetector gesture={sheetHintGesture}>
-                <View>
-                  <Text style={styles.sheetHint}>
-                    <Text style={styles.sheetHintStrong}>꾹 눌러</Text> 시간표에
-                    놓기
-                  </Text>
-                </View>
-              </GestureDetector>
               <PlaceRecommendationList
                 onAddPlace={handleAddPlace}
                 onShowDetail={onShowPlaceDetail}

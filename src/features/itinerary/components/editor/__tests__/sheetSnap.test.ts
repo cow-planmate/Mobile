@@ -12,16 +12,15 @@ describe('장소 추가 시트 붙는 자리', () => {
     expect(getSheetSnaps(900)[1]).toBe(SHEET_PEEK_HEIGHT);
   });
 
-  it('접힘 - 두 번째 - 2/3 - 최대 순서로 올라간다', () => {
-    expect(getSheetSnaps(600)).toEqual([0, SHEET_PEEK_HEIGHT, 400, 600]);
+  it('접힘 - 장소 셋 - 최대 3단계로 올라간다', () => {
+    expect(getSheetSnaps(600)).toEqual([0, SHEET_PEEK_HEIGHT, 600]);
   });
 
-  it('작은 화면에서도 두 번째 자리가 세 번째보다 낮다', () => {
-    const [, peek, twoThirds, max] = getSheetSnaps(300);
+  it('작은 화면에서도 2단계가 3단계보다 낮다', () => {
+    const [, peek, max] = getSheetSnaps(300);
 
     expect(peek).toBe(150);
-    expect(peek).toBeLessThan(twoThirds);
-    expect(twoThirds).toBeLessThan(max);
+    expect(peek).toBeLessThan(max);
   });
 });
 

@@ -5,6 +5,7 @@ import {
   normalizeTime,
   timeToMinutes,
   formatDateLocal,
+  formatShortMonthDayWeekday,
   dateToTime,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
@@ -159,6 +160,19 @@ describe('formatDateLocal', () => {
 
     expect(formatDateLocal(new Date(2026, 7, 1, 0, 0, 0))).toBe('2026-08-01');
     expect(formatDateLocal(new Date(2026, 0, 5, 23, 59, 59))).toBe('2026-01-05');
+  });
+});
+
+describe('formatShortMonthDayWeekday', () => {
+  it('월과 일 앞의 0을 빼고 요일을 붙인다', () => {
+    expect(formatShortMonthDayWeekday(new Date(2026, 0, 6))).toBe('1.6(화)');
+    expect(formatShortMonthDayWeekday(new Date(2026, 11, 22))).toBe(
+      '12.22(화)',
+    );
+  });
+
+  it('값이 없으면 빈 글자다', () => {
+    expect(formatShortMonthDayWeekday(null)).toBe('');
   });
 });
 

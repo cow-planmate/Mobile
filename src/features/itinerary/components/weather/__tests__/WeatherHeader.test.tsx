@@ -51,35 +51,38 @@ const textsOf = (
 };
 
 describe('WeatherHeader', () => {
-  it('band는 최고기온을 크게, 최저·체감을 한 줄로 보여 준다', () => {
+  it('band는 상태와 최저·최고를 한 줄로 보여 준다', () => {
     const text = textsOf(baseWeather);
 
-    expect(text).toContain('26°');
     expect(text).toContain('흐림');
-    expect(text).toContain('최저 19° · 체감 29°');
+    expect(text).toContain('최저19°최고26°');
   });
 
-  it('band는 큰 숫자가 최고기온임을 글자로 알린다', () => {
-    expect(textsOf(baseWeather)).toContain('최고');
+  it('band는 체감 온도를 적지 않는다', () => {
+    expect(textsOf(baseWeather)).not.toContain('체감');
   });
 
   it('band에는 일차 글자를 적지 않는다', () => {
     expect(textsOf(baseWeather)).not.toContain('일차');
   });
 
-  it('band도 예보가 아닌 값이면 어디서 온 값인지 밝힌다', () => {
-    const text = textsOf({ ...baseWeather, dataSource: 'SEASONAL_AVERAGE' });
+  it('band는 예보면 값의 출처 문구를 적지 않는다', () => {
+    const text = textsOf({ ...baseWeather, dataSource: 'FORECAST' });
 
-    expect(text).toContain('계절 평균 추정');
+    expect(text).not.toContain('기록');
+    expect(text).not.toContain('평균');
   });
 
-  it('band에서 체감 온도가 없으면 최고기온으로 대신한다', () => {
-    const text = textsOf({
-      ...baseWeather,
-      feelsLike: undefined as unknown as number,
-    });
+  it('band는 작년 값이면 짧게 밝힌다', () => {
+    const text = textsOf({ ...baseWeather, dataSource: 'LAST_YEAR_ACTUAL' });
 
-    expect(text).toContain('체감 26°');
+    expect(text).toContain('작년 기록');
+  });
+
+  it('band는 계절 평균으로 추정한 값이면 짧게 밝힌다', () => {
+    const text = textsOf({ ...baseWeather, dataSource: 'SEASONAL_AVERAGE' });
+
+    expect(text).toContain('계절 평균');
   });
 
   it('overlay는 기존처럼 일차와 °C 단위를 보여 준다', () => {

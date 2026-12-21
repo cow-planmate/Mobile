@@ -29,6 +29,7 @@ import { Spinner } from '../../../components/common/LoadingSpinner';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import Bed from 'lucide-react-native/dist/esm/icons/bed';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
+import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import InfoIcon from 'lucide-react-native/dist/esm/icons/info';
 import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
 import SearchIcon from 'lucide-react-native/dist/esm/icons/search';
@@ -138,22 +139,15 @@ function placeVOToPlace(
 }
 
 const PlaceImage = React.memo(
-  ({
-    photoUrl,
-    iconUrl,
-    name,
-  }: {
-    photoUrl?: string;
-    iconUrl?: string;
-    name: string;
-  }) => {
+  ({ photoUrl, iconUrl }: { photoUrl?: string; iconUrl?: string }) => {
+    // 사진이 없는 자리임을 그림 아이콘으로 알린다.
     const initials = (
       <View style={[plStyles.placeImage, plStyles.placeholderImage]}>
-        <Text style={plStyles.placeholderText}>{name?.charAt(0) || '?'}</Text>
+        <ImageIcon size={22} color={'#9CA3AF'} strokeWidth={1.6} />
       </View>
     );
 
-    // 사진 → 아이콘 → 이니셜 3단계. 중첩해야 아이콘까지 실패했을 때도
+    // 사진 → 아이콘 → 그림 아이콘 3단계. 중첩해야 아이콘까지 실패했을 때도
     // 이니셜로 내려간다 — 플래그 하나로는 2단째 실패를 잡지 못했다.
     return (
       <FallbackImage
@@ -571,11 +565,7 @@ export default function PlaceRecommendationList({
   const renderPlaceBody = useCallback(
     (item: PlaceVO) => (
       <>
-        <PlaceImage
-          photoUrl={item.photoUrl}
-          iconUrl={item.iconUrl}
-          name={item.name}
-        />
+        <PlaceImage photoUrl={item.photoUrl} iconUrl={item.iconUrl} />
 
         <View style={plStyles.placeInfo}>
           <Text style={plStyles.placeName} numberOfLines={1}>
@@ -610,7 +600,8 @@ export default function PlaceRecommendationList({
               accessibilityRole="button"
               accessibilityLabel={`${item.name} 상세 정보 보기`}
             >
-              <InfoIcon size={18} color={'#666666'} />
+              <InfoIcon size={20} color={'#4B5563'} strokeWidth={1.8} />
+              <Text style={plStyles.mapButtonText}>상세</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -623,7 +614,8 @@ export default function PlaceRecommendationList({
             accessibilityRole="button"
             accessibilityLabel="지도에서 보기"
           >
-            <ExternalLink size={18} color={'#666666'} />
+            <ExternalLink size={20} color={'#4B5563'} strokeWidth={1.8} />
+            <Text style={plStyles.mapButtonText}>지도</Text>
           </TouchableOpacity>
         </View>
       </>
@@ -1000,11 +992,6 @@ const plStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  placeholderText: {
-    fontSize: 18,
-    fontFamily: FONTS.bold,
-    color: '#6B7280',
-  },
   placeInfo: {
     flex: 1,
     marginLeft: 12,
@@ -1038,20 +1025,29 @@ const plStyles = StyleSheet.create({
   addressText: {
     flex: 1,
     fontSize: 13,
-    color: '#6B7280',
+    color: '#4B5563',
     fontFamily: FONTS.regular,
   },
   actionGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 2,
+    marginRight: -8,
   },
   // 테두리 없이 아이콘만 둔다. 행마다 반복되는 버튼이라 조용해야 장소 이름이 먼저 읽힌다.
+  // 아이콘 아래에 글자를 붙여 눌렀을 때 무엇이 열리는지 알린다.
   mapButton: {
-    width: 32,
-    height: 32,
+    minWidth: 44,
+    height: 48,
+    gap: 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  mapButtonText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontFamily: FONTS.medium,
+    color: '#4B5563',
   },
   mapModalContainer: {
     flex: 1,
