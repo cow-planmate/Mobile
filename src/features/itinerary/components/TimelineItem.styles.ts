@@ -74,7 +74,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
     alignItems: 'stretch',
   },
-  // 흰 면 하나로 끝낸다. 테두리·그림자·배지 없이 글자 굵기와 막대 하나로 위계를 만든다.
+  // 흰 면 하나로 끝낸다. 시간표 바탕(연회색) 위에서 경계가 보이도록 흰색이고, 테두리·그림자는 쓰지 않는다.
   card: {
     flex: 1,
     flexDirection: 'row',
@@ -83,7 +83,7 @@ export const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingRight: 4,
     overflow: 'hidden',
-    backgroundColor: '#F1F3F5',
+    backgroundColor: '#FFFFFF',
   },
   // 15분 칸처럼 낮은 블록은 한 줄로 가운데에 놓는다.
   cardCompact: {
@@ -95,7 +95,8 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     minWidth: 0,
-    marginTop: 8,
+    // 위 손잡이(위에서 5~9)와 이름표가 붙지 않도록 띄운다.
+    marginTop: 12,
   },
   headCompact: {
     marginTop: 0,
@@ -110,12 +111,20 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 7,
     borderRadius: 6,
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+  },
+  // 15분 블록은 이름 뒤에 같은 이름표를 한 줄로 둔다. 바탕·글자색은 갈래별로 TimelineItem에서 준다.
+  badgeCompact: {
+    marginLeft: 8,
+    flexShrink: 0,
   },
   badgeText: {
     fontSize: 11,
     fontFamily: FONTS.bold,
-    color: '#4B5563',
+  },
+  compactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minWidth: 0,
   },
   infoContainer: {
     flex: 1,
@@ -132,6 +141,7 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   nameTextCompact: {
+    flexShrink: 1,
     fontSize: 13,
     fontFamily: FONTS.semibold,
     color: '#1A1A1A',

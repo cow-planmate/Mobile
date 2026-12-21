@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Ellipsis from 'lucide-react-native/dist/esm/icons/ellipsis';
 import { View, Text, TouchableOpacity } from 'react-native';
 
-import { styles } from './TimelineItem.styles';
+import { styles, CATEGORY_COLORS } from './TimelineItem.styles';
 import BlockActionSheet, { type BlockAction } from './BlockActionSheet';
 import { timeToMinutes } from '../../../utils/timeUtils';
 import { useCoachmarkTarget } from '../coachmark/CoachmarkContext';
@@ -101,6 +101,11 @@ const TimelineItem = React.memo(function TimelineItem({
 
   const categoryId = resolveCategoryId(item);
   const categoryName = CATEGORY_NAMES[categoryId] || item.type || '기타';
+  // 갈래 색은 이름표에만 쓴다. 이름표 글자가 있어서 색만으로 알리지 않는다.
+  const badgeColors =
+    CATEGORY_COLORS[categoryId as keyof typeof CATEGORY_COLORS];
+  const badgeStyle = { backgroundColor: badgeColors.badgeBg };
+  const badgeTextStyle = { color: badgeColors.badgeText };
 
   const [isMenuOpen, setMenuOpen] = useState(false);
 
@@ -181,15 +186,24 @@ const TimelineItem = React.memo(function TimelineItem({
         >
           <View style={styles.infoContainer}>
             {isCompact ? (
-              <Text style={styles.nameTextCompact} numberOfLines={1}>
-                {item.name}
-              </Text>
+              <View style={styles.compactRow}>
+                <Text style={styles.nameTextCompact} numberOfLines={1}>
+                  {item.name}
+                </Text>
+                <View style={[styles.badge, styles.badgeCompact, badgeStyle]}>
+                  <Text style={[styles.badgeText, badgeTextStyle]}>
+                    {categoryName}
+                  </Text>
+                </View>
+              </View>
             ) : (
               <>
                 {/* 시안: 갈래는 색이 아니라 글자 이름표로 알린다. */}
                 <View style={styles.metaRow}>
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{categoryName}</Text>
+                  <View style={[styles.badge, badgeStyle]}>
+                    <Text style={[styles.badgeText, badgeTextStyle]}>
+                      {categoryName}
+                    </Text>
                   </View>
                   <Text style={styles.metaText} numberOfLines={1}>
                     {item.startTime.slice(0, 5)} - {item.endTime.slice(0, 5)}

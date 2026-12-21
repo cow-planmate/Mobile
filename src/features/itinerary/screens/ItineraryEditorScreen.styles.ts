@@ -480,9 +480,10 @@ export const styles = StyleSheet.create({
     paddingLeft: normalize(12),
     textAlign: 'left',
   },
-  // 15분 글자는 정각보다 한 단계 옅게. 색 토큰에 중간 회색이 없어 투명도로 맞춘다.
+  // 15분 글자는 정각보다 한 단계 옅게. 투명도는 대비를 깎으므로 쓰지 않고 색과 굵기로 낮춘다(대비 5.4:1).
   minuteLabel: {
-    opacity: 0.7,
+    color: '#5B6472',
+    fontFamily: FONTS.medium,
   },
   // 정각은 진하고 굵게. 15분 글자(회색)와 한눈에 갈린다.
   timeLabelHour: {
@@ -640,14 +641,14 @@ export const styles = StyleSheet.create({
   },
   resizeHandleBottomCompact: {
     height: normalize(14),
-    paddingBottom: normalize(4),
+    paddingBottom: normalize(5),
   },
-  // 갈래 색은 왼쪽 막대에만 쓰므로 손잡이는 회색이다.
+  // 흰 블록 위에서 보이도록 진한 회색이다(대비 3:1). 모든 블록에서 크기가 같다.
   resizeHandleIndicator: {
-    width: normalize(28),
-    height: normalize(3),
+    width: normalize(32),
+    height: normalize(4),
     borderRadius: normalize(999),
-    backgroundColor: COLORS.borderStrong,
+    backgroundColor: '#8B93A0',
   },
   emptyContainer: {
     padding: normalize(20),
