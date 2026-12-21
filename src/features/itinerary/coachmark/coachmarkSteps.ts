@@ -163,14 +163,14 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
     title: '여행 기간 바꾸기',
     body: '여행 날짜를 늘리거나 줄여요. 일차가 함께 늘고 줄어듭니다.',
     shape: 'circle',
-    // 테두리 없는 아이콘이라 누르는 자리가 곧 구멍이다. 여백을 더하면 화면
-    // 오른쪽 끝에서 원이 잘린다.
+    // 테두리 없는 아이콘이라 누르는 자리가 곧 구멍이다. 도구 줄 맨 왼쪽에 있어
+    // 여백을 더하면 원이 화면 왼쪽 끝에서 잘린다.
     padding: 0,
   },
   {
     target: 'placeSheet',
     title: '장소 담기',
-    body: '갈래를 고르고 장소를 꾹 눌러 시간표에 놓아요.',
+    body: '갈래를 고르고 장소를 꾹 눌러 시간표에 놓아요. 손잡이를 끌면 목록이 넓어져요.',
     shape: 'rounded',
     padding: 0,
     // 장소 한 줄을 꾹 눌러 시간표에 놓는 데까지. 말풍선은 위로 치워 둔다 -
@@ -244,7 +244,7 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
   {
     target: 'participants',
     title: '참여자',
-    body: '함께 편집하는 사람 목록이에요. 빨간 숫자는 지금 참여 중인 인원입니다.',
+    body: '함께 편집하는 사람 목록이에요. 파란 숫자는 지금 참여 중인 인원입니다.',
     shape: 'circle',
     padding: 0,
   },
@@ -267,8 +267,9 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
     title: '일정 완성',
     body: '다 짰으면 눌러서 완성해요. 완성한 뒤에도 다시 열 수 있어요.',
     note: '누르지 않고 나가도 괜찮아요. 고친 내용은 그때그때 저장됩니다.',
-    // 완료는 글자가 있는 알약 버튼이라 원 대신 둥근 사각형으로 짚는다.
-    shape: 'rounded',
+    // 완료는 체크 아이콘만 있는 원형 버튼이라 원으로 짚는다.
+    shape: 'circle',
+    padding: 0,
     interactive: false,
   },
   // 웹 CreateTutorial의 마지막 단계를 그대로 옮긴다. 다시 보는 길을 글로만
@@ -276,8 +277,10 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
   {
     target: 'tutorial',
     title: '이제 직접 만들어보세요',
-    body: '오른쪽 아래 사용법 버튼에서 언제든 다시 볼 수 있어요.',
+    body: '아래 시트 오른쪽 위의 물음표 버튼에서 언제든 다시 볼 수 있어요.',
     shape: 'circle',
+    // 화면 오른쪽 끝에 붙어 있어 여백을 더하면 원이 화면 밖으로 잘린다.
+    padding: 0,
     interactive: false,
   },
 ];

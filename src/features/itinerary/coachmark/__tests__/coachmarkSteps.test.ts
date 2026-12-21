@@ -35,7 +35,7 @@ describe('일정 편집 코치마크 스텝', () => {
     expect(order[order.length - 2]).toBe('complete');
     expect(order[order.length - 1]).toBe('tutorial');
     expect(EDITOR_COACHMARK_STEPS[EDITOR_COACHMARK_STEPS.length - 1].body).toBe(
-      '오른쪽 아래 사용법 버튼에서 언제든 다시 볼 수 있어요.',
+      '아래 시트 오른쪽 위의 물음표 버튼에서 언제든 다시 볼 수 있어요.',
     );
   });
 
@@ -142,8 +142,7 @@ describe('일정 편집 코치마크 스텝', () => {
       step => step.shape === 'circle',
     ).map(step => step.target);
 
-    // 툴바 아이콘 다섯과 기간 편집·되돌리기가 동그란 버튼이다.
-    // 완료는 글자가 있는 알약 버튼이라 둥근 사각형으로 짚는다.
+    // 툴바 아이콘 다섯과 완료, 기간 편집·되돌리기가 동그란 버튼이다.
     expect(circles).toEqual(
       expect.arrayContaining([
         'planInfo',
@@ -154,8 +153,8 @@ describe('일정 편집 코치마크 스텝', () => {
         'participants',
         'invite',
         'map',
+        'complete',
       ]),
     );
-    expect(circles).not.toContain('complete');
   });
 });
