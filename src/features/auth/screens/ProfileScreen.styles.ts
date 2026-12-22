@@ -579,6 +579,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
   },
   homeBarRow: {
+    paddingTop: 4,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginLeft: normalize(-8),

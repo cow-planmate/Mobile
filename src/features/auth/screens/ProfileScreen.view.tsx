@@ -1109,6 +1109,8 @@ export default function ProfileScreenView({
   return (
     <View style={styles.container}>
       {page === 'home' ? statusBar : screenHeader}
+      {/* 첫 화면과 설정은 제목 줄이 없어, 스크롤한 내용이 상태 표시줄과 겹치지 않게 바탕색으로 비워 둔다. */}
+      {isFloatingPage && <View style={{ height: insets.top }} />}
 
       <ScrollView
         style={styles.scrollGround}
@@ -1116,18 +1118,14 @@ export default function ProfileScreenView({
           styles.scrollContainer,
           page === 'home' && styles.homeScrollContainer,
           page === 'settings' && {
-            paddingTop: homeTopInset + normalize(10),
+            paddingTop: homeTopInset - insets.top + normalize(10),
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
         {page === 'home' && (
           <>
-            <View
-              style={[styles.homeBarRow, { paddingTop: insets.top + 4 }]}
-            >
-              {homeBarButtons}
-            </View>
+            <View style={styles.homeBarRow}>{homeBarButtons}</View>
             <TouchableOpacity
               style={styles.editButton}
               onPress={handleOpenEditModal}

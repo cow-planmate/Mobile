@@ -112,13 +112,14 @@ export const LoginScreenView = ({
   const passwordState = fieldState(!!errors.password);
 
   return (
-    <View style={styles.container}>
+    // 위 여백을 스크롤 바깥에 둬, 올린 내용이 상태 표시줄과 겹치지 않게 한다.
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: sf(12) + insets.top,
+            paddingTop: sf(12),
             paddingBottom: sf(20) + insets.bottom,
           },
         ]}
