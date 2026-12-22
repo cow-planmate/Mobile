@@ -311,8 +311,6 @@ const styles = StyleSheet.create({
     paddingLeft: normalize(12),
     paddingRight: normalize(6),
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
     borderRadius: normalize(12),
   },
   photo: {
