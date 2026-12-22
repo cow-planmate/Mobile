@@ -49,7 +49,7 @@ describe('PlanScheduleList', () => {
       />,
     );
     expect(text).toContain('09:00');
-    expect(text).toContain('~10:30');
+    expect(text).toContain('~ 10:30');
     expect(text).toContain('울산바위');
     expect(text).toContain('속초등대');
   });
@@ -60,9 +60,39 @@ describe('PlanScheduleList', () => {
     ).toContain('표 예매함');
   });
 
-  it('장소가 있으면 네이버 지도 링크를 함께 보여준다', () => {
+  it('장소가 있으면 네이버 지도 단추를 함께 보여준다', () => {
+    expect(textOf(<PlanScheduleList places={[place()]} />)).toContain('지도');
+  });
+
+  it('다음 일정이 바로 이어지면 끝 시간을 적지 않는다', () => {
+    const text = textOf(
+      <PlanScheduleList
+        places={[
+          place({ id: '1', startTime: '09:00', endTime: '10:00' }),
+          place({ id: '2', startTime: '10:00', endTime: '11:00' }),
+        ]}
+      />,
+    );
+    expect(text).not.toContain('~ 10:00');
+    expect(text).toContain('~ 11:00');
+  });
+
+  it('일정 사이가 비면 얼마나 비는지 알린다', () => {
+    const text = textOf(
+      <PlanScheduleList
+        places={[
+          place({ id: '1', startTime: '09:00', endTime: '10:00' }),
+          place({ id: '2', startTime: '11:30', endTime: '12:30' }),
+        ]}
+      />,
+    );
+    expect(text).toContain('1시간 30분 비어 있어요');
+    expect(text).toContain('~ 10:00');
+  });
+
+  it('목록 끝에 하루 끝을 표시한다', () => {
     expect(textOf(<PlanScheduleList places={[place()]} />)).toContain(
-      '지도에서 보기',
+      '하루 끝',
     );
   });
 

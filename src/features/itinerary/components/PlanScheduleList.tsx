@@ -15,6 +15,7 @@ import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
 import { Place, resolveCategoryId } from './TimelineItem';
+import DaySchedule from './DaySchedule';
 
 /** 웹과 같은 이름. 편집 화면의 CATEGORY_NAMES는 그쪽 그대로 둔다. */
 const CATEGORY_LABEL: Record<number, string> = {
@@ -258,37 +259,17 @@ const ScheduleRow = React.memo(
  *
  * 편집 화면은 시간 눈금 위에 카드를 얹어 길이로 시간을 보여주지만, 다 짠 일정을
  * 훑을 때는 빈 시간까지 스크롤하게 되어 읽기 나쁘다. 그래서 여기서는 시각을
- * 왼쪽에 적고 장소만 차례로 잇는다.
+ * 왼쪽 열에 적고 장소만 차례로 잇는다. 모양은 DaySchedule이 맡는다.
  */
 export default function PlanScheduleList({
   places,
-  onPressPlace,
   onShowDetail,
 }: {
   places: Place[];
   onPressPlace?: (place: Place) => void;
   onShowDetail?: (place: Place) => void;
 }) {
-  return (
-    <View style={styles.container}>
-      <ScheduleTimeline
-        entries={places.map(placeToEntry)}
-        emptyText="이 날에는 아직 일정이 없어요"
-        endLabel="하루 마무리"
-        showMapLink
-        onPressEntry={
-          onPressPlace
-            ? (_entry, index) => onPressPlace(places[index])
-            : undefined
-        }
-        onShowDetail={
-          onShowDetail
-            ? (_entry, index) => onShowDetail(places[index])
-            : undefined
-        }
-      />
-    </View>
-  );
+  return <DaySchedule places={places} onShowDetail={onShowDetail} />;
 }
 
 /** 시각·이음줄·장소로 이어지는 목록. 헤더 없이 줄만 그린다. */

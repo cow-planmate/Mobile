@@ -76,11 +76,23 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     minWidth: 0,
   },
+  // 도구는 왼쪽부터. 편집은 제목 줄 오른쪽 끝의 연필 원이다.
   toolbarToolsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'flex-start',
     marginTop: -normalize(6),
+  },
+  editButton: {
+    width: normalize(36),
+    height: normalize(36),
+    marginLeft: normalize(6),
+    // 오른쪽 끝이 화면 끝에서 16dp 떨어지게 한다(머리줄 오른쪽 여백 12 + 4).
+    marginRight: normalize(4),
+    borderRadius: normalize(18),
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary,
   },
   toolbarRightGroup: {
     flexDirection: 'row',
@@ -223,7 +235,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(6),
     paddingTop: normalize(6),
-    paddingBottom: normalize(10),
     paddingHorizontal: normalize(16),
   },
   dayTabsScroll: {
@@ -262,10 +273,10 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(18),
   },
   dayTabSelected: {
-    backgroundColor: COLORS.text,
+    backgroundColor: '#374151',
   },
   dayTabUnselected: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: '#F1F3F5',
   },
   dayTabLabel: {
     textAlign: 'center',
@@ -287,18 +298,18 @@ export const styles = StyleSheet.create({
   },
   dayTabDateInline: {
     fontSize: normalize(13),
-    fontFamily: FONTS.regular,
+    fontFamily: FONTS.medium,
     color: '#4B5563',
-    opacity: 0.8,
     fontVariant: ['tabular-nums'],
   },
   dayTabDateInlineSelected: {
     color: COLORS.white,
   },
+  // 편집 화면의 시간표 바탕과 같은 연회색. 흰 카드가 이 위에 놓인다.
   timelineStage: {
     flex: 1,
     position: 'relative',
-    backgroundColor: COLORS.white,
+    backgroundColor: '#F1F3F5',
   },
   timelineSceneBackdrop: {
     ...StyleSheet.absoluteFillObject,

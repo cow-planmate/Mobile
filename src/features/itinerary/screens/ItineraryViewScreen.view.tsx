@@ -5,6 +5,7 @@ import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import MapOutlineIcon from 'lucide-react-native/dist/esm/icons/map';
 import ListChecks from 'lucide-react-native/dist/esm/icons/list-checks';
 import Share2 from 'lucide-react-native/dist/esm/icons/share-2';
+import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
 import PlanMapModal from '../components/PlanMapModal';
 import ChecklistSheet from '../components/checklist/ChecklistSheet';
 import {
@@ -12,6 +13,7 @@ import {
   AirplaneLoading,
 } from '../../../components/common';
 import PlanScheduleList from '../components/PlanScheduleList';
+import ToolbarIconButton from '../components/editor/ToolbarIconButton';
 import PlaceDetailSheet, {
   type PlaceDetailTarget,
 } from '../components/PlaceDetailSheet';
@@ -19,74 +21,13 @@ import { Day } from '../contexts/ItineraryContext';
 import { SimpleWeatherInfo } from '../../../api/trips';
 import {
   formatDateLocal,
-  formatMonthDayWeekday,
+  formatShortMonthDayWeekday,
 } from '../../../utils/timeUtils';
 import WeatherHeader from '../components/weather/WeatherHeader';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { styles, COLORS } from './ItineraryViewScreen.styles';
-import { useInlineToolbar, TitleMeasure } from '../components/InlineToolbar';
 
-const formatDate = formatMonthDayWeekday;
-
-type ToolbarButtonVariant =
-  | 'plain'
-  | 'info'
-  | 'outlineBlue'
-  | 'outlineDark'
-  | 'filledGray'
-  | 'filledBlue'
-  | 'bare'
-  | 'editText';
-
-const ToolbarIconButton = ({
-  label,
-  children,
-  onPress,
-  active = false,
-  disabled = false,
-  badgeCount,
-  variant = 'info',
-}: {
-  children: React.ReactNode;
-  label: string;
-  onPress: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  badgeCount?: number;
-  variant?: ToolbarButtonVariant;
-}) => (
-  <TouchableOpacity
-    onPress={onPress}
-    disabled={disabled}
-    activeOpacity={0.8}
-    hitSlop={8}
-    style={[
-      styles.toolbarIconButton,
-      variant === 'plain' && styles.toolbarIconButtonPlain,
-      variant === 'info' && styles.toolbarIconButtonInfo,
-      variant === 'outlineBlue' && styles.toolbarIconButtonOutlineBlue,
-      variant === 'outlineDark' && styles.toolbarIconButtonOutlineDark,
-      variant === 'filledGray' && styles.toolbarIconButtonFilledGray,
-      variant === 'filledBlue' && styles.toolbarIconButtonFilledBlue,
-      variant === 'bare' && styles.toolbarIconButtonBare,
-      variant === 'editText' && styles.toolbarIconButtonEditText,
-      active && styles.toolbarIconButtonActive,
-      disabled && styles.toolbarIconButtonDisabled,
-    ]}
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    accessibilityState={{ disabled }}
-  >
-    {children}
-    {typeof badgeCount === 'number' && badgeCount > 0 && (
-      <View style={styles.toolbarBadge}>
-        <Text style={styles.toolbarBadgeText}>
-          {badgeCount > 9 ? '9+' : badgeCount}
-        </Text>
-      </View>
-    )}
-  </TouchableOpacity>
-);
+const formatDate = formatShortMonthDayWeekday;
 
 export interface ItineraryViewScreenViewProps {
   days: Day[];
@@ -201,58 +142,12 @@ export default function ItineraryViewScreenView({
       })) ?? [],
     [selectedDay],
   );
-  // 도구 단추는 제목이 짧으면 제목 줄 오른쪽에, 길면 아래 줄에 선다.
-  const { inline: inlineTools, onRowLayout, onToolsLayout, onTitleMeasure } =
-    useInlineToolbar();
-
-  const toolbarTools = (
-    <View style={styles.toolbarRightGroup} onLayout={onToolsLayout}>
-      <ToolbarIconButton
-        onPress={() => setMapVisible(!isMapVisible)}
-        label="여행 동선"
-        variant="bare"
-      >
-        <MapOutlineIcon
-          color="#4B5563"
-          size={22}
-          strokeWidth={1.75}
-        />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        onPress={() => setChecklistVisible(true)}
-        label="체크리스트"
-        variant="bare"
-      >
-        <ListChecks size={22} color="#4B5563" strokeWidth={1.75} />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        onPress={() => setShareModalVisible(true)}
-        label="공유 및 초대"
-        variant="bare"
-      >
-        <Share2 color="#4B5563" size={22} strokeWidth={1.75} />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        label="일정 수정"
-        onPress={handleEdit}
-        variant="editText"
-      >
-        <Text style={styles.toolbarEditText}>편집</Text>
-      </ToolbarIconButton>
-    </View>
-  );
-
   return (
     <View style={[styles.container, screenInsets]}>
-      {/* 편집 화면과 같은 머리줄. 위 줄은 뒤로 가기와 일정 이름, 아래 줄은
-          도구다. 편집만 이 화면의 주된 동작이라 글자 단추로 둔다. */}
+      {/* 편집 화면과 같은 머리줄. 위 줄은 뒤로 가기, 일정 이름, 편집이고 아래 줄은
+          도구다. 편집은 편집 화면의 완료 체크와 같은 자리·크기의 연필 원이다. */}
       <View style={styles.topToolbar}>
-        <View style={styles.toolbarTitleRow} onLayout={onRowLayout}>
-          <TitleMeasure
-            text={tripName}
-            style={styles.toolbarTitleText}
-            onMeasure={onTitleMeasure}
-          />
+        <View style={styles.toolbarTitleRow}>
           <TouchableOpacity
             style={styles.toolbarBackButton}
             onPress={goBack}
@@ -269,12 +164,37 @@ export default function ItineraryViewScreenView({
               </Text>
             </View>
           </View>
-          {inlineTools && toolbarTools}
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={handleEdit}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="일정 편집"
+          >
+            <Pencil size={18} color={COLORS.white} strokeWidth={2.2} />
+          </TouchableOpacity>
         </View>
 
-        {!inlineTools && (
-          <View style={styles.toolbarToolsRow}>{toolbarTools}</View>
-        )}
+        <View style={styles.toolbarToolsRow}>
+          <ToolbarIconButton
+            onPress={() => setMapVisible(!isMapVisible)}
+            label="여행 동선"
+          >
+            <MapOutlineIcon color="#4B5563" size={22} strokeWidth={1.75} />
+          </ToolbarIconButton>
+          <ToolbarIconButton
+            onPress={() => setChecklistVisible(true)}
+            label="체크리스트"
+          >
+            <ListChecks size={22} color="#4B5563" strokeWidth={1.75} />
+          </ToolbarIconButton>
+          <ToolbarIconButton
+            onPress={() => setShareModalVisible(true)}
+            label="공유 및 초대"
+          >
+            <Share2 color="#4B5563" size={22} strokeWidth={1.75} />
+          </ToolbarIconButton>
+        </View>
       </View>
 
       <View style={styles.dayTabsWrapper}>
@@ -365,31 +285,28 @@ export default function ItineraryViewScreenView({
         {selectedDay && (
           <View style={styles.flex1}>
             <View style={styles.timelineStage}>
-              <View pointerEvents="none" style={styles.timelineSceneBackdrop} />
               {weatherMap[formatDateLocal(selectedDay.date)] && (
                 <WeatherHeader
                   dayNumber={selectedDay.dayNumber}
                   weather={weatherMap[formatDateLocal(selectedDay.date)]}
-                  appearance="card"
+                  appearance="band"
                 />
               )}
               <ScrollView
                 ref={scrollRef}
                 contentContainerStyle={styles.timelineContentContainer}
               >
-                <View style={styles.timelineCard}>
-                  <PlanScheduleList
-                    places={selectedDay.places}
-                    onShowDetail={place => {
-                      if (!place.placeRefId) return;
-                      setPlaceDetail({
-                        contentId: place.placeRefId,
-                        name: place.name,
-                        address: place.address,
-                      });
-                    }}
-                  />
-                </View>
+                <PlanScheduleList
+                  places={selectedDay.places}
+                  onShowDetail={place => {
+                    if (!place.placeRefId) return;
+                    setPlaceDetail({
+                      contentId: place.placeRefId,
+                      name: place.name,
+                      address: place.address,
+                    });
+                  }}
+                />
               </ScrollView>
             </View>
           </View>
