@@ -1,0 +1,16 @@
+import React from 'react';
+import renderer, { act } from 'react-test-renderer';
+import WeatherIcon from '../WeatherIcon';
+
+describe('WeatherIcon', () => {
+  // 눈송이의 세로 이동은 애니메이션 값이라, 숫자와 + 로 더하면 문자열이 되어 렌더가 깨졌다.
+  it('눈 아이콘을 오류 없이 그린다', () => {
+    let tree: renderer.ReactTestRenderer;
+    expect(() => {
+      act(() => {
+        tree = renderer.create(<WeatherIcon description="눈" />);
+      });
+    }).not.toThrow();
+    act(() => tree!.unmount());
+  });
+});

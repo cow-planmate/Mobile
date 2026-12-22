@@ -213,7 +213,8 @@ const SnowFlake = ({ cx, cy }: { cx: number; cy: number }) => {
       style={{
         transform: [
           { translateX: cx },
-          { translateY: cy + (translateY as any) },
+          // 숫자에 애니메이션 값을 + 로 더하면 문자열이 되어 렌더가 깨진다. Animated.add로 더한다.
+          { translateY: Animated.add(translateY, cy) as any },
           { rotate: spin },
         ],
         opacity,
