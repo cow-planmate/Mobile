@@ -192,7 +192,8 @@ export default function CalendarModal({
         WEEK_DAYS[d.getDay()]
       })`;
     if (!endDate) return { range: fmt(startDate, true), duration: null };
-    const nights = daysBetween(startDate, endDate);
+    // daysBetween은 시작·끝날을 모두 센 날 수라, 박 수는 하나 적다.
+    const nights = daysBetween(startDate, endDate) - 1;
     if (nights === 0) {
       return { range: fmt(startDate, true), duration: '당일치기' };
     }

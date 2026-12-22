@@ -64,6 +64,21 @@ describe('CalendarModal', () => {
     act(() => tree.unmount());
   });
 
+  it('고른 기간을 박·일 수로 알려 준다', () => {
+    const tree = mount(jest.fn(), jest.fn(), 'done');
+
+    press(tree, dayLabel(2026, 8, 12));
+    press(tree, dayLabel(2026, 8, 13));
+    const texts = () =>
+      tree.root
+        .findAll(n => (n.type as unknown) === 'Text')
+        .map(n => [n.props.children].flat().join(''));
+    expect(texts().some(t => t.includes('1박 2일'))).toBe(true);
+    expect(texts().some(t => t.includes('2박 3일'))).toBe(false);
+
+    act(() => tree.unmount());
+  });
+
   it('끝 날짜를 고른 순간 확인 버튼 없이 반영한다', () => {
     const onConfirm = jest.fn();
     const tree = mount(onConfirm);
