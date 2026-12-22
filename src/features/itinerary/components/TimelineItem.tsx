@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import Ellipsis from 'lucide-react-native/dist/esm/icons/ellipsis';
+import Info from 'lucide-react-native/dist/esm/icons/info';
+import MapIcon from 'lucide-react-native/dist/esm/icons/map';
+import PenLine from 'lucide-react-native/dist/esm/icons/pen-line';
+import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import { View, Text, TouchableOpacity } from 'react-native';
 
 import { styles, CATEGORY_COLORS } from './TimelineItem.styles';
@@ -133,29 +137,40 @@ const TimelineItem = React.memo(function TimelineItem({
     0,
     5,
   )}`;
+  // 직접 추가한 장소(갈래 3)는 관광 정보가 없어 열어도 보여 줄 것이 없다.
+  const isCustomPlace = categoryId === 3;
+  const canShowDetail = !!onShowDetail && !isCustomPlace;
   const actions: BlockAction[] = [
-    ...(onShowDetail
-      ? [
-          {
-            key: 'detail',
-            label: '장소 정보 보기',
-            accessibilityLabel: '장소 정보 보기',
-            description: '사진, 소개, 이용 시간',
-            onPress: runAfterClose(onShowDetail),
-          },
-        ]
-      : []),
+    // 볼 정보가 없는 장소도 줄을 남겨 창 크기와 나머지 줄의 자리를 같게 둔다.
+    {
+      key: 'detail',
+      label: '장소 정보 보기',
+      accessibilityLabel: '장소 정보 보기',
+      icon: Info,
+      opens: 'inside',
+      description: canShowDetail
+        ? '사진, 소개, 이용 시간'
+        : isCustomPlace
+        ? '직접 추가한 장소는 정보가 없어요'
+        : '볼 수 있는 정보가 없어요',
+      onPress: runAfterClose(onShowDetail),
+      disabled: !canShowDetail,
+    },
     {
       key: 'map',
       label: '지도에서 보기',
       accessibilityLabel: '지도에서 보기',
-      description: '지도 앱에서 열어요',
+      icon: MapIcon,
+      opens: 'outside',
+      description: '네이버 지도로 열어요',
       onPress: runAfterClose(handleOpenMap),
     },
     {
       key: 'edit',
       label: '시간·메모 수정',
       accessibilityLabel: '일정 수정',
+      icon: PenLine,
+      opens: 'inside',
       description: `${timeRange} · ${
         item.memo?.trim() ? '메모 있음' : '메모 없음'
       }`,
@@ -163,9 +178,10 @@ const TimelineItem = React.memo(function TimelineItem({
     },
     {
       key: 'delete',
-      label: '삭제',
+      label: '일정에서 삭제',
       accessibilityLabel: '장소 삭제',
-      description: '이 일정에서 장소를 빼요',
+      icon: Trash2,
+      description: '되돌리기로 다시 넣을 수 있어요',
       onPress: runAfterClose(onDelete),
       destructive: true,
       disabled: isDeleteDisabled,

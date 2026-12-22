@@ -27,13 +27,34 @@ const rows = () => {
 };
 
 describe('BlockActionSheet', () => {
-  it('동작마다 회색 상자 하나이고 줄 사이에 선을 긋지 않는다', () => {
-    const { tree, rows: r } = rows();
-    const style = (i: number) => StyleSheet.flatten(r[i].props.style);
-    [0, 1, 2, 3].forEach(i => {
-      expect(style(i).borderTopWidth).toBeUndefined();
-      expect(style(i).backgroundColor).toBe('#F8F9FA');
+  it('못 누르는 줄도 자리를 지키고 이유를 보여 준다', () => {
+    const onPress = jest.fn();
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <BlockActionSheet
+          visible
+          title="친구네 집"
+          actions={[
+            {
+              key: 'info',
+              label: '장소 정보 보기',
+              accessibilityLabel: '장소 정보',
+              description: '직접 추가한 장소는 정보가 없어요',
+              onPress,
+              disabled: true,
+            },
+          ]}
+          onClose={jest.fn()}
+        />,
+      );
     });
+    const row = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(n => n.props.accessibilityLabel === '장소 정보')!;
+    expect(row.props.disabled).toBe(true);
+    expect(row.props.onPress).toBeUndefined();
+    expect(row.props.accessibilityHint).toBe('직접 추가한 장소는 정보가 없어요');
     act(() => tree.unmount());
   });
 

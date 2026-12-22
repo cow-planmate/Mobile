@@ -29,6 +29,13 @@ type Props = {
   accessibilityLabel?: string;
   /** 제목 아래에 작게 붙는 보조 줄. 무엇에 대한 창인지 알릴 때 쓴다. */
   subtitle?: string;
+  /** 제목 앞에 붙는 작은 그림(사진 등). subtitle과 함께 쓴다. */
+  leading?: React.ReactNode;
+  /**
+   * 머릿줄을 없애고 닫기만 오른쪽 위에 띄운다. 사진이 맨 위까지 올라오는 창에 쓴다.
+   * 내용을 스크롤해도 닫기는 제자리에 남는다.
+   */
+  overlayClose?: boolean;
   /** 머릿줄 오른쪽, 닫기 왼쪽 자리. 창 전체에 걸리는 일(예: 초기화)만 둔다. */
   headerAction?: React.ReactNode;
   /** 배경 탭·뒤로가기·완료 어느 쪽으로 닫히든 불린다. */
@@ -91,6 +98,8 @@ export default function PopupModal({
   title,
   accessibilityLabel,
   subtitle,
+  leading,
+  overlayClose = false,
   headerAction,
   onClose,
   onDone,
@@ -146,6 +155,22 @@ export default function PopupModal({
       }
     : {};
 
+  const closeButton = (
+    <TouchableOpacity
+      style={overlayClose && styles.closeOverlay}
+      onPress={onClose}
+      hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+      accessibilityRole="button"
+      accessibilityLabel="닫기"
+    >
+      <View style={styles.closeMark}>
+        <View style={overlayClose && styles.closeFace}>
+          <X size={normalize(22)} color="#4B5563" strokeWidth={2} />
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
   const handleDone = () => {
     if (doneDisabled) return;
     onDone?.();
@@ -190,35 +215,29 @@ export default function PopupModal({
             cardStyle,
           ]}
         >
-          <View style={styles.header}>
-            {subtitle ? (
-              <View style={styles.titleBlock}>
-                <Text style={styles.title} numberOfLines={1}>
-                  {title}
-                </Text>
-                <Text style={styles.subtitle} numberOfLines={1}>
-                  {subtitle}
-                </Text>
-              </View>
-            ) : title ? (
-              <Text style={styles.title}>{title}</Text>
-            ) : null}
-            <View
-              style={[styles.headerRight, !title && styles.headerRightAlone]}
-            >
-              {headerAction}
-              <TouchableOpacity
-                onPress={onClose}
-                hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
-                accessibilityRole="button"
-                accessibilityLabel="닫기"
-              >
-                <View style={styles.closeMark}>
-                  <X size={normalize(22)} color="#4B5563" strokeWidth={2} />
+          {overlayClose ? null : (
+            <View style={styles.header}>
+              {leading}
+              {subtitle ? (
+                <View style={styles.titleBlock}>
+                  <Text style={styles.title} numberOfLines={1}>
+                    {title}
+                  </Text>
+                  <Text style={styles.subtitle} numberOfLines={1}>
+                    {subtitle}
+                  </Text>
                 </View>
-              </TouchableOpacity>
+              ) : title ? (
+                <Text style={styles.title}>{title}</Text>
+              ) : null}
+              <View
+                style={[styles.headerRight, !title && styles.headerRightAlone]}
+              >
+                {headerAction}
+                {closeButton}
+              </View>
             </View>
-          </View>
+          )}
 
           <View
             testID="popup-body"
@@ -226,6 +245,8 @@ export default function PopupModal({
           >
             {children}
           </View>
+
+          {overlayClose ? closeButton : null}
 
           {footer !== null && (
             <View style={styles.footer}>
@@ -375,5 +396,19 @@ const styles = StyleSheet.create({
     height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  closeOverlay: {
+    position: 'absolute',
+    top: normalize(8),
+    right: normalize(8),
+  },
+  // 어떤 사진 위에서도 ×가 보이도록 흰 면을 깐다.
+  closeFace: {
+    width: normalize(36),
+    height: normalize(36),
+    borderRadius: normalize(18),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
   },
 });

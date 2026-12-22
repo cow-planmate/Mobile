@@ -259,18 +259,26 @@ describe('TimelineItem ⋯ 동작 목록', () => {
     expect(Array.from(new Set(labels))).toEqual(wanted);
   });
 
-  it('장소 정보를 열 수 없는 장소(직접 추가)에는 정보 동작이 없다', () => {
+  it('장소 정보를 열 수 없는 장소(직접 추가)는 정보 줄을 못 누르게 둔다', () => {
     let tree!: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(
-        <TimelineItem item={basePlace} onEditPlace={jest.fn()} />,
+        <TimelineItem
+          item={{ ...basePlace, categoryId: 3, type: '직접 추가' }}
+          onShowDetail={jest.fn()}
+          onEditPlace={jest.fn()}
+        />,
       );
     });
 
     openMenu(tree);
-    expect(
-      tree.root.findAllByProps({ accessibilityLabel: '장소 정보 보기' }),
-    ).toHaveLength(0);
+    const row = tree.root.findByProps({
+      accessibilityLabel: '장소 정보 보기',
+    });
+    expect(row.props.disabled).toBe(true);
+    expect(row.props.accessibilityHint).toBe(
+      '직접 추가한 장소는 정보가 없어요',
+    );
   });
 
   it('지도 버튼을 누르면 기본적으로 네이버 지도 검색 URL을 openExternalUrl로 연다', () => {
