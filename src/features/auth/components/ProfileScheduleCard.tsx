@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
-import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import { useChecklist } from '../../itinerary/hooks/useChecklistQueries';
 import { normalize } from '../../../utils/normalize';
 import { getPlanPeriodShort, getUpcomingRail } from '../utils/planRow';
@@ -51,28 +51,36 @@ const PlanTile = React.memo(function PlanTile({
     >
       <View style={styles.tileTop}>
         <Text style={styles.dday}>{rail.value}</Text>
+        <View style={styles.tileTopSpacer} />
         {plan.isShared ? (
           <View style={styles.tag}>
             <Text style={styles.tagText}>초대</Text>
           </View>
         ) : null}
+        <ChevronRight size={normalize(18)} color={'#9CA3AF'} strokeWidth={2} />
       </View>
-      <Text style={styles.tileTitle} numberOfLines={2}>
-        {plan.planName}
-      </Text>
-      <Text style={styles.period} numberOfLines={1}>
-        {period}
-      </Text>
-      <View
-        style={styles.progress}
-        accessible
-        accessibilityLabel={`체크리스트 ${items.length}개 중 ${done}개 완료`}
-      >
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${percent}%` }]} />
+      <View>
+        <Text style={styles.tileTitle} numberOfLines={1}>
+          {plan.planName}
+        </Text>
+        <Text style={styles.period} numberOfLines={1}>
+          {period}
+        </Text>
+      </View>
+      {items.length > 0 ? (
+        <View
+          style={styles.progress}
+          accessible
+          accessibilityLabel={`체크리스트 ${items.length}개 중 ${done}개 완료`}
+        >
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${percent}%` }]} />
+          </View>
+          <Text style={styles.count}>{`${done}/${items.length}`}</Text>
         </View>
-        <Text style={styles.count}>{`${done}/${items.length}`}</Text>
-      </View>
+      ) : (
+        <Text style={styles.noChecklist}>체크리스트가 비어 있어요</Text>
+      )}
     </TouchableOpacity>
   );
 });
@@ -118,35 +126,47 @@ export default function ProfileScheduleCard({
       </View>
 
       {plans.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tiles}
-        >
-          {plans.slice(0, MAX_TILES).map(plan => (
-            <PlanTile key={plan.planId} plan={plan} onPress={onOpenPlan} />
-          ))}
-        </ScrollView>
+        <View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tiles}
+          >
+            {plans.slice(0, MAX_TILES).map(plan => (
+              <PlanTile key={plan.planId} plan={plan} onPress={onOpenPlan} />
+            ))}
+          </ScrollView>
+          {/* 두 장 이상이면 오른쪽 끝을 배경색으로 흐려, 옆에 더 있다는 걸 알린다. */}
+          {plans.length > 1 ? (
+            <View style={styles.fade} pointerEvents="none">
+              <Svg width="100%" height="100%">
+                <Defs>
+                  <LinearGradient id="tileFade" x1="0" y1="0" x2="1" y2="0">
+                    <Stop offset="0" stopColor="#F1F3F5" stopOpacity="0" />
+                    <Stop offset="1" stopColor="#F1F3F5" stopOpacity="1" />
+                  </LinearGradient>
+                </Defs>
+                <Rect width="100%" height="100%" fill="url(#tileFade)" />
+              </Svg>
+            </View>
+          ) : null}
+        </View>
       ) : (
         <View style={styles.empty}>
           <CalendarPlus
-            size={normalize(26)}
+            size={normalize(24)}
             color={'#6B7280'}
             strokeWidth={1.8}
           />
           <Text style={styles.emptyTitle}>예정된 여행 일정이 없어요</Text>
-          <Text style={styles.emptyDescription}>
-            새로운 여행을 계획하고 일정을 만들어보세요.
-          </Text>
           <TouchableOpacity
             style={styles.createButton}
             onPress={onCreate}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel="새로운 여행 계획하기"
+            accessibilityLabel="새 일정 만들기"
           >
-            <Plus size={normalize(13)} color={'#FFFFFF'} strokeWidth={2.4} />
-            <Text style={styles.createButtonText}>새로운 여행 계획하기</Text>
+            <Text style={styles.createButtonText}>새 일정 만들기</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -155,23 +175,18 @@ export default function ProfileScheduleCard({
 }
 
 const styles = StyleSheet.create({
-  // 카드 안쪽 여백은 머릿줄에만 두고, 가로 카드 줄은 가장자리까지 넘어가게 한다.
-  // 바깥 흰 카드를 없애고 일정 카드를 회색 바탕 위에 바로 얹는다.
-  // 흰 카드 안에 회색 카드가 또 들어 있던 이중 상자를 푼다.
-  card: {
-    paddingTop: normalize(6),
-    paddingBottom: normalize(4),
-  },
+  // 가로 여백은 화면이 정한다. 카드와 같은 폭 안에서 목록이 잘려, 위아래 카드와 끝선이 맞는다.
+  card: {},
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: normalize(44),
-    paddingTop: normalize(4),
-    paddingHorizontal: normalize(18),
+    marginTop: normalize(12),
+    paddingHorizontal: normalize(4),
   },
   headTitle: {
-    fontSize: normalize(15),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
   },
@@ -183,58 +198,70 @@ const styles = StyleSheet.create({
     paddingLeft: normalize(8),
   },
   headActionText: {
-    fontSize: normalize(14),
+    fontSize: normalize(13),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#4B5563',
   },
   tiles: {
-    gap: normalize(10),
-    paddingHorizontal: normalize(18),
-    paddingTop: normalize(4),
+    gap: normalize(8),
+  },
+  fade: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: normalize(72),
   },
   tile: {
     width: normalize(200),
-    gap: normalize(6),
-    padding: normalize(14),
-    borderRadius: normalize(20),
+    height: normalize(148),
+    justifyContent: 'space-between',
+    paddingTop: normalize(14),
+    paddingBottom: normalize(14),
+    paddingLeft: normalize(14),
+    paddingRight: normalize(10),
+    borderRadius: normalize(16),
     backgroundColor: '#FFFFFF',
   },
   tileTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    height: normalize(24),
+    gap: normalize(6),
+  },
+  tileTopSpacer: {
+    flex: 1,
   },
   dday: {
     fontSize: normalize(20),
     fontFamily: 'Pretendard-Bold',
-    letterSpacing: -0.4,
-    color: '#1344FF',
+    letterSpacing: -0.5,
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   tag: {
-    paddingHorizontal: normalize(6),
-    paddingVertical: normalize(2),
-    borderRadius: 4,
-    backgroundColor: '#EFF6FF',
+    height: normalize(20),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(8),
+    borderRadius: normalize(6),
+    backgroundColor: '#F1F3F5',
   },
   tagText: {
     fontSize: normalize(11),
     fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
+    color: '#4B5563',
   },
-  // 제목이 한 줄이어도 아래 정보가 같은 자리에 오도록 두 줄 높이를 잡아 둔다.
   tileTitle: {
-    height: normalize(44),
-    fontSize: normalize(16),
-    fontFamily: 'Pretendard-SemiBold',
+    fontSize: normalize(15),
     lineHeight: normalize(22),
-    letterSpacing: -0.3,
+    fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
   },
   period: {
-    fontSize: normalize(12),
+    marginTop: normalize(2),
+    fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#4B5563',
     fontVariant: ['tabular-nums'],
   },
   progress: {
@@ -252,48 +279,46 @@ const styles = StyleSheet.create({
   fill: {
     height: '100%',
     borderRadius: normalize(3),
-    backgroundColor: '#1344FF',
+    backgroundColor: '#374151',
   },
   count: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
+    color: '#4B5563',
     fontVariant: ['tabular-nums'],
+  },
+  noChecklist: {
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
   empty: {
     alignItems: 'center',
-    gap: normalize(6),
-    marginHorizontal: normalize(18),
-    paddingHorizontal: normalize(18),
-    paddingVertical: normalize(20),
-    borderRadius: normalize(20),
+    justifyContent: 'center',
+    height: normalize(148),
+    padding: normalize(16),
+    borderRadius: normalize(16),
     backgroundColor: '#FFFFFF',
   },
   emptyTitle: {
-    marginTop: normalize(4),
-    fontSize: normalize(14.5),
+    marginTop: normalize(8),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-  },
-  emptyDescription: {
-    marginBottom: normalize(4),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
-    textAlign: 'center',
+    color: '#666666',
   },
   createButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
-    paddingHorizontal: normalize(18),
-    paddingVertical: normalize(9.5),
-    borderRadius: normalize(10),
+    height: normalize(40),
+    marginTop: normalize(14),
+    paddingHorizontal: normalize(20),
+    borderRadius: normalize(12),
     backgroundColor: '#1344FF',
   },
   createButtonText: {
-    fontSize: normalize(13),
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },

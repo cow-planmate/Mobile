@@ -1,65 +1,102 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
+import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import { normalize } from '../../../utils/normalize';
 
-/** 프로필 탭의 행 묶음을 담는 흰 카드. 회색 바탕 위에 올라온다. */
-export function ProfileMenuCard({ children }: { children: React.ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
-}
+type RowIcon = React.ComponentType<{
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}>;
 
-/** 프로필 탭 카드 안 행 목록 위에 작게 올리는 구역 이름. */
-export function ProfileMenuLabel({ title }: { title: string }) {
+/**
+ * 프로필 탭의 행 묶음을 담는 흰 카드. 회색 바탕 위에 얇은 테두리로 올라온다.
+ * title이 있으면 카드 바깥 위에 구역 이름을 작게 올린다.
+ * 행 사이 구분선은 카드가 알아서 그려, 마지막 행에는 긋지 않는다.
+ */
+export function ProfileMenuCard({
+  title,
+  children,
+}: {
+  title?: string;
+  children: React.ReactNode;
+}) {
+  const rows = React.Children.toArray(children);
   return (
-    <Text style={styles.label} accessibilityRole="header">
-      {title}
-    </Text>
+    <View>
+      {title ? (
+        <Text style={styles.title} accessibilityRole="header">
+          {title}
+        </Text>
+      ) : null}
+      <View style={styles.card}>
+        {rows.map((row, index) =>
+          React.isValidElement<{ showDivider?: boolean }>(row)
+            ? React.cloneElement(row, {
+                showDivider: index < rows.length - 1,
+              })
+            : row,
+        )}
+      </View>
+    </View>
   );
 }
 
 interface ProfileMenuRowProps {
   label: string;
-  /** 오른쪽에 회색으로 보여 줄 현재 값. */
+  /** 왼쪽 이름 앞에 붙는 아이콘. */
+  icon?: RowIcon;
+  /** 오른쪽에 진하게 보여 줄 현재 값. */
   value?: string;
-  /** 값이 없을 때 값 자리에 파란 글자로 보여 줄 행동 문구. */
+  /** 값이 없을 때 값 자리에 테두리 단추로 보여 줄 행동 문구. */
   emptyValue?: string;
   /** 없으면 누를 수 없는 정보 행이 된다. */
   onPress?: () => void;
   /** 누를 수 있어도 화살표를 숨긴다. 로그아웃처럼 다른 화면으로 가지 않는 행. */
   chevron?: boolean;
   accessibilityLabel?: string;
+  /** ProfileMenuCard가 넣어 준다. 아래쪽 구분선을 그릴지. */
+  showDivider?: boolean;
 }
 
 /**
- * 프로필 탭의 한 줄. 왼쪽 이름, 오른쪽 값, 맨 끝 화살표로 짠다.
+ * 프로필 탭의 한 줄. 왼쪽 아이콘과 이름, 오른쪽 값, 맨 끝 화살표로 짠다.
  *
  * 취향·계정·도움이 모두 같은 줄을 써서, 어디를 눌러야 하는지 한 번 배우면 끝난다.
  */
 export function ProfileMenuRow({
   label,
+  icon: Icon,
   value,
   emptyValue,
   onPress,
   chevron = true,
   accessibilityLabel,
+  showDivider = false,
 }: ProfileMenuRowProps) {
   const content = (
     <>
+      {Icon ? (
+        <Icon size={normalize(20)} color={'#4B5563'} strokeWidth={1.8} />
+      ) : null}
       <Text style={styles.rowLabel}>{label}</Text>
       {value ? (
         <Text style={styles.rowValue} numberOfLines={1}>
           {value}
         </Text>
       ) : emptyValue ? (
-        <Text style={[styles.rowValue, styles.rowAction]} numberOfLines={1}>
-          {emptyValue}
-        </Text>
+        <View style={styles.addChip}>
+          <Plus size={normalize(12)} color={'#1A1A1A'} strokeWidth={2.2} />
+          <Text style={styles.addChipText}>{emptyValue}</Text>
+        </View>
       ) : (
         <View style={styles.rowSpacer} />
       )}
       {onPress && chevron ? (
-        <ChevronRight size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
+        <ChevronRight size={normalize(18)} color={'#9CA3AF'} strokeWidth={2} />
       ) : null}
+      {showDivider ? <View style={styles.divider} /> : null}
     </>
   );
 
@@ -81,44 +118,68 @@ export function ProfileMenuRow({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    paddingHorizontal: normalize(18),
-    paddingVertical: normalize(6),
-    borderRadius: normalize(20),
-    backgroundColor: '#FFFFFF',
-  },
-  label: {
-    paddingTop: normalize(12),
-    paddingBottom: normalize(4),
-    fontSize: normalize(15),
+  title: {
+    minHeight: normalize(32),
+    marginTop: normalize(20),
+    marginBottom: normalize(6),
+    paddingHorizontal: normalize(4),
+    textAlignVertical: 'center',
+    lineHeight: normalize(32),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
+  },
+  card: {
+    overflow: 'hidden',
+    borderRadius: normalize(16),
+    backgroundColor: '#FFFFFF',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(12),
-    minHeight: normalize(54),
+    minHeight: normalize(52),
+    paddingHorizontal: normalize(16),
   },
   rowLabel: {
     flexShrink: 0,
-    fontSize: normalize(16),
-    fontFamily: 'Pretendard-Medium',
+    fontSize: normalize(15),
+    fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
   rowValue: {
     flex: 1,
     textAlign: 'right',
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
-  rowAction: {
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#1344FF',
+  addChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(3),
+    height: normalize(28),
+    marginLeft: 'auto',
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(8),
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+  },
+  addChipText: {
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Medium',
+    color: '#1A1A1A',
   },
   rowSpacer: {
     flex: 1,
+  },
+  divider: {
+    position: 'absolute',
+    left: normalize(16),
+    right: normalize(16),
+    bottom: 0,
+    height: 1,
+    backgroundColor: '#E5E7EB',
   },
 });

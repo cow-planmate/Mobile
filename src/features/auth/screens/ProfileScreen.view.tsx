@@ -49,6 +49,12 @@ import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import Settings from 'lucide-react-native/dist/esm/icons/settings';
+import BookOpen from 'lucide-react-native/dist/esm/icons/book-open';
+import Heart from 'lucide-react-native/dist/esm/icons/heart';
+import MessageSquare from 'lucide-react-native/dist/esm/icons/message-square';
+import Landmark from 'lucide-react-native/dist/esm/icons/landmark';
+import BedDouble from 'lucide-react-native/dist/esm/icons/bed-double';
+import Utensils from 'lucide-react-native/dist/esm/icons/utensils';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import MoreVertical from 'lucide-react-native/dist/esm/icons/ellipsis-vertical';
 import PenLine from 'lucide-react-native/dist/esm/icons/pen-line';
@@ -64,7 +70,6 @@ import FallbackImage from '../../../components/common/FallbackImage';
 import { normalize } from '../../../utils/normalize';
 import {
   ProfileMenuCard,
-  ProfileMenuLabel,
   ProfileMenuRow,
 } from '../components/ProfileMenu';
 import { ProfileLineTabs } from '../components/ProfileTabs';
@@ -108,6 +113,13 @@ import appPackage from '../../../../package.json';
 
 const LEAVE_EDITOR_CONCURRENCY = 4;
 const APP_VERSION = appPackage.version;
+
+/** 내 취향 줄 앞에 붙는 아이콘. 취향 갈래 이름으로 찾는다. */
+const TASTE_ICONS: Record<string, typeof Landmark> = {
+  관광지: Landmark,
+  숙소: BedDouble,
+  식당: Utensils,
+};
 
 /**
  * 마이페이지는 한 화면(home)에 프로필·일정·활동·취향을 쌓고, 일정 전체·활동 목록·
@@ -818,41 +830,46 @@ export default function ProfileScreenView({
   const isFloatingPage = page === 'home' || page === 'settings';
 
   // 로딩 중에도 위쪽 줄은 그대로 둔다. 첫 화면은 제목 없이 뒤로 가기만, 하위 페이지는 제목 줄이 있다.
+  const statusBar = (
+    <StatusBar
+      barStyle="dark-content"
+      backgroundColor={isFloatingPage ? '#F1F3F5' : '#FFFFFF'}
+    />
+  );
+  // 뒤로 가기와 설정 단추. 첫 화면에서는 스크롤 내용 맨 위에 놓여 함께 올라가 사라진다.
+  const homeBarButtons = (
+    <>
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={page === 'home' ? handleBackPress : () => setPage('home')}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="뒤로 가기"
+      >
+        <ChevronLeft size={normalize(24)} color={'#1A1A1A'} />
+      </TouchableOpacity>
+      {page === 'home' && (
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => setPage('settings')}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="설정"
+        >
+          <Settings size={normalize(22)} color={'#1A1A1A'} strokeWidth={1.8} />
+        </TouchableOpacity>
+      )}
+    </>
+  );
   const screenHeader = (
     <>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={isFloatingPage ? '#F1F3F5' : '#FFFFFF'}
-      />
+      {statusBar}
       {isFloatingPage ? (
         <View
           style={[styles.homeBack, { paddingTop: insets.top + 4 }]}
           pointerEvents="box-none"
         >
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={page === 'home' ? handleBackPress : () => setPage('home')}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="뒤로 가기"
-          >
-            <ChevronLeft size={normalize(24)} color={'#1A1A1A'} />
-          </TouchableOpacity>
-          {page === 'home' && (
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => setPage('settings')}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="설정"
-            >
-              <Settings
-                size={normalize(22)}
-                color={'#1A1A1A'}
-                strokeWidth={1.8}
-              />
-            </TouchableOpacity>
-          )}
+          {homeBarButtons}
         </View>
       ) : (
         <BackTopBar
@@ -1091,18 +1108,26 @@ export default function ProfileScreenView({
 
   return (
     <View style={styles.container}>
-      {screenHeader}
+      {page === 'home' ? statusBar : screenHeader}
 
       <ScrollView
         style={styles.scrollGround}
         contentContainerStyle={[
           styles.scrollContainer,
-          isFloatingPage && { paddingTop: homeTopInset + normalize(10) },
+          page === 'home' && styles.homeScrollContainer,
+          page === 'settings' && {
+            paddingTop: homeTopInset + normalize(10),
+          },
         ]}
         showsVerticalScrollIndicator={false}
       >
         {page === 'home' && (
           <>
+            <View
+              style={[styles.homeBarRow, { paddingTop: insets.top + 4 }]}
+            >
+              {homeBarButtons}
+            </View>
             <TouchableOpacity
               style={styles.editButton}
               onPress={handleOpenEditModal}
@@ -1152,34 +1177,37 @@ export default function ProfileScreenView({
               }
             />
 
-            <ProfileMenuCard>
-              <ProfileMenuLabel title="내 활동" />
+            <ProfileMenuCard title="내 활동">
               <ProfileMenuRow
+                icon={BookOpen}
                 label="작성한 여행기"
                 onPress={() => openActivity('logs')}
               />
               <ProfileMenuRow
+                icon={PenLine}
                 label="작성글"
                 onPress={() => openActivity('posts')}
               />
               <ProfileMenuRow
+                icon={Heart}
                 label="좋아요한 글"
                 onPress={() => openActivity('likes')}
               />
               <ProfileMenuRow
+                icon={MessageSquare}
                 label="작성 댓글"
                 onPress={() => openActivity('comments')}
               />
             </ProfileMenuCard>
 
-            <ProfileMenuCard>
-              <ProfileMenuLabel title="내 취향" />
+            <ProfileMenuCard title="내 취향">
               {tasteGroups.map(group => (
                 <ProfileMenuRow
                   key={group.label}
+                  icon={TASTE_ICONS[group.label]}
                   label={group.label}
                   value={group.names.join(', ')}
-                  emptyValue="골라 보기"
+                  emptyValue="추가"
                   accessibilityLabel={`${group.label} 취향 편집`}
                   onPress={() => {
                     setThemeModalCategory(
@@ -1195,8 +1223,7 @@ export default function ProfileScreenView({
 
         {page === 'settings' && (
           <>
-            <ProfileMenuCard>
-              <ProfileMenuLabel title="계정" />
+            <ProfileMenuCard title="계정">
               {!user.socialLogin && (
                 <ProfileMenuRow
                   label="비밀번호 변경"
@@ -1210,8 +1237,7 @@ export default function ProfileScreenView({
               />
             </ProfileMenuCard>
 
-            <ProfileMenuCard>
-              <ProfileMenuLabel title="도움" />
+            <ProfileMenuCard title="도움">
               <ProfileMenuRow
                 label="의견 보내기"
                 onPress={() => setFeedbackVisible(true)}

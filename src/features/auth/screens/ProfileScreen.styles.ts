@@ -564,9 +564,25 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(14),
-    padding: normalize(18),
-    borderRadius: normalize(20),
+    marginTop: normalize(8),
+    paddingTop: normalize(14),
+    paddingBottom: normalize(14),
+    paddingLeft: normalize(16),
+    paddingRight: normalize(12),
+    borderRadius: normalize(16),
     backgroundColor: COLORS.white,
+  },
+  // 첫 화면은 내용 위쪽에 뒤로 가기·설정이 놓여 함께 스크롤된다. 양옆 여백만큼 당겨 단추를 가장자리에 둔다.
+  homeScrollContainer: {
+    gap: 0,
+    paddingTop: 0,
+    paddingHorizontal: normalize(16),
+  },
+  homeBarRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginLeft: normalize(-8),
+    marginRight: normalize(-4),
   },
 
   headerSpacer: {
@@ -605,15 +621,15 @@ export const styles = StyleSheet.create({
     gap: normalize(2),
   },
   profileName: {
-    fontSize: normalize(20),
+    fontSize: normalize(18),
     fontFamily: FONTS.bold,
     color: COLORS.text,
     letterSpacing: -0.4,
   },
   profileEmail: {
-    fontSize: normalize(14),
+    fontSize: normalize(13),
     fontFamily: FONTS.regular,
-    color: '#6B7280',
+    color: '#4B5563',
   },
   profileMeta: {
     fontSize: normalize(11.5),
@@ -621,8 +637,8 @@ export const styles = StyleSheet.create({
     marginTop: normalize(3),
   },
   profileEditText: {
-    fontSize: normalize(14),
-    fontFamily: FONTS.semibold,
+    fontSize: normalize(13),
+    fontFamily: FONTS.medium,
     color: '#4B5563',
   },
   profileStatRow: {
