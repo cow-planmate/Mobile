@@ -10,7 +10,7 @@ export const TAB_FILL: Record<string, string> = {
   관광지: '#4D7C0F',
   숙소: '#C2410C',
   식당: '#1D4ED8',
-  '직접 추가': '#6D28D9',
+  '직접 추가': '#374151',
   검색: '#374151',
 };
 

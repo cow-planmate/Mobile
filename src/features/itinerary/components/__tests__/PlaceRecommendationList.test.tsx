@@ -118,4 +118,56 @@ describe('PlaceRecommendationList pagination', () => {
     ).toBe(true);
     act(() => tree.unmount());
   });
+
+  const openSearch = () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PlaceRecommendationList
+          travelId={1}
+          onAddPlace={jest.fn()}
+          selectedTab="검색"
+          hideTabs
+        />,
+      );
+    });
+    return tree;
+  };
+  const shown = (tree: renderer.ReactTestRenderer) =>
+    tree.root.findAllByType(Text).map(node => node.props.children);
+  const type = (tree: renderer.ReactTestRenderer, text: string) =>
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: '장소 검색어' })
+        .props.onChangeText(text),
+    );
+  const search = (tree: renderer.ReactTestRenderer) =>
+    act(async () => {
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(button => button.props.accessibilityLabel === '장소 검색')!
+        .props.onPress();
+    });
+
+  it('찾아보기 전에는 없다고 하지 않고, 찾은 뒤에만 알린다', async () => {
+    mockSearchPlacesByKeyword.mockResolvedValue({ places: [] });
+    const tree = openSearch();
+    type(tree, '성산일추봉');
+    expect(shown(tree)).not.toContain('찾는 장소가 없어요');
+
+    await search(tree);
+    expect(shown(tree)).toContain('찾는 장소가 없어요');
+    expect(shown(tree)).toContain('직접 추가하기');
+    act(() => tree.unmount());
+  });
+
+  it('검색에 실패하면 다시 시도를 보여 준다', async () => {
+    mockSearchPlacesByKeyword.mockRejectedValue(new Error('network'));
+    const tree = openSearch();
+    type(tree, '성산');
+    await search(tree);
+    expect(shown(tree)).toContain('장소를 불러오지 못했어요');
+    expect(shown(tree)).toContain('다시 시도');
+    act(() => tree.unmount());
+  });
 });

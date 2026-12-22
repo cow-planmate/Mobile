@@ -26,15 +26,11 @@ import {
   RefreshControl,
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
+import { Bone, EmptyState, Skeleton } from '../../../components/ui';
 import X from 'lucide-react-native/dist/esm/icons/x';
-import Bed from 'lucide-react-native/dist/esm/icons/bed';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
 import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import InfoIcon from 'lucide-react-native/dist/esm/icons/info';
-import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
-import SearchIcon from 'lucide-react-native/dist/esm/icons/search';
-import Umbrella from 'lucide-react-native/dist/esm/icons/umbrella';
-import Utensils from 'lucide-react-native/dist/esm/icons/utensils';
 import { Place } from './TimelineItem';
 import KakaoMapView from './KakaoMapView';
 import { usePlaces } from '../contexts/PlacesContext';
@@ -71,49 +67,36 @@ const TAB_TO_PLACES_FIELD: Partial<
   식당: 'restaurant',
 };
 
-type EmptyStateConfig = {
-  icon: React.ComponentType<{ size?: number; color?: string }>;
-  iconColor: string;
-  iconBackground: string;
-  title: string;
-  subtitle: string;
-  note?: string;
-};
+/** 입력칸 오른쪽 끝의 지우기. */
+function ClearButton({ onPress }: { onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      style={plStyles.clearButton}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="입력 지우기"
+    >
+      <X size={18} color={'#4B5563'} strokeWidth={2} />
+    </TouchableOpacity>
+  );
+}
 
-const EMPTY_STATE_CONFIG: Record<
-  Exclude<PlaceTab, '검색'>,
-  EmptyStateConfig
-> = {
-  관광지: {
-    icon: Umbrella,
-    iconColor: '#84cc16',
-    iconBackground: '#ecfccb',
-    title: '관광지 추천장소가 존재하지 않아요.',
-    subtitle: "'직접 추가' 탭에서 장소를 직접 넣을 수 있어요!",
-  },
-  숙소: {
-    icon: Bed,
-    iconColor: '#f97316',
-    iconBackground: '#ffedd5',
-    title: '숙소 추천장소가 존재하지 않아요.',
-    subtitle: "'직접 추가' 탭에서 장소를 직접 넣을 수 있어요!",
-  },
-  식당: {
-    icon: Utensils,
-    iconColor: '#3b82f6',
-    iconBackground: '#dbeafe',
-    title: '식당 추천장소가 존재하지 않아요.',
-    subtitle: "'직접 추가' 탭에서 장소를 직접 넣을 수 있어요!",
-  },
-  '직접 추가': {
-    icon: Pencil,
-    iconColor: '#8b5cf6',
-    iconBackground: '#ede9fe',
-    title: "위 일정에 맞춰 장소 이름을 입력하고 '추가' 버튼을 눌러보세요.",
-    subtitle: '추가된 장소는 일정에 바로 반영돼요.',
-    note: '추가된 장소는 순서에 따라 자동 저장돼요.',
-  },
-};
+/** 목록을 처음 불러오는 동안 보여 줄 자리. 장소 줄과 같은 크기로 짠다. */
+function PlaceRowsSkeleton() {
+  return (
+    <Skeleton label="장소를 불러오는 중" delayMs={0}>
+      {[0, 1, 2, 3].map(row => (
+        <View key={row} style={plStyles.placeCard}>
+          <Bone width={53} height={53} radius={11} />
+          <View style={plStyles.boneTexts}>
+            <Bone width="52%" height={15} />
+            <Bone width="78%" height={12} />
+          </View>
+        </View>
+      ))}
+    </Skeleton>
+  );
+}
 
 function placeVOToPlace(
   p: PlaceVO,
@@ -347,6 +330,8 @@ interface PlaceRecommendationListProps {
   onDragPlace?: (absoluteY: number, absoluteX: number) => void;
   onDropPlace?: (absoluteY: number, absoluteX: number) => void;
   onCancelPickUp?: () => void;
+  /** 검색·직접 추가 입력칸을 눌렀을 때. 자판에 가리지 않게 시트를 올리는 데 쓴다. */
+  onInputFocus?: () => void;
   /** ⓘ를 눌렀을 때. 주지 않으면 단추 자체를 그리지 않는다. */
   onShowDetail?: (target: PlaceDetailTarget) => void;
 }
@@ -363,6 +348,7 @@ export default function PlaceRecommendationList({
   onDragPlace,
   onDropPlace,
   onCancelPickUp,
+  onInputFocus,
   onShowDetail,
 }: PlaceRecommendationListProps) {
   const {
@@ -390,7 +376,9 @@ export default function PlaceRecommendationList({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<PlaceVO[]>([]);
   const [isSearchLoading, setSearchLoading] = useState(false);
-  const [searchError, setSearchError] = useState('');
+  const [hasSearchError, setHasSearchError] = useState(false);
+  // 실제로 찾아본 말. 입력하는 도중에 '없어요'가 먼저 뜨지 않게 한다.
+  const [searchedQuery, setSearchedQuery] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
@@ -435,17 +423,25 @@ export default function PlaceRecommendationList({
     if (query.length < 2 || isSearchLoading) return;
 
     setSearchLoading(true);
-    setSearchError('');
+    setHasSearchError(false);
     try {
       const response = await searchPlacesByKeyword(query);
       setSearchResults(response.places);
     } catch {
       setSearchResults([]);
-      setSearchError('장소를 찾지 못했어요. 잠시 후 다시 검색해 주세요.');
+      setHasSearchError(true);
     } finally {
+      setSearchedQuery(query);
       setSearchLoading(false);
     }
   }, [isSearchLoading, searchQuery]);
+
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery('');
+    setSearchedQuery('');
+    setSearchResults([]);
+    setHasSearchError(false);
+  }, []);
 
   const getTabData = (): PlaceVO[] => {
     let rawData: PlaceVO[] = [];
@@ -666,7 +662,8 @@ export default function PlaceRecommendationList({
   );
 
   const renderFooter = useCallback(() => {
-    if (isLoading) {
+    // 처음 불러올 때는 목록 자리에 뼈대가 있으므로 이어 불러올 때만 돌린다.
+    if (isLoading && tabData.length > 0) {
       return (
         <View style={plStyles.footerLoading}>
           <Spinner color={'#1344FF'} />
@@ -684,57 +681,78 @@ export default function PlaceRecommendationList({
       );
     }
     return null;
-  }, [isLoading, hasMoreData, handleLoadMore]);
+  }, [isLoading, tabData.length, hasMoreData, handleLoadMore]);
 
   const renderEmpty = useCallback(() => {
-    if (isLoading || isSearchLoading) return null;
-
     if (selectedTab === '검색') {
+      if (isSearchLoading) return <PlaceRowsSkeleton />;
+      if (hasSearchError) {
+        return (
+          <EmptyState
+            title="장소를 불러오지 못했어요"
+            description="연결 상태를 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도"
+            onAction={() => void handleKeywordSearch()}
+            actionTone="neutral"
+            style={plStyles.empty}
+          />
+        );
+      }
+      if (searchedQuery && searchedQuery === searchQuery.trim()) {
+        return (
+          <EmptyState
+            title="찾는 장소가 없어요"
+            description="다른 검색어로 찾거나 직접 넣어 보세요."
+            actionLabel="직접 추가하기"
+            onAction={() => setSelectedTab('직접 추가')}
+            actionTone="neutral"
+            style={plStyles.empty}
+          />
+        );
+      }
       return (
-        <View style={plStyles.emptyContainer}>
-          <View style={[plStyles.emptyIconWrapper, plStyles.emptyIconSearch]}>
-            <SearchIcon size={28} color={'#6B7280'} />
-          </View>
-          <Text style={plStyles.emptyTitle}>
-            {searchError
-              ? '검색 결과를 불러오지 못했어요.'
-              : searchQuery.trim().length >= 2
-              ? '찾는 장소가 없어요.'
-              : '장소 이름을 검색해 보세요.'}
-          </Text>
-          <Text style={plStyles.emptySubtitle}>
-            {searchError ||
-              (searchQuery.trim().length >= 2
-                ? '다른 검색어로 다시 찾아보세요.'
-                : '두 글자 이상 입력하면 장소를 찾을 수 있어요.')}
-          </Text>
-        </View>
+        <EmptyState
+          title="장소 이름으로 찾아보세요"
+          description="두 글자 이상 입력해 주세요."
+          style={plStyles.empty}
+        />
       );
     }
 
-    const config = EMPTY_STATE_CONFIG[selectedTab];
+    if (selectedTab === '직접 추가') {
+      return (
+        <EmptyState
+          title="목록에 없는 장소를 넣어 보세요"
+          description="추가한 뒤 시간표에서 놓을 자리를 눌러 주세요."
+          style={plStyles.empty}
+        />
+      );
+    }
 
+    if (isLoading) return <PlaceRowsSkeleton />;
+
+    const josa = selectedTab === '식당' ? '이' : '가';
+    const objectJosa = selectedTab === '식당' ? '을' : '를';
     return (
-      <View style={plStyles.emptyContainer}>
-        <View
-          style={[
-            plStyles.emptyIconWrapper,
-            { backgroundColor: config.iconBackground },
-          ]}
-        >
-          <config.icon size={28} color={config.iconColor} />
-        </View>
-        <Text style={plStyles.emptyTitle}>{config.title}</Text>
-        <Text style={plStyles.emptySubtitle}>{config.subtitle}</Text>
-        {config.note && (
-          <View style={plStyles.emptyNotePill}>
-            <InfoIcon size={12} color={'#666666'} />
-            <Text style={plStyles.emptyNoteText}>{config.note}</Text>
-          </View>
-        )}
-      </View>
+      <EmptyState
+        title={`추천할 ${selectedTab}${josa} 없어요`}
+        description={`가고 싶은 ${selectedTab}${objectJosa} 직접 넣을 수 있어요.`}
+        actionLabel="직접 추가하기"
+        onAction={() => setSelectedTab('직접 추가')}
+        actionTone="neutral"
+        style={plStyles.empty}
+      />
     );
-  }, [isLoading, isSearchLoading, searchError, searchQuery, selectedTab]);
+  }, [
+    isLoading,
+    isSearchLoading,
+    hasSearchError,
+    searchedQuery,
+    searchQuery,
+    selectedTab,
+    setSelectedTab,
+    handleKeywordSearch,
+  ]);
 
   const renderHeader = useCallback(() => {
     if (selectedTab === '검색') {
@@ -742,11 +760,11 @@ export default function PlaceRecommendationList({
       return (
         <View style={plStyles.searchContainer}>
           <View style={plStyles.searchField}>
-            <SearchIcon size={16} color={'#1344FF'} />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={() => void handleKeywordSearch()}
+              onFocus={onInputFocus}
               placeholder="장소 이름을 입력하세요"
               placeholderTextColor={'#6B7280'}
               returnKeyType="search"
@@ -754,6 +772,9 @@ export default function PlaceRecommendationList({
               autoCorrect={false}
               accessibilityLabel="장소 검색어"
             />
+            {searchQuery ? (
+              <ClearButton onPress={handleClearSearch} />
+            ) : null}
           </View>
           <TouchableOpacity
             style={[
@@ -769,7 +790,12 @@ export default function PlaceRecommendationList({
             accessibilityLabel="장소 검색"
             accessibilityState={{ disabled: isSearchDisabled }}
           >
-            <Text style={plStyles.searchActionButtonText}>
+            <Text
+              style={[
+                plStyles.searchActionButtonText,
+                isSearchDisabled && plStyles.searchActionButtonTextDisabled,
+              ]}
+            >
               {isSearchLoading ? '검색 중' : '검색'}
             </Text>
           </TouchableOpacity>
@@ -781,17 +807,21 @@ export default function PlaceRecommendationList({
       return (
         <View style={plStyles.searchContainer}>
           <View style={plStyles.searchField}>
-            <Pencil size={16} color="#8B5CF6" />
             <TextInput
               value={customPlaceName}
               onChangeText={setCustomPlaceName}
               onSubmitEditing={handleDirectAdd}
+              onFocus={onInputFocus}
               placeholder="장소 이름을 입력하세요"
               placeholderTextColor={'#6B7280'}
               returnKeyType="done"
               style={plStyles.searchInput}
               autoCorrect={false}
+              accessibilityLabel="직접 추가할 장소 이름"
             />
+            {customPlaceName ? (
+              <ClearButton onPress={() => setCustomPlaceName('')} />
+            ) : null}
           </View>
           <TouchableOpacity
             style={[
@@ -803,9 +833,18 @@ export default function PlaceRecommendationList({
             onPress={handleDirectAdd}
             disabled={!customPlaceName.trim()}
             activeOpacity={0.85}
+            accessibilityRole="button"
             accessibilityState={{ disabled: !customPlaceName.trim() }}
           >
-            <Text style={plStyles.searchActionButtonText}>추가</Text>
+            <Text
+              style={[
+                plStyles.searchActionButtonText,
+                !customPlaceName.trim() &&
+                  plStyles.searchActionButtonTextDisabled,
+              ]}
+            >
+              추가
+            </Text>
           </TouchableOpacity>
         </View>
       );
@@ -815,10 +854,12 @@ export default function PlaceRecommendationList({
   }, [
     selectedTab,
     customPlaceName,
+    handleClearSearch,
     handleDirectAdd,
     handleKeywordSearch,
     isSearchLoading,
     searchQuery,
+    onInputFocus,
   ]);
 
   return (
@@ -943,8 +984,13 @@ const plStyles = StyleSheet.create({
     backgroundColor: '#F1F3F5',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 13,
-    gap: 8,
+    paddingLeft: 13,
+  },
+  clearButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchInput: {
     flex: 1,
@@ -970,6 +1016,14 @@ const plStyles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 15,
     fontFamily: FONTS.bold,
+  },
+  searchActionButtonTextDisabled: {
+    color: '#4B5563',
+  },
+  boneTexts: {
+    flex: 1,
+    marginLeft: 12,
+    gap: 8,
   },
   placeCard: {
     flexDirection: 'row',
@@ -1101,58 +1155,12 @@ const plStyles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     color: '#4B5563',
   },
-  // 위에서부터 채운다. 가운데 정렬이면 시트가 낮을 때 아이콘이 반쯤 잘리고 글이 안 보인다.
-  emptyContainer: {
-    flex: 1,
-    minHeight: 360,
-    paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: 40,
+  // 위에서부터 채운다. 가운데 정렬이면 시트가 낮을 때 글이 안 보인다.
+  empty: {
     justifyContent: 'flex-start',
-    alignItems: 'center',
-  },
-  emptyIconWrapper: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 18,
-  },
-  emptyIconSearch: {
-    backgroundColor: '#F3F4F6',
-  },
-  emptyTitle: {
-    fontSize: 18,
-    lineHeight: 25,
-    color: '#1A1A1A',
-    fontFamily: FONTS.bold,
-    textAlign: 'center',
-    letterSpacing: -0.2,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    lineHeight: 19,
-    color: '#6B7280',
-    fontFamily: FONTS.regular,
-    marginTop: 10,
-    textAlign: 'center',
-  },
-  emptyNotePill: {
-    marginTop: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 999,
-    backgroundColor: '#F3F4F6',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  emptyNoteText: {
-    color: '#666666',
-    fontSize: 12,
-    lineHeight: 16,
-    fontFamily: FONTS.medium,
+    paddingTop: 16,
+    paddingBottom: 16,
+    borderWidth: 0,
   },
   filterContainer: {
     flexDirection: 'row',

@@ -527,6 +527,27 @@ export default function ItineraryEditorScreenView({
 
   const snapPoints = useCallback(() => getSheetSnaps(sheetMaxRef.current), []);
 
+  /**
+   * 시트 안 입력칸을 누르면 시트를 끝까지 올린다. 중간 높이에서는 자판이 입력칸을
+   * 덮는다. 자판이 내려가면 보고 있던 높이로 되돌려 시간표가 다시 보이게 한다.
+   */
+  const sheetBeforeInput = useRef<number | null>(null);
+  const handleSheetInputFocus = useCallback(() => {
+    if (sheetBeforeInput.current === null) {
+      sheetBeforeInput.current = sheetHeightRef.current;
+    }
+    sheetTouched.current = true;
+    setSheetHeight(sheetMaxRef.current);
+  }, [setSheetHeight]);
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidHide', () => {
+      if (sheetBeforeInput.current === null) return;
+      setSheetHeight(sheetBeforeInput.current);
+      sheetBeforeInput.current = null;
+    });
+    return () => subscription.remove();
+  }, [setSheetHeight]);
+
   const measureGrid = useCallback(() => {
     bodyViewRef.current?.measureInWindow((_x, y) => {
       bodyTop.current = y;
@@ -1363,6 +1384,7 @@ export default function ItineraryEditorScreenView({
                 onDragPlace={onDragStable}
                 onDropPlace={onDropStable}
                 onCancelPickUp={onCancelStable}
+                onInputFocus={handleSheetInputFocus}
               />
             </View>
           </Animated.View>

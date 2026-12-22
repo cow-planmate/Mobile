@@ -1198,8 +1198,11 @@ describe('웹과 맞춘 일정 편집 문구', () => {
   it('갈래 탭 채움 색이 갈래마다 다르다', () => {
     const fills = Object.values(TAB_FILL);
     expect(fills).toHaveLength(5);
-    // 다섯 개가 서로 달라야 갈래를 색으로 가릴 수 있다.
-    expect(new Set(fills).size).toBe(5);
+    // 갈래 셋은 서로 달라야 색으로 가릴 수 있다. 직접 추가·검색은 동작이라 같은 색을 쓴다.
+    expect(
+      new Set(['관광지', '숙소', '식당'].map(tab => TAB_FILL[tab])).size,
+    ).toBe(3);
+    expect(TAB_FILL['직접 추가']).toBe(TAB_FILL['검색']);
     // 흰 글자를 얹으므로 500 계열(밝은 쪽)이 섞이면 안 된다.
     expect(fills).not.toContain('#84cc16');
     expect(TAB_FILL['관광지']).toBe('#4D7C0F');
