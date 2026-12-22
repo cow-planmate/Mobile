@@ -247,6 +247,13 @@ export const styles = StyleSheet.create({
     flexGrow: 0,
     backgroundColor: '#F8F9FA',
   },
+  // 글이 없을 때의 안내 카드. 여행기 안내 카드와 같은 모양으로 회색 바탕에 흰 카드 한 장이다.
+  listStateCard: {
+    paddingVertical: normalize(32),
+    borderRadius: normalize(24),
+    borderWidth: 0,
+    flexGrow: 0,
+  },
   listEmptyFace: {
     backgroundColor: '#FFFFFF',
   },

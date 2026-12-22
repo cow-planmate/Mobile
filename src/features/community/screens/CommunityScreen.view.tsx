@@ -171,6 +171,9 @@ export default function CommunityScreenView({
   );
 
   // 게시판 토글·검색·정렬은 목록 밖 고정 바로 옮겼다. 여기에는 뜨는 글과 목록 면의 윗부분만 남는다.
+  // 글이 없고 불러오는 중도 아니면 목록 면(흰 면 윗띠·아랫띠)을 걷고, 안내 카드 한 장만 회색 바탕에 얹는다.
+  const flatEmpty = posts.length === 0 && !isLoading;
+
   const listHeader = useMemo(
     () => (
       <View style={styles.listHeaderContainer}>
@@ -179,10 +182,10 @@ export default function CommunityScreenView({
           <HotPostTicker posts={visibleHotPosts} onPress={onPostPress} />
         ) : null}
 
-        <View style={styles.sectionTop} />
+        {flatEmpty ? null : <View style={styles.sectionTop} />}
       </View>
     ),
-    [visibleHotPosts, searchQuery, onPostPress],
+    [visibleHotPosts, searchQuery, onPostPress, flatEmpty],
   );
 
   const listFooter = useMemo(() => {
@@ -198,7 +201,7 @@ export default function CommunityScreenView({
   const listFooterWithRoom = (
     <View>
       {listFooter}
-      <View style={styles.listFootClose} />
+      {flatEmpty ? null : <View style={styles.listFootClose} />}
       <View style={styles.listFootRoom} />
     </View>
   );
@@ -214,13 +217,13 @@ export default function CommunityScreenView({
     if (isError) {
       return (
         <EmptyState
-          title="게시글을 불러오지 못했습니다"
-          description="아래로 당겨 다시 시도해 주세요."
+          title="게시글을 불러오지 못했어요"
+          description="연결 상태를 확인하고 다시 시도해 주세요."
           loading={isRefreshing}
           actionLabel={isRefreshing ? undefined : '다시 시도'}
           onAction={onRefresh}
           actionTone="neutral"
-          style={styles.listStateBox}
+          style={flatEmpty ? styles.listStateCard : styles.listStateBox}
         />
       );
     }
@@ -232,18 +235,22 @@ export default function CommunityScreenView({
           actionLabel="조건 지우기"
           onAction={() => onApplyFilters('latest', 'all')}
           actionTone="neutral"
-          style={styles.listStateBox}
+          style={flatEmpty ? styles.listStateCard : styles.listStateBox}
         />
       );
     }
     return (
       <EmptyState
-        title={searchQuery ? '검색 결과가 없습니다.' : '아직 게시글이 없어요'}
-        description={searchQuery ? undefined : '첫 글을 작성해보세요!'}
+        title={searchQuery ? '검색 결과가 없어요' : '아직 게시글이 없어요'}
+        description={
+          searchQuery
+            ? '다른 검색어로 다시 찾아보세요.'
+            : '첫 글을 작성해 보세요.'
+        }
         actionLabel={searchQuery ? '검색어 지우기' : undefined}
         onAction={searchQuery ? () => onSearchChange('') : undefined}
         actionTone="neutral"
-        style={styles.listStateBox}
+        style={flatEmpty ? styles.listStateCard : styles.listStateBox}
       />
     );
   }, [
@@ -255,6 +262,7 @@ export default function CommunityScreenView({
     isRefreshing,
     onRefresh,
     onSearchChange,
+    flatEmpty,
   ]);
 
   return (
@@ -370,7 +378,11 @@ export default function CommunityScreenView({
         scrollEventThrottle={16}
         ListFooterComponent={listFooterWithRoom}
         ListEmptyComponent={
-          <View style={styles.listEmptyFace}>{listEmpty}</View>
+          flatEmpty ? (
+            listEmpty
+          ) : (
+            <View style={styles.listEmptyFace}>{listEmpty}</View>
+          )
         }
         onEndReached={onLoadMore}
         onEndReachedThreshold={0.4}

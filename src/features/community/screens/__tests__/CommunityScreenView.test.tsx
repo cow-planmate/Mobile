@@ -464,7 +464,7 @@ describe('빈 목록 문구', () => {
 
     const texts = allText(tree);
     expect(texts).toContain('아직 게시글이 없어요');
-    expect(texts).toContain('첫 글을 작성해보세요!');
+    expect(texts).toContain('첫 글을 작성해 보세요.');
 
     act(() => tree.unmount());
   });
@@ -473,8 +473,8 @@ describe('빈 목록 문구', () => {
     const tree = render({ posts: [], searchQuery: '부산' });
 
     const texts = allText(tree);
-    expect(texts).toContain('검색 결과가 없습니다.');
-    expect(texts).not.toContain('첫 글을 작성해보세요!');
+    expect(texts).toContain('검색 결과가 없어요');
+    expect(texts).not.toContain('첫 글을 작성해 보세요.');
 
     act(() => tree.unmount());
   });
@@ -483,8 +483,8 @@ describe('빈 목록 문구', () => {
     const tree = render({ posts: [], isError: true });
 
     const texts = allText(tree);
-    expect(texts).toContain('게시글을 불러오지 못했습니다');
-    expect(texts).toContain('아래로 당겨 다시 시도해 주세요.');
+    expect(texts).toContain('게시글을 불러오지 못했어요');
+    expect(texts).toContain('연결 상태를 확인하고 다시 시도해 주세요.');
 
     act(() => tree.unmount());
   });
