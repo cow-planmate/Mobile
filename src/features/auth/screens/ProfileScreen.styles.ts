@@ -548,7 +548,9 @@ export const styles = StyleSheet.create({
     zIndex: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: normalize(8),
+    // 다 불러온 뒤의 homeBarRow와 단추 자리가 같아야 한다.
+    paddingLeft: normalize(16) + normalize(-8),
+    paddingRight: normalize(16) + normalize(-4),
   },
   // 카드 위를 지날 때도 화살표가 읽히도록 바탕색 원을 깐다. 가만히 있을 때는 바탕과 같아 보이지 않는다.
   backButton: {
