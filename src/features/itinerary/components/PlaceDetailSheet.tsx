@@ -1,6 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
-  Dimensions,
   Image,
   Linking,
   ScrollView,
@@ -8,13 +13,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Spinner } from '../../../components/common/LoadingSpinner';
 import { formatUseTime } from '../utils/formatUseTime';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
-import ImageOff from 'lucide-react-native/dist/esm/icons/image-off';
-import Info from 'lucide-react-native/dist/esm/icons/info';
+import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
-import SheetModal from '../../../components/common/SheetModal';
+import PopupModal from '../../../components/modals/PopupModal';
+import { Bone, EmptyState, Skeleton } from '../../../components/ui';
 import {
   fetchPlaceDetail,
   formatCopyrightLabel,
@@ -22,12 +26,20 @@ import {
   type PlaceDetail,
 } from '../../../api/place';
 import { normalize } from '../../../utils/normalize';
-import { styles, COLORS } from './PlaceDetailSheet.styles';
+import { CATEGORY_COLORS } from './TimelineItem.styles';
+import { styles, COLORS, NAME_BAR_HEIGHT } from './PlaceDetailSheet.styles';
 
 const CATEGORY_LABEL: Record<string, string> = {
   ATTRACTION: '관광지',
   ACCOMMODATION: '숙소',
   RESTAURANT: '식당',
+};
+
+/** 이름표 색. 시간표·일정 보기와 같은 갈래 색을 쓴다. */
+const CATEGORY_BADGE: Record<string, { badgeBg: string; badgeText: string }> = {
+  ATTRACTION: CATEGORY_COLORS[0],
+  ACCOMMODATION: CATEGORY_COLORS[1],
+  RESTAURANT: CATEGORY_COLORS[2],
 };
 
 /** 소개를 접어 둘 줄 수. 전문이 일곱 문장씩 오는 곳이 많아 그대로 펴면 아래가 밀린다. */
@@ -109,8 +121,8 @@ interface InfoRow {
  * 장소 상세.
  *
  * 웹 PlaceDetailModal과 같은 것을 보여 주되 좁은 폭에 맞춘다 - 소개는 접어 두고,
- * 이용 정보는 한 줄씩 쌓고, 사진은 화살표 대신 손가락으로 넘긴다. 읽다가 바로
- * 담을 수 있게 담기 단추를 밑줄에 붙박는다.
+ * 이용 정보는 한 줄씩 쌓고, 사진은 화살표 대신 손가락으로 넘긴다. 가운데 창에서
+ * 제목 줄 없이 사진을 맨 위까지 올린다. 장소 이름이 제목 역할을 한다.
  */
 export default function PlaceDetailSheet({
   visible,
@@ -122,6 +134,14 @@ export default function PlaceDetailSheet({
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // 정보가 아예 없는 장소(404)는 다시 눌러도 같으므로 다시 시도를 주지 않는다.
+  const [canRetry, setCanRetry] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [photoWidth, setPhotoWidth] = useState(0);
+  // 장소 이름이 위로 다 올라가면 이름 줄을 고정해, 내용이 창 모서리에 닿지 않게 한다.
+  const [isNameBarVisible, setNameBarVisible] = useState(false);
+  const headTop = useRef(0);
+  const nameBottom = useRef(Number.POSITIVE_INFINITY);
   const [isOverviewOpen, setOverviewOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -133,18 +153,20 @@ export default function PlaceDetailSheet({
     setError('');
     setOverviewOpen(false);
     setPhotoIndex(0);
+    setNameBarVisible(false);
     setLoading(true);
     fetchPlaceDetail(contentId, controller.signal)
       .then(setDetail)
       .catch(requestError => {
         if (controller.signal.aborted) return;
         setError(getPlaceDetailErrorMessage(requestError));
+        setCanRetry(requestError?.response?.status !== 404);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [visible, contentId]);
+  }, [visible, contentId, retryCount]);
 
   const photos = useMemo(() => {
     if (!detail) return [];
@@ -226,235 +248,322 @@ export default function PlaceDetailSheet({
     (amenity): amenity is string => !!cleanText(amenity),
   );
   const rooms = detail?.accommodation?.rooms ?? [];
-  const photoWidth = Dimensions.get('window').width;
 
   return (
-    <SheetModal
+    <PopupModal
       visible={visible}
-      title="장소 정보"
+      accessibilityLabel="장소 정보"
       onClose={onClose}
-      maxHeightRatio={0.9}
+      size="fixed"
+      overlayClose
+      footer={null}
     >
       {isLoading ? (
-        <View style={styles.state}>
-          <Spinner color={COLORS.primary} />
-          <Text style={styles.stateText}>장소 정보를 불러오고 있어요</Text>
-        </View>
+        <Skeleton label="장소 정보를 불러오는 중" delayMs={0}>
+          <Bone width="100%" height={200} radius={0} />
+          <View style={styles.boneHead}>
+            <Bone width={52} height={22} />
+            <Bone width="48%" height={24} />
+            <Bone width="72%" height={14} />
+          </View>
+          <View style={styles.boneSections}>
+            <Bone width="100%" height={132} radius={16} />
+            <Bone width="100%" height={150} radius={16} />
+          </View>
+        </Skeleton>
       ) : error ? (
-        <View style={styles.state}>
-          <Info size={normalize(28)} color={COLORS.textTertiary} />
-          <Text style={styles.stateText}>{error}</Text>
-        </View>
+        <EmptyState
+          title={canRetry ? '장소 정보를 불러오지 못했어요' : error}
+          description={
+            canRetry ? '연결 상태를 확인하고 다시 시도해 주세요.' : undefined
+          }
+          actionLabel={canRetry ? '다시 시도' : undefined}
+          onAction={() => setRetryCount(count => count + 1)}
+          actionTone="neutral"
+          style={styles.state}
+        />
       ) : (
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.body}
-          showsVerticalScrollIndicator={false}
-        >
-          {photos.length > 0 ? (
-            <View style={styles.photoStrip}>
-              <ScrollView
-                horizontal
-                pagingEnabled
-                showsHorizontalScrollIndicator={false}
-                onMomentumScrollEnd={event =>
-                  setPhotoIndex(
-                    Math.round(
-                      event.nativeEvent.contentOffset.x / (photoWidth || 1),
-                    ),
-                  )
+        <>
+          <ScrollView
+            testID="place-detail-scroll"
+            style={styles.scroll}
+            contentContainerStyle={styles.body}
+            showsVerticalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onScroll={event =>
+              setNameBarVisible(
+                event.nativeEvent.contentOffset.y >
+                  headTop.current + nameBottom.current - NAME_BAR_HEIGHT,
+              )
+            }
+          >
+            {photos.length > 0 ? (
+              <View
+                style={styles.photoStrip}
+                onLayout={event =>
+                  setPhotoWidth(event.nativeEvent.layout.width)
                 }
               >
-                {photos.map(url => (
-                  <Image
-                    key={url}
-                    source={{ uri: url }}
-                    style={[styles.photo, { width: photoWidth }]}
-                    resizeMode="cover"
-                  />
-                ))}
-              </ScrollView>
-              <View style={styles.photoCopyright}>
-                <Text style={styles.photoCopyrightText}>
-                  출처: 한국관광공사
-                </Text>
+                <ScrollView
+                  horizontal
+                  pagingEnabled
+                  showsHorizontalScrollIndicator={false}
+                  onMomentumScrollEnd={event =>
+                    setPhotoIndex(
+                      Math.round(
+                        event.nativeEvent.contentOffset.x / (photoWidth || 1),
+                      ),
+                    )
+                  }
+                >
+                  {photos.map(url => (
+                    <Image
+                      key={url}
+                      source={{ uri: url }}
+                      style={[styles.photo, { width: photoWidth }]}
+                      resizeMode="cover"
+                    />
+                  ))}
+                </ScrollView>
+                <View style={styles.photoCopyright}>
+                  <Text style={styles.photoCopyrightText}>
+                    출처: 한국관광공사
+                  </Text>
+                </View>
+                {photos.length > 1 && (
+                  <View style={styles.photoCount}>
+                    <Text style={styles.photoCountText}>
+                      {photoIndex + 1} / {photos.length}
+                    </Text>
+                  </View>
+                )}
               </View>
-              {photos.length > 1 && (
-                <View style={styles.photoCount}>
-                  <Text style={styles.photoCountText}>
-                    {photoIndex + 1} / {photos.length}
+            ) : (
+              <View style={styles.photoEmpty}>
+                <ImageIcon
+                  size={normalize(22)}
+                  color={'#9CA3AF'}
+                  strokeWidth={1.6}
+                />
+                <Text style={styles.photoEmptyText}>등록된 사진이 없어요</Text>
+              </View>
+            )}
+
+            <View
+              style={styles.head}
+              onLayout={event => {
+                headTop.current = event.nativeEvent.layout.y;
+              }}
+            >
+              {!!detail?.category && (
+                <View
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor:
+                        CATEGORY_BADGE[detail.category]?.badgeBg ??
+                        COLORS.pageGround,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.chipText,
+                      {
+                        color:
+                          CATEGORY_BADGE[detail.category]?.badgeText ??
+                          COLORS.textLabel,
+                      },
+                    ]}
+                  >
+                    {CATEGORY_LABEL[detail.category] ?? '장소'}
                   </Text>
                 </View>
               )}
-            </View>
-          ) : (
-            <View style={styles.photoEmpty}>
-              <ImageOff size={normalize(26)} color={COLORS.textTertiary} />
-              <Text style={styles.photoEmptyText}>등록된 사진이 없어요</Text>
-            </View>
-          )}
-
-          <View style={styles.head}>
-            {!!detail?.category && (
-              <View style={styles.chip}>
-                <Text style={styles.chipText}>
-                  {CATEGORY_LABEL[detail.category] ?? '장소'}
-                </Text>
-              </View>
-            )}
-            <Text style={styles.name}>{title}</Text>
-            {!!address && (
-              <View style={styles.addressRow}>
-                <MapPin size={normalize(13)} color={COLORS.textTertiary} />
-                <Text style={styles.address}>{address}</Text>
-              </View>
-            )}
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>장소 소개</Text>
-            <Text
-              style={styles.overview}
-              numberOfLines={isOverviewOpen ? undefined : OVERVIEW_LINES}
-            >
-              {overview || '등록된 소개 정보가 없어요.'}
-            </Text>
-            {!!overview && (
-              <TouchableOpacity
-                onPress={() => setOverviewOpen(open => !open)}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isOverviewOpen ? '소개 접기' : '소개 더 보기'
-                }
+              <Text
+                testID="place-detail-name"
+                style={styles.name}
+                onLayout={event => {
+                  const { y, height } = event.nativeEvent.layout;
+                  nameBottom.current = y + height;
+                }}
               >
-                <Text style={styles.moreText}>
-                  {isOverviewOpen ? '접기' : '더 보기'}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
+                {title}
+              </Text>
+              {!!address && (
+                <View style={styles.addressRow}>
+                  <MapPin size={normalize(13)} color={COLORS.textTertiary} />
+                  <Text style={styles.address}>{address}</Text>
+                </View>
+              )}
+            </View>
 
-          {detail?.category === 'RESTAURANT' &&
-            (!!cleanText(detail?.restaurant?.firstMenu) ||
-              menus.length > 0) && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>메뉴</Text>
-                {!!cleanText(detail?.restaurant?.firstMenu) && (
-                  <View style={styles.menuCard}>
-                    <View>
-                      <Text style={styles.menuLabel}>대표 메뉴</Text>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>장소 소개</Text>
+              <Text
+                style={styles.overview}
+                numberOfLines={isOverviewOpen ? undefined : OVERVIEW_LINES}
+              >
+                {overview || '등록된 소개 정보가 없어요.'}
+              </Text>
+              {!!overview && (
+                <TouchableOpacity
+                  onPress={() => setOverviewOpen(open => !open)}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    isOverviewOpen ? '소개 접기' : '소개 더 보기'
+                  }
+                >
+                  <Text style={styles.moreText}>
+                    {isOverviewOpen ? '접기' : '더 보기'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {detail?.category === 'RESTAURANT' &&
+              (!!cleanText(detail?.restaurant?.firstMenu) ||
+                menus.length > 0) && (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>메뉴</Text>
+                  {!!cleanText(detail?.restaurant?.firstMenu) && (
+                    <View style={styles.firstMenu}>
                       <Text style={styles.menuName}>
                         {cleanText(detail?.restaurant?.firstMenu)}
                       </Text>
+                      <Text style={styles.menuLabel}>대표 메뉴</Text>
                     </View>
-                  </View>
-                )}
-                {menus.length > 0 && (
-                  <View style={styles.pills}>
-                    {menus.map(menu => (
-                      <View key={menu} style={styles.pill}>
-                        <Text style={styles.pillText}>{menu}</Text>
-                      </View>
-                    ))}
-                  </View>
-                )}
-              </View>
-            )}
-
-          {infoRows.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>이용 정보</Text>
-              {infoRows.map(row => (
-                <View key={row.label} style={styles.infoRow}>
-                  <View style={styles.infoBody}>
-                    <Text style={styles.infoLabel}>{row.label}</Text>
-                    <Text style={styles.infoValue}>{row.value}</Text>
-                  </View>
+                  )}
+                  {menus.length > 0 && (
+                    <View style={styles.pills}>
+                      {menus.map(menu => (
+                        <View key={menu} style={styles.pill}>
+                          <Text style={styles.pillText}>{menu}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
                 </View>
-              ))}
-            </View>
-          )}
+              )}
 
-          {notices.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>추가 안내</Text>
-              {notices.map((item, index) => (
-                <View
-                  key={`${cleanText(item?.name)}-${index}`}
-                  style={styles.noticeRow}
-                >
-                  <Text style={styles.noticeName}>{cleanText(item?.name)}</Text>
-                  <Text style={styles.noticeText}>{cleanText(item?.text)}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-
-          {amenities.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>편의 시설</Text>
-              <View style={styles.pills}>
-                {amenities.map(amenity => (
-                  <View key={amenity} style={styles.pill}>
-                    <Text style={styles.pillText}>{cleanText(amenity)}</Text>
+            {infoRows.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>이용 정보</Text>
+                {infoRows.map(row => (
+                  <View key={row.label} style={styles.infoRow}>
+                    <View style={styles.infoBody}>
+                      <Text style={styles.infoLabel}>{row.label}</Text>
+                      <Text style={styles.infoValue}>{row.value}</Text>
+                    </View>
                   </View>
                 ))}
               </View>
-            </View>
-          )}
+            )}
 
-          {rooms.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>객실 안내</Text>
-              {rooms.map((room, index) => (
-                <View
-                  key={`${cleanText(room?.roomTitle)}-${index}`}
-                  style={styles.roomCard}
-                >
-                  <Text style={styles.roomTitle}>
-                    {cleanText(room?.roomTitle) || `객실 ${index + 1}`}
-                  </Text>
-                  {!!cleanText(room?.roomSize) && (
-                    <Text style={styles.roomMeta}>
-                      {cleanText(room?.roomSize)}㎡
+            {notices.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>추가 안내</Text>
+                {notices.map((item, index) => (
+                  <View
+                    key={`${cleanText(item?.name)}-${index}`}
+                    style={styles.noticeRow}
+                  >
+                    <Text style={styles.noticeName}>
+                      {cleanText(item?.name)}
                     </Text>
-                  )}
-                  {(!!room?.baseCount || !!room?.maxCount) && (
-                    <Text style={styles.roomMeta}>
-                      기준 {cleanText(room?.baseCount) || '-'}명 · 최대{' '}
-                      {cleanText(room?.maxCount) || '-'}명
+                    <Text style={styles.noticeText}>
+                      {cleanText(item?.text)}
                     </Text>
-                  )}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {amenities.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>편의 시설</Text>
+                <View style={styles.pills}>
+                  {amenities.map(amenity => (
+                    <View key={amenity} style={styles.pill}>
+                      <Text style={styles.pillText}>{cleanText(amenity)}</Text>
+                    </View>
+                  ))}
                 </View>
-              ))}
+              </View>
+            )}
+
+            {rooms.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>객실 안내</Text>
+                {rooms.map((room, index) => (
+                  <View
+                    key={`${cleanText(room?.roomTitle)}-${index}`}
+                    style={styles.roomCard}
+                  >
+                    <Text style={styles.roomTitle}>
+                      {cleanText(room?.roomTitle) || `객실 ${index + 1}`}
+                    </Text>
+                    {!!cleanText(room?.roomSize) && (
+                      <Text style={styles.roomMeta}>
+                        {cleanText(room?.roomSize)}㎡
+                      </Text>
+                    )}
+                    {(!!room?.baseCount || !!room?.maxCount) && (
+                      <Text style={styles.roomMeta}>
+                        기준 {cleanText(room?.baseCount) || '-'}명 · 최대{' '}
+                        {cleanText(room?.maxCount) || '-'}명
+                      </Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {!!cleanText(detail?.homepage) && (
+              <TouchableOpacity
+                style={styles.homepage}
+                onPress={openHomepage}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel="공식 홈페이지 열기"
+              >
+                <Text style={styles.homepageText}>공식 홈페이지 열기</Text>
+                <ExternalLink
+                  size={normalize(16)}
+                  color={COLORS.textLabel}
+                  strokeWidth={1.8}
+                />
+              </TouchableOpacity>
+            )}
+
+            <View style={styles.sourceNotice}>
+              <Text style={styles.sourceNoticeText}>
+                {`사진 및 장소 정보 제공: 한국관광공사 TourAPI${
+                  detail?.copyrightDivCd
+                    ? ` (${formatCopyrightLabel(detail.copyrightDivCd)})`
+                    : ''
+                }`}
+              </Text>
             </View>
-          )}
-
-          {!!cleanText(detail?.homepage) && (
-            <TouchableOpacity
-              style={styles.homepage}
-              onPress={openHomepage}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityLabel="공식 홈페이지 열기"
-            >
-              <Text style={styles.homepageText}>공식 홈페이지</Text>
-              <ExternalLink size={normalize(14)} color={COLORS.white} />
-            </TouchableOpacity>
-          )}
-
-          <View style={styles.sourceNotice}>
-            <Text style={styles.sourceNoticeText}>
-              {`사진 및 장소 정보 제공: 한국관광공사 TourAPI${
-                detail?.copyrightDivCd
-                  ? ` (${formatCopyrightLabel(detail.copyrightDivCd)})`
-                  : ''
-              }`}
-            </Text>
+          </ScrollView>
+          <View style={styles.bottomEdge}>
+            <View style={styles.edgeLine} />
           </View>
-        </ScrollView>
+          {isNameBarVisible ? (
+            <View
+              style={styles.nameBar}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Text style={styles.nameBarText} numberOfLines={1}>
+                {title}
+              </Text>
+              <View style={[styles.edgeLine, styles.nameBarLine]} />
+            </View>
+          ) : null}
+        </>
       )}
-    </SheetModal>
+    </PopupModal>
   );
 }

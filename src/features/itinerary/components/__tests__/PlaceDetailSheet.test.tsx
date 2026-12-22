@@ -106,6 +106,55 @@ describe('PlaceDetailSheet', () => {
     expect(texts(tree)).toContain(
       '이 장소의 상세 정보는 아직 제공되지 않아요.',
     );
+    expect(texts(tree)).not.toContain('다시 시도');
+    act(() => tree.unmount());
+  });
+
+  it('이름이 위로 다 올라간 뒤에만 이름 줄을 고정한다', async () => {
+    mockFetch.mockResolvedValue(restaurant);
+    const tree = await open();
+    const nameCount = () =>
+      texts(tree).filter(text => text === '전주콩나물해장국').length;
+    const layout = (y: number, height: number) => ({
+      nativeEvent: { layout: { x: 0, y, width: 300, height } },
+    });
+    const name = tree.root
+      .findAllByType(Text)
+      .find(node => node.props.testID === 'place-detail-name')!;
+    act(() => name.props.onLayout(layout(200, 30)));
+    const scrollTo = (y: number) =>
+      act(() =>
+        tree.root
+          .findAll(node => node.props.testID === 'place-detail-scroll')[0]
+          .props.onScroll({ nativeEvent: { contentOffset: { x: 0, y } } }),
+      );
+
+    scrollTo(20);
+    expect(nameCount()).toBe(1);
+    scrollTo(400);
+    expect(nameCount()).toBe(2);
+    scrollTo(0);
+    expect(nameCount()).toBe(1);
+    act(() => tree.unmount());
+  });
+
+  it('불러오지 못하면 다시 시도로 한 번 더 부른다', async () => {
+    mockFetch.mockRejectedValueOnce(new Error('network'));
+    mockFetch.mockResolvedValueOnce(restaurant);
+    const tree = await open();
+    expect(texts(tree)).toContain('장소 정보를 불러오지 못했어요');
+
+    const retry = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node =>
+        node.findAllByType(Text).some(t => t.props.children === '다시 시도'),
+      )!;
+    await act(async () => retry.props.onPress());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(texts(tree)).toContain('전주콩나물해장국');
     act(() => tree.unmount());
   });
 

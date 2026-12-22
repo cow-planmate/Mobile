@@ -23,12 +23,48 @@ export const COLORS = {
   danger: '#DC2626',
 };
 
+/** 스크롤하면 창 위쪽에 고정되는 이름 줄의 높이. 닫기 단추(위 여백 8 + 44)를 품는다. */
+export const NAME_BAR_HEIGHT = normalize(60);
+
 export const styles = StyleSheet.create({
   scroll: {
-    flexShrink: 1,
+    flex: 1,
   },
   body: {
-    paddingBottom: normalize(16),
+    paddingBottom: normalize(8),
+  },
+  // 내용이 창 모서리에 닿지 않게 위아래를 흰 면과 구분선으로 끊는다.
+  edgeLine: {
+    height: 1,
+    marginHorizontal: normalize(20),
+    backgroundColor: COLORS.border,
+  },
+  bottomEdge: {
+    height: normalize(20),
+    backgroundColor: COLORS.white,
+  },
+  nameBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: NAME_BAR_HEIGHT,
+    justifyContent: 'center',
+    paddingLeft: normalize(20),
+    paddingRight: normalize(60),
+    backgroundColor: COLORS.white,
+  },
+  nameBarText: {
+    fontFamily: 'Pretendard-Bold',
+    fontSize: normalize(18),
+    letterSpacing: -0.4,
+    color: COLORS.text,
+  },
+  nameBarLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
 
   // 사진은 손가락으로 넘긴다. 화살표를 얹으면 사진을 가린다.
@@ -39,11 +75,11 @@ export const styles = StyleSheet.create({
     height: normalize(200),
   },
   photoEmpty: {
-    aspectRatio: 16 / 9,
+    height: normalize(136),
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.pageGround,
   },
   photoEmptyText: {
     fontFamily: 'Pretendard-Medium',
@@ -84,21 +120,19 @@ export const styles = StyleSheet.create({
   head: {
     paddingHorizontal: normalize(20),
     paddingTop: normalize(16),
-    paddingBottom: normalize(6),
+    paddingBottom: normalize(4),
     gap: normalize(6),
     alignItems: 'flex-start',
   },
   chip: {
     height: normalize(22),
     justifyContent: 'center',
-    paddingHorizontal: normalize(7),
+    paddingHorizontal: normalize(8),
     borderRadius: normalize(6),
-    backgroundColor: COLORS.pageGround,
   },
   chipText: {
     fontFamily: 'Pretendard-Bold',
     fontSize: normalize(12),
-    color: '#4B5563',
   },
   name: {
     fontFamily: 'Pretendard-Bold',
@@ -122,7 +156,7 @@ export const styles = StyleSheet.create({
 
   // 시안: 구역마다 연한 회색 상자 하나.
   section: {
-    marginHorizontal: normalize(16),
+    marginHorizontal: normalize(20),
     marginTop: normalize(10),
     padding: normalize(14),
     borderRadius: normalize(16),
@@ -143,29 +177,26 @@ export const styles = StyleSheet.create({
   moreText: {
     fontFamily: 'Pretendard-SemiBold',
     fontSize: normalize(14),
-    color: COLORS.primary,
+    paddingVertical: normalize(6),
+    color: COLORS.textLabel,
   },
 
-  // 대표 메뉴만 따로 세운다. 나머지는 알약으로 늘어놓는다.
-  menuCard: {
+  // 대표 메뉴는 이름을 굵게, 나머지는 알약으로 늘어놓는다.
+  firstMenu: {
     flexDirection: 'row',
-    gap: normalize(10),
-    padding: normalize(11),
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#FFFBEB',
-    backgroundColor: '#FFFBEB',
-  },
-  menuLabel: {
-    fontFamily: 'Pretendard-Bold',
-    fontSize: normalize(10.5),
-    color: '#B45309',
+    alignItems: 'baseline',
+    gap: normalize(6),
   },
   menuName: {
-    marginTop: normalize(2),
+    flexShrink: 1,
     fontFamily: 'Pretendard-Bold',
-    fontSize: normalize(13),
+    fontSize: normalize(15),
     color: COLORS.text,
+  },
+  menuLabel: {
+    fontFamily: 'Pretendard-Medium',
+    fontSize: normalize(13),
+    color: COLORS.textTertiary,
   },
   pills: {
     flexDirection: 'row',
@@ -196,15 +227,16 @@ export const styles = StyleSheet.create({
     gap: normalize(12),
   },
   infoLabel: {
-    width: normalize(74),
+    width: normalize(62),
     fontFamily: 'Pretendard-Regular',
     fontSize: normalize(14),
+    lineHeight: normalize(22),
     color: '#6B7280',
   },
   infoValue: {
     flex: 1,
-    fontFamily: 'Pretendard-SemiBold',
-    fontSize: normalize(15),
+    fontFamily: 'Pretendard-Medium',
+    fontSize: normalize(14),
     lineHeight: normalize(22),
     color: COLORS.text,
   },
@@ -248,31 +280,30 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
-    marginHorizontal: normalize(16),
+    marginHorizontal: normalize(20),
     marginTop: normalize(12),
-    height: normalize(52),
+    height: normalize(48),
     borderRadius: normalize(12),
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.pageGround,
   },
   homepageText: {
     fontFamily: 'Pretendard-Bold',
-    fontSize: normalize(17),
-    color: COLORS.white,
+    fontSize: normalize(15),
+    color: COLORS.text,
   },
 
   state: {
-    minHeight: normalize(220),
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: normalize(10),
-    paddingHorizontal: normalize(28),
+    flex: 1,
+    borderWidth: 0,
   },
-  stateText: {
-    fontFamily: 'Pretendard-Medium',
-    fontSize: normalize(13),
-    lineHeight: normalize(20),
-    textAlign: 'center',
-    color: COLORS.textSecondary,
+  boneHead: {
+    gap: normalize(10),
+    paddingHorizontal: normalize(20),
+    paddingVertical: normalize(16),
+  },
+  boneSections: {
+    gap: normalize(10),
+    paddingHorizontal: normalize(20),
   },
 
   foot: {
@@ -301,7 +332,7 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
   },
   sourceNotice: {
-    paddingHorizontal: normalize(16),
+    paddingHorizontal: normalize(20),
     paddingTop: normalize(14),
     paddingBottom: normalize(6),
   },
