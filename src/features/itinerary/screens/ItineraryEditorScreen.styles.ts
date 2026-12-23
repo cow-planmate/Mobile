@@ -1,5 +1,9 @@
 import { Platform, StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
+import {
+  SHEET_ACTION_WIDTH,
+  SHEET_ROW_PADDING,
+} from '../components/editor/editorConstants';
 
 /**
  * 갈래 탭을 채우는 색. 웹 Sidebar가 쓰는 700 계열과 같다.
@@ -978,7 +982,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(6),
-    paddingHorizontal: normalize(14),
+    paddingHorizontal: SHEET_ROW_PADDING,
     backgroundColor: COLORS.white,
   },
   // 선택하지 않은 칩은 중립색이고, 선택된 칩만 갈래 색(TAB_FILL)으로 채운다.
@@ -994,9 +998,11 @@ export const styles = StyleSheet.create({
   },
   // 직접 추가·검색은 칩이 아니라 테두리가 있는 직사각 단추다.
   sheetAct: {
+    minWidth: SHEET_ACTION_WIDTH,
     height: normalize(32),
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: normalize(4),
     paddingHorizontal: normalize(8),
     borderRadius: normalize(8),

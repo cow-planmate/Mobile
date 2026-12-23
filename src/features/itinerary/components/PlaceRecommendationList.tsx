@@ -33,6 +33,10 @@ import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import InfoIcon from 'lucide-react-native/dist/esm/icons/info';
 import { Place } from './TimelineItem';
 import KakaoMapView from './KakaoMapView';
+import {
+  SHEET_ACTION_WIDTH,
+  SHEET_ROW_PADDING,
+} from './editor/editorConstants';
 import { usePlaces } from '../contexts/PlacesContext';
 import { PlaceVO, searchPlacesByKeyword } from '../../../api/trips';
 import type { PlaceDetailTarget } from './PlaceDetailSheet';
@@ -976,7 +980,8 @@ const plStyles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: SHEET_ROW_PADDING,
+    paddingTop: 4,
     paddingBottom: 10,
     backgroundColor: '#FFFFFF',
     gap: 8,
@@ -1004,11 +1009,12 @@ const plStyles = StyleSheet.create({
     fontFamily: FONTS.regular,
   },
   searchActionButton: {
+    minWidth: SHEET_ACTION_WIDTH,
     height: 44,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 4,
   },
   searchActionButtonActive: {
     backgroundColor: '#1344FF',

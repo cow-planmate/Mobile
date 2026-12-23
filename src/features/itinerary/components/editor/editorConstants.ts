@@ -1,4 +1,5 @@
 import { Platform, StatusBar } from 'react-native';
+import { normalize } from '../../../../utils/normalize';
 
 /** 놓일 자리를 블록보다 사방으로 얼마나 넓게 그릴지(px). */
 export const PREVIEW_OUTSET = 6;
@@ -35,3 +36,8 @@ export const WEATHER_BAND_HEIGHT = 42;
  */
 export const toWindowY = (screenY: number) =>
   screenY - (Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0);
+
+/** 시트 갈래 줄과 그 아래 입력 줄의 옆 여백. 두 줄의 양 끝이 맞아야 한다. */
+export const SHEET_ROW_PADDING = normalize(14);
+/** 갈래 줄의 '검색'과 입력 줄 오른쪽 단추(검색·추가)의 너비. 위아래로 놓여 같은 폭을 쓴다. */
+export const SHEET_ACTION_WIDTH = normalize(60);
