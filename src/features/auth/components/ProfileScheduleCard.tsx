@@ -36,6 +36,8 @@ const PlanTile = React.memo(function PlanTile({
   const period = getPlanPeriodShort(plan.startDate, plan.endDate);
   const { data: shared } = useChecklist(plan.planId, 'shared', false);
   const { data: personal } = useChecklist(plan.planId, 'personal', false);
+  // 이 화면은 체크리스트를 새로 부르지 않는다. 불러온 적이 없으면 비었는지 알 수 없다.
+  const isKnown = shared !== undefined && personal !== undefined;
   const items = [...(shared ?? []), ...(personal ?? [])];
   const done = items.filter(item => item.isChecked).length;
   const percent =
@@ -79,7 +81,9 @@ const PlanTile = React.memo(function PlanTile({
           <Text style={styles.count}>{`${done}/${items.length}`}</Text>
         </View>
       ) : (
-        <Text style={styles.noChecklist}>체크리스트가 비어 있어요</Text>
+        <Text style={styles.noChecklist}>
+          {isKnown ? '체크리스트가 비어 있어요' : ' '}
+        </Text>
       )}
     </TouchableOpacity>
   );
