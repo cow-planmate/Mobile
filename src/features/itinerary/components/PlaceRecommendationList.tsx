@@ -765,6 +765,8 @@ export default function PlaceRecommendationList({
               onChangeText={setSearchQuery}
               onSubmitEditing={() => void handleKeywordSearch()}
               onFocus={onInputFocus}
+              // 자판만 내린 칸은 초점이 남아 있어 다시 눌러도 onFocus가 오지 않는다.
+              onPressIn={onInputFocus}
               placeholder="장소 이름을 입력하세요"
               placeholderTextColor={'#6B7280'}
               returnKeyType="search"
@@ -812,6 +814,8 @@ export default function PlaceRecommendationList({
               onChangeText={setCustomPlaceName}
               onSubmitEditing={handleDirectAdd}
               onFocus={onInputFocus}
+              // 자판만 내린 칸은 초점이 남아 있어 다시 눌러도 onFocus가 오지 않는다.
+              onPressIn={onInputFocus}
               placeholder="장소 이름을 입력하세요"
               placeholderTextColor={'#6B7280'}
               returnKeyType="done"

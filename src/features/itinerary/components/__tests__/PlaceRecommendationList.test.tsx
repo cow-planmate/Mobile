@@ -161,6 +161,27 @@ describe('PlaceRecommendationList pagination', () => {
     act(() => tree.unmount());
   });
 
+  it('초점이 남은 입력칸을 다시 눌러도 시트를 올리라고 알린다', () => {
+    const onInputFocus = jest.fn();
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PlaceRecommendationList
+          travelId={1}
+          onAddPlace={jest.fn()}
+          selectedTab="검색"
+          hideTabs
+          onInputFocus={onInputFocus}
+        />,
+      );
+    });
+    const input = tree.root.findByProps({ accessibilityLabel: '장소 검색어' });
+    act(() => input.props.onFocus());
+    act(() => input.props.onPressIn());
+    expect(onInputFocus).toHaveBeenCalledTimes(2);
+    act(() => tree.unmount());
+  });
+
   it('검색에 실패하면 다시 시도를 보여 준다', async () => {
     mockSearchPlacesByKeyword.mockRejectedValue(new Error('network'));
     const tree = openSearch();
