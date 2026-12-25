@@ -84,7 +84,7 @@ export const styles = StyleSheet.create({
     marginTop: -normalize(6),
   },
   editButton: {
-    width: normalize(36),
+    paddingHorizontal: normalize(14),
     height: normalize(36),
     marginLeft: normalize(6),
     // 오른쪽 끝이 화면 끝에서 16dp 떨어지게 한다(머리줄 오른쪽 여백 12 + 4).
@@ -93,6 +93,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: COLORS.primary,
+  },
+  editButtonText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: COLORS.white,
   },
   toolbarRightGroup: {
     flexDirection: 'row',

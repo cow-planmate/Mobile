@@ -11,14 +11,11 @@ import Animated, {
 import { Place } from '../TimelineItem';
 import {
   styles,
-  COLORS,
   MINUTE_HEIGHT,
   MIN_ITEM_HEIGHT,
   GRID_TOP_OFFSET,
 } from '../../screens/ItineraryEditorScreen.styles';
 import { timeToMinutes } from '../../../../utils/timeUtils';
-import CheckIcon from 'lucide-react-native/dist/esm/icons/check';
-import XIcon from 'lucide-react-native/dist/esm/icons/x';
 import { PREVIEW_SPRING_CONFIG } from './editorConstants';
 
 interface AnimatedPlacementPreviewProps {
@@ -28,7 +25,6 @@ interface AnimatedPlacementPreviewProps {
   offsetMinutes: number;
   isDragging?: boolean;
   dropBlocked?: boolean;
-  onCancel?: () => void;
   onConfirm?: () => void;
 }
 
@@ -41,7 +37,6 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
       offsetMinutes,
       isDragging = false,
       dropBlocked = false,
-      onCancel,
       onConfirm,
     }) => {
       const startMin = previewStartTime
@@ -168,32 +163,16 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
             </Text>
           </View>
           {!isDragging && (
-            <View style={styles.previewBannerActions}>
-              <TouchableOpacity
-                onPress={onCancel}
-                style={[
-                  styles.previewBannerActionButton,
-                  styles.previewBannerCancelButton,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="장소 배치 취소"
-                hitSlop={8}
-              >
-                <XIcon color={COLORS.white} size={14} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={onConfirm}
-                style={[
-                  styles.previewBannerActionButton,
-                  styles.previewBannerConfirmButton,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="장소 배치 확정"
-                hitSlop={8}
-              >
-                <CheckIcon color={COLORS.white} size={14} />
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              onPress={onConfirm}
+              style={styles.previewBannerActionButton}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="여기에 놓기"
+              hitSlop={8}
+            >
+              <Text style={styles.previewBannerActionText}>여기에 놓기</Text>
+            </TouchableOpacity>
           )}
         </Animated.View>
       );

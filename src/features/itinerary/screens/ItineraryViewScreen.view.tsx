@@ -5,7 +5,6 @@ import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import MapOutlineIcon from 'lucide-react-native/dist/esm/icons/map';
 import ListChecks from 'lucide-react-native/dist/esm/icons/list-checks';
 import Share2 from 'lucide-react-native/dist/esm/icons/share-2';
-import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
 import PlanMapModal from '../components/PlanMapModal';
 import ChecklistSheet from '../components/checklist/ChecklistSheet';
 import {
@@ -24,6 +23,7 @@ import {
   formatShortMonthDayWeekday,
 } from '../../../utils/timeUtils';
 import WeatherHeader from '../components/weather/WeatherHeader';
+import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { styles, COLORS } from './ItineraryViewScreen.styles';
 
@@ -145,7 +145,7 @@ export default function ItineraryViewScreenView({
   return (
     <View style={[styles.container, screenInsets]}>
       {/* 편집 화면과 같은 머리줄. 위 줄은 뒤로 가기, 일정 이름, 편집이고 아래 줄은
-          도구다. 편집은 편집 화면의 완료 체크와 같은 자리·크기의 연필 원이다. */}
+          도구다. 편집은 편집 화면의 완료와 같은 자리·모양의 버튼이다. */}
       <View style={styles.topToolbar}>
         <View style={styles.toolbarTitleRow}>
           <TouchableOpacity
@@ -171,7 +171,7 @@ export default function ItineraryViewScreenView({
             accessibilityRole="button"
             accessibilityLabel="일정 편집"
           >
-            <Pencil size={18} color={COLORS.white} strokeWidth={2.2} />
+            <Text style={styles.editButtonText}>편집</Text>
           </TouchableOpacity>
         </View>
 
@@ -304,6 +304,10 @@ export default function ItineraryViewScreenView({
                       contentId: place.placeRefId,
                       name: place.name,
                       address: place.address,
+                      mapUrl: buildNaverMapUrl({
+                        name: place.name,
+                        address: place.address,
+                      }),
                     });
                   }}
                 />
@@ -325,6 +329,7 @@ export default function ItineraryViewScreenView({
           visible
           onClose={() => setChecklistVisible(false)}
           planId={planId}
+          canManage={false}
         />
       )}
       <PlaceDetailSheet
@@ -332,6 +337,7 @@ export default function ItineraryViewScreenView({
         contentId={placeDetail?.contentId ?? null}
         fallbackName={placeDetail?.name}
         fallbackAddress={placeDetail?.address}
+        mapUrl={placeDetail?.mapUrl}
         onClose={() => setPlaceDetail(null)}
       />
       {/* 로딩이 끝나지 않으면 이 모달이 화면 전체를 덮는다 —

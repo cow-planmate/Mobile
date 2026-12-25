@@ -142,7 +142,7 @@ describe('일정 편집 코치마크 스텝', () => {
       step => step.shape === 'circle',
     ).map(step => step.target);
 
-    // 툴바 아이콘 다섯과 완료, 기간 편집·되돌리기가 동그란 버튼이다.
+    // 툴바 아이콘 다섯과 기간 편집·되돌리기가 동그란 버튼이다.
     expect(circles).toEqual(
       expect.arrayContaining([
         'planInfo',
@@ -153,7 +153,6 @@ describe('일정 편집 코치마크 스텝', () => {
         'participants',
         'invite',
         'map',
-        'complete',
       ]),
     );
   });

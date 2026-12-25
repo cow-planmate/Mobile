@@ -54,7 +54,6 @@ const TimelineComponent = React.memo(
       setPreviewStartTime?: (time: string | null) => void;
       setPreviewEndTime?: (time: string | null) => void;
       onConfirmPlacement?: () => void;
-      onCancelPreview?: () => void;
       /** 눈금판 자체의 화면 좌표를 재기 위한 ref. 여백·스크롤을 추측하지 않는다 */
       gridRef?: React.RefObject<View | null>;
       /**
@@ -88,7 +87,6 @@ const TimelineComponent = React.memo(
         setPreviewStartTime,
         setPreviewEndTime,
         onConfirmPlacement,
-        onCancelPreview,
         gridRef,
         onScrollY,
         requestAutoScroll,
@@ -434,7 +432,6 @@ const TimelineComponent = React.memo(
                   offsetMinutes={offsetMinutes}
                   isDragging={isDragging}
                   dropBlocked={dropBlocked}
-                  onCancel={onCancelPreview}
                   onConfirm={onConfirmPlacement}
                 />
               </View>

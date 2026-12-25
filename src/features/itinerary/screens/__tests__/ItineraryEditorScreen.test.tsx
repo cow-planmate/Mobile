@@ -419,7 +419,6 @@ describe('ItineraryEditorScreenView Component', () => {
             setPreviewEndTime={() => {}}
             onConfirmPlacement={() => {}}
             onCancelPlacement={() => {}}
-            onCancelPreview={() => {}}
           />
         </View>
       );
@@ -522,7 +521,6 @@ describe('ItineraryEditorScreenView Component', () => {
           setPreviewEndTime={() => {}}
           onConfirmPlacement={() => {}}
           onCancelPlacement={() => {}}
-          onCancelPreview={() => {}}
         />,
       );
     });
@@ -607,7 +605,6 @@ describe('날짜 탭 스크롤', () => {
             setPreviewEndTime={() => {}}
             onConfirmPlacement={() => {}}
             onCancelPlacement={() => {}}
-            onCancelPreview={() => {}}
           />
         </React.Profiler>,
       );

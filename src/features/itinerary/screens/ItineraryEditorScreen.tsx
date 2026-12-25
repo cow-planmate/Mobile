@@ -185,11 +185,6 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     setPreviewEndTime(null);
   }, []);
 
-  const handleCancelPreview = useCallback(() => {
-    setPreviewStartTime(null);
-    setPreviewEndTime(null);
-  }, []);
-
   const [isPlanInfoVisible, setPlanInfoVisible] = useState(false);
   const [isBacking, setIsBacking] = useState(false);
   const isBackingRef = useRef(false);
@@ -1069,7 +1064,6 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         setPreviewEndTime={setPreviewEndTime}
         onConfirmPlacement={handleConfirmPlacement}
         onCancelPlacement={handleCancelPlacement}
-        onCancelPreview={handleCancelPreview}
         selectedDay={selectedDay}
         isScheduleEditVisible={isScheduleEditVisible}
         setScheduleEditVisible={(visible: boolean) => {

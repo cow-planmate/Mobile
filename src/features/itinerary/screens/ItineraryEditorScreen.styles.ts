@@ -213,7 +213,7 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.background,
   },
   doneButton: {
-    width: normalize(36),
+    paddingHorizontal: normalize(14),
     height: normalize(36),
     marginLeft: normalize(6),
     // 오른쪽 끝이 화면 끝에서 16dp 떨어지게 한다(제목 줄 오른쪽 여백 12 + 4).
@@ -222,6 +222,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: COLORS.primary,
+  },
+  doneButtonText: {
+    fontSize: normalize(14),
+    fontFamily: FONTS.bold,
+    color: COLORS.white,
   },
   toolbarBadgeText: {
     color: COLORS.white,
@@ -855,22 +860,21 @@ export const styles = StyleSheet.create({
     fontSize: normalize(12),
     color: COLORS.textSecondary,
   },
-  previewBannerActions: {
-    flexDirection: 'row',
-    gap: normalize(8),
-  },
   previewBannerActionButton: {
-    width: normalize(32),
-    height: normalize(32),
-    borderRadius: normalize(16),
+    height: normalize(44),
+    // 자리가 짧으면 점선 상자를 넘지 않게 같이 줄어든다.
+    maxHeight: '100%',
+    marginRight: normalize(-2),
+    paddingHorizontal: normalize(14),
+    borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: COLORS.primary,
   },
-  previewBannerCancelButton: {
-    backgroundColor: '#DC2626',
-  },
-  previewBannerConfirmButton: {
-    backgroundColor: '#10B981',
+  previewBannerActionText: {
+    fontSize: normalize(14),
+    fontFamily: FONTS.bold,
+    color: COLORS.white,
   },
 
   dayTabsFadeOverlay: {

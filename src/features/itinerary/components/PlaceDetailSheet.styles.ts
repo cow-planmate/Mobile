@@ -43,6 +43,20 @@ export const styles = StyleSheet.create({
     height: normalize(20),
     backgroundColor: COLORS.white,
   },
+  mapButton: {
+    height: normalize(56),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: normalize(8),
+    borderRadius: normalize(16),
+    backgroundColor: COLORS.primary,
+  },
+  mapButtonText: {
+    fontFamily: 'Pretendard-Bold',
+    fontSize: normalize(16),
+    color: COLORS.white,
+  },
   nameBar: {
     position: 'absolute',
     top: 0,

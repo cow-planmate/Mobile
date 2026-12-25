@@ -71,7 +71,6 @@ function EditorStory({
             setPreviewEndTime={noop}
             onConfirmPlacement={noop}
             onCancelPlacement={noop}
-            onCancelPreview={noop}
           />
         </PlacesProvider>
       </ItineraryProvider>

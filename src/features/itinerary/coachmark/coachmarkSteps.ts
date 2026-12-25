@@ -267,8 +267,8 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
     title: '일정 완성',
     body: '다 짰으면 눌러서 완성해요. 완성한 뒤에도 다시 열 수 있어요.',
     note: '누르지 않고 나가도 괜찮아요. 고친 내용은 그때그때 저장됩니다.',
-    // 완료는 체크 아이콘만 있는 원형 버튼이라 원으로 짚는다.
-    shape: 'circle',
+    // 완료는 양 끝이 둥근 글자 버튼이라 버튼 모양대로 짚는다.
+    shape: 'rounded',
     padding: 0,
     interactive: false,
   },

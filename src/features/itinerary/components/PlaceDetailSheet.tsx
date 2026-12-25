@@ -26,6 +26,7 @@ import {
   type PlaceDetail,
 } from '../../../api/place';
 import { normalize } from '../../../utils/normalize';
+import { openExternalUrl } from '../../../utils/externalLink';
 import { CATEGORY_COLORS } from './TimelineItem.styles';
 import { styles, COLORS, NAME_BAR_HEIGHT } from './PlaceDetailSheet.styles';
 
@@ -100,6 +101,7 @@ export interface PlaceDetailTarget {
   contentId: string;
   name?: string | null;
   address?: string | null;
+  mapUrl?: string;
 }
 
 interface PlaceDetailSheetProps {
@@ -109,6 +111,8 @@ interface PlaceDetailSheetProps {
   /** 아직 못 받았을 때 대신 보여 줄 것. 목록에 이미 있는 이름과 주소다. */
   fallbackName?: string | null;
   fallbackAddress?: string | null;
+  /** 주면 아래에 '지도에서 보기' 버튼이 생긴다. */
+  mapUrl?: string;
   onClose: () => void;
 }
 
@@ -129,6 +133,7 @@ export default function PlaceDetailSheet({
   contentId,
   fallbackName,
   fallbackAddress,
+  mapUrl,
   onClose,
 }: PlaceDetailSheetProps) {
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
@@ -256,7 +261,25 @@ export default function PlaceDetailSheet({
       onClose={onClose}
       size="fixed"
       overlayClose
-      footer={null}
+      footerDivider={!!mapUrl}
+      footer={
+        mapUrl ? (
+          <TouchableOpacity
+            style={styles.mapButton}
+            onPress={() => openExternalUrl(mapUrl)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="지도에서 보기"
+          >
+            <ExternalLink
+              size={normalize(20)}
+              color={COLORS.white}
+              strokeWidth={1.8}
+            />
+            <Text style={styles.mapButtonText}>지도에서 보기</Text>
+          </TouchableOpacity>
+        ) : null
+      }
     >
       {isLoading ? (
         <Skeleton label="장소 정보를 불러오는 중" delayMs={0}>
@@ -547,9 +570,11 @@ export default function PlaceDetailSheet({
               </Text>
             </View>
           </ScrollView>
-          <View style={styles.bottomEdge}>
-            <View style={styles.edgeLine} />
-          </View>
+          {!mapUrl && (
+            <View style={styles.bottomEdge}>
+              <View style={styles.edgeLine} />
+            </View>
+          )}
           {isNameBarVisible ? (
             <View
               style={styles.nameBar}

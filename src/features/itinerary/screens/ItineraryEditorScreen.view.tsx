@@ -51,7 +51,6 @@ import {
   DEFAULT_DAY_END,
 } from '../../../utils/timeUtils';
 import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
-import CheckIcon from 'lucide-react-native/dist/esm/icons/check';
 import MapOutlineIcon from 'lucide-react-native/dist/esm/icons/map';
 import ListChecks from 'lucide-react-native/dist/esm/icons/list-checks';
 import CalendarDaysIcon from 'lucide-react-native/dist/esm/icons/calendar-days';
@@ -154,7 +153,6 @@ export interface ItineraryEditorScreenViewProps {
     startTime: string,
     endTime: string,
   ) => void;
-  onCancelPreview?: () => void;
 }
 
 export default function ItineraryEditorScreenView({
@@ -203,7 +201,6 @@ export default function ItineraryEditorScreenView({
   onConfirmPlacement,
   onCancelPlacement,
   onPlaceAt,
-  onCancelPreview,
 }: ItineraryEditorScreenViewProps) {
   const screenInsets = useScreenInsets(true);
 
@@ -420,7 +417,6 @@ export default function ItineraryEditorScreenView({
       setPreviewStartTime,
       setPreviewEndTime,
       onConfirmPlacement,
-      onCancelPreview,
       isDragging: !!draggingPlace,
       dropBlocked,
       gridRef: gridViewRef,
@@ -451,7 +447,6 @@ export default function ItineraryEditorScreenView({
     setPreviewStartTime,
     setPreviewEndTime,
     onConfirmPlacement,
-    onCancelPreview,
     draggingPlace,
     dropBlocked,
     sheetRest,
@@ -1026,7 +1021,7 @@ export default function ItineraryEditorScreenView({
       accessibilityRole="button"
       accessibilityLabel="편집 완료"
     >
-      <CheckIcon color={COLORS.white} size={20} strokeWidth={2.5} />
+      <Text style={styles.doneButtonText}>완료</Text>
     </TouchableOpacity>
   );
 

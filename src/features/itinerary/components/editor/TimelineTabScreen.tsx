@@ -61,7 +61,6 @@ const TimelineTabScreen = React.memo(() => {
     setPreviewStartTime,
     setPreviewEndTime,
     onConfirmPlacement,
-    onCancelPreview,
     isDragging,
     dropBlocked,
     gridRef,
@@ -116,7 +115,6 @@ const TimelineTabScreen = React.memo(() => {
           setPreviewStartTime={setPreviewStartTime}
           setPreviewEndTime={setPreviewEndTime}
           onConfirmPlacement={onConfirmPlacement}
-          onCancelPreview={onCancelPreview}
           isDragging={isDragging}
           dropBlocked={dropBlocked}
           gridRef={gridRef}
