@@ -35,17 +35,6 @@ const isSameSchedule = (a: ScheduleEditDay, b: ScheduleEditDay) =>
   normalizeStart(a.startTime) === normalizeStart(b.startTime) &&
   normalizeEnd(a.endTime) === normalizeEnd(b.endTime);
 
-export const findInvalidDateOrder = (
-  days: { date: Date }[],
-): number | null => {
-  for (let i = 1; i < days.length; i++) {
-    if (formatDateLocal(days[i].date) <= formatDateLocal(days[i - 1].date)) {
-      return i;
-    }
-  }
-  return null;
-};
-
 export const buildScheduleEditSync = (
   currentDays: ScheduleEditDay[],
   updatedDays: ScheduleEditDay[],

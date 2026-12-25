@@ -36,6 +36,8 @@ type Props = {
    * 내용을 스크롤해도 닫기는 제자리에 남는다.
    */
   overlayClose?: boolean;
+  /** 제목 없이 닫기만 있는 창의 머릿줄 높이를 줄인다. */
+  compactHeader?: boolean;
   /** 머릿줄 오른쪽, 닫기 왼쪽 자리. 창 전체에 걸리는 일(예: 초기화)만 둔다. */
   headerAction?: React.ReactNode;
   /** 배경 탭·뒤로가기·완료 어느 쪽으로 닫히든 불린다. */
@@ -100,6 +102,7 @@ export default function PopupModal({
   subtitle,
   leading,
   overlayClose = false,
+  compactHeader = false,
   headerAction,
   onClose,
   onDone,
@@ -216,7 +219,7 @@ export default function PopupModal({
           ]}
         >
           {overlayClose ? null : (
-            <View style={styles.header}>
+            <View style={[styles.header, compactHeader && styles.headerCompact]}>
               {leading}
               {subtitle ? (
                 <View style={styles.titleBlock}>
@@ -319,6 +322,10 @@ const styles = StyleSheet.create({
     paddingRight: normalize(8),
     paddingTop: normalize(14),
     paddingBottom: normalize(8),
+  },
+  headerCompact: {
+    paddingTop: normalize(6),
+    paddingBottom: normalize(4),
   },
   titleBlock: {
     flex: 1,

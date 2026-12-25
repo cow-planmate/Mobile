@@ -1,6 +1,5 @@
 import {
   buildScheduleEditSync,
-  findInvalidDateOrder,
   mergeScheduleEditDays,
   ScheduleEditDay,
 } from '../scheduleEditSync';
@@ -154,38 +153,6 @@ describe('buildScheduleEditSync', () => {
       updates: [],
       deletes: [],
     });
-  });
-});
-
-describe('findInvalidDateOrder', () => {
-  it('오름차순이면 null을 반환한다', () => {
-    expect(
-      findInvalidDateOrder([
-        day(null, 2026, 8, 10),
-        day(null, 2026, 8, 11),
-        day(null, 2026, 8, 13),
-      ]),
-    ).toBeNull();
-  });
-
-  it('중복 날짜가 있으면 해당 인덱스를 반환한다', () => {
-    expect(
-      findInvalidDateOrder([
-        day(null, 2026, 8, 10),
-        day(null, 2026, 8, 10),
-        day(null, 2026, 8, 11),
-      ]),
-    ).toBe(1);
-  });
-
-  it('앞 일차보다 이른 날짜가 있으면 해당 인덱스를 반환한다', () => {
-    expect(
-      findInvalidDateOrder([
-        day(null, 2026, 8, 10),
-        day(null, 2026, 8, 12),
-        day(null, 2026, 8, 11),
-      ]),
-    ).toBe(2);
   });
 });
 

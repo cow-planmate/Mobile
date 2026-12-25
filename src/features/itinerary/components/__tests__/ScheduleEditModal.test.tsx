@@ -1,107 +1,247 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import ScheduleEditModal from '../ScheduleEditModal';
-import { SectionHeader } from '../../../../components/ui';
+import { getWeekSegment } from '../scheduleEdit/DepartureDateSheet';
 import { normalize } from '../../../../utils/normalize';
+import { formatDateLocal } from '../../../../utils/timeUtils';
 
-jest.mock('react-native-date-picker', () => {
-  const ReactModule = require('react');
-  const { View } = require('react-native');
-  return (props: any) => ReactModule.createElement(View, props);
-});
-
+const mockShowAlert = jest.fn();
 jest.mock('../../../../contexts/AlertContext', () => ({
-  useAlert: () => ({ showAlert: jest.fn() }),
+  useAlert: () => ({ showAlert: mockShowAlert }),
 }));
 
-const DAYS = [
-  { date: new Date(2026, 11, 1), startTime: '09:00:00', endTime: '20:00:00', places: [] },
-  { date: new Date(2026, 11, 2), startTime: '09:00:00', endTime: '20:00:00', places: [] },
-];
+const day = (date: number, places: any[] = []) => ({
+  date: new Date(2027, 0, date),
+  startTime: '09:00:00',
+  endTime: '20:00:00',
+  places,
+});
+const DAYS = [day(6), day(7), day(8), day(9, [{ id: 'a' }, { id: 'b' }])];
 
-const mount = (onConfirm = jest.fn()) => {
+const mount = (initialDays: any[] = DAYS) => {
+  const onConfirm = jest.fn();
+  const onClose = jest.fn();
   let tree!: renderer.ReactTestRenderer;
   act(() => {
     tree = renderer.create(
-      <ScheduleEditModal visible initialDays={DAYS} onClose={jest.fn()} onConfirm={onConfirm} />,
+      <ScheduleEditModal
+        visible
+        initialDays={initialDays}
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />,
     );
   });
-  return tree;
-};
-
-const textsOf = (tree: renderer.ReactTestRenderer) =>
-  tree.root
-    .findAll(n => (n.type as unknown) === 'Text')
-    .map(n => [n.props.children].flat().join(''));
-
-const press = (tree: renderer.ReactTestRenderer, label: string) =>
-  act(() => {
+  const texts = () =>
     tree.root
-      .findAll(n => n.type === TouchableOpacity && n.props.accessibilityLabel === label)[0]
-      .props.onPress();
-  });
-
-describe('ScheduleEditModal', () => {
-  it('머릿줄은 여행 일수 하나다', () => {
-    const tree = mount();
-    const headers = tree.root.findAllByType(SectionHeader);
-    expect(headers.map(h => h.props.title)).toEqual(['여행 일수']);
-    expect(textsOf(tree)).not.toContain('날짜와 시간');
-  });
-
-  it('바로 저장된다는 안내는 창 전체에 한 번만 있다', () => {
-    const tree = mount();
-    expect(textsOf(tree).filter(t => t === '바꾸면 바로 저장돼요')).toHaveLength(1);
-  });
-
-  it('날짜 칸과 시간 칸은 눌러서 여는 44 이상 높이 칸이다', () => {
-    const tree = mount();
-    const buttons = tree.root.findAll(
+      .findAll(n => (n.type as unknown) === 'Text')
+      .map(n =>
+        [n.props.children]
+          .flat()
+          .filter(c => typeof c !== 'object')
+          .join(''),
+      );
+  const button = (label: string) => {
+    const found = tree.root.findAll(
       n =>
         n.type === TouchableOpacity &&
-        /^1일차 (날짜|시작 시간|종료 시간)/.test(n.props.accessibilityLabel ?? ''),
+        String(n.props.accessibilityLabel ?? '').startsWith(label),
     );
-    expect(buttons).toHaveLength(3);
-    buttons.forEach(button => {
-      const style = StyleSheet.flatten(button.props.style);
-      expect(style.height ?? style.minHeight).toBe(normalize(44));
-    });
-  });
-
-  it('검증에 걸린 시간은 저장하지 않고 화면에도 남기지 않는다', () => {
-    const onConfirm = jest.fn();
-    const tree = mount(onConfirm);
-    press(tree, '1일차 시작 시간');
+    if (found.length === 0) throw new Error(`버튼 없음: ${label}`);
+    return found[found.length - 1];
+  };
+  const press = (label: string) =>
     act(() => {
-      tree.root
-        .findAll(n => n.props.mode === 'time')[0]
-        .props.onConfirm(new Date(2026, 11, 1, 21, 0));
+      button(label).props.onPress();
     });
+  const turn = (label: '시' | '분', actionName: string, times = 1) => {
+    for (let i = 0; i < times; i++) {
+      act(() => {
+        tree.root
+          .findAll(
+            n =>
+              n.props.accessibilityLabel === label &&
+              n.props.onAccessibilityAction,
+          )[0]
+          .props.onAccessibilityAction({ nativeEvent: { actionName } });
+      });
+    }
+  };
+  return { tree, texts, button, press, turn, onConfirm, onClose };
+};
+
+const savedDates = (onConfirm: jest.Mock) =>
+  onConfirm.mock.calls[0][0].map((d: any) => formatDateLocal(d.date));
+
+describe('ScheduleEditModal', () => {
+  beforeEach(() => mockShowAlert.mockClear());
+
+  it('처음에는 저장 버튼이 꺼져 있다', () => {
+    const { button, texts } = mount();
+    expect(button('변경 저장').props.disabled).toBe(true);
+    expect(texts()).toContain('1월 9일(토)까지');
+  });
+
+  it('일수를 바꿔도 버튼을 누르기 전에는 저장하지 않는다', () => {
+    const { press, onConfirm, texts } = mount();
+    press('하루 늘리기');
+    expect(texts()).toContain('1월 10일(일)까지');
     expect(onConfirm).not.toHaveBeenCalled();
-    const texts = textsOf(tree);
-    expect(texts).not.toContain('21:00');
-    expect(texts).toContain('09:00');
-  });
-
-  it('창은 고정 크기로 열린다', () => {
-    const card = mount().root.findByProps({ testID: 'popup-card' });
-    expect(StyleSheet.flatten(card.props.style).height).toBe('70%');
-  });
-
-  it('일수를 늘리고 줄이는 기존 동작은 그대로다', () => {
-    const onConfirm = jest.fn();
-    const tree = mount(onConfirm);
-    expect(textsOf(tree)).toContain('2일');
-    press(tree, '일수 늘리기');
-    expect(textsOf(tree)).toContain('3일');
+    press('4박 5일로 변경');
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    press(tree, '일수 줄이기');
-    press(tree, '일수 줄이기');
-    expect(textsOf(tree)).toContain('1일');
-    const minus = tree.root.findAll(
-      n => n.type === TouchableOpacity && n.props.accessibilityLabel === '일수 줄이기',
+    expect(savedDates(onConfirm)).toHaveLength(5);
+    expect(mockShowAlert).not.toHaveBeenCalled();
+  });
+
+  it('줄였다가 다시 늘리면 원래 일정으로 돌아온다', () => {
+    const { press, button } = mount();
+    press('하루 줄이기');
+    press('하루 늘리기');
+    expect(button('변경 저장').props.disabled).toBe(true);
+  });
+
+  it('장소가 있는 날이 사라지면 저장 전에 한 번 더 묻는다', () => {
+    const { press, onConfirm, texts } = mount();
+    press('하루 줄이기');
+    expect(texts()).toContain('4일차 장소 2곳 삭제');
+    press('2박 3일로 변경');
+    expect(onConfirm).not.toHaveBeenCalled();
+    const { message, buttons } = mockShowAlert.mock.calls[0][0];
+    expect(message).toBe('4일차에 등록된 장소가 있어요. 정말 삭제할까요?');
+    act(() => buttons[1].onPress());
+    expect(savedDates(onConfirm)).toHaveLength(3);
+  });
+
+  it('일수는 1일과 14일에서 멈춘다', () => {
+    const one = mount([day(6)]);
+    expect(one.button('하루 줄이기').props.disabled).toBe(true);
+    const full = mount(Array.from({ length: 14 }, (_, i) => day(i + 1)));
+    expect(full.button('하루 늘리기').props.disabled).toBe(true);
+    expect(full.texts()).toContain('최대 14일까지 만들 수 있어요');
+  });
+
+  it('출발일을 고르면 전체 날짜가 함께 옮겨진다', () => {
+    const { press, button, onConfirm, texts } = mount();
+    press('출발일 바꾸기');
+    expect(button('출발일 선택').props.disabled).toBe(true);
+    press('2027년 1월 13일');
+    press('1월 13일 출발로 선택');
+    expect(texts()).toContain('날짜만 7일 뒤로 옮겨요');
+    expect(onConfirm).not.toHaveBeenCalled();
+    press('1월 13일 출발로 변경');
+    expect(savedDates(onConfirm)).toEqual([
+      '2027-01-13',
+      '2027-01-14',
+      '2027-01-15',
+      '2027-01-16',
+    ]);
+  });
+
+  it('지금 출발일을 다시 누르면 고르기 전으로 돌아간다', () => {
+    const { press, button, texts } = mount();
+    press('출발일 바꾸기');
+    press('2027년 1월 13일');
+    press('2027년 1월 6일');
+    expect(button('출발일 선택').props.disabled).toBe(true);
+    expect(texts()).toContain('출발일을 골라 주세요');
+  });
+
+  it('옮겨 둔 출발일을 원래대로 되돌릴 수 있다', () => {
+    const { press, button } = mount();
+    press('출발일 바꾸기');
+    press('2027년 1월 13일');
+    press('1월 13일 출발로 선택');
+    press('출발일 바꾸기');
+    press('2027년 1월 6일');
+    press('1월 6일 출발로 선택');
+    expect(button('변경 저장').props.disabled).toBe(true);
+  });
+
+  it('시작을 고르면 이어서 종료를 고르고, 완료해야 반영된다', () => {
+    const { press, turn, texts, onConfirm } = mount();
+    press('하루 시간 바꾸기');
+    press('1일차 시간 바꾸기');
+    expect(texts()).toContain('1일차 시작 시간');
+    turn('시', 'increment');
+    press('시간 선택');
+    expect(texts()).toContain('1일차 종료 시간');
+    turn('시', 'increment', 4);
+    press('시간 선택');
+    expect(texts()).toContain('10:00 ~ 24:00');
+    press('완료');
+    press('하루 시간 변경');
+    expect(onConfirm.mock.calls[0][0][0]).toMatchObject({
+      startTime: '10:00:00',
+      endTime: '23:59:00',
+    });
+  });
+
+  it('검증에 걸린 시간은 화면에도 남기지 않는다', () => {
+    const { press, turn, texts } = mount();
+    press('하루 시간 바꾸기');
+    press('1일차 시간 바꾸기');
+    turn('시', 'decrement', 10);
+    press('시간 선택');
+    press('시간 선택');
+    expect(mockShowAlert.mock.calls[0][0].title).toBe('시간 설정 오류');
+    expect(texts().filter(t => t === '09:00 ~ 20:00')).toHaveLength(4);
+  });
+
+  it('5분 단위가 아닌 시각도 그대로 열린다', () => {
+    const { tree, press } = mount([{ ...day(6), startTime: '09:07:00' }]);
+    press('하루 시간 바꾸기');
+    press('1일차 시간 바꾸기');
+    const minute = tree.root.findAll(
+      n => n.props.accessibilityLabel === '분' && n.props.accessibilityValue,
     )[0];
-    expect(minus.props.accessibilityState.disabled).toBe(true);
+    expect(minute.props.accessibilityValue.text).toBe('7분');
+  });
+
+  it('돌려서 멈춘 자리의 시각을 쓴다', () => {
+    const { tree, press, texts } = mount([day(6)]);
+    press('하루 시간 바꾸기');
+    press('1일차 시간 바꾸기');
+    const wheel = tree.root
+      .findAll(
+        n => n.props.accessibilityLabel === '시' && n.props.accessibilityValue,
+      )[0]
+      .findByType(ScrollView);
+    const y = wheel.props.contentOffset.y + normalize(44) * 2;
+    act(() => {
+      wheel.props.onMomentumScrollEnd({
+        nativeEvent: { contentOffset: { x: 0, y } },
+      });
+    });
+    press('시간 선택');
+    press('시간 선택');
+    expect(texts()).toContain('11:00 ~ 20:00');
+  });
+
+  it('누르는 곳은 44 이상이다', () => {
+    const { button } = mount();
+    ['하루 줄이기', '하루 늘리기', '출발일 바꾸기', '변경 저장'].forEach(
+      label => {
+        const style = StyleSheet.flatten(button(label).props.style);
+        expect(style.height ?? style.minHeight).toBeGreaterThanOrEqual(
+          normalize(44),
+        );
+      },
+    );
+  });
+});
+
+describe('getWeekSegment', () => {
+  const week = (date: number) => new Date(2027, 0, date);
+  const range = { start: week(8), end: week(11) };
+
+  it('줄이 바뀌면 이어지는 쪽만 끝까지 닿고 덜 둥글다', () => {
+    const first = getWeekSegment(week(3), range, 40)!;
+    const second = getWeekSegment(week(10), range, 40)!;
+    expect(first.left + first.width).toBe(280);
+    expect(first.rightRadius).toBeLessThan(first.leftRadius);
+    expect(second.left).toBe(0);
+    expect(second.leftRadius).toBeLessThan(second.rightRadius);
+    expect(getWeekSegment(week(17), range, 40)).toBeNull();
   });
 });
