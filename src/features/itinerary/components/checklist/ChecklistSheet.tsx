@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Spinner } from '../../../../components/common/LoadingSpinner';
+import PopupModal from '../../../../components/common/PopupModal';
 import { SegmentedTabs } from '../../../../components/ui';
+import { Bone, Skeleton } from '../../../../components/ui/Skeleton';
 import Toast from 'react-native-toast-message';
 import Check from 'lucide-react-native/dist/esm/icons/check';
-import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
-import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
-import X from 'lucide-react-native/dist/esm/icons/x';
 import {
   CHECKLIST_CONTENT_MAX_LENGTH,
   ChecklistItem,
@@ -22,44 +21,63 @@ import {
   useReorderChecklistItems,
   useToggleChecklistItem,
 } from '../../hooks/useChecklistQueries';
-import ChecklistPopup from './ChecklistPopup';
 import ChecklistDragList from './ChecklistDragList';
 import { normalize } from '../../../../utils/normalize';
 import { useAlert } from '../../../../contexts/AlertContext';
-import { styles, COLORS } from './ChecklistSheet.styles';
+import {
+  styles,
+  CHECKLIST_SHEET_HEIGHT,
+  COLORS,
+} from './ChecklistSheet.styles';
 
-const SCOPE_TABS: { scope: ChecklistScope; label: string; hint: string }[] = [
+const SCOPE_TABS: {
+  scope: ChecklistScope;
+  label: string;
+  placeholder: string;
+  emptyHint: string;
+}[] = [
   {
     scope: 'shared',
     label: '공동',
-    hint: '여행 멤버 모두가 함께 관리해요.',
+    placeholder: '함께 준비할 것',
+    emptyHint: '위 칸에 적으면 여행 멤버 모두에게 보여요.',
   },
   {
     scope: 'personal',
     label: '개인',
-    hint: '나에게만 보이는 개인 목록이에요.',
+    placeholder: '나만 볼 준비물',
+    emptyHint: '위 칸에 적으면 나만 볼 수 있어요.',
   },
 ];
 
-// 무엇이 공동이고 무엇이 개인인지는 탭 밑 한 줄이 이미 말하고, 무엇을 할지는
-// 바로 아래 입력칸이 말한다. 비었을 때는 비었다는 사실만 한 줄로 둔다.
-const EMPTY_TITLE = '아직 항목이 없어요';
+const SKELETON_WIDTHS = ['56%', '68%', '48%', '60%'] as const;
+
+/** 받침에 맞춰 을/를을 붙인다. 한글로 끝나지 않으면 "항목을"로 받는다. */
+const withObjectParticle = (content: string) => {
+  const code = content.charCodeAt(content.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return `'${content}' 항목을`;
+  return `'${content}'${code % 28 ? '을' : '를'}`;
+};
 
 interface ChecklistSheetProps {
   visible: boolean;
   onClose: () => void;
   planId: string | null | undefined;
+  /** 끄면 체크와 추가만 된다. 순서·수정·삭제는 편집 화면에서 한다. */
+  canManage?: boolean;
 }
 
 export default function ChecklistSheet({
   visible,
   onClose,
   planId,
+  canManage = true,
 }: ChecklistSheetProps) {
   const [scope, setScope] = useState<ChecklistScope>('shared');
   const [draft, setDraft] = useState('');
   const [editingItemId, setEditingItemId] = useState<number | null>(null);
   const [editingText, setEditingText] = useState('');
+  const [isDraftFocused, setIsDraftFocused] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
@@ -158,7 +176,7 @@ export default function ChecklistSheet({
     (itemId: number, content: string) => {
       showAlert({
         title: '항목 삭제',
-        message: `'${content}'를 삭제할까요?`,
+        message: `${withObjectParticle(content)} 삭제할까요?`,
         type: 'confirm',
         buttons: [
           { text: '취소', style: 'cancel' },
@@ -194,38 +212,34 @@ export default function ChecklistSheet({
   }, [refetch]);
 
   const canSubmitDraft = draft.trim().length > 0 && !createItem.isPending;
+  const canSubmitEdit = editingText.trim().length > 0 && !editContent.isPending;
+  const currentTab = SCOPE_TABS.find(tab => tab.scope === scope)!;
 
   const body = useMemo(() => {
     if (isLoading) {
       return (
-        <View style={styles.stateBox}>
-          <Spinner color={COLORS.primary} />
-          <Text style={styles.stateText}>준비 목록을 불러오는 중…</Text>
-        </View>
-      );
-    }
-
-    if (isError) {
-      return (
-        <View style={styles.stateBox}>
-          <Text style={styles.stateText}>준비 목록을 불러오지 못했어요.</Text>
-          <TouchableOpacity
-            style={styles.retryButton}
-            onPress={() => {
-              refetch().catch(() => undefined);
-            }}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.retryLabel}>다시 시도</Text>
-          </TouchableOpacity>
-        </View>
+        <Skeleton label="체크리스트를 불러오는 중">
+          {SKELETON_WIDTHS.map(width => (
+            <View
+              key={width}
+              style={[
+                styles.skeletonRow,
+                !canManage && styles.skeletonRowSimple,
+              ]}
+            >
+              <Bone width={22} height={22} />
+              <Bone width={width} height={15} />
+            </View>
+          ))}
+        </Skeleton>
       );
     }
 
     if (items.length === 0) {
       return (
         <View style={styles.stateBox}>
-          <Text style={styles.emptyTitle}>{EMPTY_TITLE}</Text>
+          <Text style={styles.stateTitle}>아직 준비물이 없어요</Text>
+          <Text style={styles.stateText}>{currentTab.emptyHint}</Text>
         </View>
       );
     }
@@ -238,24 +252,17 @@ export default function ChecklistSheet({
         refreshing={isRefreshing}
         onRefresh={handleRefresh}
         onReorder={handleReorder}
+        revealId={editingItemId}
         renderItem={(item, handle, active) => {
-          const isEditing = editingItemId === item.itemId;
-          const isFirst = items[0]?.itemId === item.itemId;
+          const isLast = items[items.length - 1]?.itemId === item.itemId;
+          const divider = !isLast && <View style={styles.divider} />;
 
-          return (
-            <View
-              style={[
-                styles.itemRow,
-                !isFirst && styles.itemRowDivided,
-                item.isChecked && styles.itemRowChecked,
-                active && styles.itemRowActive,
-              ]}
-            >
-              {!isEditing && handle}
-              {isEditing ? (
-                <>
+          if (editingItemId === item.itemId) {
+            return (
+              <View style={styles.editBlock}>
+                <View style={styles.editInputRow}>
                   <TextInput
-                    style={styles.itemEditInput}
+                    style={[styles.input, styles.inputFocused]}
                     value={editingText}
                     onChangeText={setEditingText}
                     onSubmitEditing={handleSubmitEdit}
@@ -265,100 +272,133 @@ export default function ChecklistSheet({
                     autoFocus
                   />
                   <TouchableOpacity
-                    style={styles.itemAction}
+                    style={[
+                      styles.submitButton,
+                      !canSubmitEdit && styles.submitButtonDisabled,
+                    ]}
                     onPress={handleSubmitEdit}
-                    disabled={editContent.isPending}
-                    hitSlop={6}
-                    activeOpacity={0.7}
+                    disabled={!canSubmitEdit}
+                    activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityLabel="수정 저장"
-                    accessibilityState={{ disabled: editContent.isPending }}
+                    accessibilityState={{ disabled: !canSubmitEdit }}
                   >
-                    <Check size={normalize(18)} color={COLORS.primary} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.itemAction}
-                    onPress={cancelEditing}
-                    hitSlop={6}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel="수정 취소"
-                  >
-                    <X size={normalize(18)} color={COLORS.textTertiary} />
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  <TouchableOpacity
-                    style={styles.itemToggle}
-                    onPress={() => handleToggle(item)}
-                    disabled={isMutating}
-                    activeOpacity={0.7}
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={item.content}
-                    accessibilityState={{
-                      disabled: isMutating,
-                      checked: item.isChecked,
-                    }}
-                  >
-                    <View
-                      style={[
-                        styles.checkbox,
-                        item.isChecked && styles.checkboxChecked,
-                      ]}
-                    >
-                      {item.isChecked && (
-                        <Check
-                          size={normalize(13)}
-                          color={COLORS.white}
-                          strokeWidth={3}
-                        />
-                      )}
-                    </View>
                     <Text
                       style={[
-                        styles.itemText,
-                        item.isChecked && styles.itemTextChecked,
+                        styles.submitLabel,
+                        !canSubmitEdit && styles.submitLabelDisabled,
                       ]}
                     >
-                      {item.content}
+                      저장
                     </Text>
                   </TouchableOpacity>
+                </View>
+                <View style={styles.editActions}>
                   <TouchableOpacity
-                    style={styles.itemActionCompact}
-                    onPress={() => startEditing(item)}
-                    disabled={isMutating}
-                    hitSlop={{ left: 8 }}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${item.content} 수정`}
-                    accessibilityState={{ disabled: isMutating }}
-                  >
-                    <Pencil size={normalize(17)} color={COLORS.textSecondary} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.itemActionCompact}
+                    style={styles.editAction}
                     onPress={() => handleDelete(item.itemId, item.content)}
                     disabled={isMutating}
-                    hitSlop={{ right: 8 }}
                     activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={`${item.content} 삭제`}
                     accessibilityState={{ disabled: isMutating }}
                   >
-                    {/* 빨간색은 삭제를 확인하는 창에서만 쓴다. 목록에서는 수정과 같은 무게로 둔다. */}
-                    <Trash2 size={normalize(17)} color={COLORS.textSecondary} />
+                    <Text
+                      style={[styles.editActionLabel, styles.editDeleteLabel]}
+                    >
+                      삭제
+                    </Text>
                   </TouchableOpacity>
-                </>
+                  <TouchableOpacity
+                    style={styles.editAction}
+                    onPress={cancelEditing}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel="수정 취소"
+                  >
+                    <Text style={styles.editActionLabel}>취소</Text>
+                  </TouchableOpacity>
+                </View>
+                {divider}
+              </View>
+            );
+          }
+
+          return (
+            <View
+              style={[
+                styles.itemRow,
+                !canManage && styles.itemRowSimple,
+                active && styles.itemRowActive,
+              ]}
+            >
+              {canManage && handle}
+              <TouchableOpacity
+                style={[
+                  styles.itemToggle,
+                  canManage && styles.itemToggleAfterHandle,
+                ]}
+                onPress={() => handleToggle(item)}
+                disabled={isMutating}
+                activeOpacity={0.7}
+                accessibilityRole="checkbox"
+                accessibilityLabel={item.content}
+                accessibilityState={{
+                  disabled: isMutating,
+                  checked: item.isChecked,
+                }}
+              >
+                <View
+                  style={[
+                    styles.checkbox,
+                    item.isChecked && styles.checkboxChecked,
+                  ]}
+                >
+                  {item.isChecked && (
+                    <Check
+                      size={normalize(15)}
+                      color={COLORS.white}
+                      strokeWidth={3}
+                    />
+                  )}
+                </View>
+                <Text
+                  style={[
+                    styles.itemText,
+                    item.isChecked && styles.itemTextChecked,
+                  ]}
+                >
+                  {item.content}
+                </Text>
+              </TouchableOpacity>
+              {canManage && (
+                <TouchableOpacity
+                  style={styles.itemAction}
+                  onPress={() => startEditing(item)}
+                  disabled={isMutating}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.content} 수정`}
+                  accessibilityState={{ disabled: isMutating }}
+                >
+                  <Pencil
+                    size={normalize(18)}
+                    color={COLORS.textMuted}
+                    strokeWidth={1.8}
+                  />
+                </TouchableOpacity>
               )}
+              {divider}
             </View>
           );
         }}
       />
     );
   }, [
+    canManage,
+    canSubmitEdit,
     cancelEditing,
-    editContent.isPending,
+    currentTab.emptyHint,
     editingItemId,
     editingText,
     startEditing,
@@ -369,68 +409,102 @@ export default function ChecklistSheet({
     handleRefresh,
     handleSubmitEdit,
     handleToggle,
-    isError,
     isRefreshing,
     isLoading,
     isMutating,
     items,
-    refetch,
   ]);
 
   return (
-    <ChecklistPopup visible={visible} onClose={onClose}>
-      <SegmentedTabs
-        items={SCOPE_TABS.map(tab => ({
-          key: tab.scope,
-          label: tab.label,
-          meta: `${counts[tab.scope].done}/${counts[tab.scope].total}`,
-        }))}
-        selectedKey={scope}
-        onSelect={key => handleChangeScope(key as ChecklistScope)}
-      />
+    <PopupModal
+      visible={visible}
+      onClose={onClose}
+      accessibilityLabel="체크리스트"
+      compactHeader
+      size="fixed"
+      fixedHeight={CHECKLIST_SHEET_HEIGHT}
+      footer={null}
+    >
+      {isError ? (
+        <View style={styles.stateBox}>
+          <Text style={styles.stateTitle}>체크리스트를 불러오지 못했어요</Text>
+          <Text style={styles.stateText}>
+            연결 상태를 확인하고 다시 시도해 주세요.
+          </Text>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => {
+              refetch().catch(() => undefined);
+            }}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+          >
+            <Text style={styles.retryLabel}>다시 시도</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
+          <SegmentedTabs
+            style={styles.tabs}
+            size="large"
+            items={SCOPE_TABS.map(tab => ({
+              key: tab.scope,
+              label: tab.label,
+              meta: counts[tab.scope].total
+                ? `${counts[tab.scope].done}/${counts[tab.scope].total}`
+                : undefined,
+            }))}
+            selectedKey={scope}
+            onSelect={key => handleChangeScope(key as ChecklistScope)}
+          />
 
-      <Text style={styles.scopeHint}>
-        {SCOPE_TABS.find(tab => tab.scope === scope)?.hint}
-      </Text>
-
-      {/* 아래에 두면 키보드에 가려 입력하는 글자가 보이지 않아 목록 위로 올린다. */}
-      <View style={styles.inputRow}>
-        <TextInput
-          style={styles.input}
-          value={draft}
-          onChangeText={setDraft}
-          onSubmitEditing={handleAdd}
-          // 완료를 눌러도 키보드를 닫지 않아 연달아 담을 수 있게 한다.
-          submitBehavior="submit"
-          accessibilityLabel={`${
-            SCOPE_TABS.find(tab => tab.scope === scope)?.label
-          } 항목 추가`}
-          placeholder="항목 추가"
-          placeholderTextColor={COLORS.textSecondary}
-          maxLength={CHECKLIST_CONTENT_MAX_LENGTH}
-          returnKeyType="done"
-        />
-        <TouchableOpacity
-          style={[styles.addButton, !canSubmitDraft && styles.addButtonDisabled]}
-          onPress={handleAdd}
-          disabled={!canSubmitDraft}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel="항목 추가"
-          accessibilityState={{ disabled: !canSubmitDraft }}
-        >
-          {createItem.isPending ? (
-            <Spinner color={COLORS.white} trackColor="transparent" />
-          ) : (
-            <Plus
-              size={normalize(22)}
-              color={canSubmitDraft ? COLORS.white : COLORS.textTertiary}
+          {/* 아래에 두면 키보드에 가려 입력하는 글자가 보이지 않아 목록 위로 올린다. */}
+          <View style={styles.inputRow}>
+            <TextInput
+              style={[styles.input, isDraftFocused && styles.inputFocused]}
+              value={draft}
+              onChangeText={setDraft}
+              onFocus={() => setIsDraftFocused(true)}
+              onBlur={() => setIsDraftFocused(false)}
+              onSubmitEditing={handleAdd}
+              // 완료를 눌러도 키보드를 닫지 않아 연달아 담을 수 있게 한다.
+              submitBehavior="submit"
+              accessibilityLabel={`${currentTab.label} 항목 추가`}
+              placeholder={currentTab.placeholder}
+              placeholderTextColor={COLORS.textMuted}
+              maxLength={CHECKLIST_CONTENT_MAX_LENGTH}
+              returnKeyType="done"
             />
-          )}
-        </TouchableOpacity>
-      </View>
+            <TouchableOpacity
+              style={[
+                styles.submitButton,
+                !canSubmitDraft && styles.submitButtonDisabled,
+              ]}
+              onPress={handleAdd}
+              disabled={!canSubmitDraft}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="항목 추가"
+              accessibilityState={{ disabled: !canSubmitDraft }}
+            >
+              {createItem.isPending ? (
+                <Spinner color={COLORS.primary} trackColor="transparent" />
+              ) : (
+                <Text
+                  style={[
+                    styles.submitLabel,
+                    !canSubmitDraft && styles.submitLabelDisabled,
+                  ]}
+                >
+                  추가
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
 
-      {body}
-    </ChecklistPopup>
+          {body}
+        </>
+      )}
+    </PopupModal>
   );
 }

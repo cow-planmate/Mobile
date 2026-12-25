@@ -20,6 +20,8 @@ export interface SegmentedTabsProps {
   items: SegmentedTabItem[];
   selectedKey: string;
   onSelect: (key: string) => void;
+  /** 'large'는 칸 자체를 44로 키우고 보조 숫자를 라벨과 같은 크기로 둔다. */
+  size?: 'default' | 'large';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -33,31 +35,48 @@ export default function SegmentedTabs({
   items,
   selectedKey,
   onSelect,
+  size = 'default',
   style,
 }: SegmentedTabsProps) {
+  const isLarge = size === 'large';
   return (
-    <View style={[styles.track, style]} accessibilityRole="tablist">
+    <View
+      style={[styles.track, isLarge && styles.trackLarge, style]}
+      accessibilityRole="tablist"
+    >
       {items.map(item => {
         const isActive = item.key === selectedKey;
         return (
           <TouchableOpacity
             key={item.key}
-            style={[styles.tab, isActive && styles.tabActive]}
+            style={[
+              styles.tab,
+              isLarge && styles.tabLarge,
+              isActive && styles.tabActive,
+            ]}
             onPress={() => onSelect(item.key)}
             // 보이는 높이는 32이지만 누르는 영역은 위아래 6씩 넓혀 44로 맞춘다.
-            hitSlop={{ top: 6, bottom: 6 }}
+            hitSlop={isLarge ? undefined : { top: 6, bottom: 6 }}
             activeOpacity={0.8}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
           >
             <Text
-              style={[styles.label, isActive && styles.labelActive]}
+              style={[
+                styles.label,
+                isLarge && styles.labelLarge,
+                isActive && styles.labelActive,
+                isLarge && isActive && styles.labelLargeActive,
+              ]}
               numberOfLines={1}
             >
               {item.label}
             </Text>
             {item.meta !== undefined ? (
-              <Text style={styles.meta} numberOfLines={1}>
+              <Text
+                style={[styles.meta, isLarge && styles.metaLarge]}
+                numberOfLines={1}
+              >
                 {item.meta}
               </Text>
             ) : null}
@@ -76,6 +95,7 @@ const styles = StyleSheet.create({
     borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
   },
+  trackLarge: { gap: 0, borderRadius: normalize(13) },
   tab: {
     flex: 1,
     height: normalize(32),
@@ -85,6 +105,7 @@ const styles = StyleSheet.create({
     gap: normalize(5),
     borderRadius: normalize(8),
   },
+  tabLarge: { height: normalize(44), borderRadius: normalize(10) },
   tabActive: {
     backgroundColor: '#FFFFFF',
   },
@@ -98,6 +119,8 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
+  labelLarge: { color: '#4B5563' },
+  labelLargeActive: { fontFamily: 'Pretendard-Bold' },
   meta: {
     flexShrink: 0,
     fontSize: normalize(12),
@@ -105,4 +128,5 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
+  metaLarge: { fontSize: normalize(14), fontFamily: 'Pretendard-Medium' },
 });

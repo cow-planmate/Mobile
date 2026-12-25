@@ -3,167 +3,137 @@ import { normalize } from '../../../../utils/normalize';
 
 export const COLORS = {
   primary: '#1344FF',
-  primaryPressed: '#0D34CC',
-  primaryTint: '#F0F4FF',
-  primarySurface: '#EFF6FF',
-  sub: '#E8EDFF',
-  background: '#FFFFFF',
-  surface: '#F8F9FA',
-  pageGround: '#F1F3F5',
   white: '#FFFFFF',
+  fill: '#F1F3F5',
   text: '#1A1A1A',
   textSecondary: '#666666',
   textMuted: '#6B7280',
-  textTertiary: '#6B7280',
   textLabel: '#4B5563',
-  border: '#E5E7EB',
-  borderLight: '#F3F4F6',
-  borderStrong: '#D1D5DB',
-  disabled: '#E5E7EB',
+  line: '#E5E7EB',
+  checkboxLine: '#8B93A0',
   danger: '#DC2626',
 };
-/** 여행 준비 창 높이. 편집 화면의 다른 창(접속자 등)도 이 높이에 맞춘다. */
-export const CHECKLIST_POPUP_HEIGHT = normalize(560);
+
+/** 체크리스트 창 높이. 탭이나 상태가 바뀌어도 같은 크기로 둔다. */
+export const CHECKLIST_SHEET_HEIGHT = normalize(500);
 
 export const styles = StyleSheet.create({
-  overlay: { flex: 1 },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(12, 15, 20, 0.28)',
+  tabs: {
+    marginTop: normalize(14),
+    marginHorizontal: normalize(16),
   },
-  popupLayer: { flex: 1 },
-  popupRoot: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: normalize(20),
-  },
-  // maxHeight: '100%'는 부모의 패딩까지 포함한 높이를 기준으로 풀려서, 카드가
-  // 안전 영역 여백 밖으로 넘쳐 위가 잘렸다. flexShrink는 패딩을 뺀 자리에
-  // 맞춰 줄어드므로 상태바를 침범하지 않는다.
-  popup: {
-    width: '100%',
-    maxWidth: normalize(420),
-    height: CHECKLIST_POPUP_HEIGHT,
-    flexShrink: 1,
-    borderRadius: normalize(20),
-    paddingHorizontal: normalize(20),
-    paddingBottom: normalize(16),
-    backgroundColor: COLORS.white,
-    overflow: 'hidden',
-    shadowColor: COLORS.text,
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  header: {
+  inputRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: normalize(14),
+    gap: normalize(8),
+    paddingTop: normalize(10),
+    paddingHorizontal: normalize(16),
     paddingBottom: normalize(4),
-    marginRight: normalize(-12),
   },
-  heading: { flex: 1 },
-  // 공용 시트 제목보다 한 단계 키운다. 창에 제목 말고 머릿글이 따로 없어서다.
-  title: {
-    ...{
-      fontSize: normalize(18),
-      fontFamily: 'Pretendard-Bold',
-      color: '#1A1A1A',
-      letterSpacing: -0.4,
-    },
-    fontSize: normalize(20),
-    lineHeight: normalize(26),
+  input: {
+    flex: 1,
+    minWidth: 0,
+    height: normalize(44),
+    paddingVertical: 0,
+    paddingHorizontal: normalize(12),
+    borderRadius: normalize(12),
+    // 누르기 전에도 테두리 자리를 잡아 두어 글자가 밀리지 않게 한다.
+    borderWidth: 1,
+    borderColor: COLORS.fill,
+    backgroundColor: COLORS.fill,
+    fontSize: normalize(15),
+    fontFamily: 'Pretendard-Regular',
+    color: COLORS.text,
   },
-  // 누르는 자리는 44를 지키되, 위아래를 제목 줄 높이(26)만큼만 차지하게 해서
-  // 단추가 제목 줄을 늘려 구분선이 밀려 내려가지 않게 한다.
-  closeButton: {
-    width: normalize(44),
+  inputFocused: { borderColor: COLORS.primary },
+  submitButton: {
+    width: normalize(61),
     height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.primary,
   },
-  footer: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    paddingTop: normalize(16),
-    marginTop: normalize(14),
+  submitButtonDisabled: { backgroundColor: COLORS.line },
+  submitLabel: {
+    fontSize: normalize(15),
+    fontFamily: 'Pretendard-Bold',
+    color: COLORS.white,
   },
-  scopeHint: {
-    paddingHorizontal: normalize(2),
-    paddingTop: normalize(10),
-    paddingBottom: normalize(10),
-    fontSize: normalize(13),
-    lineHeight: normalize(18),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
-  },
+  submitLabelDisabled: { color: COLORS.textLabel },
   listScroll: { flex: 1 },
-  // 항목마다 상자를 두르지 않고 목록 전체를 상자 하나로 묶는다. 줄 사이는
-  // 위쪽 선으로만 나눈다. 둥근 모서리 밖으로 줄 배경이 삐져나오지 않게 자른다.
-  list: {},
+  // 목록이 창 아래 모서리에 닿지 않게 여백을 남긴다.
+  listArea: { flex: 1, marginBottom: normalize(20) },
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: normalize(52),
-    marginBottom: normalize(6),
-    paddingVertical: normalize(2),
-    paddingLeft: normalize(2),
-    // 삭제 단추의 오른쪽 터치 확장(8)이 줄 안에 들어오게 둔다.
-    paddingRight: normalize(8),
-    borderRadius: normalize(12),
-    backgroundColor: '#F8F9FA',
+    minHeight: normalize(56),
+    paddingRight: normalize(3),
   },
-  itemRowDivided: {},
-  // 챙긴 항목은 바탕을 한 단계 가라앉혀 남은 항목과 갈라 보이게 한다.
-  itemRowChecked: {},
-  // 웹은 끌고 있는 줄을 파란 면(#EFF6FF)으로 알린다.
-  // 안드로이드는 elevation만 읽으므로 짙은 그림자 대신 sm 한 단계만 얹는다.
+  itemRowSimple: { paddingHorizontal: normalize(16) },
+  // 끄는 동안에는 줄이 목록 위로 떠 보이게 한다.
   itemRowActive: {
-    ...{
-      shadowColor: '#1A1A1A',
-      shadowOffset: {
-        width: 0,
-        height: 1,
-      },
-      shadowOpacity: 0.04,
-      shadowRadius: 3,
-      elevation: 1,
-    },
-    backgroundColor: COLORS.primarySurface,
+    marginHorizontal: normalize(8),
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.white,
+    shadowColor: COLORS.text,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    elevation: 4,
   },
+  divider: {
+    position: 'absolute',
+    left: normalize(16),
+    right: normalize(16),
+    bottom: 0,
+    height: 1,
+    backgroundColor: COLORS.line,
+  },
+  // 보이는 점은 왼쪽에 붙이고 누르는 자리는 44로 둔다.
+  dragHandle: {
+    width: normalize(44),
+    minHeight: normalize(44),
+    paddingLeft: normalize(4),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // 바깥 껍데기는 쌓임 순서만 맡는다. 끄는 줄의 모양은 itemRowActive가 맡는다.
+  draggedItem: { zIndex: 2 },
   itemToggle: {
     flex: 1,
-    minHeight: normalize(44),
+    minWidth: 0,
+    minHeight: normalize(56),
     flexDirection: 'row',
     alignItems: 'center',
+    gap: normalize(8),
   },
+  itemToggleAfterHandle: { paddingLeft: normalize(3) },
   checkbox: {
     width: normalize(22),
     height: normalize(22),
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderRadius: normalize(6),
+    borderColor: COLORS.checkboxLine,
     backgroundColor: COLORS.white,
-    borderColor: '#D1D5DB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxChecked: {
-    backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,
+    backgroundColor: COLORS.primary,
   },
   itemText: {
     flex: 1,
-    marginLeft: normalize(11),
+    minWidth: 0,
+    paddingVertical: normalize(8),
+    paddingHorizontal: normalize(4),
     fontSize: normalize(15),
     lineHeight: normalize(21),
     fontFamily: 'Pretendard-Medium',
     color: COLORS.text,
   },
   itemTextChecked: {
-    color: '#6B7280',
+    color: COLORS.textMuted,
     textDecorationLine: 'line-through',
   },
   itemAction: {
@@ -172,90 +142,71 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // 수정·삭제는 붙여 짝으로 보이게 폭을 줄인다. 모자란 터치 폭은 바깥쪽
-  // hitSlop(8)으로 채워 44를 지키고, 두 단추끼리는 겹치지 않게 한다.
-  itemActionCompact: {
-    width: normalize(36),
+  editBlock: { paddingTop: normalize(8) },
+  editInputRow: {
+    flexDirection: 'row',
+    gap: normalize(8),
+    paddingHorizontal: normalize(16),
+  },
+  editActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: normalize(4),
+  },
+  editAction: {
     height: normalize(44),
-    alignItems: 'center',
+    paddingHorizontal: normalize(12),
     justifyContent: 'center',
   },
-  dragHandle: {
-    width: normalize(44),
-    minHeight: normalize(48),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // 바깥 껍데기는 쌓임 순서만 맡는다. 끄는 줄의 면 색은 itemRowActive가 맡는다.
-  draggedItem: { zIndex: 2 },
-  itemEditInput: {
-    flex: 1,
-    minHeight: normalize(44),
-    paddingVertical: normalize(4),
+  editActionLabel: {
     fontSize: normalize(14),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.text,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.primary,
+    fontFamily: 'Pretendard-SemiBold',
+    color: COLORS.textLabel,
   },
+  editDeleteLabel: { color: COLORS.danger },
+  skeletonRow: {
+    height: normalize(56),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(16),
+    paddingLeft: normalize(47),
+    paddingRight: normalize(16),
+  },
+  skeletonRowSimple: { paddingLeft: normalize(16) },
   stateBox: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: normalize(12),
+    gap: normalize(6),
+    paddingTop: normalize(20),
+    paddingHorizontal: normalize(24),
+    paddingBottom: normalize(32),
   },
-  emptyTitle: {
-    fontSize: normalize(14),
-    lineHeight: normalize(20),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textSecondary,
-  },
-  stateText: {
-    marginTop: normalize(10),
+  stateTitle: {
     textAlign: 'center',
     fontSize: normalize(14),
     lineHeight: normalize(20),
-    fontFamily: 'Pretendard-Regular',
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.textSecondary,
   },
+  stateText: {
+    textAlign: 'center',
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Regular',
+    color: COLORS.textMuted,
+  },
   retryButton: {
-    marginTop: normalize(14),
-    paddingHorizontal: normalize(16),
-    paddingVertical: normalize(12),
+    height: normalize(44),
+    marginTop: normalize(8),
+    paddingHorizontal: normalize(18),
+    justifyContent: 'center',
     borderRadius: normalize(12),
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    backgroundColor: COLORS.fill,
   },
   retryLabel: {
     fontSize: normalize(14),
-    fontFamily: 'Pretendard-Medium',
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
-  // 키보드가 열려도 가리지 않게 목록 위에 둔다. 위(탭·설명과 10씩)보다 아래를
-  // 넓혀 탭·입력은 한 묶음, 목록은 따로로 읽히게 한다.
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: normalize(16),
-  },
-  input: {
-    flex: 1,
-    height: normalize(44),
-    paddingHorizontal: normalize(14),
-    borderRadius: normalize(12),
-    backgroundColor: COLORS.pageGround,
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.text,
-  },
-  addButton: {
-    marginLeft: normalize(8),
-    width: normalize(44),
-    height: normalize(44),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: normalize(12),
-    backgroundColor: COLORS.primary,
-  },
-  addButtonDisabled: { backgroundColor: '#E5E7EB' },
 });

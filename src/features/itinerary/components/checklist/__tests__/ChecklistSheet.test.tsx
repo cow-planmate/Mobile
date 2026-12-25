@@ -153,6 +153,11 @@ describe('ChecklistSheet', () => {
 
     act(() => {
       component!.root
+        .findByProps({ accessibilityLabel: '충전기 수정' })
+        .props.onPress();
+    });
+    act(() => {
+      component!.root
         .findByProps({ accessibilityLabel: '충전기 삭제' })
         .props.onPress();
     });
@@ -178,13 +183,10 @@ describe('ChecklistSheet', () => {
       );
     });
 
-    // 더보기를 거치지 않고 두 버튼이 카드에 나란히 보인다.
+    // 삭제는 수정을 눌러야 나온다.
     expect(
-      component!.root.findByProps({ accessibilityLabel: '충전기 수정' }),
-    ).toBeTruthy();
-    expect(
-      component!.root.findByProps({ accessibilityLabel: '충전기 삭제' }),
-    ).toBeTruthy();
+      component!.root.findAllByProps({ accessibilityLabel: '충전기 삭제' }),
+    ).toHaveLength(0);
 
     act(() => {
       component!.root
@@ -281,22 +283,61 @@ describe('ChecklistSheet', () => {
     const tabs = component!.root.findByType(SegmentedTabs);
     expect(tabs.props.items).toEqual([
       { key: 'shared', label: '공동', meta: '0/3' },
-      { key: 'personal', label: '개인', meta: '0/0' },
+      { key: 'personal', label: '개인', meta: undefined },
     ]);
   });
 
-  it('영어 머리말 없이 제목만 둔다', () => {
+  it('제목 글자 없이 창 이름만 스크린 리더에 알린다', () => {
     let component: renderer.ReactTestRenderer;
     act(() => {
       component = renderer.create(
         <ChecklistSheet visible onClose={jest.fn()} planId="plan-id" />,
       );
     });
+    const card = component!.root.findByProps({ testID: 'popup-card' });
+    expect(card.props.accessibilityLabel).toBe('체크리스트');
     const texts = component!.root
       .findAll(n => (n.type as unknown) === 'Text')
       .map(n => n.props.children);
-    expect(texts).not.toContain('TRAVEL CHECKLIST');
-    expect(texts).toContain('여행 준비');
+    expect(texts).not.toContain('여행 준비');
+  });
+
+  it('보기 화면에서는 체크와 추가만 된다', () => {
+    let component: renderer.ReactTestRenderer;
+    act(() => {
+      component = renderer.create(
+        <ChecklistSheet
+          visible
+          onClose={jest.fn()}
+          planId="plan-id"
+          canManage={false}
+        />,
+      );
+    });
+    const byLabel = (accessibilityLabel: string) =>
+      component!.root.findAllByProps({ accessibilityLabel });
+    expect(byLabel('충전기').length).toBeGreaterThan(0);
+    expect(byLabel('공동 항목 추가').length).toBeGreaterThan(0);
+    expect(byLabel('충전기 수정')).toHaveLength(0);
+    expect(byLabel('충전기 순서 변경')).toHaveLength(0);
+  });
+
+  it('삭제 확인 문구는 받침에 맞는 조사를 쓴다', () => {
+    let component: renderer.ReactTestRenderer;
+    act(() => {
+      component = renderer.create(
+        <ChecklistSheet visible onClose={jest.fn()} planId="plan-id" />,
+      );
+    });
+    const press = (accessibilityLabel: string) =>
+      act(() =>
+        component!.root.findByProps({ accessibilityLabel }).props.onPress(),
+      );
+    press('상비약 수정');
+    press('상비약 삭제');
+    expect(mockShowAlert.mock.calls[0][0].message).toBe(
+      "'상비약'을 삭제할까요?",
+    );
   });
 
   it('빈 목록 안내는 남는 높이 가운데에 있다', () => {
@@ -315,7 +356,7 @@ describe('ChecklistSheet', () => {
         n.findAll(
           t =>
             (t.type as unknown) === 'Text' &&
-            t.props.children === '아직 항목이 없어요',
+            t.props.children === '아직 준비물이 없어요',
         ).length > 0,
     );
     const style = StyleSheet.flatten(boxes[boxes.length - 1].props.style);
@@ -334,13 +375,11 @@ describe('ChecklistSheet 터치 영역', () => {
 });
 
 describe('ChecklistSheet 모양', () => {
-  it('팝업 껍데기와 입력칸이 공용 팝업·다른 창과 같은 모양이다', () => {
-    const { styles, COLORS } = require('../ChecklistSheet.styles');
+  it('목록 아래에 여백이 있고 입력칸과 버튼 높이가 44다', () => {
+    const { styles } = require('../ChecklistSheet.styles');
     const { normalize } = require('../../../../../utils/normalize');
-    expect(styles.popup.borderRadius).toBe(normalize(20));
-    expect(styles.popup.borderWidth).toBeUndefined();
-    expect(styles.input.backgroundColor).toBe(COLORS.pageGround);
-    expect(styles.input.borderWidth).toBeUndefined();
+    expect(styles.listArea.marginBottom).toBe(normalize(20));
     expect(styles.input.height).toBe(normalize(44));
+    expect(styles.submitButton.height).toBe(normalize(44));
   });
 });

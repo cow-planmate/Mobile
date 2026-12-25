@@ -7,12 +7,14 @@ import React, {
 } from 'react';
 import {
   Animated,
+  Keyboard,
   PanResponder,
   RefreshControl,
   ScrollView,
   View,
 } from 'react-native';
-import GripVertical from 'lucide-react-native/dist/esm/icons/grip-vertical';
+import Svg, { Circle } from 'react-native-svg';
+import { EdgeScrollView } from '../../../../components/ui';
 import { ChecklistItem } from '../../../../api/checklist';
 import { normalize } from '../../../../utils/normalize';
 import { COLORS, styles } from './ChecklistSheet.styles';
@@ -23,6 +25,8 @@ interface Props {
   refreshing: boolean;
   onRefresh: () => void;
   onReorder: (ids: number[]) => void;
+  /** 고치는 중인 항목. 키보드가 올라와도 이 줄이 가려지지 않게 목록을 민다. */
+  revealId?: number | null;
   renderItem: (
     item: ChecklistItem,
     handle: React.ReactNode,
@@ -76,7 +80,19 @@ function DragHandle(props: HandleProps) {
           props.onStep(event.nativeEvent.actionName === 'increment' ? 1 : -1);
       }}
     >
-      <GripVertical size={normalize(17)} color={COLORS.textSecondary} />
+      <Svg width={normalize(16)} height={normalize(18)} viewBox="0 0 16 18">
+        {[5, 11].map(cx =>
+          [3, 9, 15].map(cy => (
+            <Circle
+              key={`${cx}-${cy}`}
+              cx={cx}
+              cy={cy}
+              r={1.4}
+              fill={COLORS.textMuted}
+            />
+          )),
+        )}
+      </Svg>
     </View>
   );
 }
@@ -94,7 +110,8 @@ type Drag = {
 };
 
 export default function ChecklistDragList(props: Props) {
-  const { items, disabled, refreshing, onRefresh, renderItem } = props;
+  const { items, disabled, refreshing, onRefresh, renderItem, revealId } =
+    props;
   const latest = useRef(props);
   latest.current = props;
   const scroll = useRef<ScrollView>(null);
@@ -108,6 +125,40 @@ export default function ChecklistDragList(props: Props) {
     from: number;
     to: number;
   } | null>(null);
+
+  const [keyboardOverlap, setKeyboardOverlap] = useState(0);
+  const overlap = useRef(0);
+  overlap.current = keyboardOverlap;
+
+  // 창은 제자리에 두고, 키보드에 덮인 만큼만 목록 아래를 비운다.
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', event => {
+      viewport.current?.measureInWindow((_, y, __, height) => {
+        setKeyboardOverlap(
+          Math.max(0, y + height - event.endCoordinates.screenY),
+        );
+      });
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardOverlap(0),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  const reveal = useCallback(() => {
+    if (revealId == null) return;
+    const row = layouts.current.get(revealId);
+    if (!row) return;
+    const { offset, height } = bounds.current;
+    const lowest = row.y + row.height - (height - overlap.current);
+    const next = Math.max(0, Math.min(row.y, Math.max(offset, lowest)));
+    if (next !== offset) scroll.current?.scrollTo({ y: next, animated: true });
+  }, [revealId]);
+
+  useEffect(reveal, [reveal, keyboardOverlap]);
 
   const cancel = useCallback(() => {
     drag.current = null;
@@ -190,7 +241,7 @@ export default function ChecklistDragList(props: Props) {
     <View
       ref={viewport}
       collapsable={false}
-      style={styles.listScroll}
+      style={styles.listArea}
       onLayout={() => {
         viewport.current?.measureInWindow((_, y, __, height) => {
           bounds.current.y = y;
@@ -198,10 +249,10 @@ export default function ChecklistDragList(props: Props) {
         });
       }}
     >
-      <ScrollView
+      <EdgeScrollView
         ref={scroll}
-        style={styles.listScroll}
-        contentContainerStyle={styles.list}
+        frameStyle={styles.listScroll}
+        contentContainerStyle={{ paddingBottom: keyboardOverlap }}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!position}
         scrollEventThrottle={16}
@@ -210,6 +261,7 @@ export default function ChecklistDragList(props: Props) {
         }}
         onContentSizeChange={(_, height) => {
           bounds.current.contentHeight = height;
+          reveal();
         }}
         refreshControl={
           <RefreshControl
@@ -283,9 +335,10 @@ export default function ChecklistDragList(props: Props) {
           return (
             <Animated.View
               key={item.itemId}
-              onLayout={event =>
-                layouts.current.set(item.itemId, event.nativeEvent.layout)
-              }
+              onLayout={event => {
+                layouts.current.set(item.itemId, event.nativeEvent.layout);
+                if (item.itemId === revealId) reveal();
+              }}
               style={[
                 {
                   transform: [{ translateY: active ? translation : shift }],
@@ -297,7 +350,7 @@ export default function ChecklistDragList(props: Props) {
             </Animated.View>
           );
         })}
-      </ScrollView>
+      </EdgeScrollView>
     </View>
   );
 }
