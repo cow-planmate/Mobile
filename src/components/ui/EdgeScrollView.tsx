@@ -12,6 +12,8 @@ import { normalize } from '../../utils/normalize';
 type Props = ScrollViewProps & {
   /** 바깥 틀의 스타일. 창 모서리와의 여백은 여기에 준다. */
   frameStyle?: StyleProp<ViewStyle>;
+  /** 바로 아래에 늘 보이는 구분선이 따로 있으면 켠다. 선이 두 겹으로 그려지지 않는다. */
+  hideBottomEdge?: boolean;
 };
 
 /**
@@ -21,7 +23,14 @@ type Props = ScrollViewProps & {
  * 긋는다. 위는 스크롤해 올렸을 때, 아래는 더 볼 내용이 남았을 때다.
  */
 const EdgeScrollView = forwardRef<ScrollView, Props>(function EdgeScrollView(
-  { frameStyle, onScroll, onLayout, onContentSizeChange, ...props },
+  {
+    frameStyle,
+    hideBottomEdge = false,
+    onScroll,
+    onLayout,
+    onContentSizeChange,
+    ...props
+  },
   ref,
 ) {
   const size = useRef({ offset: 0, view: 0, content: 0 });
@@ -63,7 +72,7 @@ const EdgeScrollView = forwardRef<ScrollView, Props>(function EdgeScrollView(
           style={[styles.edge, styles.top]}
         />
       )}
-      {edges.bottom && (
+      {edges.bottom && !hideBottomEdge && (
         <View
           testID="scroll-edge-bottom"
           pointerEvents="none"

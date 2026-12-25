@@ -5,11 +5,12 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  ScrollView,
 } from 'react-native';
+import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import DatePicker from 'react-native-date-picker';
 import FallbackImage from '../../../components/common/FallbackImage';
-import PopupModal from '../../../components/common/PopupModal';
+import PopupModal from '../../../components/modals/PopupModal';
+import EdgeScrollView from '../../../components/ui/EdgeScrollView';
 import { openExternalUrl } from '../../../utils/externalLink';
 import {
   dateToTime,
@@ -18,6 +19,7 @@ import {
 } from '../../../utils/timeUtils';
 import { useAlert } from '../../../contexts/AlertContext';
 import { CATEGORY_NAMES, resolveCategoryId } from './TimelineItem';
+import { CATEGORY_COLORS } from './TimelineItem.styles';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { normalize } from '../../../utils/normalize';
 
@@ -48,6 +50,7 @@ export default function PlaceEditModal({
 }: PlaceEditModalProps) {
   const { showAlert } = useAlert();
   const [memo, setMemo] = useState('');
+  const [memoFocused, setMemoFocused] = useState(false);
   const [startTime, setStartTime] = useState(new Date());
   const [endTime, setEndTime] = useState(new Date());
   const [openStartPicker, setOpenStartPicker] = useState(false);
@@ -221,15 +224,19 @@ export default function PlaceEditModal({
 
   const categoryId = resolveCategoryId(place);
   const categoryName = CATEGORY_NAMES[categoryId] || place.type || '기타';
+  const categoryColor =
+    CATEGORY_COLORS[categoryId as keyof typeof CATEGORY_COLORS] ||
+    CATEGORY_COLORS[4];
   const canOpenMap = !!place.place_url || !!(place.latitude && place.longitude);
 
   return (
     <PopupModal
       visible={visible}
-      title="시간·메모 수정"
+      accessibilityLabel="시간·메모 수정"
+      compactHeader
       onClose={handleClose}
-      size="fixed"
-      fixedHeightRatio={0.72}
+      avoidKeyboard
+      footerDivider
       footer={
         <View style={styles.footer}>
           <TouchableOpacity
@@ -253,20 +260,38 @@ export default function PlaceEditModal({
         </View>
       }
     >
-      <ScrollView
+      <EdgeScrollView
+        hideBottomEdge
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         bounces={false}
       >
-        <View style={styles.box}>
+        <View style={styles.section}>
           <View style={styles.head}>
             <FallbackImage
               uri={toSecureImageUrl(place.imageUrl)}
               style={styles.photo}
-              fallback={<View style={[styles.photo, styles.photoEmpty]} />}
+              fallback={
+                <View style={[styles.photo, styles.photoEmpty]}>
+                  <ImageIcon
+                    size={normalize(22)}
+                    color="#9CA3AF"
+                    strokeWidth={1.7}
+                  />
+                </View>
+              }
             />
             <View style={styles.headText}>
-              <Text style={[styles.category, { color: '#4B5563' }]}>
+              <Text
+                style={[
+                  styles.category,
+                  {
+                    backgroundColor: categoryColor.badgeBg,
+                    color: categoryColor.badgeText,
+                  },
+                ]}
+              >
                 {categoryName}
               </Text>
               <Text style={styles.placeName} numberOfLines={2}>
@@ -285,7 +310,6 @@ export default function PlaceEditModal({
               {!!onShowDetail && (
                 <TouchableOpacity
                   style={styles.linkPill}
-                  hitSlop={{ top: 4, bottom: 4 }}
                   onPress={onShowDetail}
                   activeOpacity={0.7}
                   accessibilityRole="button"
@@ -297,7 +321,6 @@ export default function PlaceEditModal({
               {canOpenMap && (
                 <TouchableOpacity
                   style={styles.linkPill}
-                  hitSlop={{ top: 4, bottom: 4 }}
                   onPress={handleOpenMap}
                   activeOpacity={0.7}
                   accessibilityRole="link"
@@ -310,7 +333,7 @@ export default function PlaceEditModal({
           )}
         </View>
 
-        <View style={[styles.box, styles.timeSection]}>
+        <View style={[styles.section, styles.timeSection]}>
           {(dayStartTime || dayEndTime) && (
             <Text style={styles.timeRangeHint}>
               설정 가능한 시간 {dayStartTime?.slice(0, 5) || '00:00'}–
@@ -346,9 +369,12 @@ export default function PlaceEditModal({
           </View>
         </View>
 
-        <View style={styles.memoSection}>
+        <View>
+          <Text style={[styles.label, styles.memoLabel]}>메모</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, memoFocused && styles.inputFocused]}
+            onFocus={() => setMemoFocused(true)}
+            onBlur={() => setMemoFocused(false)}
             accessibilityLabel="메모"
             value={memo}
             onChangeText={setMemo}
@@ -380,7 +406,7 @@ export default function PlaceEditModal({
           }}
           onCancel={() => setOpenEndPicker(false)}
         />
-      </ScrollView>
+      </EdgeScrollView>
     </PopupModal>
   );
 }
@@ -390,19 +416,20 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     color: '#6B7280',
     fontSize: normalize(13),
+    lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
   },
   content: {
     paddingHorizontal: normalize(16),
     paddingTop: normalize(4),
     paddingBottom: normalize(18),
-    gap: normalize(10),
+    gap: normalize(16),
   },
-  // 시안: 구역마다 연한 회색 상자 하나.
-  box: {
-    padding: normalize(14),
-    borderRadius: normalize(16),
-    backgroundColor: '#F8F9FA',
+  // 시안: 구역은 상자 대신 아래 선으로 나눈다.
+  section: {
+    paddingBottom: normalize(16),
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
   },
   head: {
     flexDirection: 'row',
@@ -415,7 +442,9 @@ const styles = StyleSheet.create({
     borderRadius: normalize(12),
   },
   photoEmpty: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: '#F1F3F5',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headText: {
     flex: 1,
@@ -425,10 +454,9 @@ const styles = StyleSheet.create({
   },
   category: {
     height: normalize(22),
-    paddingHorizontal: normalize(7),
+    paddingHorizontal: normalize(8),
     borderRadius: normalize(6),
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
     textAlignVertical: 'center',
     lineHeight: normalize(22),
     fontSize: normalize(12),
@@ -437,6 +465,7 @@ const styles = StyleSheet.create({
   placeName: {
     marginTop: normalize(4),
     fontSize: normalize(17),
+    lineHeight: normalize(23),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
     letterSpacing: -0.3,
@@ -444,7 +473,7 @@ const styles = StyleSheet.create({
   address: {
     marginTop: normalize(1),
     fontSize: normalize(13),
-    lineHeight: normalize(17),
+    lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
@@ -460,7 +489,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     height: normalize(44),
     borderRadius: normalize(12),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -471,7 +500,6 @@ const styles = StyleSheet.create({
   },
 
   timeSection: { gap: normalize(10) },
-  memoSection: {},
   timeRow: {
     flexDirection: 'row',
     gap: normalize(8),
@@ -480,15 +508,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    marginBottom: normalize(2),
+    marginBottom: normalize(4),
     fontSize: normalize(13),
+    lineHeight: normalize(18),
     fontFamily: 'Pretendard-Medium',
     color: '#6B7280',
   },
+  memoLabel: { marginBottom: normalize(6) },
   timeButton: {
-    height: normalize(64),
+    height: normalize(56),
     borderRadius: normalize(12),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F1F3F5',
     justifyContent: 'center',
     paddingHorizontal: normalize(14),
   },
@@ -500,11 +530,13 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   input: {
-    minHeight: normalize(116),
+    minHeight: normalize(96),
     // 메모가 길어져도 창이 커지지 않고 칸 안에서 스크롤한다.
     maxHeight: normalize(160),
-    borderRadius: normalize(16),
-    backgroundColor: '#F8F9FA',
+    borderRadius: normalize(12),
+    borderWidth: 1,
+    borderColor: '#F1F3F5',
+    backgroundColor: '#F1F3F5',
     paddingHorizontal: normalize(16),
     paddingTop: normalize(14),
     paddingBottom: normalize(14),
@@ -514,6 +546,7 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
     textAlignVertical: 'top',
   },
+  inputFocused: { borderColor: '#1344FF' },
 
   footer: {
     flexDirection: 'row',
@@ -522,31 +555,29 @@ const styles = StyleSheet.create({
   },
   // 지우기는 되돌릴 수 없어 파란 면이 아닌 회색 면에 빨간 글자로 둔다.
   deleteButton: {
-    height: normalize(52),
+    height: normalize(56),
     paddingHorizontal: normalize(24),
-    borderRadius: normalize(12),
+    borderRadius: normalize(16),
     backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   deleteText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
-    letterSpacing: -0.3,
     color: '#DC2626',
   },
   saveButton: {
     flex: 1,
-    height: normalize(52),
-    borderRadius: normalize(12),
+    height: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
-    letterSpacing: -0.3,
     color: '#FFFFFF',
   },
 });

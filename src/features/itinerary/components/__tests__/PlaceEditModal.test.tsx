@@ -2,13 +2,13 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { StyleSheet, TextInput } from 'react-native';
 import DatePicker from 'react-native-date-picker';
-import PopupModal from '../../../../components/common/PopupModal';
+import PopupModal from '../../../../components/modals/PopupModal';
 import PlaceEditModal from '../PlaceEditModal';
 import { timeToDate } from '../../../../utils/timeUtils';
 
 const mockShowAlert = jest.fn();
 jest.mock('../../../../contexts/AlertContext', () => ({ useAlert: () => ({ showAlert: mockShowAlert }) }));
-jest.mock('../../../../components/common/PopupModal', () => ({ children, footer }: any) => <>{children}{footer}</>);
+jest.mock('../../../../components/modals/PopupModal', () => ({ children, footer }: any) => <>{children}{footer}</>);
 jest.mock('../../../../components/common/FallbackImage', () => () => null);
 jest.mock('react-native-date-picker', () => () => null);
 
@@ -73,9 +73,9 @@ it('실제로 변경한 메모만 닫기 전에 보호한다', () => {
   act(() => tree.unmount());
 });
 
-it('창은 고정 크기이고 메모가 길어도 칸 안에서 스크롤한다', () => {
+it('창은 내용만큼이고 메모가 길어도 칸 안에서 스크롤한다', () => {
   const { tree } = render();
-  expect(tree.root.findByType(PopupModal).props.size).toBe('fixed');
+  expect(tree.root.findByType(PopupModal).props.size).toBeUndefined();
   const style = StyleSheet.flatten(tree.root.findByType(TextInput).props.style);
   expect(style.maxHeight).toBeGreaterThan(style.minHeight);
   act(() => tree.unmount());
