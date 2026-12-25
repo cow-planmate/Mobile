@@ -46,6 +46,7 @@ import { SimpleWeatherInfo, fetchWeather } from '../../../api/trips';
 import { useWeatherWaitGate } from '../hooks/useWeatherWaitGate';
 import ItineraryEditorScreenView from './ItineraryEditorScreen.view';
 import { ShareModal, AirplaneLoading } from '../../../components/common';
+import ItineraryEditorLoading from '../components/ItineraryEditorLoading';
 import PlanInfoModal from '../components/PlanInfoModal';
 import PlaceEditModal from '../components/PlaceEditModal';
 import PlaceDetailSheet, {
@@ -103,6 +104,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     planMetadata,
     fetchPlanDetails,
     isInitialPlanLoading,
+    isPlanLoadFailed,
+    retryPlanLoad,
   } = useItineraryEditor(route, navigation);
 
   // 비회원 임시 일정은 편집할 때마다 기기에 저장한다.
@@ -188,6 +191,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
 
   const [isPlanInfoVisible, setPlanInfoVisible] = useState(false);
   const [isBacking, setIsBacking] = useState(false);
+  /** 임시 일정을 저장하고 일정 보기로 넘어간 뒤. 뒤에서 다시 받는 동안 화면을 덮지 않는다. */
+  const [isMovedToView, setIsMovedToView] = useState(false);
   const isBackingRef = useRef(false);
   const isCompletingRef = useRef(false);
 
@@ -266,6 +271,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     () =>
       navigation.addListener('focus', () => {
         isCompletingRef.current = false;
+        setIsMovedToView(false);
       }),
     [navigation],
   );
@@ -856,6 +862,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       navigation.setParams({ planId: newPlanId, isDraft: false } as any);
       if (goToView) {
         isCompletingRef.current = true;
+        setIsMovedToView(true);
         navigation.navigate('ItineraryView', {
           days,
           tripName,
@@ -1066,6 +1073,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         onConfirmScheduleEdit={onConfirmScheduleEdit}
         destination={destination || ''}
         onComplete={onComplete}
+        isSaving={isSaving}
+        isLocked={isSaving || isBacking}
         onOpenParticipants={handleOpenParticipants}
         onOpenMap={handleOpenMap}
         onOpenShare={() => guestGate('share', () => setShareModalVisible(true))}
@@ -1219,11 +1228,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       <Modal
         visible={
           !isAccessDenied &&
-          (isInitialPlanLoading ||
-            days.length === 0 ||
-            isWaitingWeather ||
-            isSaving ||
-            isBacking)
+          !isMovedToView &&
+          (isInitialPlanLoading || days.length === 0 || isWaitingWeather)
         }
         transparent={false}
         statusBarTranslucent
@@ -1231,7 +1237,16 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         animationType="fade"
         onRequestClose={handleGoBack}
       >
-        <AirplaneLoading />
+        {/* 비행기는 새 일정을 만들어 넘어올 때만 띄운다. */}
+        {!isPlanLoadFailed && (route.params.createdFromHome || isDraft) ? (
+          <AirplaneLoading />
+        ) : (
+          <ItineraryEditorLoading
+            failed={isPlanLoadFailed}
+            onRetry={retryPlanLoad}
+            onBack={handleGoBack}
+          />
+        )}
       </Modal>
       <EditAccessGate
         visible={isAccessDenied}

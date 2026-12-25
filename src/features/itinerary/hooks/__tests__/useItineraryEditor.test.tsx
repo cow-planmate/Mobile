@@ -112,6 +112,37 @@ describe('useItineraryEditor plan fetch lifecycle', () => {
     await act(async () => tree!.unmount());
   });
 
+  it('처음 불러오기에 실패하면 빈 일정을 만들지 않고, 다시 시도하면 풀린다', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockedAxios.get
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({
+        data: { planFrame: {}, placeBlocks: [], timetables: [] },
+      } as never);
+
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <HookHarness
+          planId="plan-1"
+          startDate="2026-08-27"
+          endDate="2026-08-29"
+        />,
+      );
+    });
+    expect(hookResult.isPlanLoadFailed).toBe(true);
+    expect(hookResult.isInitialPlanLoading).toBe(false);
+    expect(mockSetDays).not.toHaveBeenCalled();
+
+    await act(async () => hookResult.retryPlanLoad());
+    expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+    expect(hookResult.isPlanLoadFailed).toBe(false);
+    expect(hookResult.isInitialPlanLoading).toBe(false);
+
+    await act(async () => tree.unmount());
+    log.mockRestore();
+  });
+
   /** setDays에 건네진 마지막 갱신을 실제로 돌려 하루 목록을 꺼낸다. */
   const lastDays = () => {
     const updater = mockSetDays.mock.calls[mockSetDays.mock.calls.length - 1][0];

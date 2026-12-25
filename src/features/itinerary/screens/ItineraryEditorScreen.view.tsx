@@ -25,7 +25,7 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 import { Place } from '../components/TimelineItem';
-import { AirplaneLoading } from '../../../components/common';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 import ScheduleEditModal from '../components/ScheduleEditModal';
 import PlaceRecommendationList, {
   type PlaceTab,
@@ -122,6 +122,10 @@ export interface ItineraryEditorScreenViewProps {
   onConfirmScheduleEdit: (updatedDays: any[]) => void;
   destination: string;
   onComplete: () => void;
+  /** 저장하는 중. 완료 버튼이 진행 표시로 바뀐다. */
+  isSaving?: boolean;
+  /** 저장하거나 나가는 중. 화면은 그대로 두고 누르지 못하게 한다. */
+  isLocked?: boolean;
   onOpenParticipants: () => void;
   onOpenMap: () => void;
   onOpenShare: () => void;
@@ -177,6 +181,8 @@ export default function ItineraryEditorScreenView({
   onConfirmScheduleEdit,
   destination,
   onComplete,
+  isSaving = false,
+  isLocked = false,
   onOpenParticipants,
   onOpenMap,
   onOpenShare,
@@ -996,7 +1002,8 @@ export default function ItineraryEditorScreenView({
   const onCancelStable = useCallback(() => dragCallbacks.current.cancel(), []);
 
   if (!selectedDay) {
-    return <AirplaneLoading />;
+    // 불러오는 동안과 못 열었을 때는 이 위를 덮는 창이 알린다.
+    return <View style={styles.container} />;
   }
 
   const toolbarTools = (
@@ -1043,14 +1050,29 @@ export default function ItineraryEditorScreenView({
       onPress={onComplete}
       activeOpacity={0.8}
       accessibilityRole="button"
-      accessibilityLabel="편집 완료"
+      disabled={isLocked}
+      accessibilityLabel={isSaving ? '저장하는 중' : '편집 완료'}
+      accessibilityState={{ disabled: isLocked, busy: isSaving }}
     >
-      <Text style={styles.doneButtonText}>완료</Text>
+      {/* 글자를 자리에 남겨 버튼 너비가 바뀌지 않게 한다. */}
+      <Text style={[styles.doneButtonText, isSaving && styles.doneTextHidden]}>
+        완료
+      </Text>
+      {isSaving && (
+        <Spinner
+          color={COLORS.white}
+          trackColor="transparent"
+          style={styles.doneSpinner}
+        />
+      )}
     </TouchableOpacity>
   );
 
   return (
-    <View style={[styles.container, screenInsets]}>
+    <View
+      style={[styles.container, screenInsets]}
+      pointerEvents={isLocked ? 'none' : 'auto'}
+    >
       {/* 위 줄은 뒤로가기, 일정 이름, 완료이고 아래 줄은 도구다. 이름 길이와
           상관없이 두 줄로 고정해서 줄이 바뀌며 화면이 움직이지 않는다. */}
       <View style={styles.topToolbar}>

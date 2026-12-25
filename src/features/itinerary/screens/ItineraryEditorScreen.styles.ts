@@ -228,6 +228,12 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.bold,
     color: COLORS.white,
   },
+  doneTextHidden: {
+    opacity: 0,
+  },
+  doneSpinner: {
+    position: 'absolute',
+  },
   toolbarBadgeText: {
     color: COLORS.white,
     fontSize: normalize(9),

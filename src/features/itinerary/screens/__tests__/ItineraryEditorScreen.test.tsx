@@ -65,6 +65,13 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+// 불러오는 동안의 회색 자리 표시도 색 보간을 쓴다. 모양은 전용 테스트가 본다.
+jest.mock('../../components/ItineraryEditorSkeleton', () => () => null);
+jest.mock('../../../../components/ui/Skeleton', () => ({
+  ...jest.requireActual('../../../../components/ui/Skeleton'),
+  Bone: () => null,
+}));
+
 // 이 테스트의 애니메이션 목은 최소한이라 회전 호가 쓰는 항목이 없다. 그림은 필요 없으니 비운다.
 jest.mock('../../../../components/common/LoadingSpinner', () => ({
   __esModule: true,
@@ -1435,6 +1442,36 @@ describe('ItineraryEditorScreen - 비회원 임시 일정 완료', () => {
       expect.objectContaining({ planId: 'srv-1' }),
     );
     await expect(loadGuestDraft()).resolves.toBeNull();
+    await act(async () => tree.unmount());
+  });
+
+  it('저장하는 동안 화면을 덮지 않고 완료 버튼에 진행을 보여 준다', async () => {
+    let finish!: (value: unknown) => void;
+    (axios.post as jest.Mock).mockImplementation(
+      () => new Promise(resolve => (finish = resolve)),
+    );
+    const tree = await mount(navigation());
+    await act(async () => {
+      await view(tree).props.onComplete();
+    });
+    await loginAndResume();
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
+
+    const button = tree.root.findByProps({ accessibilityLabel: '저장하는 중' });
+    expect(button.props.disabled).toBe(true);
+    expect(
+      tree.root.findAllByProps({ testID: 'mock-airplane-loading' }),
+    ).toHaveLength(0);
+
+    await act(async () => {
+      finish({ data: { planId: 'srv-1' } });
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
+    expect(
+      tree.root.findAllByProps({ accessibilityLabel: '저장하는 중' }),
+    ).toHaveLength(0);
     await act(async () => tree.unmount());
   });
 

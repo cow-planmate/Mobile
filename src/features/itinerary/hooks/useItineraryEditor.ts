@@ -102,6 +102,7 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
   const fetchRequestRef = useRef(0);
 
   const [isInitialPlanLoading, setIsInitialPlanLoading] = useState(true);
+  const [isPlanLoadFailed, setIsPlanLoadFailed] = useState(false);
 
   const initDaysFromDates = useCallback(() => {
     if (!route.params?.startDate || !route.params?.endDate) return;
@@ -160,6 +161,7 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
       );
       if (signal?.aborted || requestId !== fetchRequestRef.current) return;
       const { planFrame, placeBlocks, timetables } = response.data;
+      setIsPlanLoadFailed(false);
 
       if (planFrame?.planName) {
         setTripName(planFrame.planName);
@@ -277,7 +279,8 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
     } catch (error) {
       if (signal?.aborted || requestId !== fetchRequestRef.current || axios.isCancel(error)) return;
       console.error('일정 정보 조회 실패:', error);
-      if (!isSamePlan && daysRef.current.length === 0) initDaysFromDates();
+      // 빈 일정을 대신 보여 주면 내용이 지워진 것처럼 보인다. 못 열었다고 알린다.
+      if (!isSamePlan && daysRef.current.length === 0) setIsPlanLoadFailed(true);
     }
   }, [route.params?.planId, route.params?.isDraft, initDaysFromDates, setDays]);
 
@@ -297,6 +300,7 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
     if (scopedPlanIdRef.current === nextPlanId) return;
     scopedPlanIdRef.current = nextPlanId;
     setIsInitialPlanLoading(true);
+    setIsPlanLoadFailed(false);
     resetItinerary();
   }, [route.params?.planId, resetItinerary]);
 
@@ -317,6 +321,13 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
     route.params?.startDate,
     route.params?.endDate,
   ]);
+
+  const retryPlanLoad = useCallback(async () => {
+    setIsPlanLoadFailed(false);
+    setIsInitialPlanLoading(true);
+    await fetchPlanDetailsRef.current();
+    setIsInitialPlanLoading(false);
+  }, []);
 
   const selectedDay = days[selectedDayIndex];
 
@@ -406,5 +417,7 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
     planMetadata,
     fetchPlanDetails,
     isInitialPlanLoading,
+    isPlanLoadFailed,
+    retryPlanLoad,
   };
 };
