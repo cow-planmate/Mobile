@@ -39,8 +39,8 @@ export const USER_PROFILE_QUERY_KEY = ['userProfile'] as const;
 const PLAN_DETAIL_CONCURRENCY = 5;
 
 const GENDER_LABELS: Record<string, string> = {
-  MALE: '남자',
-  FEMALE: '여자',
+  MALE: '남성',
+  FEMALE: '여성',
   OTHER: '기타',
 };
 

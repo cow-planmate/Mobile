@@ -108,19 +108,13 @@ describe('mutation modals', () => {
       );
       await Promise.resolve();
     });
-    act(() => {
-      const selector = tree!.root.findByType(ThemeSelector);
-      selector.props.onComplete(selector.props.initialSelections);
-    });
-    const saveButton = tree!.root
-      .findAllByType(TouchableOpacity)
-      .find(node => node.props.accessibilityState?.disabled === false)!;
+    const selector = tree!.root.findByType(ThemeSelector);
 
     let first: Promise<unknown>;
     let second: Promise<unknown>;
     act(() => {
-      first = saveButton.props.onPress();
-      second = saveButton.props.onPress();
+      first = selector.props.onComplete(selector.props.initialSelections);
+      second = selector.props.onComplete(selector.props.initialSelections);
     });
 
     await act(async () => {
@@ -129,5 +123,7 @@ describe('mutation modals', () => {
     });
     act(() => tree!.unmount());
     expect(mockChangePreferredThemes).toHaveBeenCalledTimes(1);
+    // 고친 갈래만 보내 나머지 갈래의 취향을 건드리지 않는다.
+    expect(mockChangePreferredThemes).toHaveBeenCalledWith({ 0: [1] });
   });
 });

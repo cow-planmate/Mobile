@@ -1,15 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Spinner } from './LoadingSpinner';
-import ArrowRight from 'lucide-react-native/dist/esm/icons/arrow-right';
+import Check from 'lucide-react-native/dist/esm/icons/check';
 import { PreferredThemeVO, getPreferredThemes } from '../../api/themes';
 import PopupModal from './PopupModal';
+import EdgeScrollView from '../ui/EdgeScrollView';
 import { normalize } from '../../utils/normalize';
 import { useAlert } from '../../contexts/AlertContext';
 
@@ -33,24 +28,31 @@ interface ThemeSelectorProps {
   onClose: () => void;
   onComplete: (selections: ThemeSelectorResult) => void;
   initialSelections?: ThemeSelectorResult;
-  initialStep?: number;
+  /** 이 갈래 하나만 고친다. 단계 없이 고르고 바로 저장한다. */
+  singleCategoryId?: number;
+  /** 고른 값을 아직 불러오는 중이면 켠다. 끝날 때까지 스피너를 보여 준다. */
+  pending?: boolean;
+  /** 저장하는 중. 버튼에 스피너를 보여 주고 다시 누르지 못하게 한다. */
+  saving?: boolean;
 }
 
 /**
  * 취향 키워드를 갈래마다 한 단계씩 고르는 팝업.
  *
- * 가입 직후(AppNavigator)와 마이페이지의 선호 테마 변경, 두 곳에서 열린다.
- * 뒤쪽은 이미 공통 껍데기 위에 있으므로 여기도 같은 껍데기를 쓴다 — 그러지
- * 않으면 팝업 안에서 모양이 다른 팝업이 또 뜬다.
+ * 가입 직후(AppNavigator)에는 세 갈래를 차례로 고르고, 마이페이지에서는
+ * 누른 갈래 하나만(singleCategoryId) 고쳐 바로 저장한다.
  */
 export default function ThemeSelector({
   visible,
   onClose,
   onComplete,
   initialSelections,
-  initialStep = 0,
+  singleCategoryId,
+  pending = false,
+  saving = false,
 }: ThemeSelectorProps) {
   const { showAlert } = useAlert();
+  const single = singleCategoryId !== undefined;
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<{ id: number; name: string }[]>(
     [],
@@ -108,6 +110,11 @@ export default function ThemeSelector({
           return new Set<number>();
         });
         setSelectedIds(initSets);
+        setCurrentStep(
+          singleCategoryId === undefined
+            ? 0
+            : Math.max(0, sortedKeys.indexOf(singleCategoryId)),
+        );
       } catch (error) {
         if (signal?.aborted) return;
         console.error('Failed to fetch themes:', error);
@@ -119,17 +126,16 @@ export default function ThemeSelector({
         if (!signal?.aborted) setLoading(false);
       }
     },
-    [initialSelections, showAlert],
+    [initialSelections, singleCategoryId, showAlert],
   );
 
   useEffect(() => {
     const controller = new AbortController();
-    if (visible) {
-      setCurrentStep(initialStep);
+    if (visible && !pending) {
       void fetchThemes(controller.signal);
     }
     return () => controller.abort();
-  }, [visible, fetchThemes, initialStep]);
+  }, [visible, pending, fetchThemes]);
 
   const handleToggle = (themeId: number) => {
     setSelectedIds(prev => {
@@ -163,7 +169,7 @@ export default function ThemeSelector({
   };
 
   const handleNext = () => {
-    if (currentStep < categories.length - 1) {
+    if (!single && currentStep < categories.length - 1) {
       setCurrentStep(currentStep + 1);
     } else {
       onComplete(buildResult(selectedIds));
@@ -176,87 +182,94 @@ export default function ThemeSelector({
     }
   };
 
-  const handleSkip = () => {
-    if (currentStep < categories.length - 1) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      onComplete(buildResult(selectedIds));
-    }
-  };
-
   const currentThemes = themesByCategory[currentStep] || [];
   const currentSelected = selectedIds[currentStep] || new Set();
   const categoryName = categories[currentStep]?.name || '';
+  const isLoading = loading || pending;
   const isLastStep = currentStep === categories.length - 1;
+
+  const nextLabel = single
+    ? '선호 테마 저장'
+    : isLastStep
+    ? '선택 완료'
+    : '다음 갈래로';
 
   return (
     <PopupModal
       visible={visible}
-      title={categoryName ? `좋아하는 ${categoryName} 키워드` : '취향 고르기'}
+      accessibilityLabel={
+        single && categoryName
+          ? `좋아하는 ${categoryName} 키워드`
+          : '취향 고르기'
+      }
+      compactHeader
+      leading={
+        single || isLoading ? undefined : (
+          <Text style={styles.step}>
+            {currentStep + 1} / {categories.length}
+          </Text>
+        )
+      }
       onClose={onClose}
+      footerDivider
       footer={
         <View style={styles.footer}>
-          {/* 고르지 않고 넘어가는 길은 눈에 띄되 손이 먼저 가지는 않게 글자만 둔다. */}
-          <TouchableOpacity
-            style={styles.skipButton}
-            onPress={handleSkip}
-            disabled={loading}
-            accessibilityRole="button"
-            accessibilityLabel="이 갈래 건너뛰기"
-            accessibilityState={{ disabled: loading }}
-          >
-            <Text style={styles.skipButtonText}>건너뛰기</Text>
-          </TouchableOpacity>
-
-          <View style={styles.navButtons}>
-            {currentStep > 0 && (
+          {!single && (
+            <>
+              {/* 고르지 않고 넘어가는 길은 눈에 띄되 손이 먼저 가지는 않게 글자만 둔다. */}
               <TouchableOpacity
-                style={styles.prevButton}
-                onPress={handlePrev}
-                activeOpacity={0.8}
+                style={styles.skipButton}
+                onPress={handleNext}
+                disabled={isLoading}
                 accessibilityRole="button"
-                accessibilityLabel="이전 갈래로"
+                accessibilityLabel="이 갈래 건너뛰기"
+                accessibilityState={{ disabled: isLoading }}
               >
-                <Text style={styles.prevButtonText}>이전</Text>
+                <Text style={styles.skipButtonText}>건너뛰기</Text>
               </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              style={[styles.nextButton, loading && styles.nextButtonOff]}
-              onPress={handleNext}
-              disabled={loading}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityLabel={isLastStep ? '선택 완료' : '다음 갈래로'}
-              accessibilityState={{ disabled: loading }}
-            >
-              <Text
-                style={[styles.nextButtonText, loading && styles.nextTextOff]}
-              >
-                {isLastStep ? '완료' : '다음'}
-              </Text>
-              {isLastStep ? null : (
-                <ArrowRight
-                  size={normalize(16)}
-                  color={'#FFFFFF'}
-                  strokeWidth={2.2}
-                />
+              {currentStep > 0 && (
+                <TouchableOpacity
+                  style={styles.prevButton}
+                  onPress={handlePrev}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="이전 갈래로"
+                >
+                  <Text style={styles.prevButtonText}>이전</Text>
+                </TouchableOpacity>
               )}
-            </TouchableOpacity>
-          </View>
+            </>
+          )}
+          <TouchableOpacity
+            style={[styles.nextButton, isLoading && styles.nextButtonOff]}
+            onPress={handleNext}
+            disabled={isLoading || saving}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={nextLabel}
+            accessibilityState={{ disabled: isLoading || saving, busy: saving }}
+          >
+            {saving ? (
+              <Spinner color={'#FFFFFF'} trackColor="transparent" />
+            ) : (
+              <Text
+                style={[styles.nextButtonText, isLoading && styles.nextTextOff]}
+              >
+                {single ? '저장' : isLastStep ? '완료' : '다음'}
+              </Text>
+            )}
+          </TouchableOpacity>
         </View>
       }
     >
-      {loading ? (
+      {isLoading ? (
         <View style={styles.loading}>
           <Spinner color={'#1344FF'} />
         </View>
       ) : (
-        <View style={styles.body}>
-          {/* 몇 단계 중 어디인지와 몇 개를 골랐는지를 한 줄에 나란히 둔다. */}
+        <View style={[styles.body, !single && styles.bodyStep]}>
           <View style={styles.meta}>
-            <Text style={styles.metaStep}>
-              {currentStep + 1} / {categories.length}
-            </Text>
+            <Text style={styles.metaTitle}>좋아하는 {categoryName}</Text>
             <Text
               style={[
                 styles.metaCount,
@@ -267,7 +280,8 @@ export default function ThemeSelector({
             </Text>
           </View>
 
-          <ScrollView
+          <EdgeScrollView
+            hideBottomEdge
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.grid}
           >
@@ -278,11 +292,19 @@ export default function ThemeSelector({
                   key={theme.preferredThemeId}
                   style={[styles.chip, isSelected && styles.chipOn]}
                   onPress={() => handleToggle(theme.preferredThemeId)}
+                  disabled={saving}
                   activeOpacity={0.8}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: isSelected }}
                   accessibilityLabel={theme.preferredThemeName}
                 >
+                  {isSelected && (
+                    <Check
+                      size={normalize(15)}
+                      color="#FFFFFF"
+                      strokeWidth={2.6}
+                    />
+                  )}
                   <Text
                     style={[styles.chipText, isSelected && styles.chipTextOn]}
                   >
@@ -291,7 +313,7 @@ export default function ThemeSelector({
                 </TouchableOpacity>
               );
             })}
-          </ScrollView>
+          </EdgeScrollView>
         </View>
       )}
     </PopupModal>
@@ -299,65 +321,65 @@ export default function ThemeSelector({
 }
 
 const styles = StyleSheet.create({
+  step: {
+    marginLeft: normalize(-4),
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
+  },
   body: {
     flexShrink: 1,
-    paddingHorizontal: normalize(20),
-    paddingBottom: normalize(4),
+    paddingHorizontal: normalize(16),
   },
+  // 갈래마다 키워드 수가 달라도 단계를 넘길 때 창이 출렁이지 않게 한다.
+  bodyStep: { minHeight: normalize(216) },
   loading: {
-    paddingVertical: normalize(48),
+    height: normalize(204),
     alignItems: 'center',
+    justifyContent: 'center',
   },
   meta: {
+    height: normalize(24),
+    marginBottom: normalize(12),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingBottom: normalize(10),
   },
-  metaStep: {
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
-    fontVariant: ['tabular-nums'],
+  metaTitle: {
+    fontSize: normalize(15),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
-  // 시안: 고른 개수는 알약 배지. 하나라도 고르면 파랗게 바뀐다.
   metaCount: {
-    height: normalize(26),
-    paddingHorizontal: normalize(10),
-    borderRadius: normalize(13),
-    overflow: 'hidden',
-    textAlignVertical: 'center',
-    lineHeight: normalize(26),
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Bold',
     color: '#6B7280',
-    backgroundColor: '#F3F4F6',
     fontVariant: ['tabular-nums'],
   },
-  metaCountOn: {
-    color: '#1344FF',
-    backgroundColor: '#EFF6FF',
-  },
+  metaCountOn: { color: '#1344FF' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: normalize(8),
-    paddingBottom: normalize(4),
+    paddingBottom: normalize(20),
   },
   chip: {
     height: normalize(44),
     paddingHorizontal: normalize(16),
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(4),
     borderRadius: normalize(22),
     backgroundColor: '#F1F3F5',
   },
   chipOn: {
-    backgroundColor: '#1344FF',
+    backgroundColor: '#1A1A1A',
   },
   chipText: {
     fontSize: normalize(15),
     fontFamily: 'Pretendard-Medium',
-    color: '#1A1A1A',
+    color: '#4B5563',
   },
   chipTextOn: {
     color: '#FFFFFF',
@@ -366,57 +388,48 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: normalize(8),
   },
   skipButton: {
-    minHeight: normalize(44),
+    height: normalize(56),
     justifyContent: 'center',
-    paddingHorizontal: normalize(6),
+    paddingHorizontal: normalize(8),
   },
   skipButtonText: {
     fontSize: normalize(15),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
-  },
-  navButtons: {
-    flexDirection: 'row',
-    gap: normalize(8),
+    color: '#4B5563',
   },
   prevButton: {
-    height: normalize(52),
+    height: normalize(56),
     paddingHorizontal: normalize(18),
-    borderRadius: normalize(12),
+    borderRadius: normalize(16),
     backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   prevButtonText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
-    letterSpacing: -0.3,
     color: '#1A1A1A',
   },
   nextButton: {
-    height: normalize(52),
-    paddingHorizontal: normalize(22),
-    borderRadius: normalize(12),
+    flex: 1,
+    height: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: '#1344FF',
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(6),
   },
   nextButtonOff: {
     backgroundColor: '#E5E7EB',
   },
   nextTextOff: {
-    color: '#6B7280',
+    color: '#4B5563',
   },
   nextButtonText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
-    letterSpacing: -0.3,
     color: '#FFFFFF',
   },
 });

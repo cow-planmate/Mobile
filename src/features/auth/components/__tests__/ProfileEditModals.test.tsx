@@ -61,16 +61,22 @@ describe('profile editing modals', () => {
     act(() => tree!.unmount());
   });
 
-  it('선호 테마를 열면 요약 대신 선택 단계로 진입한다', async () => {
+  it('선호 테마를 열면 누른 갈래만 바로 고른다', async () => {
     const onClose = jest.fn();
     let tree: renderer.ReactTestRenderer;
     await act(async () => {
       tree = renderer.create(
-        <UpdateThemeModal visible onClose={onClose} onConfirm={jest.fn()} />,
+        <UpdateThemeModal
+          visible
+          initialCategory="숙소"
+          onClose={onClose}
+          onConfirm={jest.fn()}
+        />,
       );
     });
     const selector = tree!.root.findByType(ThemeSelector);
     expect(selector.props.visible).toBe(true);
+    expect(selector.props.singleCategoryId).toBe(1);
     act(() => selector.props.onClose());
     expect(onClose).toHaveBeenCalledTimes(1);
     act(() => tree!.unmount());

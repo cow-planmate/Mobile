@@ -26,7 +26,7 @@ const USER = {
   profileImageUrl: '',
   profilePublic: true,
   birthdate: '',
-  gender: '남자',
+  gender: '남성',
   socialLogin: false,
   preferredThemes: [
     { preferredThemeId: 1, preferredThemeName: '바다', category: 'ATTRACTION' },

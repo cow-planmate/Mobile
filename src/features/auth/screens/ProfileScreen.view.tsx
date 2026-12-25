@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import PopupModal from '../../../components/common/PopupModal';
+import EdgeScrollView from '../../../components/ui/EdgeScrollView';
 import { useNavigation } from '@react-navigation/native';
 import { INITIAL_TAB } from '../../../navigation/types';
 import { useAlert } from '../../../contexts/AlertContext';
@@ -42,7 +43,6 @@ import { invalidatePlanCaches } from '../../../hooks/planCache';
 import User from 'lucide-react-native/dist/esm/icons/user';
 import Camera from 'lucide-react-native/dist/esm/icons/camera';
 import Lock from 'lucide-react-native/dist/esm/icons/lock';
-import Calendar from 'lucide-react-native/dist/esm/icons/calendar';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
@@ -1472,7 +1472,10 @@ export default function ProfileScreenView({
 
       <PopupModal
         visible={editModalVisible}
-        title="프로필 수정"
+        accessibilityLabel="프로필 수정"
+        compactHeader
+        avoidKeyboard
+        footerDivider
         onClose={handleCloseEditModal}
         footer={
           <View style={styles.editFooterWrap}>
@@ -1490,7 +1493,8 @@ export default function ProfileScreenView({
           </View>
         }
       >
-        <ScrollView
+        <EdgeScrollView
+          hideBottomEdge
           contentContainerStyle={styles.editBody}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -1510,12 +1514,12 @@ export default function ProfileScreenView({
                 style={styles.avatarEditImage}
                 fallback={
                   <View style={styles.avatarEditPlaceholder}>
-                    <User size={28} color={'#6B7280'} />
+                    <User size={normalize(34)} color={'#6B7280'} />
                   </View>
                 }
               />
               <View style={styles.cameraBadge}>
-                <Camera size={11} color={'#FFFFFF'} strokeWidth={2.2} />
+                <Camera size={normalize(16)} color={'#4B5563'} strokeWidth={2} />
               </View>
             </TouchableOpacity>
             {isProfileImageUpdating && (
@@ -1523,8 +1527,8 @@ export default function ProfileScreenView({
             )}
           </View>
 
-          <View style={styles.inputGroup}>
-            <View style={styles.inputLabelRow}>
+          <View>
+            <View style={[styles.inputLabelRow, styles.inputLabelRowFirst]}>
               <Text style={styles.inputLabel}>이메일</Text>
               <Text style={styles.inputLabelHint}>수정 불가</Text>
             </View>
@@ -1532,19 +1536,22 @@ export default function ProfileScreenView({
               <Text style={styles.readOnlyEmailText} numberOfLines={1}>
                 {user.email}
               </Text>
-              <Lock size={13} color={'#6B7280'} />
+              <Lock size={normalize(16)} color={'#6B7280'} />
             </View>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>닉네임</Text>
-            <View style={styles.rowInputWrap}>
+          <View>
+            <View style={styles.inputLabelRow}>
+              <Text style={styles.inputLabel}>닉네임</Text>
+            </View>
+            <View
+              style={[
+                styles.rowInputWrap,
+                nicknameFeedback?.type === 'error' && styles.inputError,
+              ]}
+            >
               <TextInput
-                style={[
-                  styles.textInput,
-                  styles.flex1,
-                  nicknameFeedback?.type === 'error' && styles.inputError,
-                ]}
+                style={styles.textInput}
                 value={tempNickname}
                 editable={!profileSaveLock.isSubmitting}
                 onChangeText={value => {
@@ -1596,14 +1603,19 @@ export default function ProfileScreenView({
           </View>
 
           <View style={styles.twoColumnRow}>
-            <View style={[styles.inputGroup, styles.flex1MarginRight12]}>
-              <Text style={styles.inputLabel}>생년월일</Text>
+            <View style={styles.flex1}>
+              <View style={styles.inputLabelRow}>
+                <Text style={styles.inputLabel}>생년월일</Text>
+              </View>
               <TouchableOpacity
-                style={[styles.textInput, styles.pickerField]}
+                style={styles.pickerField}
                 onPress={() => setBirthdatePickerOpen(true)}
                 disabled={profileSaveLock.isSubmitting}
                 activeOpacity={0.7}
                 accessibilityRole="button"
+                accessibilityLabel={`생년월일 ${
+                  tempBirthdate ? formatBirthdate(tempBirthdate) : '선택'
+                }`}
               >
                 <Text
                   style={[
@@ -1614,14 +1626,15 @@ export default function ProfileScreenView({
                 >
                   {tempBirthdate ? formatBirthdate(tempBirthdate) : '선택'}
                 </Text>
-                <Calendar size={13} color={'#6B7280'} />
               </TouchableOpacity>
             </View>
 
-            <View style={[styles.inputGroup, styles.flex1]}>
-              <Text style={styles.inputLabel}>성별</Text>
+            <View style={styles.flex1}>
+              <View style={styles.inputLabelRow}>
+                <Text style={styles.inputLabel}>성별</Text>
+              </View>
               <View style={styles.genderSelectTrack}>
-                {['남자', '여자'].map(option => (
+                {['남성', '여성'].map(option => (
                   <TouchableOpacity
                     key={option}
                     style={[
@@ -1634,6 +1647,13 @@ export default function ProfileScreenView({
                     accessibilityRole="radio"
                     accessibilityState={{ selected: tempGender === option }}
                   >
+                    {tempGender === option && (
+                      <Check
+                        size={normalize(14)}
+                        color="#FFFFFF"
+                        strokeWidth={3}
+                      />
+                    )}
                     <Text
                       style={[
                         styles.genderOptionText,
@@ -1649,8 +1669,10 @@ export default function ProfileScreenView({
           </View>
 
           {!user.socialLogin && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>비밀번호</Text>
+            <View>
+              <View style={styles.inputLabelRow}>
+                <Text style={styles.inputLabel}>비밀번호</Text>
+              </View>
               <TouchableOpacity
                 style={styles.passwordSettingRow}
                 onPress={() => {
@@ -1661,15 +1683,12 @@ export default function ProfileScreenView({
                 accessibilityRole="button"
                 accessibilityLabel="비밀번호 변경"
               >
-                <View style={styles.passwordSettingLeft}>
-                  <Lock size={14} color={'#666666'} />
-                  <Text style={styles.passwordSettingText}>비밀번호 변경</Text>
-                </View>
-                <ChevronRight size={16} color={'#6B7280'} />
+                <Text style={styles.passwordSettingText}>비밀번호 변경</Text>
+                <ChevronRight size={normalize(18)} color={'#6B7280'} />
               </TouchableOpacity>
             </View>
           )}
-        </ScrollView>
+        </EdgeScrollView>
       </PopupModal>
 
       <UpdateThemeModal

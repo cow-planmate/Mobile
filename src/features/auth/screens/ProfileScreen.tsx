@@ -163,8 +163,8 @@ export default function ProfileScreen({ route }: any) {
   const handleUpdateGender = async (newGender: string) => {
     try {
       let genderEnum = 'OTHER';
-      if (newGender === '남자') genderEnum = 'MALE';
-      else if (newGender === '여자') genderEnum = 'FEMALE';
+      if (newGender === '남성') genderEnum = 'MALE';
+      else if (newGender === '여성') genderEnum = 'FEMALE';
 
       await axios.patch(resolveApiUrl('/api/user/gender'), {
         gender: genderEnum,

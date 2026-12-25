@@ -19,7 +19,7 @@ export const formatBirthdate = (birthdate?: string | null): string => {
   if (!birthdate) return '미설정';
   const [y, m, d] = birthdate.split('-');
   if (!y || !m || !d) return '미설정';
-  return `${y}. ${m}. ${d}.`;
+  return `${y}.${m}.${d}`;
 };
 
 export const toBirthdateString = (date: Date): string => {
