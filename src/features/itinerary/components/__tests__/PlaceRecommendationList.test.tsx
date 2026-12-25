@@ -107,9 +107,8 @@ describe('PlaceRecommendationList pagination', () => {
     );
     await act(async () => {
       tree.root
-        .findAllByType(TouchableOpacity)
-        .find(button => button.props.accessibilityLabel === '장소 검색')!
-        .props.onPress();
+        .findByProps({ accessibilityLabel: '장소 검색어' })
+        .props.onSubmitEditing();
     });
 
     expect(mockSearchPlacesByKeyword).toHaveBeenCalledWith('콩나물');
@@ -144,9 +143,8 @@ describe('PlaceRecommendationList pagination', () => {
   const search = (tree: renderer.ReactTestRenderer) =>
     act(async () => {
       tree.root
-        .findAllByType(TouchableOpacity)
-        .find(button => button.props.accessibilityLabel === '장소 검색')!
-        .props.onPress();
+        .findByProps({ accessibilityLabel: '장소 검색어' })
+        .props.onSubmitEditing();
     });
 
   it('찾아보기 전에는 없다고 하지 않고, 찾은 뒤에만 알린다', async () => {

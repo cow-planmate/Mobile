@@ -546,6 +546,27 @@ export default function ItineraryEditorScreenView({
     return () => subscription.remove();
   }, [setSheetHeight]);
 
+  // 검색을 시작하면 자판이 내려가도 시트를 그대로 두어 결과를 넓게 보여 준다.
+  const handleSheetSearch = useCallback(() => {
+    sheetBeforeInput.current = null;
+  }, []);
+
+  /**
+   * 장소를 짧게 누르면 놓을 자리 고르기로 이어진다. 시트가 시간표를 가리고
+   * 있으면(끝까지 올렸거나 검색 중) 접어서 놓을 자리가 보이게 한다.
+   */
+  const handlePressPlace = useCallback(
+    (place: Omit<Place, 'startTime' | 'endTime'>) => {
+      handleAddPlace(place);
+      sheetBeforeInput.current = null;
+      Keyboard.dismiss();
+      if (placeTab === '검색' || sheetHeightRef.current > snapPoints()[1]) {
+        setSheetHeight(0);
+      }
+    },
+    [handleAddPlace, placeTab, setSheetHeight, snapPoints],
+  );
+
   const measureGrid = useCallback(() => {
     bodyViewRef.current?.measureInWindow((_x, y) => {
       bodyTop.current = y;
@@ -1378,11 +1399,13 @@ export default function ItineraryEditorScreenView({
                 hideTabs
                 selectedTab={placeTab}
                 onSelectTab={setPlaceTab}
+                onPressPlace={handlePressPlace}
                 onPickUpPlace={onPickUpStable}
                 onDragPlace={onDragStable}
                 onDropPlace={onDropStable}
                 onCancelPickUp={onCancelStable}
                 onInputFocus={handleSheetInputFocus}
+                onSearch={handleSheetSearch}
               />
             </View>
           </Animated.View>

@@ -350,7 +350,7 @@ const TimelineComponent = React.memo(
                       ]}
                     >
                       <Text style={styles.emptyDayTitle}>
-                        장소를 꾹 눌러 여기로 끌어 놓아 보세요
+                        장소를 누르거나 꾹 눌러 끌어 보세요
                       </Text>
                       <Text style={styles.emptyDayHint}>
                         한 곳당 기본 1시간, 15분 단위로 맞춰져요

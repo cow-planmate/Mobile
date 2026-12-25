@@ -29,6 +29,7 @@ import { Spinner } from '../../../components/common/LoadingSpinner';
 import { Bone, EmptyState, Skeleton } from '../../../components/ui';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
+import Search from 'lucide-react-native/dist/esm/icons/search';
 import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import InfoIcon from 'lucide-react-native/dist/esm/icons/info';
 import { Place } from './TimelineItem';
@@ -225,7 +226,7 @@ export const PLACE_PICK_UP_MS = 350;
 /**
  * 꾹 눌러 집는 장소 한 줄.
  *
- * 짧게 누르면 상세, 0.35초 누르면 집힌다. 집힌 뒤로는 손가락의 화면 좌표를
+ * 짧게 누르면 놓을 자리 고르기, 0.35초 누르면 집힌다. 집힌 뒤로는 손가락의 화면 좌표를
  * 그대로 넘겨, 어디에 놓을지는 시간표를 아는 쪽에서 계산한다.
  */
 const PickUpPlaceRow = React.memo(function PickUpPlaceRow({
@@ -318,7 +319,7 @@ interface PlaceRecommendationListProps {
   onSelectTab?: (tab: PlaceTab) => void;
   hideTabs?: boolean;
 
-  /** 짧게 누르기 — 상세 보기 */
+  /** 짧게 누르기 — 시간표에서 놓을 자리 고르기 */
   onPressPlace?: (place: Omit<Place, 'startTime' | 'endTime'>) => void;
   /**
    * 꾹 눌러 집기 — 이후 onDragPlace/onDropPlace가 화면 좌표로 이어진다.
@@ -336,6 +337,8 @@ interface PlaceRecommendationListProps {
   onCancelPickUp?: () => void;
   /** 검색·직접 추가 입력칸을 눌렀을 때. 자판에 가리지 않게 시트를 올리는 데 쓴다. */
   onInputFocus?: () => void;
+  /** 검색을 시작할 때. 자판이 내려가도 시트를 올려 둔 채 결과를 보여 주는 데 쓴다. */
+  onSearch?: () => void;
   /** ⓘ를 눌렀을 때. 주지 않으면 단추 자체를 그리지 않는다. */
   onShowDetail?: (target: PlaceDetailTarget) => void;
 }
@@ -353,6 +356,7 @@ export default function PlaceRecommendationList({
   onDropPlace,
   onCancelPickUp,
   onInputFocus,
+  onSearch,
   onShowDetail,
 }: PlaceRecommendationListProps) {
   const {
@@ -426,6 +430,8 @@ export default function PlaceRecommendationList({
     const query = searchQuery.trim();
     if (query.length < 2 || isSearchLoading) return;
 
+    onSearch?.();
+    setSearchResults([]);
     setSearchLoading(true);
     setHasSearchError(false);
     try {
@@ -438,7 +444,7 @@ export default function PlaceRecommendationList({
       setSearchedQuery(query);
       setSearchLoading(false);
     }
-  }, [isSearchLoading, searchQuery]);
+  }, [isSearchLoading, searchQuery, onSearch]);
 
   const handleClearSearch = useCallback(() => {
     setSearchQuery('');
@@ -760,52 +766,41 @@ export default function PlaceRecommendationList({
 
   const renderHeader = useCallback(() => {
     if (selectedTab === '검색') {
-      const isSearchDisabled = searchQuery.trim().length < 2 || isSearchLoading;
       return (
-        <View style={plStyles.searchContainer}>
-          <View style={plStyles.searchField}>
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              onSubmitEditing={() => void handleKeywordSearch()}
-              onFocus={onInputFocus}
-              // 자판만 내린 칸은 초점이 남아 있어 다시 눌러도 onFocus가 오지 않는다.
-              onPressIn={onInputFocus}
-              placeholder="장소 이름을 입력하세요"
-              placeholderTextColor={'#6B7280'}
-              returnKeyType="search"
-              style={plStyles.searchInput}
-              autoCorrect={false}
-              accessibilityLabel="장소 검색어"
-            />
-            {searchQuery ? (
-              <ClearButton onPress={handleClearSearch} />
-            ) : null}
+        <>
+          <View style={plStyles.searchContainer}>
+            <View style={plStyles.searchField}>
+              <Search
+                size={18}
+                color={'#6B7280'}
+                strokeWidth={2}
+                style={plStyles.searchIcon}
+              />
+              <TextInput
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onSubmitEditing={() => void handleKeywordSearch()}
+                onFocus={onInputFocus}
+                // 자판만 내린 칸은 초점이 남아 있어 다시 눌러도 onFocus가 오지 않는다.
+                onPressIn={onInputFocus}
+                placeholder="장소 이름을 입력하세요"
+                placeholderTextColor={'#6B7280'}
+                returnKeyType="search"
+                style={plStyles.searchInput}
+                autoCorrect={false}
+                accessibilityLabel="장소 검색어"
+              />
+              {searchQuery ? (
+                <ClearButton onPress={handleClearSearch} />
+              ) : null}
+            </View>
           </View>
-          <TouchableOpacity
-            style={[
-              plStyles.searchActionButton,
-              isSearchDisabled
-                ? plStyles.searchActionButtonDisabled
-                : plStyles.searchActionButtonActive,
-            ]}
-            onPress={() => void handleKeywordSearch()}
-            disabled={isSearchDisabled}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="장소 검색"
-            accessibilityState={{ disabled: isSearchDisabled }}
-          >
-            <Text
-              style={[
-                plStyles.searchActionButtonText,
-                isSearchDisabled && plStyles.searchActionButtonTextDisabled,
-              ]}
-            >
-              {isSearchLoading ? '검색 중' : '검색'}
+          {searchResults.length > 0 && !!onPressPlace && (
+            <Text style={plStyles.searchGuide}>
+              장소를 누르면 시간표에서 놓을 자리를 골라요
             </Text>
-          </TouchableOpacity>
-        </View>
+          )}
+        </>
       );
     }
 
@@ -865,8 +860,9 @@ export default function PlaceRecommendationList({
     handleClearSearch,
     handleDirectAdd,
     handleKeywordSearch,
-    isSearchLoading,
     searchQuery,
+    searchResults.length,
+    onPressPlace,
     onInputFocus,
   ]);
 
@@ -994,6 +990,15 @@ const plStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 13,
+  },
+  searchIcon: { marginRight: 8 },
+  searchGuide: {
+    paddingHorizontal: 16,
+    paddingBottom: 6,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: FONTS.regular,
+    color: '#4B5563',
   },
   clearButton: {
     width: 44,
