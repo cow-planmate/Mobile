@@ -73,11 +73,10 @@ export default function SocialScreen() {
   const found = (search.data?.items ?? []).filter(u => u.userId !== myUserId);
   const unread = rooms.reduce((sum, r) => sum + r.unreadCount, 0);
 
-  const fail = (error: unknown) =>
+  const fail = (title: string) => (error: unknown) =>
     showAlert({
-      title: '요청 실패',
+      title,
       message: getBackendErrorMessage(error),
-      type: 'error',
     });
 
   const openChat = (user: SocialUser) =>
@@ -96,21 +95,23 @@ export default function SocialScreen() {
             result.status === 'ACCEPTED'
               ? `${user.nickname}님과 친구가 되었어요`
               : '친구 요청을 보냈어요',
-          type: 'success',
         }),
-      fail,
+      fail('친구 요청을 보내지 못했어요'),
     );
 
   const handleRemove = (user: SocialUser) =>
     showAlert({
-      title: '친구 삭제',
-      message: `${user.nickname}님을 친구에서 삭제할까요?`,
+      title: '친구를 삭제할까요?',
+      message: `${user.nickname}님이 친구 목록에서 사라져요.`,
       buttons: [
         { text: '취소', style: 'cancel' },
         {
           text: '삭제',
           style: 'destructive',
-          onPress: () => remove.mutateAsync(user.userId).catch(fail),
+          onPress: () =>
+            remove
+              .mutateAsync(user.userId)
+              .catch(fail('친구를 삭제하지 못했어요')),
         },
       ],
     });
@@ -244,7 +245,7 @@ export default function SocialScreen() {
                         () =>
                           respond
                             .mutateAsync({ id: request.id, accept: true })
-                            .catch(fail),
+                            .catch(fail('요청을 수락하지 못했어요')),
                         'primary',
                       )}
                       {chip(
@@ -252,7 +253,7 @@ export default function SocialScreen() {
                         () =>
                           respond
                             .mutateAsync({ id: request.id, accept: false })
-                            .catch(fail),
+                            .catch(fail('요청을 거절하지 못했어요')),
                         'muted',
                       )}
                     </>,

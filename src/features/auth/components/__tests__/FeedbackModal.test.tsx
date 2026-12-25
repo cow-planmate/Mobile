@@ -66,6 +66,10 @@ describe('FeedbackModal', () => {
 
     expect(mockedSubmit).toHaveBeenCalledWith('지도가 더 컸으면 좋겠어요');
     expect(onClose).toHaveBeenCalledTimes(1);
+    // 토스트는 창이 닫힌 뒤에 뜬다.
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 250));
+    });
     expect(Toast.show).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'success' }),
     );

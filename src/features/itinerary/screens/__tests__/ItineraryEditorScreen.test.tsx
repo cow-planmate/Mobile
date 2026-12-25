@@ -926,8 +926,6 @@ describe('ItineraryEditorScreen Component', () => {
     expect(mockShowAlert).toHaveBeenCalledWith(
       expect.objectContaining({
         title: '편집을 마칠까요?',
-        type: 'confirm',
-        showIcon: false,
         buttons: expect.any(Array),
       }),
     );
@@ -1031,7 +1029,7 @@ describe('ItineraryEditorScreen Component', () => {
     });
 
     expect(mockShowAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '일정을 열 수 없어요', type: 'error' }),
+      expect.objectContaining({ title: '일정을 열 수 없어요' }),
     );
     expect(mockNavigation.goBack).not.toHaveBeenCalled();
 

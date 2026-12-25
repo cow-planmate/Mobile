@@ -30,7 +30,7 @@ export default function ProfileLoginSheet({
     handleSnsNavigationStateChange,
     handleSnsShouldStartLoad,
   } = useGoogleLogin({
-    onError: message => showAlert({ title: '로그인 실패', message }),
+    onError: message => showAlert({ title: '로그인하지 못했어요', message }),
   });
 
   const handleGoogle = () => {

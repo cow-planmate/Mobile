@@ -267,19 +267,25 @@ export default function TravelFeedScreen() {
         navigation.navigate('ItineraryEditor', { planId: invitedPlanId });
         return;
       }
-      showAlert({ title: '수락 완료', message: describeAcceptResult(type) });
+      showAlert({
+        title: '요청을 수락했어요',
+        message: describeAcceptResult(type),
+      });
       if (pendingRequests.length <= 1) {
         setNotificationModalVisible(false);
       }
     } catch (e) {
       if (await pendingInvitations.removeIfProcessed(requestId, e)) {
         showAlert({
-          title: '이미 처리된 요청',
-          message: '처리된 요청을 알림 목록에서 정리했어요.',
+          title: '이미 처리된 요청이에요',
+          message: '알림 목록에서 정리했어요.',
         });
         return;
       }
-      showAlert({ title: '오류', message: '수락하지 못했어요.' });
+      showAlert({
+        title: '요청을 수락하지 못했어요',
+        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
+      });
     }
   };
 
@@ -287,7 +293,7 @@ export default function TravelFeedScreen() {
     const type = findRequestType(requestId);
     try {
       await rejectInvitation(requestId);
-      showAlert({ title: '거절 완료', message: describeRejectResult(type) });
+      showAlert({ title: '거절했어요', message: describeRejectResult(type) });
       await pendingInvitations.remove(requestId);
       if (pendingRequests.length <= 1) {
         setNotificationModalVisible(false);
@@ -295,18 +301,21 @@ export default function TravelFeedScreen() {
     } catch (e) {
       if (await pendingInvitations.removeIfProcessed(requestId, e)) {
         showAlert({
-          title: '이미 처리된 요청',
-          message: '처리된 요청을 알림 목록에서 정리했어요.',
+          title: '이미 처리된 요청이에요',
+          message: '알림 목록에서 정리했어요.',
         });
         return;
       }
-      showAlert({ title: '오류', message: '거절하지 못했어요.' });
+      showAlert({
+        title: '요청을 거절하지 못했어요',
+        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
+      });
     }
   };
 
   const onNotificationPress = () => {
     if (pendingRequests.length === 0) {
-      showAlert({ title: '알림', message: '새로운 알림이 없어요.' });
+      showAlert({ title: '새로운 알림이 없어요' });
       return;
     }
     setNotificationModalVisible(true);

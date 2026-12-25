@@ -386,7 +386,7 @@ describe('ProfileScreenView profile save', () => {
     act(() => nickname().props.onChangeText('Trip'));
     act(() => modal().props.onClose());
     expect(mockShowAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '변경사항 취소' }),
+      expect.objectContaining({ title: '저장하지 않고 닫을까요?' }),
     );
     expect(modal()).toBeDefined();
     mockShowAlert.mockClear();
@@ -442,7 +442,7 @@ describe('ProfileScreenView profile save', () => {
     });
     expect(mockShowAlert).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: '일부 정보만 저장됐어요',
+        title: '일부만 저장됐어요',
         message: expect.stringContaining('닉네임'),
       }),
     );

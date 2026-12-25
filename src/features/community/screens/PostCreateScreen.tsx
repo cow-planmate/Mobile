@@ -119,9 +119,10 @@ export default function PostCreateScreen() {
         }
       } catch (error) {
         showAlert({
-          title: isEditMode ? '수정 실패' : '등록 실패',
+          title: isEditMode
+            ? '게시글을 수정하지 못했어요'
+            : '게시글을 등록하지 못했어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         });
       }
     });

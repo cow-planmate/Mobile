@@ -69,13 +69,11 @@ export default function PublicProfileModal({
             result.status === 'ACCEPTED'
               ? '친구가 되었어요'
               : '친구 요청을 보냈어요',
-          type: 'success',
         }),
       error =>
         showAlert({
-          title: '요청 실패',
+          title: '친구 요청을 보내지 못했어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         }),
     );
 

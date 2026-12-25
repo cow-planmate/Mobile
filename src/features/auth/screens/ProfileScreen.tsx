@@ -228,11 +228,10 @@ export default function ProfileScreen({ route }: any) {
     };
 
     showAlert({
-      title: '회원 탈퇴',
+      title: '정말 탈퇴할까요?',
       message: user.socialLogin
-        ? '정말 탈퇴할까요? 작성한 데이터는 삭제돼요. 다만 같은 소셜 계정으로 다시 로그인하면 계정이 복구돼요.'
-        : '정말 탈퇴할까요? 탈퇴하면 모든 데이터가 삭제되고 복구할 수 없어요.',
-      type: 'confirm',
+        ? '작성한 데이터는 삭제돼요.\n같은 소셜 계정으로 로그인하면 계정은 복구돼요.'
+        : '모든 데이터가 삭제되고 복구할 수 없어요.',
       buttons: [
         { text: '취소', style: 'cancel' },
         {
@@ -249,9 +248,7 @@ export default function ProfileScreen({ route }: any) {
                 await finishResign();
 
                 showAlert({
-                  title: '탈퇴 완료',
-                  message: '회원 탈퇴를 마쳤어요.',
-                  type: 'success',
+                  title: '탈퇴를 마쳤어요',
 
                   buttons: [{ text: '확인' }],
                 });
@@ -259,8 +256,8 @@ export default function ProfileScreen({ route }: any) {
             } catch (error) {
               console.error('Resign Error:', error);
               showAlert({
-                title: '오류',
-                message: '회원 탈퇴를 처리하지 못했어요.',
+                title: '탈퇴하지 못했어요',
+                message: '잠시 후 다시 시도해 주세요.',
               });
             }
           },
@@ -273,14 +270,12 @@ export default function ProfileScreen({ route }: any) {
 
   const handleLogout = () => {
     showAlert({
-      title: '로그아웃',
-      message: '정말 로그아웃할까요?',
-      type: 'confirm',
+      title: '로그아웃할까요?',
+
       buttons: [
         { text: '취소', style: 'cancel' },
         {
           text: '로그아웃',
-          style: 'destructive',
           onPress: async () => {
             disconnect();
             await logout();

@@ -190,7 +190,7 @@ describe('HomeScreen - 비회원 일정 만들기', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockSaveGuestDraft).not.toHaveBeenCalled();
     const alert = mockShowAlert.mock.calls[0][0];
-    expect(alert.title).toBe('작성하던 일정이 지워져요');
+    expect(alert.title).toBe('새로 만들까요?');
     expect(alert.buttons.map((b: { text: string }) => b.text)).toEqual([
       '취소',
       '새로 만들기',

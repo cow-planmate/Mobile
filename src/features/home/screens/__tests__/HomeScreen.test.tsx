@@ -247,9 +247,9 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
     expect(mockNavigate).toHaveBeenCalledWith('ItineraryEditor', {
       planId: '31',
     });
-    // 곧바로 화면이 바뀌므로 '수락 완료' 알림으로 한 번 더 막지 않는다.
+    // 곧바로 화면이 바뀌므로 '요청을 수락했어요' 알림으로 한 번 더 막지 않는다.
     expect(mockShowAlert).not.toHaveBeenCalledWith(
-      expect.objectContaining({ title: '수락 완료' }),
+      expect.objectContaining({ title: '요청을 수락했어요' }),
     );
   });
 
@@ -284,7 +284,7 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
       expect.anything(),
     );
     expect(mockShowAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '수락 완료' }),
+      expect.objectContaining({ title: '요청을 수락했어요' }),
     );
   });
 
@@ -333,7 +333,7 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
         queryKey: OWNED_PLAN_IDS_QUERY_KEY,
       });
       expect(mockShowAlert).toHaveBeenLastCalledWith(
-        expect.objectContaining({ title: '이미 처리된 요청' }),
+        expect.objectContaining({ title: '이미 처리된 요청이에요' }),
       );
     },
   );

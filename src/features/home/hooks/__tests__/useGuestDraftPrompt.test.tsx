@@ -71,10 +71,10 @@ describe('useGuestDraftPrompt', () => {
     expect(mockShowAlert).toHaveBeenCalledTimes(1);
     const alert = mockShowAlert.mock.calls[0][0];
     expect(alert.title).toBe('작성하던 일정이 있어요');
-    expect(alert.message).toBe('제주도 · 2곳을 담았어요');
+    expect(alert.message).toBe('제주도에서 갈 2곳을 담아 뒀어요.');
     expect(alert.buttons.map((b: { text: string }) => b.text)).toEqual([
       '버리기',
-      '불러오기',
+      '이어서 만들기',
     ]);
     act(() => tree.unmount());
   });
@@ -114,7 +114,7 @@ describe('useGuestDraftPrompt', () => {
     act(() => tree.unmount());
   });
 
-  it('불러오기를 누르면 임시 일정으로 편집 화면을 연다', async () => {
+  it('이어서 만들기를 누르면 임시 일정으로 편집 화면을 연다', async () => {
     mockLoad.mockResolvedValue(draftWith(1));
     const tree = await mount();
     const alert = mockShowAlert.mock.calls[0][0];

@@ -128,7 +128,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       showAlert({
         title: describeRequestResultTitle(result),
         message: describeRequestResultMessage(result),
-        type: result.status === 'ACCEPTED' ? 'success' : 'info',
       });
     },
     [showAlert, queryClient],
@@ -214,8 +213,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     if (!(await pendingInvitations.removeIfProcessed(requestId, error)))
       return false;
     showAlert({
-      title: '이미 처리된 요청',
-      message: '처리된 요청을 알림 목록에서 정리했어요.',
+      title: '이미 처리된 요청이에요',
+      message: '알림 목록에서 정리했어요.',
     });
     return true;
   };
@@ -235,15 +234,18 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         navigation.navigate('ItineraryEditor', { planId: invitedPlanId });
         return;
       }
-      showAlert({ title: '수락 완료', message: describeAcceptResult(type) });
+      showAlert({
+        title: '요청을 수락했어요',
+        message: describeAcceptResult(type),
+      });
       if (pendingRequests.length <= 1) {
         setNotificationModalVisible(false);
       }
     } catch (e) {
       if (await handleAlreadyProcessed(requestId, e)) return;
       showAlert({
-        title: '수락하지 못했어요',
-        message: '네트워크 상태를 확인하고 다시 시도해주세요.',
+        title: '요청을 수락하지 못했어요',
+        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
         buttons: [
           { text: '닫기', style: 'cancel' },
           { text: '다시 시도', onPress: () => void handleAccept(requestId) },
@@ -256,7 +258,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     const type = findRequestType(requestId);
     try {
       await rejectInvitation(requestId);
-      showAlert({ title: '거절 완료', message: describeRejectResult(type) });
+      showAlert({ title: '거절했어요', message: describeRejectResult(type) });
       await pendingInvitations.remove(requestId);
       if (pendingRequests.length <= 1) {
         setNotificationModalVisible(false);
@@ -264,8 +266,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     } catch (e) {
       if (await handleAlreadyProcessed(requestId, e)) return;
       showAlert({
-        title: '거절하지 못했어요',
-        message: '네트워크 상태를 확인하고 다시 시도해주세요.',
+        title: '요청을 거절하지 못했어요',
+        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
         buttons: [
           { text: '닫기', style: 'cancel' },
           { text: '다시 시도', onPress: () => void rejectRequest(requestId) },
@@ -277,11 +279,10 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const handleReject = (requestId: number) => {
     const request = pendingRequests.find(r => r.requestId === requestId);
     showAlert({
-      title: '거절할까요?',
+      title: '요청을 거절할까요?',
       message: request
-        ? `${request.senderNickname}님의 요청은 거절하면 다시 받을 수 없어요.`
+        ? `거절하면 ${request.senderNickname}님의 요청을 다시 받을 수 없어요.`
         : '거절하면 다시 받을 수 없어요.',
-      type: 'confirm',
       buttons: [
         { text: '취소', style: 'cancel' },
         {
@@ -302,7 +303,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
   const handleNotificationPress = () => {
     if (pendingRequests.length === 0) {
-      showAlert({ title: '알림', message: '새로운 알림이 없어요.' });
+      showAlert({ title: '새로운 알림이 없어요' });
       return;
     }
     setNotificationModalVisible(true);
@@ -360,7 +361,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       showAlert({
         title: '일정을 시작하지 못했어요',
         message: '잠시 후 다시 시도해 주세요.',
-        type: 'error',
       });
     }
   };
@@ -371,9 +371,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       // 장소가 담긴 일정이 있으면 새로 만들면서 지워지기 전에 한 번 묻는다.
       if (existing && countDraftPlaces(existing) > 0) {
         showAlert({
-          title: '작성하던 일정이 지워져요',
-          message: '새로 만들면 지금 작성하던 일정은 사라져요.',
-          type: 'confirm',
+          title: '새로 만들까요?',
+          message: '지금 작성하던 일정은 사라져요.',
           buttons: [
             { text: '취소', style: 'cancel' },
             {
@@ -487,7 +486,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         showAlert({
           title: '일정을 만들지 못했어요',
           message:
-            '입력한 내용은 그대로 남아 있어요.\n네트워크 상태를 확인하고 다시 시도해주세요.',
+            '입력한 내용은 그대로 있어요.\n인터넷 연결을 확인하고 다시 시도해 주세요.',
           buttons: [
             { text: '닫기', style: 'cancel' },
             { text: '다시 시도', onPress: () => void handleCreateItinerary() },

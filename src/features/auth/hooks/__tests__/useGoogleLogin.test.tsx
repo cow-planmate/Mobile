@@ -74,7 +74,7 @@ describe('useGoogleLogin - 웹뷰 이동 가로채기', () => {
     expect(allowed).toBe(false);
     expect(hook.snsAuthUrl).toBeNull();
     expect(mockShowAlert).toHaveBeenCalledTimes(1);
-    expect(mockShowAlert.mock.calls[0][0].title).toBe('오류');
+    expect(mockShowAlert.mock.calls[0][0].title).toBe('로그인하지 못했어요');
   });
 
   it('성공 콜백은 페이지를 열지 않고 code로 로그인한다', async () => {

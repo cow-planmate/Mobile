@@ -98,9 +98,8 @@ export default function ScheduleEditModal({
       return;
     }
     showAlert({
-      title: '삭제 확인',
-      message: `${removed.label}에 등록된 장소가 있어요. 정말 삭제할까요?`,
-      type: 'confirm',
+      title: `${removed.label}를 삭제할까요?`,
+      message: `${removed.label}에 넣은 장소도 함께 사라져요.`,
       buttons: [
         { text: '취소', style: 'cancel' },
         { text: '삭제', style: 'destructive', onPress: save },

@@ -76,7 +76,9 @@ export function parseCollaborationRequestResult(
 export function describeRequestResultTitle(
   result: CollaborationRequestResult,
 ): string {
-  return result.status === 'ACCEPTED' ? '요청 수락됨' : '요청 거절됨';
+  return result.status === 'ACCEPTED'
+    ? '요청이 수락됐어요'
+    : '요청이 거절됐어요';
 }
 
 export function describeRequestResultMessage(
@@ -84,5 +86,5 @@ export function describeRequestResultMessage(
 ): string {
   const target = result.planName ? `'${result.planName}' ` : '';
   const verb = result.status === 'ACCEPTED' ? '수락했어요' : '거절했어요';
-  return `${result.receiverNickname}님이 ${target}관련 요청을 ${verb}.`;
+  return `${result.receiverNickname}님이 ${target}요청을 ${verb}.`;
 }

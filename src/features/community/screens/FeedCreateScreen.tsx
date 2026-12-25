@@ -172,9 +172,8 @@ export default function FeedCreateScreen() {
       setThumbnailUrl(current => current || nextSnapshot.thumbnailUrl || '');
     } catch (error) {
       showAlert({
-        title: '일정 불러오기 실패',
+        title: '일정을 불러오지 못했어요',
         message: getBackendErrorMessage(error),
-        type: 'error',
       });
     } finally {
       setLoadingPlanId(null);
@@ -197,9 +196,8 @@ export default function FeedCreateScreen() {
       const selected = buildFeedImageUploadFile(result.assets?.[0]);
       if ('error' in selected) {
         showAlert({
-          title: '이미지 확인',
+          title: '이 사진은 쓸 수 없어요',
           message: selected.error,
-          type: 'error',
         });
         return;
       }
@@ -207,9 +205,8 @@ export default function FeedCreateScreen() {
     } catch (error) {
       if (!isMountedRef.current) return;
       showAlert({
-        title: '이미지 선택 실패',
+        title: '사진을 불러오지 못했어요',
         message: getBackendErrorMessage(error),
-        type: 'error',
       });
     }
   };
@@ -222,8 +219,7 @@ export default function FeedCreateScreen() {
       thumbnailFile !== null ||
       snapshot !== null ||
       includeMemo,
-    title: '작성 취소',
-    message: '작성 중인 여행기가 사라져요. 나갈까요?',
+    title: '여행기 쓰기를 그만둘까요?',
   });
 
   // 서버는 여행기에 지역을 요구한다. 일정을 붙였으면 거기서 따오고, 아니면
@@ -237,25 +233,19 @@ export default function FeedCreateScreen() {
       const canEdit = isEditMode && existingPost.data?.category === 'feed';
       if (!title.trim()) {
         showAlert({
-          title: '제목 입력',
-          message: '여행기 제목을 입력해 주세요.',
-          type: 'warning',
+          title: '여행기 제목을 입력해 주세요',
         });
         return;
       }
       if (!isEditMode && !regionToSend) {
         showAlert({
-          title: '여행지 선택',
-          message: '여행지를 선택해 주세요.',
-          type: 'warning',
+          title: '여행지를 선택해 주세요',
         });
         return;
       }
       if (isEditMode && !canEdit) {
         showAlert({
-          title: '수정 불가',
-          message: '수정할 수 없는 여행기예요.',
-          type: 'error',
+          title: '수정할 수 없는 여행기예요',
         });
         return;
       }
@@ -334,9 +324,10 @@ export default function FeedCreateScreen() {
         }
         if (!isMountedRef.current) return;
         showAlert({
-          title: isEditMode ? '여행기 수정 실패' : '여행기 등록 실패',
+          title: isEditMode
+            ? '여행기를 수정하지 못했어요'
+            : '여행기를 등록하지 못했어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         });
       }
     });

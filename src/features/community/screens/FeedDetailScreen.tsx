@@ -115,9 +115,8 @@ export default function FeedDetailScreen() {
           await react.mutateAsync(type);
         } catch (error) {
           showAlert({
-            title: '반응 등록 실패',
+            title: '반응을 남기지 못했어요',
             message: getBackendErrorMessage(error),
-            type: 'error',
           });
         }
       }),
@@ -141,12 +140,11 @@ export default function FeedDetailScreen() {
         });
 
         showAlert({
-          title: '가져오기 완료',
+          title: '내 일정으로 가져왔어요',
           message:
             adjustedBlocks > 0
-              ? `내 일정에 담았어요. 시간이 겹치는 블록 ${adjustedBlocks}개는 뒤로 밀어 정리했어요.`
-              : '내 일정에 담았어요.',
-          type: 'success',
+              ? `시간이 겹치는 장소 ${adjustedBlocks}곳은 뒤로 밀어 정리했어요.`
+              : undefined,
           buttons: [
             { text: '닫기', style: 'cancel' },
             {
@@ -160,9 +158,8 @@ export default function FeedDetailScreen() {
         });
       } catch (error) {
         showAlert({
-          title: '가져오기 실패',
+          title: '일정을 가져오지 못했어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         });
       }
     });
@@ -170,9 +167,8 @@ export default function FeedDetailScreen() {
   const handleDeletePost = () => {
     if (!post) return;
     showAlert({
-      title: '여행기 삭제',
-      message: '여행기를 삭제할까요? 되돌릴 수 없습니다.',
-      type: 'confirm',
+      title: '여행기를 삭제할까요?',
+      message: '되돌릴 수 없어요.',
       buttons: [
         { text: '취소', style: 'cancel' },
         {
@@ -184,9 +180,8 @@ export default function FeedDetailScreen() {
               navigation.goBack();
             } catch (deleteError) {
               showAlert({
-                title: '삭제 실패',
+                title: '여행기를 삭제하지 못했어요',
                 message: getBackendErrorMessage(deleteError),
-                type: 'error',
               });
             }
           },

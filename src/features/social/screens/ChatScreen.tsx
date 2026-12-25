@@ -53,7 +53,6 @@ export default function ChatScreen() {
         showAlert({
           title: '쪽지를 열 수 없어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         }),
       );
   }, [params.userId, showAlert]);
@@ -73,9 +72,8 @@ export default function ChatScreen() {
       setText('');
     } catch (error) {
       showAlert({
-        title: '전송 실패',
+        title: '쪽지를 보내지 못했어요',
         message: getBackendErrorMessage(error),
-        type: 'error',
       });
     }
   };

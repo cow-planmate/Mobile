@@ -97,7 +97,10 @@ export default function UpdateThemeModal({
         await onConfirm();
       } catch (error) {
         console.error('Failed to save themes:', error);
-        showAlert({ title: '오류', message: '선호 테마를 저장하지 못했어요.' });
+        showAlert({
+          title: '취향을 저장하지 못했어요',
+          message: '잠시 후 다시 시도해 주세요.',
+        });
       }
     });
 

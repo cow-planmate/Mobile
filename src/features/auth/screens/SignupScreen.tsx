@@ -359,8 +359,8 @@ export default function SignupScreen() {
   const handleSignup = useCallback(async () => {
     if (!emailAuthToken) {
       showAlert({
-        title: '오류',
-        message: '이메일 인증 정보가 만료됐어요. 처음부터 다시 진행해 주세요.',
+        title: '인증 시간이 지났어요',
+        message: '이메일 인증부터 다시 해 주세요.',
       });
       return;
     }
@@ -405,11 +405,10 @@ export default function SignupScreen() {
           setNeedsThemeSelection(false);
           showAlert({
             title: '환영해요!',
-            message: '회원가입을 마쳤어요. 로그인해 주세요.',
-            type: 'success',
+            message: '회원가입을 마쳤어요. 이제 로그인해 주세요.',
             buttons: [
               // 가입이 끝난 폼으로 뒤로가기가 되면 안 되므로 스택에서 치운다.
-              { text: '확인', onPress: () => navigation.replace('Login') },
+              { text: '로그인하기', onPress: () => navigation.replace('Login') },
             ],
           });
         }

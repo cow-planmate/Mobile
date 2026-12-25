@@ -205,9 +205,8 @@ export default function CommentSection({
           return true;
         } catch (error) {
           showAlert({
-            title: '댓글 등록 실패',
+            title: '댓글을 등록하지 못했어요',
             message: getBackendErrorMessage(error),
-            type: 'error',
           });
           return false;
         }
@@ -226,9 +225,8 @@ export default function CommentSection({
           return true;
         } catch (error) {
           showAlert({
-            title: '답글 등록 실패',
+            title: '답글을 등록하지 못했어요',
             message: getBackendErrorMessage(error),
-            type: 'error',
           });
           return false;
         }
@@ -248,9 +246,8 @@ export default function CommentSection({
         setEditingId(null);
       } catch (error) {
         showAlert({
-          title: '댓글 수정 실패',
+          title: '댓글을 수정하지 못했어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         });
       }
     });
@@ -258,11 +255,10 @@ export default function CommentSection({
 
   const handleDelete = (commentId: number, hasReplies: boolean) => {
     showAlert({
-      title: '댓글 삭제',
+      title: '댓글을 삭제할까요?',
       message: hasReplies
-        ? '댓글을 삭제할까요? 답글도 함께 삭제됩니다.'
-        : '댓글을 삭제할까요?',
-      type: 'confirm',
+        ? '답글도 함께 삭제되고, 되돌릴 수 없어요.'
+        : '되돌릴 수 없어요.',
       buttons: [
         { text: '취소', style: 'cancel' },
         {
@@ -274,9 +270,8 @@ export default function CommentSection({
                 await deleteComment.mutateAsync(commentId);
               } catch (error) {
                 showAlert({
-                  title: '댓글 삭제 실패',
+                  title: '댓글을 삭제하지 못했어요',
                   message: getBackendErrorMessage(error),
-                  type: 'error',
                 });
               }
             }),

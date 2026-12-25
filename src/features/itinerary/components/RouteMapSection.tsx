@@ -290,8 +290,7 @@ export default function RouteMapSection({
         showAlert({
           title: '현재 위치를 가져오지 못했어요',
           message:
-            '위치 권한과 기기 위치 서비스를 확인한 뒤 다시 시도해 주세요.',
-          type: 'error',
+            '위치 권한과 기기의 위치 서비스를 확인해 주세요.',
         });
       }
     },
@@ -374,9 +373,8 @@ export default function RouteMapSection({
 
       if (!orderedIds) {
         showAlert({
-          title: '순서 최적화 실패',
-          message: '경로를 계산하지 못했어요. 잠시 후 다시 시도해 주세요.',
-          type: 'error',
+          title: '순서를 정리하지 못했어요',
+          message: '잠시 후 다시 시도해 주세요.',
         });
         return;
       }
@@ -385,7 +383,6 @@ export default function RouteMapSection({
         showAlert({
           title: '이미 최적 순서예요',
           message: '지금 순서가 가장 짧은 동선이에요.',
-          type: 'info',
         });
 
       if (isSameOrder(places, orderedIds)) {
@@ -420,9 +417,8 @@ export default function RouteMapSection({
       if (!isMountedRef.current || controller.signal.aborted) return;
       console.warn('순서 최적화 실패:', e);
       showAlert({
-        title: '순서 최적화 실패',
-        message: '경로를 계산하지 못했어요. 잠시 후 다시 시도해 주세요.',
-        type: 'error',
+        title: '순서를 정리하지 못했어요',
+        message: '잠시 후 다시 시도해 주세요.',
       });
     } finally {
       if (optimizeControllerRef.current === controller) {

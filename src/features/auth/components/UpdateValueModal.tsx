@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, TextInput, StyleSheet } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
 import { AUTH_A } from '../authTokens';
@@ -13,6 +19,8 @@ type UpdateValueModalProps = {
   keyboardType?: 'default' | 'number-pad' | 'email-address';
 
   maxLength?: number;
+  /** 동작을 말하는 문구. "제목 저장"처럼 쓴다. */
+  confirmLabel?: string;
   onClose: () => void;
   onConfirm: (value: string) => void;
 };
@@ -24,6 +32,7 @@ export default function UpdateValueModal({
   initialValue,
   keyboardType = 'default',
   maxLength,
+  confirmLabel = '저장',
   onClose,
   onConfirm,
 }: UpdateValueModalProps) {
@@ -38,10 +47,25 @@ export default function UpdateValueModal({
   return (
     <PopupModal
       visible={visible}
-      title={title}
+      accessibilityLabel={title}
+      compactHeader
+      avoidKeyboard
+      footerDivider
       onClose={onClose}
-      onDone={() => onConfirm(value)}
-      doneLabel="확인"
+      footer={
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => {
+            onConfirm(value);
+            onClose();
+          }}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={confirmLabel}
+        >
+          <Text style={styles.buttonText}>{confirmLabel}</Text>
+        </TouchableOpacity>
+      }
     >
       <View style={styles.group}>
         <AuthFilledField label={label}>
@@ -64,6 +88,19 @@ export default function UpdateValueModal({
 const styles = StyleSheet.create({
   group: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(4),
+    paddingTop: normalize(4),
+    paddingBottom: normalize(18),
+  },
+  button: {
+    height: normalize(56),
+    borderRadius: normalize(16),
+    backgroundColor: '#1344FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonText: {
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Bold',
+    color: '#FFFFFF',
   },
 });

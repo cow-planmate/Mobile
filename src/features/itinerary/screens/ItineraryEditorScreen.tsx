@@ -203,8 +203,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     missingPlanAlertedRef.current = true;
     showAlert({
       title: '일정을 열 수 없어요',
-      message: '편집할 일정 정보를 찾지 못했어요. 내 일정에서 다시 열어 주세요.',
-      type: 'error',
+      message: '일정 정보를 찾지 못했어요.\n내 일정에서 다시 열어 주세요.',
       buttons: [
         {
           text: '확인',
@@ -302,11 +301,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       showAlert({
         title: '편집을 마칠까요?',
         message: isDraft
-          ? '작성하던 일정은 이 기기에 저장돼요. 다음에 앱을 열면 이어서 할 수 있어요.'
+          ? '작성하던 일정은 이 기기에 저장돼요.\n다음에 앱을 열면 이어서 할 수 있어요.'
           : '바꾼 내용은 그때그때 저장되고 있어요.',
-        type: 'confirm',
-        // 안심시키는 안내라 경고처럼 보이는 느낌표를 달지 않는다.
-        showIcon: false,
         buttons: [
           {
             text: '계속 편집',
@@ -647,8 +643,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       const tail = minutesToTime(overflowMinutes);
       showAlert({
         title: '다음 일차로 이어서 넣을까요?',
-        message: `오늘은 24:00까지, 다음 일차에는 00:00–${tail}로 이어서 넣어요. 두 일정은 따로 수정하고 삭제할 수 있어요.`,
-        type: 'confirm',
+        message: `오늘은 24:00까지, 다음 일차에는\n00:00–${tail}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
         buttons: [
           { text: '그대로 두기', style: 'cancel' },
           {
@@ -747,12 +742,11 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         syncedTripNameRef.current = lastSyncedName;
         console.error('Failed to update plan title on edit:', err);
         showAlert({
-          title: '일정 이름 저장 실패',
+          title: '일정 이름을 저장하지 못했어요',
           message: getDisplayErrorMessage(
             err,
-            '일정 이름을 저장하지 못했어요. 완료할 때 다시 시도할게요.',
+            '편집을 완료할 때 다시 저장할게요.',
           ),
-          type: 'error',
         });
       }
     }
@@ -881,8 +875,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       completeAfterSaveRef.current = false;
       showAlert({
         title: '일정을 저장하지 못했어요',
-        message: '작성한 내용은 이 기기에 그대로 있어요. 잠시 후 다시 시도해 주세요.',
-        type: 'error',
+        message: '작성한 내용은 이 기기에 그대로 있어요.\n잠시 후 다시 시도해 주세요.',
         buttons: [
           { text: '닫기', style: 'cancel' },
           { text: '다시 시도', onPress: () => void promoteDraftRef.current() },
@@ -943,12 +936,11 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
           // 일정 자체는 실시간 동기화로 저장되므로 완료는 막지 않되,
           // 이름만 반영되지 않은 것을 알린다.
           showAlert({
-            title: '일정 이름 저장 실패',
+            title: '일정 이름을 저장하지 못했어요',
             message: getDisplayErrorMessage(
               err,
-              '일정은 저장했지만 이름은 반영하지 못했어요.',
+              '일정은 저장됐어요. 이름은 다시 바꿔 주세요.',
             ),
-            type: 'error',
           });
         }
       }

@@ -369,7 +369,7 @@ describe('RouteMapSection', () => {
 
     act(() => mapMock.__captured.props!.onLocateResult(false));
     expect(mockShowAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'error' }),
+      expect.objectContaining({ title: '현재 위치를 가져오지 못했어요' }),
     );
 
     requestSpy.mockResolvedValue(

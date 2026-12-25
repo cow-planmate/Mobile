@@ -93,7 +93,7 @@ export default function UpdatePasswordModal({
 
   const handleConfirm = () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      showAlert({ title: '오류', message: '모든 필드를 입력해주세요.' });
+      showAlert({ title: '빈칸을 모두 채워 주세요' });
       return;
     }
 
@@ -101,21 +101,23 @@ export default function UpdatePasswordModal({
       getPasswordRequirements(newPassword);
     if (!hasMinLength || !hasCombination) {
       showAlert({
-        title: '오류',
-        message:
-          '새 비밀번호는 8자 이상이고 영문·숫자·특수문자를 포함해야 해요.',
+        title: '새 비밀번호를 다시 정해 주세요',
+        message: '8자 이상이고 영문·숫자·특수문자를 포함해야 해요.',
       });
       return;
     }
     if (newPassword === currentPassword) {
       showAlert({
-        title: '오류',
-        message: '지금 쓰는 비밀번호와 다르게 정해주세요.',
+        title: '다른 비밀번호를 입력해 주세요',
+        message: '지금 쓰는 비밀번호와 같아요.',
       });
       return;
     }
     if (newPassword !== confirmPassword) {
-      showAlert({ title: '오류', message: '새 비밀번호가 일치하지 않아요.' });
+      showAlert({
+        title: '새 비밀번호가 서로 달라요',
+        message: '같은 비밀번호를 두 번 입력해 주세요.',
+      });
       return;
     }
 

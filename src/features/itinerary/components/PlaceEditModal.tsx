@@ -75,9 +75,8 @@ export default function PlaceEditModal({
       return;
     }
     showAlert({
-      title: '변경사항 취소',
-      message: '수정한 시간과 메모가 저장되지 않았어요. 닫을까요?',
-      type: 'confirm',
+      title: '저장하지 않고 닫을까요?',
+      message: '수정한 시간과 메모는 사라져요.',
       buttons: [
         { text: '계속 수정', style: 'cancel' },
         { text: '닫기', style: 'destructive', onPress: onClose },
@@ -103,7 +102,7 @@ export default function PlaceEditModal({
         showAlert({
           title: '마지막 일차예요',
           message:
-            '자정을 넘기려면 다음 일차가 필요해요. 일차를 추가하거나 종료 시간을 시작보다 늦게 잡아 주세요.',
+            '자정을 넘기려면 일차를 추가해 주세요.\n아니면 종료 시간을 시작 시간보다 늦춰 주세요.',
         });
         return;
       }
@@ -111,8 +110,7 @@ export default function PlaceEditModal({
       const head = formatMinutes(startMinutes).slice(0, 5);
       showAlert({
         title: '다음 일차로 이어서 넣을까요?',
-        message: `오늘은 ${head}–24:00, 다음 일차에는 00:00–${tail}로 나눠 넣어요. 두 일정은 따로 수정하고 삭제할 수 있어요.`,
-        type: 'confirm',
+        message: `오늘은 ${head}–24:00, 다음 일차에는\n00:00–${tail}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
         buttons: [
           { text: '다시 설정', style: 'cancel' },
           {
@@ -155,7 +153,7 @@ export default function PlaceEditModal({
 
     if (startMinutes >= endMinutes) {
       showAlert({
-        title: '시간 설정 오류',
+        title: '시간을 다시 정해 주세요',
         message: '종료 시간은 시작 시간보다 늦어야 해요.',
       });
       return;
@@ -172,12 +170,11 @@ export default function PlaceEditModal({
     };
     if (startMinutes !== requestedStart || endMinutes !== requestedEnd) {
       showAlert({
-        title: '시간 조정 확인',
-        message: `하루 일정 범위에 맞춰 ${formatMinutes(startMinutes).slice(
+        title: '시간을 조정해서 저장할까요?',
+        message: `하루 일정 시간에 맞춰 ${formatMinutes(startMinutes).slice(
           0,
           5,
-        )}–${formatMinutes(endMinutes).slice(0, 5)}로 조정해 저장할까요?`,
-        type: 'confirm',
+        )}–${formatMinutes(endMinutes).slice(0, 5)}으로 바꿔요.`,
         buttons: [
           { text: '다시 설정', style: 'cancel' },
           { text: '조정해서 저장', onPress: save },
@@ -190,11 +187,10 @@ export default function PlaceEditModal({
 
   const handleDelete = () => {
     showAlert({
-      title: '장소 삭제',
-      message: `'${
-        place.name || '이 장소'
-      }'를 일정에서 삭제할까요? 메모와 시간도 함께 사라져요.`,
-      type: 'confirm',
+      title: '장소를 삭제할까요?',
+      message: `${
+        place.name ? `'${place.name}'` : '이 장소'
+      }의 시간과 메모도 함께 사라져요.`,
       buttons: [
         { text: '취소', style: 'cancel' },
         {

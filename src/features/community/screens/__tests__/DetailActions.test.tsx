@@ -455,7 +455,7 @@ describe('여행기 작성자 · 공유', () => {
     act(() => remove.props.onPress());
     expect(mockDeleteRequest).not.toHaveBeenCalled();
     expect(mockShowAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '여행기 삭제', type: 'confirm' }),
+      expect.objectContaining({ title: '여행기를 삭제할까요?' }),
     );
 
     const confirm = mockShowAlert.mock.calls[0][0].buttons[1];

@@ -119,8 +119,8 @@ export default function ThemeSelector({
         if (signal?.aborted) return;
         console.error('Failed to fetch themes:', error);
         showAlert({
-          title: '오류',
-          message: '테마 목록을 불러오지 못했어요.',
+          title: '취향 목록을 불러오지 못했어요',
+          message: '잠시 후 다시 시도해 주세요.',
         });
       } finally {
         if (!signal?.aborted) setLoading(false);
@@ -147,8 +147,8 @@ export default function ThemeSelector({
       } else {
         if (currentSet.size >= MAX_PER_CATEGORY) {
           showAlert({
-            title: '알림',
-            message: `최대 ${MAX_PER_CATEGORY}개까지 선택할 수 있어요.`,
+            title: `최대 ${MAX_PER_CATEGORY}개까지 고를 수 있어요`,
+            message: '다른 것을 고르려면 고른 것을 먼저 빼 주세요.',
           });
           return prev;
         }

@@ -66,7 +66,7 @@ it('실제로 변경한 메모만 닫기 전에 보호한다', () => {
   act(() => tree.root.findByType(TextInput).props.onChangeText('메모'));
   act(() => tree.root.findByType(PopupModal).props.onClose());
   expect(onClose).toHaveBeenCalledTimes(1);
-  expect(mockShowAlert).toHaveBeenCalledWith(expect.objectContaining({ title: '변경사항 취소' }));
+  expect(mockShowAlert).toHaveBeenCalledWith(expect.objectContaining({ title: '저장하지 않고 닫을까요?' }));
   act(() => tree.root.findByType(TextInput).props.onChangeText(''));
   act(() => tree.root.findByType(PopupModal).props.onClose());
   expect(onClose).toHaveBeenCalledTimes(2);

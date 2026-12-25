@@ -322,7 +322,7 @@ describe('ChecklistSheet', () => {
     expect(byLabel('충전기 순서 변경')).toHaveLength(0);
   });
 
-  it('삭제 확인 문구는 받침에 맞는 조사를 쓴다', () => {
+  it('삭제를 물을 때 어떤 항목인지 알려 준다', () => {
     let component: renderer.ReactTestRenderer;
     act(() => {
       component = renderer.create(
@@ -336,7 +336,7 @@ describe('ChecklistSheet', () => {
     press('상비약 수정');
     press('상비약 삭제');
     expect(mockShowAlert.mock.calls[0][0].message).toBe(
-      "'상비약'을 삭제할까요?",
+      "'상비약' 항목이 목록에서 사라져요.",
     );
   });
 

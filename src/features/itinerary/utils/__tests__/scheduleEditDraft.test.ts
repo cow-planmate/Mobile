@@ -89,11 +89,11 @@ describe('getRemovedPlaces', () => {
 
 describe('getDayTimeError', () => {
   const check = (startTime: string, endTime: string) =>
-    getDayTimeError(1, { startTime, endTime })?.title ?? null;
+    getDayTimeError(1, { startTime, endTime })?.message ?? null;
 
   it('순서가 틀리거나 한 시간이 안 되면 막는다', () => {
-    expect(check('21:00:00', '20:00:00')).toBe('시간 설정 오류');
-    expect(check('09:00:00', '09:30:00')).toBe('시간 범위 오류');
+    expect(check('21:00:00', '20:00:00')).toContain('종료 시간은');
+    expect(check('09:00:00', '09:30:00')).toContain('1시간 이상');
     expect(check('09:00:00', '10:00:00')).toBeNull();
   });
 

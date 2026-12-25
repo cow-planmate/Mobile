@@ -103,9 +103,8 @@ export default function PostDetailScreen() {
           await react.mutateAsync(type);
         } catch (error) {
           showAlert({
-            title: '반응 등록 실패',
+            title: '반응을 남기지 못했어요',
             message: getBackendErrorMessage(error),
-            type: 'error',
           });
         }
       }),
@@ -114,9 +113,8 @@ export default function PostDetailScreen() {
   const handleDelete = () => {
     if (!post) return;
     showAlert({
-      title: '게시글 삭제',
-      message: '게시글을 삭제할까요? 되돌릴 수 없습니다.',
-      type: 'confirm',
+      title: '게시글을 삭제할까요?',
+      message: '되돌릴 수 없어요.',
       buttons: [
         { text: '취소', style: 'cancel' },
         {
@@ -128,9 +126,8 @@ export default function PostDetailScreen() {
               navigation.goBack();
             } catch (error) {
               showAlert({
-                title: '삭제 실패',
+                title: '게시글을 삭제하지 못했어요',
                 message: getBackendErrorMessage(error),
-                type: 'error',
               });
             }
           },

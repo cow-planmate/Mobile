@@ -10,7 +10,7 @@ const STATUS_FALLBACK_CODE: Record<number, string> = {
   404: 'COMMON_004',
 };
 
-const NETWORK_ERROR_MESSAGE = '네트워크 연결을 확인해주세요.';
+const NETWORK_ERROR_MESSAGE = '인터넷 연결을 확인하고 다시 시도해 주세요.';
 
 export function parseBackendError(error: unknown): ApiErrorResponse {
   if (error && typeof error === 'object' && 'response' in error) {

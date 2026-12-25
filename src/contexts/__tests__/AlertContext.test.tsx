@@ -5,7 +5,7 @@ import { AlertProvider, useAlert } from '../AlertContext';
 
 const BLUE = '#1344FF';
 const RED = '#DC2626';
-const ORANGE = '#B45309';
+const GRAY = '#F1F3F5';
 
 /** showAlert를 밖에서 부를 수 있게 통로만 내주는 껍데기. */
 let fire: ((opts: any) => void) | null = null;
@@ -30,7 +30,7 @@ const open = (opts: any) => {
   return tree!;
 };
 
-/** 단추만 골라 채움·테두리·글자색을 뽑는다. */
+/** 단추만 골라 채움·글자색을 뽑는다. */
 const buttonsOf = (tree: renderer.ReactTestRenderer) =>
   tree.root
     .findAll(
@@ -57,10 +57,6 @@ const buttonsOf = (tree: renderer.ReactTestRenderer) =>
         label: texts.map(t => t.props.children).join(''),
         background: flat.reduce(
           (acc: string | undefined, x: any) => x?.backgroundColor ?? acc,
-          undefined,
-        ),
-        border: flat.reduce(
-          (acc: string | undefined, x: any) => x?.borderColor ?? acc,
           undefined,
         ),
         color: ([] as any[])
@@ -100,7 +96,7 @@ describe('대화상자', () => {
     expect(btns[0].background).toBe(BLUE);
   });
 
-  it('지우기가 있으면 물러나는 쪽만 채우고 지우기는 실선으로 둔다', () => {
+  it('지우기는 오른쪽에서 빨갛게 채우고 취소는 회색으로 둔다', () => {
     const tree = open({
       title: '장소를 삭제할까요?',
       buttons: [
@@ -110,13 +106,23 @@ describe('대화상자', () => {
     });
     const [cancel, remove] = buttonsOf(tree);
     expect(cancel.label).toBe('취소');
-    expect(cancel.background).toBe(BLUE);
-
+    expect(cancel.background).toBe(GRAY);
     expect(remove.label).toBe('삭제');
-    // 채우지 않는다 — 되돌릴 수 없는 쪽이 더 쉬워 보이면 안 된다.
-    expect(remove.background).toBeUndefined();
-    expect(remove.border).toBe(RED);
-    expect(remove.color).toBe(RED);
+    expect(remove.background).toBe(RED);
+  });
+
+  it('왼쪽에 있는 지우기는 글자만 빨갛다', () => {
+    const tree = open({
+      title: '만들던 일정이 있어요',
+      buttons: [
+        { text: '버리기', style: 'destructive' },
+        { text: '이어서 만들기' },
+      ],
+    });
+    const [discard, resume] = buttonsOf(tree);
+    expect(discard.background).toBe(GRAY);
+    expect(discard.color).toBe(RED);
+    expect(resume.background).toBe(BLUE);
   });
 
   it('지우기가 없으면 밀고 나가는 쪽을 채우고 취소는 조용히 둔다', () => {
@@ -129,33 +135,8 @@ describe('대화상자', () => {
     });
     const [close, retry] = buttonsOf(tree);
     expect(close.label).toBe('닫기');
-    // 취소는 파란 면이 아니라 회색 면이다.
-    expect(close.background).not.toBe(BLUE);
+    expect(close.background).toBe(GRAY);
     expect(retry.label).toBe('다시 시도');
     expect(retry.background).toBe(BLUE);
-  });
-
-  it('지우기가 달리면 종류를 주의로 잡는다', () => {
-    const tree = open({
-      title: '장소를 삭제할까요?',
-      type: 'confirm',
-      buttons: [
-        { text: '취소', style: 'cancel' },
-        { text: '삭제', style: 'destructive' },
-      ],
-    });
-    // 표식은 단추가 아닌 곳에 있는 유일한 색 요소다.
-    const marks = tree.root
-      .findAll(n => typeof n.props?.color === 'string' && !!n.props?.size)
-      .map(n => n.props.color);
-    expect(marks).toContain(ORANGE);
-  });
-
-  it('제목만으로 종류를 짐작할 때도 오류는 오류로 잡는다', () => {
-    const tree = open({ title: '오류', message: '저장하지 못했어요.' });
-    const marks = tree.root
-      .findAll(n => typeof n.props?.color === 'string' && !!n.props?.size)
-      .map(n => n.props.color);
-    expect(marks).toContain(RED);
   });
 });

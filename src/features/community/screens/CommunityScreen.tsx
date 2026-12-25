@@ -17,10 +17,7 @@ import {
 } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { acceptInvitation, rejectInvitation } from '../../../api/trips';
-import {
-  acceptedInviteTarget,
-  collaborationRequestNoun,
-} from '../../../utils/collaborationRequest';
+import { acceptedInviteTarget } from '../../../utils/collaborationRequest';
 import { useQueryClient } from '@tanstack/react-query';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
 import {
@@ -159,17 +156,8 @@ export default function CommunityScreen() {
 
   const fetchPendingRequests = pendingInvitations.invalidate;
 
-  const findRequestNoun = useCallback(
-    (requestId: number) =>
-      collaborationRequestNoun(
-        pendingRequests.find(r => r.requestId === requestId)?.type,
-      ),
-    [pendingRequests],
-  );
-
   const handleAcceptInvitation = useCallback(
     async (requestId: number) => {
-      const noun = findRequestNoun(requestId);
       const invitedPlanId = acceptedInviteTarget(
         pendingRequests.find(r => r.requestId === requestId),
       );
@@ -185,37 +173,27 @@ export default function CommunityScreen() {
         }
       } catch (error) {
         showAlert({
-          title: `${noun} 수락 실패`,
+          title: '요청을 수락하지 못했어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         });
       }
     },
-    [
-      fetchPendingRequests,
-      findRequestNoun,
-      navigation,
-      pendingRequests,
-      queryClient,
-      showAlert,
-    ],
+    [fetchPendingRequests, navigation, pendingRequests, queryClient, showAlert],
   );
 
   const handleRejectInvitation = useCallback(
     async (requestId: number) => {
-      const noun = findRequestNoun(requestId);
       try {
         await rejectInvitation(requestId);
         await fetchPendingRequests();
       } catch (error) {
         showAlert({
-          title: `${noun} 거절 실패`,
+          title: '요청을 거절하지 못했어요',
           message: getBackendErrorMessage(error),
-          type: 'error',
         });
       }
     },
-    [fetchPendingRequests, findRequestNoun, showAlert],
+    [fetchPendingRequests, showAlert],
   );
 
   const handleWritePost = useCallback(

@@ -64,7 +64,7 @@ describe('errorHandler Utility', () => {
 
   it('응답 자체가 없으면 연결 실패로 안내한다', () => {
     const parsed = parseBackendError({ response: undefined });
-    expect(parsed.message).toBe('네트워크 연결을 확인해주세요.');
+    expect(parsed.message).toBe('인터넷 연결을 확인하고 다시 시도해 주세요.');
   });
 
   describe('getDisplayErrorMessage', () => {

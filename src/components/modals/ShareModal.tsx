@@ -109,7 +109,10 @@ export default function ShareModal({
         if (currentPlanIdRef.current !== targetPlanId) return;
         console.error('Failed to update share status:', error);
         setIsShared(previousValue);
-        showAlert({ title: '오류', message: '공유 상태 변경에 실패했습니다.' });
+        showAlert({
+          title: '공유 상태를 바꾸지 못했어요',
+          message: '잠시 후 다시 시도해 주세요.',
+        });
       }
     });
 
@@ -190,7 +193,7 @@ export default function ShareModal({
 
     const lengthError = getNicknameLengthError(receiverNickname);
     if (lengthError) {
-      showAlert({ title: '오류', message: lengthError });
+      showAlert({ title: '닉네임을 확인해 주세요', message: lengthError });
       return;
     }
 
@@ -230,22 +233,18 @@ export default function ShareModal({
         const { code } = parseBackendError(error);
         if (code === ALREADY_MEMBER_CODE) {
           showAlert({
-            title: '이미 참여 중',
-            message: '이미 이 일정의 편집 권한이 있는 사용자예요.',
+            title: '이미 함께 편집하고 있어요',
+            message: '이 일정의 편집 권한이 있는 사용자예요.',
           });
         } else if (code === DUPLICATE_PENDING_CODE) {
           showAlert({
-            title: '초대 대기 중',
-            message:
-              '이미 초대를 보낸 사용자예요. 상대방의 수락을 기다려 주세요.',
+            title: '이미 초대를 보냈어요',
+            message: '상대가 수락하면 함께 편집할 수 있어요.',
           });
         } else {
           showAlert({
-            title: '오류',
-            message: getDisplayErrorMessage(
-              error,
-              '사용자를 초대하지 못했어요. 닉네임을 확인해 주세요.',
-            ),
+            title: '초대하지 못했어요',
+            message: getDisplayErrorMessage(error, '닉네임을 확인해 주세요.'),
           });
         }
       }
@@ -253,10 +252,11 @@ export default function ShareModal({
   };
 
   const handleRemoveEditor = async (userId: number) => {
+    const editor = editors.find(e => e.userId === userId);
+    const name = editor?.nickname ? `${editor.nickname}님` : '이 사용자';
     showAlert({
-      title: '편집자 삭제',
-      message: '해당 사용자의 편집 권한을 삭제하시겠습니까?',
-      type: 'confirm',
+      title: '편집자를 삭제할까요?',
+      message: `${name}이 이 일정을 더 이상 편집할 수 없어요.`,
       buttons: [
         { text: '취소', style: 'cancel' },
         {
@@ -273,8 +273,8 @@ export default function ShareModal({
             } catch (error) {
               console.error('Remove editor failed:', error);
               showAlert({
-                title: '오류',
-                message: '편집자를 삭제하지 못했어요.',
+                title: '편집자를 삭제하지 못했어요',
+                message: '잠시 후 다시 시도해 주세요.',
               });
             }
           },

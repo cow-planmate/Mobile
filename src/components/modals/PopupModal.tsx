@@ -83,6 +83,8 @@ type Props = {
    * 창 크기가 줄지 않으므로, 자판 높이만큼 줄여 입력칸이 가려지지 않게 한다.
    */
   avoidKeyboard?: boolean;
+  /** 주면 가운데 대신 화면 아래에서 이만큼 띄워 놓는다. */
+  bottomGap?: number;
   children: React.ReactNode;
 };
 
@@ -118,6 +120,7 @@ export default function PopupModal({
   fixedHeightRatio = 0.8,
   fixedHeight,
   avoidKeyboard = false,
+  bottomGap,
   children,
 }: Props) {
   const [mounted, setMounted] = useState(visible);
@@ -192,7 +195,17 @@ export default function PopupModal({
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <Root style={styles.root} accessibilityViewIsModal {...rootProps}>
+      <Root
+        style={[
+          styles.root,
+          bottomGap !== undefined && {
+            justifyContent: 'flex-end',
+            paddingBottom: bottomGap,
+          },
+        ]}
+        accessibilityViewIsModal
+        {...rootProps}
+      >
         <StatusBar barStyle="dark-content" backgroundColor="transparent" />
         <Animated.View style={[styles.backdrop, backdropStyle]}>
           <Pressable

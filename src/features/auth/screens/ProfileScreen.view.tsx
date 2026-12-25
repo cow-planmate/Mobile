@@ -7,7 +7,6 @@ import {
   StatusBar,
   Pressable,
   TextInput,
-  Alert,
   BackHandler,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -42,6 +41,7 @@ import { invalidatePlanCaches } from '../../../hooks/planCache';
 
 import User from 'lucide-react-native/dist/esm/icons/user';
 import Camera from 'lucide-react-native/dist/esm/icons/camera';
+import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import Lock from 'lucide-react-native/dist/esm/icons/lock';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
@@ -144,6 +144,16 @@ export const PLAN_MENU_OPTIONS = [
   { label: '공유 및 초대', action: 'share', icon: Share2 },
   {
     label: '삭제하기',
+    action: 'delete',
+    icon: Trash2Icon,
+    isDestructive: true,
+  },
+];
+
+const PHOTO_MENU_OPTIONS = [
+  { label: '갤러리에서 사진 고르기', action: 'pick', icon: ImageIcon },
+  {
+    label: '현재 사진 삭제',
     action: 'delete',
     icon: Trash2Icon,
     isDestructive: true,
@@ -568,6 +578,7 @@ export default function ProfileScreenView({
   const profileSaveLock = useSubmitLock();
 
   const [menuPlan, setMenuPlan] = useState<PlanItem | null>(null);
+  const [isPhotoMenuVisible, setPhotoMenuVisible] = useState(false);
   const [isPlanMenuVisible, setPlanMenuVisible] = useState(false);
   const [isRenameVisible, setRenameVisible] = useState(false);
   const [isPlanShareVisible, setPlanShareVisible] = useState(false);
@@ -629,13 +640,12 @@ export default function ProfileScreenView({
   const handleDeletePlan = (planId: string, isShared: boolean) => {
     if (isShared) {
       showAlert({
-        title: '공유 일정 편집 권한 포기',
-        message: '이 일정의 편집 권한을 포기하시겠습니까?',
-        type: 'confirm',
+        title: '편집 권한을 포기할까요?',
+        message: '이 일정을 더 이상 편집할 수 없어요.',
         buttons: [
           { text: '취소', style: 'cancel' },
           {
-            text: '확인',
+            text: '권한 포기',
             style: 'destructive',
             onPress: async () => {
               try {
@@ -662,14 +672,16 @@ export default function ProfileScreenView({
         ],
       });
     } else {
+      const planName = plans.find(p => p.planId === planId)?.planName;
       showAlert({
-        title: '일정 삭제',
-        message: '이 일정을 정말 삭제할까요? 되돌릴 수 없어요.',
-        type: 'confirm',
+        title: '일정을 삭제할까요?',
+        message: `${
+          planName ? `'${planName}' 일정이 사라져요.\n` : ''
+        }되돌릴 수 없어요.`,
         buttons: [
           { text: '취소', style: 'cancel' },
           {
-            text: '확인',
+            text: '삭제',
             style: 'destructive',
             onPress: async () => {
               try {
@@ -731,14 +743,18 @@ export default function ProfileScreenView({
 
   const handleDeleteSelected = () => {
     if (selectedPlanIds.length === 0) return;
+    const hasShared = plans.some(
+      p => p.isShared && selectedPlanIds.includes(p.planId),
+    );
     showAlert({
-      title: '선택 일정 삭제 및 권한 포기',
-      message: `선택한 ${selectedPlanIds.length}개의 일정을 삭제하거나 권한을 포기할까요? 되돌릴 수 없어요.`,
-      type: 'confirm',
+      title: `고른 일정 ${selectedPlanIds.length}개를 삭제할까요?`,
+      message: `${
+        hasShared ? '초대받은 일정은 편집 권한만 포기해요.\n' : ''
+      }되돌릴 수 없어요.`,
       buttons: [
         { text: '취소', style: 'cancel' },
         {
-          text: '확인',
+          text: '삭제',
           style: 'destructive',
           onPress: async () => {
             const selected = plans.filter(p =>
@@ -797,8 +813,8 @@ export default function ProfileScreenView({
                 type: processedIds.length > 0 ? 'info' : 'error',
                 text1:
                   processedIds.length > 0
-                    ? `${processedIds.length}개 처리, ${failed}개는 실패했어요.`
-                    : '선택한 일정을 처리하지 못했어요.',
+                    ? `나머지 ${processedIds.length}개는 삭제했어요`
+                    : '잠시 후 다시 시도해 주세요',
                 position: 'top',
               });
               return;
@@ -938,23 +954,13 @@ export default function ProfileScreenView({
   const handleProfileImagePress = () => {
     if (isProfileImageUpdating) return;
 
-    const actions: any[] = [
-      {
-        text: '갤러리에서 선택',
-        onPress: onChangeProfileImage,
-      },
-    ];
+    setPhotoMenuVisible(true);
+  };
 
-    if (user.profileImageUrl) {
-      actions.push({
-        text: '현재 사진 삭제',
-        style: 'destructive',
-        onPress: onDeleteProfileImage,
-      });
-    }
-
-    actions.push({ text: '취소', style: 'cancel' });
-    Alert.alert('프로필 사진', '등록할 사진을 선택해주세요.', actions);
+  const handlePhotoMenuSelect = (action: string) => {
+    setPhotoMenuVisible(false);
+    if (action === 'delete') onDeleteProfileImage();
+    else onChangeProfileImage();
   };
 
   const preferredThemes = user.preferredThemes || [];
@@ -986,9 +992,8 @@ export default function ProfileScreenView({
       return;
     }
     showAlert({
-      title: '변경사항 취소',
-      message: '저장하지 않은 프로필 변경사항이 있어요. 닫을까요?',
-      type: 'confirm',
+      title: '저장하지 않고 닫을까요?',
+      message: '수정한 내용은 사라져요.',
       buttons: [
         { text: '계속 수정', style: 'cancel' },
         {
@@ -1088,11 +1093,10 @@ export default function ProfileScreenView({
       } catch (err) {
         if (savedFields.length > 0) {
           showAlert({
-            title: '일부 정보만 저장됐어요',
+            title: '일부만 저장됐어요',
             message: `${savedFields.join(
               ', ',
-            )} 항목은 저장됐어요. 나머지 변경사항은 유지했으니 다시 저장해 주세요.`,
-            type: 'warning',
+            )} 항목은 저장됐어요.\n나머지는 그대로 남아 있으니 다시 저장해 주세요.`,
           });
         } else if (savingField === 'nickname') {
           setNicknameFeedback({
@@ -1725,6 +1729,19 @@ export default function ProfileScreenView({
         onSelect={handlePlanMenuSelect}
       />
 
+      <MenuModal
+        visible={isPhotoMenuVisible}
+        accessibilityLabel="프로필 사진 고르기"
+        bottomGap={insets.bottom + normalize(24)}
+        options={
+          user.profileImageUrl
+            ? PHOTO_MENU_OPTIONS
+            : PHOTO_MENU_OPTIONS.slice(0, 1)
+        }
+        onClose={() => setPhotoMenuVisible(false)}
+        onSelect={handlePhotoMenuSelect}
+      />
+
       <UpdateValueModal
         visible={isRenameVisible}
         title="제목 바꾸기"
@@ -1732,6 +1749,7 @@ export default function ProfileScreenView({
         initialValue={menuPlan?.planName ?? ''}
         maxLength={PLAN_NAME_MAX_LENGTH}
         onClose={() => setRenameVisible(false)}
+        confirmLabel="제목 저장"
         onConfirm={handleConfirmRename}
       />
 

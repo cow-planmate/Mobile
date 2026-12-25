@@ -116,7 +116,7 @@ export function useGoogleLogin({ onError }: UseGoogleLoginOptions) {
           }
         } else {
           showAlert({
-            title: '오류',
+            title: '로그인하지 못했어요',
             message: '소셜 로그인 정보가 올바르지 않아요.',
           });
         }
@@ -131,13 +131,13 @@ export function useGoogleLogin({ onError }: UseGoogleLoginOptions) {
           });
         } else {
           showAlert({
-            title: '오류',
-            message: '가입 세션 정보가 올바르지 않아요.',
+            title: '로그인하지 못했어요',
+            message: '가입 정보를 확인하지 못했어요. 다시 로그인해 주세요.',
           });
         }
       } else {
         showAlert({
-          title: '오류',
+          title: '로그인하지 못했어요',
           message: resolveSnsFailMessage(params.get('reason')),
         });
       }

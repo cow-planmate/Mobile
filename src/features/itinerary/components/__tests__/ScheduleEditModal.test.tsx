@@ -107,8 +107,9 @@ describe('ScheduleEditModal', () => {
     expect(texts()).toContain('4일차 장소 2곳 삭제');
     press('2박 3일로 변경');
     expect(onConfirm).not.toHaveBeenCalled();
-    const { message, buttons } = mockShowAlert.mock.calls[0][0];
-    expect(message).toBe('4일차에 등록된 장소가 있어요. 정말 삭제할까요?');
+    const { title, message, buttons } = mockShowAlert.mock.calls[0][0];
+    expect(title).toBe('4일차를 삭제할까요?');
+    expect(message).toBe('4일차에 넣은 장소도 함께 사라져요.');
     act(() => buttons[1].onPress());
     expect(savedDates(onConfirm)).toHaveLength(3);
   });
@@ -184,7 +185,9 @@ describe('ScheduleEditModal', () => {
     turn('시', 'decrement', 10);
     press('시간 선택');
     press('시간 선택');
-    expect(mockShowAlert.mock.calls[0][0].title).toBe('시간 설정 오류');
+    expect(mockShowAlert.mock.calls[0][0].title).toBe(
+      '시간을 다시 정해 주세요',
+    );
     expect(texts().filter(t => t === '09:00 ~ 20:00')).toHaveLength(4);
   });
 

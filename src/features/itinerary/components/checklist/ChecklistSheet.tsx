@@ -52,13 +52,6 @@ const SCOPE_TABS: {
 
 const SKELETON_WIDTHS = ['56%', '68%', '48%', '60%'] as const;
 
-/** 받침에 맞춰 을/를을 붙인다. 한글로 끝나지 않으면 "항목을"로 받는다. */
-const withObjectParticle = (content: string) => {
-  const code = content.charCodeAt(content.length - 1) - 0xac00;
-  if (code < 0 || code > 11171) return `'${content}' 항목을`;
-  return `'${content}'${code % 28 ? '을' : '를'}`;
-};
-
 interface ChecklistSheetProps {
   visible: boolean;
   onClose: () => void;
@@ -175,9 +168,8 @@ export default function ChecklistSheet({
   const handleDelete = useCallback(
     (itemId: number, content: string) => {
       showAlert({
-        title: '항목 삭제',
-        message: `${withObjectParticle(content)} 삭제할까요?`,
-        type: 'confirm',
+        title: '항목을 삭제할까요?',
+        message: `'${content}' 항목이 목록에서 사라져요.`,
         buttons: [
           { text: '취소', style: 'cancel' },
           {

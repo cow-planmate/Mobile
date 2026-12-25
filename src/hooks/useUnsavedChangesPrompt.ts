@@ -16,8 +16,8 @@ interface UnsavedChangesPromptOptions {
  */
 export function useUnsavedChangesPrompt({
   hasUnsavedChanges,
-  title = '작성 취소',
-  message = '작성 중인 내용이 사라져요. 나갈까요?',
+  title = '글쓰기를 그만둘까요?',
+  message = '작성 중인 내용은 사라져요.',
 }: UnsavedChangesPromptOptions) {
   const navigation = useNavigation<any>();
   const { showAlert } = useAlert();
@@ -36,9 +36,8 @@ export function useUnsavedChangesPrompt({
         showAlert({
           title,
           message,
-          type: 'confirm',
           buttons: [
-            { text: '계속 작성', style: 'cancel' },
+            { text: '계속 쓰기', style: 'cancel' },
             {
               text: '나가기',
               style: 'destructive',

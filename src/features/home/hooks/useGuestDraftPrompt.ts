@@ -43,8 +43,9 @@ export function useGuestDraftPrompt(navigation: DraftNavigation) {
       const lastDay = draft.days[draft.days.length - 1]?.date;
       showAlert({
         title: '작성하던 일정이 있어요',
-        message: `${draft.destination} · ${countDraftPlaces(draft)}곳을 담았어요`,
-        type: 'confirm',
+        message: `${draft.destination}에서 갈 ${countDraftPlaces(
+          draft,
+        )}곳을 담아 뒀어요.`,
         buttons: [
           {
             text: '버리기',
@@ -52,7 +53,7 @@ export function useGuestDraftPrompt(navigation: DraftNavigation) {
             onPress: () => void clearGuestDraft(),
           },
           {
-            text: '불러오기',
+            text: '이어서 만들기',
             onPress: () =>
               navigation.navigate('ItineraryEditor', {
                 isDraft: true,

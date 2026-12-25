@@ -1,96 +1,21 @@
 import { StyleSheet } from 'react-native';
-
-export const COLORS = {
-  primary: '#1344FF',
-  text: '#1A1A1A',
-  placeholder: '#6B7280',
-  white: '#FFFFFF',
-  border: '#E5E7EB',
-  surface: '#F3F4F6',
-  error: '#DC2626',
-
-  textSecondary: '#666666',
-};
-
-export const FONTS = {
-  regular: 'Pretendard-Regular',
-  medium: 'Pretendard-Medium',
-  semibold: 'Pretendard-SemiBold',
-  bold: 'Pretendard-Bold',
-};
+import { normalize } from '../../../utils/normalize';
 
 export const styles = StyleSheet.create({
-  centeredView: {
-    flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
+  list: {
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(12),
   },
-  modalView: {
-    width: '86%',
-    maxWidth: 360,
-    backgroundColor: COLORS.white,
-    borderRadius: 18,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.14,
-    shadowRadius: 24,
-    elevation: 10,
-  },
-  header: {
-    marginBottom: 4,
-    width: '100%',
-    alignItems: 'center',
-    paddingTop: 10,
-    paddingBottom: 8,
-  },
-  title: {
-    fontSize: 18,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-  },
-  optionsContainer: {
-    overflow: 'hidden',
-  },
-  optionRow: {
-    minHeight: 52,
-    width: '100%',
+  row: {
+    height: normalize(56),
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 18,
-    backgroundColor: COLORS.white,
+    gap: normalize(12),
   },
-  optionText: {
-    flex: 1,
-    fontSize: 15,
-    fontFamily: FONTS.medium,
-    color: '#374151',
+  text: {
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
   },
-  destructiveText: {
-    color: COLORS.error,
-    fontFamily: FONTS.semibold,
-  },
-  borderBottom: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F7',
-  },
-  cancelButton: {
-    marginTop: 2,
-    backgroundColor: COLORS.white,
-    minHeight: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#EEF2F7',
-    width: '100%',
-  },
-  cancelButtonText: {
-    fontSize: 15,
-    fontFamily: FONTS.regular,
-    color: COLORS.textSecondary,
-  },
+  textDanger: { color: '#DC2626' },
 });

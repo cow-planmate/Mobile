@@ -132,14 +132,14 @@ export const getDayTimeError = (dayNumber: number, times: DayTimes) => {
     timeToMinutes(times.startTime);
   if (length <= 0) {
     return {
-      title: '시간 설정 오류',
-      message: `${dayNumber}일차의 시작 시간이 종료 시간보다 늦거나 같아요.`,
+      title: '시간을 다시 정해 주세요',
+      message: `${dayNumber}일차의 종료 시간은 시작 시간보다 늦어야 해요.`,
     };
   }
   if (length < 60) {
     return {
-      title: '시간 범위 오류',
-      message: `${dayNumber}일차의 일정 운영 시간은 최소 1시간 이상이어야 해요.`,
+      title: '시간을 다시 정해 주세요',
+      message: `${dayNumber}일차의 일정 시간은 1시간 이상이어야 해요.`,
     };
   }
   return null;

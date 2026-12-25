@@ -79,13 +79,13 @@ describe('요청 결과 알림 문구', () => {
       receiverNickname: '홍길동',
       planName: '제주도 여행',
     };
-    expect(describeRequestResultTitle(accepted)).toBe('요청 수락됨');
+    expect(describeRequestResultTitle(accepted)).toBe('요청이 수락됐어요');
     expect(describeRequestResultMessage(accepted)).toBe(
-      "홍길동님이 '제주도 여행' 관련 요청을 수락했어요.",
+      "홍길동님이 '제주도 여행' 요청을 수락했어요.",
     );
 
     const rejected = { ...accepted, status: 'REJECTED' as const };
-    expect(describeRequestResultTitle(rejected)).toBe('요청 거절됨');
+    expect(describeRequestResultTitle(rejected)).toBe('요청이 거절됐어요');
     expect(describeRequestResultMessage(rejected)).toContain('거절했어요');
   });
 
@@ -96,6 +96,6 @@ describe('요청 결과 알림 문구', () => {
         receiverNickname: '홍길동',
         planName: '',
       }),
-    ).toBe('홍길동님이 관련 요청을 수락했어요.');
+    ).toBe('홍길동님이 요청을 수락했어요.');
   });
 });
