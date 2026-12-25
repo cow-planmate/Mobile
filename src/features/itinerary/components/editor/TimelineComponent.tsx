@@ -20,6 +20,8 @@ import {
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
 } from '../../../../utils/timeUtils';
+import { keepWords } from '../../../../utils/keepWords';
+import { useTextScale } from '../../../../utils/textScale';
 import {
   useCoachmarkTarget,
   useCoachmarkTour,
@@ -98,6 +100,7 @@ const TimelineComponent = React.memo(
       },
       ref,
     ) => {
+      const isLargeText = useTextScale() > 1;
       // 경계 손잡이를 끄는 동안 두 블록이 같이 변하도록 거리를 나눠 갖는다.
       const seamDelta = useSharedValue(0);
       const seamIds = useSharedValue({ upper: '', lower: '' });
@@ -349,8 +352,13 @@ const TimelineComponent = React.memo(
                         },
                       ]}
                     >
-                      <Text style={styles.emptyDayTitle}>
-                        장소를 누르거나 꾹 눌러 끌어 보세요
+                      <Text
+                        style={styles.emptyDayTitle}
+                        accessibilityLabel="장소를 누르거나 꾹 눌러 끌어 보세요"
+                      >
+                        {isLargeText
+                          ? keepWords('장소를 누르거나 꾹 눌러 끌어 보세요')
+                          : '장소를 누르거나 꾹 눌러 끌어 보세요'}
                       </Text>
                       <Text style={styles.emptyDayHint}>
                         한 곳당 기본 1시간, 15분 단위로 맞춰져요

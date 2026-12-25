@@ -16,6 +16,7 @@ import {
   GRID_TOP_OFFSET,
 } from '../../screens/ItineraryEditorScreen.styles';
 import { timeToMinutes } from '../../../../utils/timeUtils';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../../utils/textScale';
 import { PREVIEW_SPRING_CONFIG } from './editorConstants';
 
 interface AnimatedPlacementPreviewProps {
@@ -140,7 +141,12 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
             ]}
             pointerEvents="none"
           >
-            <Text style={styles.previewBannerBlockedText}>공간 부족</Text>
+            <Text
+              style={styles.previewBannerBlockedText}
+              maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+            >
+              공간 부족
+            </Text>
           </Animated.View>
         );
       }
@@ -155,10 +161,17 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
           pointerEvents={isDragging ? 'none' : 'box-none'}
         >
           <View style={styles.previewBannerInfo}>
-            <Text style={styles.previewBannerName} numberOfLines={1}>
+            <Text
+              style={styles.previewBannerName}
+              numberOfLines={1}
+              maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+            >
               {pendingPlace.name}
             </Text>
-            <Text style={styles.previewBannerTime}>
+            <Text
+              style={styles.previewBannerTime}
+              maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+            >
               {previewStartTime} - {previewEndTime} ({pendingPlace.type})
             </Text>
           </View>
@@ -171,7 +184,12 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
               accessibilityLabel="여기에 놓기"
               hitSlop={8}
             >
-              <Text style={styles.previewBannerActionText}>여기에 놓기</Text>
+              <Text
+                style={styles.previewBannerActionText}
+                maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+              >
+                여기에 놓기
+              </Text>
             </TouchableOpacity>
           )}
         </Animated.View>

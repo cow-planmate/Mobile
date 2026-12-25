@@ -22,6 +22,7 @@ import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import Send from 'lucide-react-native/dist/esm/icons/send';
 import Sparkles from 'lucide-react-native/dist/esm/icons/sparkles';
 import X from 'lucide-react-native/dist/esm/icons/x';
+import { useTextScale } from '../../../../utils/textScale';
 import { normalize } from '../../../../utils/normalize';
 import { buildNaverMapUrl } from '../../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../../utils/externalLink';
@@ -294,6 +295,7 @@ function PlanCard({
   onDiscard: () => void;
   onShowPlace?: (place: ChatbotPlace) => void;
 }) {
+  const textScale = useTextScale();
   const blocks = plan.placeBlocks ?? [];
   const previewDays = byDate(blocks);
   const isPending = state === 'pending';
@@ -341,7 +343,7 @@ function PlanCard({
                     style={styles.previewBlockCard}
                     testID="chatbot-preview-block"
                   >
-                    <Text style={styles.previewBlockTime}>
+                    <Text style={[styles.previewBlockTime, { width: normalize(78) * textScale }]}>
                       {blockTime(block)}
                     </Text>
                     <Text style={styles.previewBlockName} numberOfLines={1}>

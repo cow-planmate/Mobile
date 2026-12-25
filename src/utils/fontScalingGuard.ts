@@ -1,19 +1,22 @@
 
 import React from 'react';
 import { Text, TextInput } from 'react-native';
+import { getTextScaleProps } from './textScale';
 
 type AnyProps = Record<string, unknown> | null | undefined;
 
 const GUARDED_TYPES: ReadonlySet<unknown> = new Set([Text, TextInput]);
 
-const withGuard = (type: unknown, props: AnyProps): AnyProps => {
+// 휴대폰 글자 크기 설정을 정해 둔 배율까지만 따르게 한다.
+export const withGuard = (type: unknown, props: AnyProps): AnyProps => {
   if (!GUARDED_TYPES.has(type)) {
     return props;
   }
   if (props && 'allowFontScaling' in props) {
     return props;
   }
-  return { ...(props ?? {}), allowFontScaling: false };
+  // 상한을 직접 준 곳은 그 값을 쓴다.
+  return { ...getTextScaleProps(), ...(props ?? {}) };
 };
 
 const patchJsxRuntime = (runtime: Record<string, unknown>, keys: string[]) => {
@@ -52,5 +55,3 @@ try {
     console.warn('[fontScalingGuard] 적용 실패', error);
   }
 }
-
-export {};

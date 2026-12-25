@@ -1003,6 +1003,9 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(12),
     backgroundColor: COLORS.pageGround,
   },
+  sheetCatLargeText: {
+    paddingHorizontal: normalize(10),
+  },
   sheetCatsSpacer: {
     flex: 1,
   },
@@ -1019,6 +1022,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#D1D5DB',
     backgroundColor: COLORS.white,
+  },
+  sheetActLargeText: {
+    minWidth: 0,
   },
   sheetActOn: {
     borderColor: 'transparent',

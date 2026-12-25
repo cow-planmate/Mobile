@@ -4,6 +4,7 @@ import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import PopupModal from './PopupModal';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
+import { useTextScale } from '../../utils/textScale';
 import { styles, COLORS } from './CalendarModal.styles';
 
 type CalendarModalProps = {
@@ -48,6 +49,7 @@ export default function CalendarModal({
   onDone,
   applyOn = 'done',
 }: CalendarModalProps) {
+  const isLargeText = useTextScale() > 1;
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
 
@@ -229,12 +231,14 @@ export default function CalendarModal({
       doneAction={applyOn === 'select' ? 'next' : 'last'}
       doneDisabled={!startDate}
       size="fixed"
-      fixedHeightRatio={0.67}
+      fixedHeightRatio={isLargeText ? 0.79 : 0.67}
     >
       <View style={styles.headerDivider} />
       {/* 글자 자리는 처음부터 잡아 둔다. 날짜를 고를 때 달력이 밀리지 않게 하기 위해서다.
           아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. */}
-      <View style={styles.rangeSlot}>
+      <View
+        style={[styles.rangeSlot, isLargeText && styles.rangeSlotLargeText]}
+      >
         {notice != null ? (
           <Text style={[styles.rangeLabel, styles.rangeLabelNotice]}>
             {notice}
@@ -245,7 +249,8 @@ export default function CalendarModal({
               {selectedRange.range}
               {selectedRange.duration && (
                 <Text style={styles.rangeDuration}>
-                  {' · '}
+                  {/* 글자를 키우면 한 줄에 들어가지 않아 아랫줄에 적는다. */}
+                  {isLargeText ? '\n' : ' · '}
                   {selectedRange.duration}
                 </Text>
               )}

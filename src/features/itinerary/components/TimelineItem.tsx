@@ -12,6 +12,7 @@ import { timeToMinutes } from '../../../utils/timeUtils';
 import { useCoachmarkTarget } from '../coachmark/CoachmarkContext';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 
 const IS_COMPACT_VIEW_THRESHOLD_MINUTES = 30;
 
@@ -203,11 +204,18 @@ const TimelineItem = React.memo(function TimelineItem({
           <View style={styles.infoContainer}>
             {isCompact ? (
               <View style={styles.compactRow}>
-                <Text style={styles.nameTextCompact} numberOfLines={1}>
+                <Text
+                  style={styles.nameTextCompact}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                >
                   {item.name}
                 </Text>
                 <View style={[styles.badge, styles.badgeCompact, badgeStyle]}>
-                  <Text style={[styles.badgeText, badgeTextStyle]}>
+                  <Text
+                    style={[styles.badgeText, badgeTextStyle]}
+                    maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                  >
                     {categoryName}
                   </Text>
                 </View>

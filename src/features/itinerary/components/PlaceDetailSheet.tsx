@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useTextScale } from '../../../utils/textScale';
 import { formatUseTime } from '../utils/formatUseTime';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
 import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
@@ -136,6 +137,7 @@ export default function PlaceDetailSheet({
   mapUrl,
   onClose,
 }: PlaceDetailSheetProps) {
+  const textScale = useTextScale();
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -475,7 +477,7 @@ export default function PlaceDetailSheet({
                 {infoRows.map(row => (
                   <View key={row.label} style={styles.infoRow}>
                     <View style={styles.infoBody}>
-                      <Text style={styles.infoLabel}>{row.label}</Text>
+                      <Text style={[styles.infoLabel, { width: normalize(62) * textScale }]}>{row.label}</Text>
                       <Text style={styles.infoValue}>{row.value}</Text>
                     </View>
                   </View>

@@ -11,6 +11,7 @@ import Sparkles from 'lucide-react-native/dist/esm/icons/sparkles';
 import Utensils from 'lucide-react-native/dist/esm/icons/utensils';
 import FallbackImage from '../../../components/common/FallbackImage';
 import { normalize } from '../../../utils/normalize';
+import { useTextScale } from '../../../utils/textScale';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
@@ -120,6 +121,7 @@ const ScheduleRow = React.memo(
     onPress?: () => void;
     onShowDetail?: () => void;
   }) => {
+    const timeColumnWidth = TIME_COLUMN * useTextScale();
     const memo = entry.memo?.trim();
     const photo = toSecureImageUrl(entry.photoUrl);
     const canOpenMap = !!showMapLink && !!entry.mapUrl;
@@ -134,7 +136,13 @@ const ScheduleRow = React.memo(
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${entry.startTime} ${entry.name}`}
       >
-        <View style={[styles.timeColumn, plain && styles.timeColumnPlain]}>
+        <View
+          style={[
+            styles.timeColumn,
+            { width: timeColumnWidth },
+            plain && styles.timeColumnPlain,
+          ]}
+        >
           <Text style={styles.startTime}>{entry.startTime.slice(0, 5)}</Text>
           {!!entry.endTime && (
             <Text style={styles.endTime}>~{entry.endTime.slice(0, 5)}</Text>
@@ -293,6 +301,7 @@ export function ScheduleTimeline({
   onPressEntry?: (entry: ScheduleEntry, index: number) => void;
   onShowDetail?: (entry: ScheduleEntry, index: number) => void;
 }) {
+  const timeColumnWidth = TIME_COLUMN * useTextScale();
   if (entries.length === 0) {
     return emptyText ? <Text style={styles.empty}>{emptyText}</Text> : null;
   }
@@ -321,7 +330,13 @@ export function ScheduleTimeline({
       {/* 마지막 장소에서 줄이 그냥 끊기면 스크롤이 덜 된 것처럼 보인다. */}
       {!!endLabel && (
         <View style={styles.endRow}>
-          <Text style={[styles.endTimeText, plain && styles.endTimeTextPlain]}>
+          <Text
+            style={[
+              styles.endTimeText,
+              { width: timeColumnWidth },
+              plain && styles.endTimeTextPlain,
+            ]}
+          >
             {closingTime?.slice(0, 5) ?? ''}
           </Text>
           <View style={styles.endRail}>
@@ -337,6 +352,7 @@ export function ScheduleTimeline({
   );
 }
 
+const TIME_COLUMN = normalize(46);
 const DOT = normalize(10);
 const RAIL_WIDTH = normalize(16);
 const DOT_TOP = normalize(18);
@@ -353,7 +369,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   timeColumn: {
-    width: normalize(46),
     alignItems: 'flex-end',
     paddingTop: normalize(13),
   },
@@ -561,7 +576,6 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(4),
   },
   endTimeText: {
-    width: normalize(46),
     textAlign: 'right',
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',

@@ -2,7 +2,10 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import PopupModal from '../../../components/modals/PopupModal';
 import { normalize } from '../../../utils/normalize';
+import { useTextScale } from '../../../utils/textScale';
 import { formatShortMonthDayWeekday } from '../../../utils/timeUtils';
+
+const LABEL_WIDTH = normalize(68);
 
 type PlanInfoModalProps = {
   visible: boolean;
@@ -29,7 +32,9 @@ const Row = ({
   last?: boolean;
 }) => (
   <View style={styles.row}>
-    <Text style={styles.label}>{label}</Text>
+    <Text style={[styles.label, { width: LABEL_WIDTH * useTextScale() }]}>
+      {label}
+    </Text>
     <Text style={styles.value} numberOfLines={2}>
       {value}
     </Text>
@@ -114,7 +119,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   label: {
-    width: normalize(68),
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',

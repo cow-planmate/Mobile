@@ -1,3 +1,10 @@
+// react-native의 기본 대역은 글자 크기를 2배로 알려 준다. 테스트는 기본 크기에서 돈다.
+const { Dimensions } = require('react-native');
+Dimensions.set({
+  window: { ...Dimensions.get('window'), fontScale: 1 },
+  screen: { ...Dimensions.get('screen'), fontScale: 1 },
+});
+
 jest.mock('react-native-safe-area-context', () => {
   const React = require('react');
   const inset = { top: 0, right: 0, bottom: 0, left: 0 };

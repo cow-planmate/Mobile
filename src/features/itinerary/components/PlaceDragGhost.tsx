@@ -6,6 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { CATEGORY_NAMES, resolveCategoryId, type Place } from './TimelineItem';
 import { CATEGORY_COLORS } from './TimelineItem.styles';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 
 const FONTS = {
   regular: 'Pretendard-Regular',
@@ -75,10 +76,18 @@ export default function PlaceDragGhost({
     >
       <View style={[styles.accentBar, { backgroundColor: color.border }]} />
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text
+          style={styles.name}
+          numberOfLines={1}
+          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+        >
           {place.name}
         </Text>
-        <Text style={styles.meta} numberOfLines={1}>
+        <Text
+          style={styles.meta}
+          numberOfLines={1}
+          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+        >
           {CATEGORY_NAMES[categoryId] || place.type}
         </Text>
       </View>

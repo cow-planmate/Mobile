@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../../utils/textScale';
 import {
   styles,
   HOUR_HEIGHT,
@@ -28,6 +29,7 @@ const TimeGridBackground = React.memo(
                 ]}
               >
                 <Text
+                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
                   style={[
                     styles.timeLabelText,
                     styles.timeLabelTop,
@@ -39,6 +41,7 @@ const TimeGridBackground = React.memo(
                 {!isLastHour && (
                   <>
                     <Text
+                      maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
                       style={[
                         styles.timeLabelText,
                         styles.minuteLabel,
@@ -48,6 +51,7 @@ const TimeGridBackground = React.memo(
                       {`${hourStr(hour)}:15`}
                     </Text>
                     <Text
+                      maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
                       style={[
                         styles.timeLabelText,
                         styles.minuteLabel,
@@ -57,6 +61,7 @@ const TimeGridBackground = React.memo(
                       {`${hourStr(hour)}:30`}
                     </Text>
                     <Text
+                      maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
                       style={[
                         styles.timeLabelText,
                         styles.minuteLabel,

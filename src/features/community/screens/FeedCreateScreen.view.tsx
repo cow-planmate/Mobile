@@ -22,6 +22,7 @@ import SearchLocationModal from '../../../components/common/SearchLocationModal'
 import { EmptyState } from '../../../components/ui';
 import FeedEditor from '../components/FeedEditor';
 import { POST_TITLE_MAX_LENGTH } from '../constants/board';
+import { useTextScale } from '../../../utils/textScale';
 import { normalize } from '../../../utils/normalize';
 import { styles } from './FeedCreateScreen.styles';
 import { FeedPlanSnapshot } from '../utils/planToItinerary';
@@ -149,6 +150,7 @@ export function FeedCreateScreenView({
   onSubmit,
   isPendingSubmit,
 }: FeedCreateScreenViewProps) {
+  const textScale = useTextScale();
   return (
     <KeyboardAvoidingView
       style={[styles.container, screenInsets]}
@@ -389,7 +391,7 @@ export function FeedCreateScreenView({
                         key={`${day.day}-${item.time}-${item.place}-${idx}`}
                         style={styles.previewRow}
                       >
-                        <Text style={styles.previewTime}>{item.time}</Text>
+                        <Text style={[styles.previewTime, { width: normalize(40) * textScale }]}>{item.time}</Text>
                         <Text style={styles.previewPlace} numberOfLines={1}>
                           {item.place}
                         </Text>

@@ -109,6 +109,7 @@ import {
   getNicknameLengthError,
 } from '../../../utils/nickname';
 import { styles } from './ProfileScreen.styles';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 import appPackage from '../../../../package.json';
 
 const LEAVE_EDITOR_CONCURRENCY = 4;
@@ -282,6 +283,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
 
       <View style={styles.planRail}>
         <Text
+          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
           style={[
             styles.planRailValue,
             !plan.startDate && styles.planRailValueUndated,
@@ -290,7 +292,12 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           {rail.value}
         </Text>
         {!!rail.caption && (
-          <Text style={styles.planRailCaption}>{rail.caption}</Text>
+          <Text
+            style={styles.planRailCaption}
+            maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+          >
+            {rail.caption}
+          </Text>
         )}
       </View>
 
@@ -408,10 +415,18 @@ const PastPlanRow = React.memo(function PastPlanRow({
       )}
 
       <View style={styles.planRail}>
-        <Text style={[styles.planRailValue, styles.planRailValuePast]}>
+        <Text
+          style={[styles.planRailValue, styles.planRailValuePast]}
+          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+        >
           {rail.value}
         </Text>
-        <Text style={styles.planRailCaption}>{rail.caption}</Text>
+        <Text
+          style={styles.planRailCaption}
+          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+        >
+          {rail.caption}
+        </Text>
       </View>
 
       <View style={styles.planBody}>

@@ -12,6 +12,8 @@ import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
 import { useAlert } from '../../../contexts/AlertContext';
+import { keepWords } from '../../../utils/keepWords';
+import { useTextScale } from '../../../utils/textScale';
 import { formatShortMonthDayWeekday } from '../../../utils/timeUtils';
 import {
   applyPeriodDraft,
@@ -58,6 +60,7 @@ export default function ScheduleEditModal({
   onConfirm,
 }: ScheduleEditModalProps) {
   const { showAlert } = useAlert();
+  const isLargeText = useTextScale() > 1;
   const [initial, setInitial] = useState(() => toPeriodDays(initialDays));
   const [draft, setDraft] = useState(() => emptyDraft(initialDays.length));
   const [step, setStep] = useState<Step>('main');
@@ -145,7 +148,7 @@ export default function ScheduleEditModal({
           showsVerticalScrollIndicator={false}
         >
           <TouchableOpacity
-            style={styles.row}
+            style={[styles.row, isLargeText && styles.rowLargeText]}
             onPress={() => setStep('start')}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -156,7 +159,7 @@ export default function ScheduleEditModal({
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>출발일</Text>
               <Text style={[styles.note, changes.start && styles.noteChanged]}>
-                {startNote}
+                {isLargeText ? keepWords(startNote) : startNote}
               </Text>
             </View>
             {changes.start ? (
@@ -180,7 +183,11 @@ export default function ScheduleEditModal({
             />
           </TouchableOpacity>
 
-          <View style={[styles.row, styles.divided]}>
+          <View style={[
+              styles.row,
+              styles.divided,
+              isLargeText && styles.rowLargeText,
+            ]}>
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>여행 일수</Text>
               <Text
@@ -229,7 +236,11 @@ export default function ScheduleEditModal({
           </View>
 
           <TouchableOpacity
-            style={[styles.row, styles.divided]}
+            style={[
+              styles.row,
+              styles.divided,
+              isLargeText && styles.rowLargeText,
+            ]}
             onPress={() => setStep('times')}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -288,6 +299,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(8),
   },
+  rowLargeText: { paddingVertical: normalize(10) },
   divided: {
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',

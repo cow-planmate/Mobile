@@ -9,6 +9,7 @@ import { normalize } from '../../../utils/normalize';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
+import { useTextScale } from '../../../utils/textScale';
 import { timeToMinutes } from '../../../utils/timeUtils';
 import { Place, resolveCategoryId, CATEGORY_NAMES } from './TimelineItem';
 import { CATEGORY_COLORS } from './TimelineItem.styles';
@@ -88,6 +89,7 @@ const ScheduleRow = React.memo(function ScheduleRow({
 }) {
   // 이름과 주소가 석 줄을 나눠 쓴다. 이름이 두 줄이면 주소는 한 줄이다.
   const [nameLines, setNameLines] = useState(1);
+  const timeColumnWidth = TIME_COLUMN * useTextScale();
   const categoryId = resolveCategoryId(place);
   const categoryName = CATEGORY_NAMES[categoryId] || place.type || '기타';
   const colors = CATEGORY_COLORS[categoryId as keyof typeof CATEGORY_COLORS];
@@ -98,7 +100,7 @@ const ScheduleRow = React.memo(function ScheduleRow({
 
   return (
     <View style={styles.row}>
-      <View style={styles.timeColumn}>
+      <View style={[styles.timeColumn, { width: timeColumnWidth }]}>
         <Text style={styles.startTime}>{clock(place.startTime)}</Text>
         {showEnd && (
           <Text style={styles.endTime}>~ {clock(place.endTime)}</Text>
@@ -187,7 +189,7 @@ const PhotoEmpty = () => (
 );
 
 const GapRow = ({ minutes }: { minutes: number }) => (
-  <View style={styles.gapRow}>
+  <View style={[styles.gapRow, { paddingLeft: TIME_COLUMN * useTextScale() }]}>
     <View style={[styles.rail, styles.railStretch]}>
       {/* 비는 시간은 실선 대신 점선으로 건넌다. */}
       <Svg
@@ -212,7 +214,7 @@ const GapRow = ({ minutes }: { minutes: number }) => (
 );
 
 const EndRow = () => (
-  <View style={styles.endRow}>
+  <View style={[styles.endRow, { paddingLeft: TIME_COLUMN * useTextScale() }]}>
     <View style={[styles.rail, styles.railStretch]}>
       <View style={styles.endLine} />
       <View style={styles.endDot} />
@@ -250,7 +252,6 @@ const styles = StyleSheet.create({
     marginBottom: ROW_GAP,
   },
   timeColumn: {
-    width: TIME_COLUMN,
     paddingTop: normalize(8),
   },
   startTime: {
@@ -379,7 +380,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: normalize(28),
     marginBottom: ROW_GAP,
-    paddingLeft: TIME_COLUMN,
   },
   gapLine: {
     position: 'absolute',
@@ -395,7 +395,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: normalize(20),
-    paddingLeft: TIME_COLUMN,
   },
   endLine: {
     position: 'absolute',

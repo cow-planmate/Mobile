@@ -13,6 +13,8 @@ import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import PopupModal from '../../../../components/common/PopupModal';
 import { normalize } from '../../../../utils/normalize';
+import { keepWords } from '../../../../utils/keepWords';
+import { useTextScale } from '../../../../utils/textScale';
 import { formatShortMonthDayWeekday } from '../../../../utils/timeUtils';
 import {
   addDays,
@@ -126,6 +128,8 @@ export default function DepartureDateSheet({
   onSelect,
 }: Props) {
   const { width: windowWidth } = useWindowDimensions();
+  // 글자를 키우면 두 기간이 나란히 들어가지 않아 위아래 두 줄로 놓는다.
+  const isLargeText = useTextScale() > 1;
   const cellWidth =
     (Math.min(windowWidth - normalize(20) * 2, normalize(420)) -
       normalize(16) * 2) /
@@ -172,10 +176,14 @@ export default function DepartureDateSheet({
           end,
         )}`;
 
+  const guideText = `${formatTripLength(
+    dayCount,
+  )} 일정과 장소는 그대로, 날짜만 바뀌어요`;
   const currentText = formatRange(current);
   const movedText = moved ? formatRange(moved) : '출발일을 골라 주세요';
   // 두 기간이 모두 길면(예: 12월끼리) 한 줄에 들어가지 않아 양쪽을 같은 크기로 줄인다.
-  const isLongRange = moved && currentText.length + movedText.length > 34;
+  const isLongRange =
+    !isLargeText && moved && currentText.length + movedText.length > 34;
 
   // 앞서 옮겨 둔 출발일을 원래대로 되돌릴 때는 지금 출발일도 고를 수 있어야 한다.
   const target = picked ?? (wasMoved ? currentStart : null);
@@ -203,31 +211,50 @@ export default function DepartureDateSheet({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.summary}>
-          <View style={styles.summarySide}>
-            <View style={styles.legend}>
+        <View style={[styles.summary, isLargeText && styles.summaryLargeText]}>
+          <View
+            style={[styles.summarySide, isLargeText && styles.sideLargeText]}
+          >
+            <View
+              style={[styles.legend, isLargeText && styles.legendLargeText]}
+            >
               <View style={[styles.legendMark, styles.legendCurrent]} />
               <Text style={styles.legendText}>지금</Text>
             </View>
             <Text
-              style={[styles.range, isLongRange && styles.rangeLong]}
+              style={[
+                styles.range,
+                isLargeText && styles.rangeLargeText,
+                isLongRange && styles.rangeLong,
+              ]}
               numberOfLines={1}
               adjustsFontSizeToFit
             >
               {currentText}
             </Text>
           </View>
-          <View style={styles.arrow}>
-            <ArrowRight size={normalize(20)} color="#4B5563" strokeWidth={2} />
-          </View>
-          <View style={styles.summarySide}>
-            <View style={styles.legend}>
+          {!isLargeText && (
+            <View style={styles.arrow}>
+              <ArrowRight
+                size={normalize(20)}
+                color="#4B5563"
+                strokeWidth={2}
+              />
+            </View>
+          )}
+          <View
+            style={[styles.summarySide, isLargeText && styles.sideLargeText]}
+          >
+            <View
+              style={[styles.legend, isLargeText && styles.legendLargeText]}
+            >
               <View style={[styles.legendMark, styles.legendMoved]} />
               <Text style={styles.legendText}>옮긴 뒤</Text>
             </View>
             <Text
               style={[
                 styles.range,
+                isLargeText && styles.rangeLargeText,
                 moved && styles.rangeMoved,
                 isLongRange && styles.rangeLong,
               ]}
@@ -238,8 +265,8 @@ export default function DepartureDateSheet({
             </Text>
           </View>
         </View>
-        <Text style={styles.guide}>
-          {formatTripLength(dayCount)} 일정과 장소는 그대로, 날짜만 바뀌어요
+        <Text style={styles.guide} accessibilityLabel={guideText}>
+          {isLargeText ? keepWords(guideText) : guideText}
         </Text>
 
         <View style={styles.monthRow}>
@@ -369,6 +396,19 @@ const styles = StyleSheet.create({
     gap: normalize(4),
   },
   summarySide: { flexShrink: 1 },
+  summaryLargeText: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 0,
+  },
+  sideLargeText: {
+    minHeight: normalize(30),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+  },
+  legendLargeText: { width: normalize(90) },
+  rangeLargeText: { flex: 1 },
   legend: {
     flexDirection: 'row',
     alignItems: 'center',

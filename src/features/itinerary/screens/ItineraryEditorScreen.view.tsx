@@ -6,6 +6,7 @@ import React, {
   useState,
 } from 'react';
 import { normalize } from '../../../utils/normalize';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   View,
@@ -1316,7 +1317,12 @@ export default function ItineraryEditorScreenView({
               >
                 <MessageCircle color={COLORS.white} size={24} />
                 <View pointerEvents="none" style={styles.floatingChatBadge}>
-                  <Text style={styles.floatingChatBadgeText}>AI</Text>
+                  <Text
+                    style={styles.floatingChatBadgeText}
+                    maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                  >
+                    AI
+                  </Text>
                 </View>
               </TouchableOpacity>
             </Animated.View>

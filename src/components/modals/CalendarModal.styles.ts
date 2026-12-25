@@ -35,6 +35,10 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     paddingTop: normalize(8),
   },
+  // 글자를 1.3배로 키운 두 줄이 들어가는 높이.
+  rangeSlotLargeText: {
+    height: normalize(68),
+  },
   rangeLabel: {
     fontSize: normalize(15),
     lineHeight: normalize(22),
