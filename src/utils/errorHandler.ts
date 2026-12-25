@@ -10,7 +10,8 @@ const STATUS_FALLBACK_CODE: Record<number, string> = {
   404: 'COMMON_004',
 };
 
-const NETWORK_ERROR_MESSAGE = '인터넷 연결을 확인하고 다시 시도해 주세요.';
+export const NETWORK_ERROR_MESSAGE =
+  '인터넷 연결을 확인하고 다시 시도해 주세요.';
 
 export function parseBackendError(error: unknown): ApiErrorResponse {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -48,23 +49,44 @@ export function getBackendErrorMessage(error: unknown): string {
   return parsed.message;
 }
 
-export function getResourceLoadError(error: unknown, resource: string) {
+export interface ResourceLoadError {
+  title: string;
+  description?: string;
+  canRetry: boolean;
+  /** 지워졌거나 없는 것을 열려고 한 경우 */
+  isMissing?: boolean;
+}
+
+/** 화면이 못 열렸을 때 보여 줄 제목과 설명. 다시 시도해도 소용없는 이유면 canRetry가 false다. */
+export function getResourceLoadError(
+  error: unknown,
+  resource: string,
+): ResourceLoadError {
   const { code } = parseBackendError(error);
   const status = (error as AxiosError | undefined)?.response?.status;
   if (status === 404 || code === 'COMMON_004' || code === 'USER_001') {
-    return { message: `${resource} 정보를 찾을 수 없어요.`, canRetry: false };
+    return {
+      title: `${withObjectParticle(resource)} 찾을 수 없어요`,
+      canRetry: false,
+      isMissing: true,
+    };
   }
   if (status === 401 || code === 'COMMON_002') {
-    return { message: '로그인 후 다시 이용해 주세요.', canRetry: false };
+    return { title: '로그인 후 다시 이용해 주세요', canRetry: false };
   }
   if (status === 403 || code === 'COMMON_003' || code === 'USER_002') {
-    return { message: `${resource}에 접근할 수 없어요.`, canRetry: false };
+    return { title: `${resource}에 접근할 수 없어요`, canRetry: false };
   }
   return {
-    message: `${resource} 정보를 불러오지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.`,
+    title: `${withObjectParticle(resource)} 불러오지 못했어요`,
+    description: NETWORK_ERROR_MESSAGE,
     canRetry: true,
   };
 }
+
+/** 받침이 있으면 '을', 없으면 '를'을 붙인다. */
+const withObjectParticle = (word: string) =>
+  `${word}${(word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '을' : '를'}`;
 
 export function getDisplayErrorMessage(
   error: unknown,

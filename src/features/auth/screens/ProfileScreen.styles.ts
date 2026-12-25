@@ -39,29 +39,8 @@ export const styles = StyleSheet.create({
   loadErrorContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingBottom: normalize(56),
     backgroundColor: COLORS.pageGround,
-    paddingHorizontal: normalize(32),
-  },
-  loadErrorText: {
-    fontFamily: FONTS.medium,
-    fontSize: normalize(15),
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    marginBottom: normalize(16),
-  },
-  loadErrorButton: {
-    backgroundColor: COLORS.borderLight,
-    borderRadius: normalize(12),
-    paddingHorizontal: normalize(24),
-    height: normalize(44),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadErrorButtonText: {
-    fontFamily: FONTS.semibold,
-    fontSize: normalize(14),
-    color: COLORS.textSecondary,
   },
   scrollGround: {
     backgroundColor: COLORS.pageGround,
@@ -407,12 +386,6 @@ export const styles = StyleSheet.create({
     fontSize: normalize(13),
     fontWeight: 'bold',
     color: COLORS.primary,
-  },
-  noPastRecordText: {
-    fontSize: normalize(12),
-    color: COLORS.placeholder,
-    textAlign: 'center',
-    paddingVertical: normalize(16),
   },
 
   badgeRow: {
@@ -841,35 +814,6 @@ export const styles = StyleSheet.create({
     gap: normalize(6),
     borderRadius: normalize(16),
     backgroundColor: COLORS.white,
-  },
-  noPlanTitle: {
-    fontSize: normalize(14.5),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-    marginTop: normalize(4),
-  },
-  noPlanDescription: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
-    textAlign: 'center',
-    marginBottom: normalize(4),
-  },
-  createPlanCardButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: normalize(6),
-    backgroundColor: '#1344FF',
-    paddingHorizontal: normalize(18),
-    paddingVertical: normalize(9.5),
-    borderRadius: normalize(10),
-    marginTop: normalize(4),
-  },
-  createPlanCardButtonText: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Bold',
-    color: '#FFFFFF',
   },
   // ---- 프로필 수정 팝업 ----
   editBody: {

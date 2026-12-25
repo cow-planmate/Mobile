@@ -347,7 +347,7 @@ describe('웹과 맞춘 문구', () => {
     mockUsePosts.mockReturnValue({ data: { pages: [{ items: [] }] } });
   });
 
-  it('글을 못 찾으면 한 줄로만 말한다', () => {
+  it('글을 못 찾으면 이유와 돌아가는 버튼만 둔다', () => {
     mockUsePost.mockReturnValue({ data: null, isLoading: false, isError: true, error: { response: { status: 404 } } });
 
     let tree: renderer.ReactTestRenderer;
@@ -356,9 +356,38 @@ describe('웹과 맞춘 문구', () => {
     });
 
     const texts = textsOf(tree!);
-    expect(texts).toContain('게시글 정보를 찾을 수 없어요.');
+    expect(texts).toContain('게시글을 찾을 수 없어요');
+    expect(texts).toContain('삭제되었거나 볼 수 없는 글이에요.');
     expect(texts).toContain('목록으로 돌아가기');
-    expect(texts.some(t => t.includes('삭제됐거나'))).toBe(false);
+    expect(texts).not.toContain('다시 시도');
+
+    act(() => tree!.unmount());
+  });
+
+  it('연결이 끊겨 글을 못 열면 바로 다시 시도할 수 있다', () => {
+    const refetch = jest.fn();
+    mockUsePost.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isError: true,
+      error: new Error('Network Error'),
+      refetch,
+    });
+
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<PostDetailScreen />);
+    });
+
+    const texts = textsOf(tree!);
+    expect(texts).toContain('글을 불러오지 못했어요');
+    expect(texts).toContain('목록으로 돌아가기');
+    act(() =>
+      tree!.root
+        .findByProps({ accessibilityLabel: '다시 시도' })
+        .props.onPress(),
+    );
+    expect(refetch).toHaveBeenCalledTimes(1);
 
     act(() => tree!.unmount());
   });

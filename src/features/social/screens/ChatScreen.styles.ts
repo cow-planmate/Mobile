@@ -2,17 +2,18 @@ import { StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
 
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F1F3F5' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  list: { flexGrow: 1, padding: normalize(16), gap: normalize(10) },
-  flipped: { transform: [{ scaleY: -1 }] },
-  empty: {
-    textAlign: 'center',
-    marginTop: normalize(40),
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+  container: { flex: 1, backgroundColor: '#FFFFFF' },
+  center: { flex: 1 },
+  skeleton: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(14),
   },
+  skeletonBubbles: { gap: normalize(10) },
+  skeletonMine: { alignSelf: 'flex-end' },
+  list: { flexGrow: 1, padding: normalize(16), gap: normalize(10) },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: normalize(6) },
   rowMine: { flexDirection: 'row-reverse' },
   bubble: {
@@ -26,7 +27,7 @@ export const styles = StyleSheet.create({
     borderBottomRightRadius: normalize(4),
   },
   bubbleTheirs: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F1F3F5',
     borderBottomLeftRadius: normalize(4),
   },
   bubbleText: {
@@ -50,6 +51,8 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(10),
     paddingHorizontal: normalize(12),
     paddingBottom: normalize(14),
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
   },
   input: {

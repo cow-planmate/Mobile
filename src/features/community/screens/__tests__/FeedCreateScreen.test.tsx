@@ -1,6 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { Text, TextInput, TouchableOpacity } from 'react-native';
+import axios from 'axios';
 import { launchImageLibrary } from 'react-native-image-picker';
 import FeedCreateScreen from '../FeedCreateScreen';
 
@@ -563,6 +564,41 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
 
     act(() => tree.unmount());
   });
+
+  it('고른 일정을 못 불러오면 창에서 바로 다시 불러온다', async () => {
+    mockRouteParams.postId = undefined;
+    mockShowAlert.mockClear();
+    const get = jest
+      .spyOn(axios, 'get')
+      .mockRejectedValue(new Error('Network Error'));
+    const tree = render();
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: '내 플랜 가져오기' })
+        .props.onPress(),
+    );
+    const plan = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node =>
+        node
+          .findAllByType(Text)
+          .some(text => text.props.children === '서울 여행'),
+      )!;
+    await act(async () => plan.props.onPress());
+
+    const alert = mockShowAlert.mock.calls[0][0];
+    expect(alert.title).toBe('일정을 불러오지 못했어요');
+    expect(alert.buttons.map((button: any) => button.text)).toEqual([
+      '닫기',
+      '다시 시도',
+    ]);
+    await act(async () => alert.buttons[1].onPress());
+    expect(get).toHaveBeenCalledTimes(2);
+
+    get.mockRestore();
+    act(() => tree.unmount());
+  });
+
   describe('본문 사진 정리', () => {
     const flush = () => new Promise(resolve => setImmediate(resolve));
     const KEPT = 'https://cdn/kept.jpg';

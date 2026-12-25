@@ -58,6 +58,8 @@ interface TravelFeedListProps {
   isRefreshing?: boolean;
 
   isFiltered?: boolean;
+  /** 검색어를 넣어 찾은 결과인지. 결과가 없을 때 안내를 가른다. */
+  isSearched?: boolean;
   onRefresh?: () => void;
   onLoadMore?: () => void;
   /** 목록이 굴러간 세로 거리. 화면이 여행기 쓰기 단추를 접는 데 쓴다. */
@@ -342,6 +344,7 @@ export default function TravelFeedList({
   isLoadingMore = false,
   isRefreshing = false,
   isFiltered = false,
+  isSearched = false,
   onRefresh,
   onLoadMore,
   onScrollOffset,
@@ -387,11 +390,10 @@ export default function TravelFeedList({
       return (
         <EmptyState
           title="여행기를 불러오지 못했어요"
-          description="연결 상태를 확인하고 다시 시도해 주세요."
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
           loading={isRefreshing}
           actionLabel={isRefreshing ? undefined : '다시 시도'}
           onAction={onRefresh}
-          actionTone="neutral"
           style={styles.emptyCard}
         />
       );
@@ -399,22 +401,30 @@ export default function TravelFeedList({
     return (
       <EmptyState
         title={
-          isFiltered ? '조건에 맞는 여행기가 없어요' : '아직 여행기가 없어요'
+          isFiltered
+            ? '조건에 맞는 여행기가 없어요'
+            : isSearched
+            ? '검색 결과가 없어요'
+            : '아직 여행기가 없어요'
         }
         description={
           isFiltered
             ? '지역이나 기간을 바꿔서 다시 찾아보세요.'
+            : isSearched
+            ? '다른 검색어로 다시 찾아보세요.'
             : '첫 여행기를 남겨 보세요. 아래 글쓰기 버튼으로 시작할 수 있어요.'
         }
-        actionLabel={isFiltered && onClearFilters ? '조건 지우기' : undefined}
-        onAction={isFiltered ? onClearFilters : undefined}
-        actionTone="neutral"
+        actionLabel={
+          isFiltered ? '조건 지우기' : isSearched ? '검색어 지우기' : undefined
+        }
+        onAction={onClearFilters}
         style={styles.emptyCard}
       />
     );
   }, [
     isLoading,
     isFiltered,
+    isSearched,
     isError,
     isRefreshing,
     onRefresh,

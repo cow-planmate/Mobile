@@ -48,6 +48,7 @@ import FallbackImage from '../../../components/common/FallbackImage';
 import PublicProfileModal from '../components/PublicProfileModal';
 import ReportPostButton from '../components/ReportPostButton';
 import SendMessageButton from '../../social/components/SendMessageButton';
+import DetailLoadFailure from '../components/DetailLoadFailure';
 import { DetailSkeleton } from '../components/CommunitySkeletons';
 import { ReactionType } from '../types';
 import { ScheduleTimeline } from '../../itinerary/components/PlanScheduleList';
@@ -223,30 +224,20 @@ ${buildWebUrl(`travel/${post.id}`)}`,
   }
 
   if (isError || !post) {
-    const failure = isError
-      ? getResourceLoadError(error, '여행기')
-      : { message: '여행기를 찾을 수 없어요.', canRetry: false };
+    // 응답은 왔지만 글이 비어 있으면 지워진 글로 본다.
+    const failure = getResourceLoadError(
+      isError ? error : { response: { status: 404 } },
+      '여행기',
+    );
     return (
       <View style={styles.container}>
         {renderTopBar()}
-        <View style={styles.stateBox}>
-          <Text style={styles.stateText}>{failure.message}</Text>
-          {failure.canRetry && (
-            <TouchableOpacity
-              onPress={() => refetch()}
-              disabled={isFetching}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: isFetching }}
-            >
-              <Text style={styles.stateLink}>
-                {isFetching ? '불러오는 중…' : '다시 시도'}
-              </Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={styles.stateLink}>목록으로 돌아가기</Text>
-          </TouchableOpacity>
-        </View>
+        <DetailLoadFailure
+          failure={failure}
+          isFetching={isFetching}
+          onRetry={() => refetch()}
+          onBack={() => navigation.goBack()}
+        />
       </View>
     );
   }

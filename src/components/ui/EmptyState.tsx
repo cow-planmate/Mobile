@@ -17,8 +17,11 @@ export interface EmptyStateProps {
   loading?: boolean;
   actionLabel?: string;
   onAction?: () => void;
-  /** 'neutral'은 회색 면 단추. 같은 화면에 강조 단추가 따로 있을 때 쓴다. */
-  actionTone?: 'primary' | 'neutral';
+  actionDisabled?: boolean;
+  /** 'surface'는 흰 버튼. 회색 바탕 위에 바로 놓일 때 쓴다. */
+  actionTone?: 'neutral' | 'surface';
+  /** 카드 테두리와 바탕 없이 글과 버튼만 둔다. */
+  plain?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -29,11 +32,13 @@ export default function EmptyState({
   loading = false,
   actionLabel,
   onAction,
-  actionTone = 'primary',
+  actionDisabled = false,
+  actionTone = 'neutral',
+  plain = false,
   style,
 }: EmptyStateProps) {
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, plain && styles.plain, style]}>
       {loading ? <Spinner color={'#1344FF'} /> : icon}
       <Text style={styles.title}>{title}</Text>
       {description ? (
@@ -43,20 +48,16 @@ export default function EmptyState({
         <TouchableOpacity
           style={[
             styles.action,
-            actionTone === 'neutral' && styles.actionNeutral,
+            actionTone === 'surface' && styles.actionSurface,
           ]}
           onPress={onAction}
+          disabled={actionDisabled}
           activeOpacity={0.85}
           accessibilityRole="button"
+          accessibilityLabel={actionLabel}
+          accessibilityState={{ disabled: actionDisabled }}
         >
-          <Text
-            style={[
-              styles.actionText,
-              actionTone === 'neutral' && styles.actionTextNeutral,
-            ]}
-          >
-            {actionLabel}
-          </Text>
+          <Text style={styles.actionText}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -75,34 +76,41 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E5E7EB',
   },
+  plain: {
+    paddingVertical: 0,
+    paddingHorizontal: normalize(16),
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+  },
   title: {
-    fontSize: normalize(14),
+    fontSize: normalize(16),
+    lineHeight: normalize(24),
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    letterSpacing: -0.3,
+    color: '#1A1A1A',
     textAlign: 'center',
   },
   description: {
-    fontSize: normalize(12),
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     textAlign: 'center',
   },
   action: {
     marginTop: normalize(8),
+    height: normalize(44),
     paddingHorizontal: normalize(18),
-    paddingVertical: normalize(10),
-    borderRadius: 12,
-    backgroundColor: '#1344FF',
-  },
-  actionNeutral: {
+    justifyContent: 'center',
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
+  },
+  actionSurface: {
+    backgroundColor: '#FFFFFF',
   },
   actionText: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
-    color: '#FFFFFF',
-  },
-  actionTextNeutral: {
     color: '#1A1A1A',
   },
 });

@@ -7,10 +7,9 @@ import ListChecks from 'lucide-react-native/dist/esm/icons/list-checks';
 import Share2 from 'lucide-react-native/dist/esm/icons/share-2';
 import PlanMapModal from '../components/PlanMapModal';
 import ChecklistSheet from '../components/checklist/ChecklistSheet';
-import {
-  ShareModal,
-  AirplaneLoading,
-} from '../../../components/common';
+import { ShareModal } from '../../../components/common';
+import { Bone, EmptyState } from '../../../components/ui';
+import ItineraryViewSkeleton from '../components/ItineraryViewSkeleton';
 import PlanScheduleList from '../components/PlanScheduleList';
 import ToolbarIconButton from '../components/editor/ToolbarIconButton';
 import PlaceDetailSheet, {
@@ -142,21 +141,25 @@ export default function ItineraryViewScreenView({
       })) ?? [],
     [selectedDay],
   );
+  const backButton = (
+    <TouchableOpacity
+      style={styles.toolbarBackButton}
+      onPress={goBack}
+      activeOpacity={0.6}
+      accessibilityRole="button"
+      accessibilityLabel="뒤로 가기"
+    >
+      <ChevronLeft size={24} color={COLORS.text} />
+    </TouchableOpacity>
+  );
+
   return (
     <View style={[styles.container, screenInsets]}>
       {/* 편집 화면과 같은 머리줄. 위 줄은 뒤로 가기, 일정 이름, 편집이고 아래 줄은
           도구다. 편집은 편집 화면의 완료와 같은 자리·모양의 버튼이다. */}
       <View style={styles.topToolbar}>
         <View style={styles.toolbarTitleRow}>
-          <TouchableOpacity
-            style={styles.toolbarBackButton}
-            onPress={goBack}
-            activeOpacity={0.6}
-            accessibilityRole="button"
-            accessibilityLabel="뒤로 가기"
-          >
-            <ChevronLeft size={24} color={COLORS.text} />
-          </TouchableOpacity>
+          {backButton}
           <View style={styles.toolbarLeftGroup}>
             <View style={styles.toolbarTitleButton}>
               <Text style={styles.toolbarTitleText} numberOfLines={1}>
@@ -360,20 +363,26 @@ export default function ItineraryViewScreenView({
         animationType="fade"
         onRequestClose={goBack}
       >
-        {loadError ? (
-          <View style={styles.loadErrorContainer}>
-            <Text style={styles.loadErrorText}>일정을 불러오지 못했어요.</Text>
-            <TouchableOpacity
-              style={styles.loadErrorRetryButton}
-              onPress={onRetryLoad}
-              accessibilityRole="button"
-            >
-              <Text style={styles.loadErrorRetryText}>다시 시도</Text>
-            </TouchableOpacity>
+        <View style={[styles.loadingContainer, screenInsets]}>
+          <View style={styles.topToolbar}>
+            <View style={styles.toolbarTitleRow}>
+              {backButton}
+              {!loadError && <Bone width={88} height={20} />}
+            </View>
           </View>
-        ) : (
-          <AirplaneLoading />
-        )}
+          {loadError ? (
+            <EmptyState
+              plain
+              title="일정을 불러오지 못했어요"
+              description="인터넷 연결을 확인하고 다시 시도해 주세요."
+              actionLabel="다시 시도"
+              onAction={onRetryLoad}
+              style={styles.loadError}
+            />
+          ) : (
+            <ItineraryViewSkeleton />
+          )}
+        </View>
       </Modal>
     </View>
   );

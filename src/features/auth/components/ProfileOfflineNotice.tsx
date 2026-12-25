@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import WifiOff from 'lucide-react-native/dist/esm/icons/wifi-off';
+import { StyleSheet, View } from 'react-native';
+import { EmptyState } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
 
 interface ProfileOfflineNoticeProps {
@@ -18,18 +18,14 @@ export default function ProfileOfflineNotice({
 }: ProfileOfflineNoticeProps) {
   return (
     <View style={styles.container} accessibilityRole="alert">
-      <WifiOff size={normalize(32)} color={'#6B7280'} strokeWidth={1.8} />
-      <Text style={styles.title}>인터넷에 연결되어 있지 않아요</Text>
-      <Text style={styles.description}>연결되면 자동으로 다시 불러와요.</Text>
-      <TouchableOpacity
-        style={styles.button}
-        onPress={onRetry}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel="다시 시도"
-      >
-        <Text style={styles.buttonText}>다시 시도</Text>
-      </TouchableOpacity>
+      <EmptyState
+        plain
+        title="인터넷에 연결되어 있지 않아요"
+        description="연결되면 자동으로 다시 불러와요."
+        actionLabel="다시 시도"
+        onAction={onRetry}
+        actionTone="surface"
+      />
     </View>
   );
 }
@@ -37,39 +33,8 @@ export default function ProfileOfflineNotice({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: normalize(32),
-    paddingBottom: normalize(64),
-    backgroundColor: '#FFFFFF',
-  },
-  title: {
-    marginTop: normalize(16),
-    fontSize: normalize(18),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-    textAlign: 'center',
-  },
-  description: {
-    marginTop: normalize(8),
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-Regular',
-    color: '#4B5563',
-    textAlign: 'center',
-  },
-  button: {
-    marginTop: normalize(24),
-    minWidth: normalize(140),
-    height: normalize(48),
-    paddingHorizontal: normalize(24),
-    borderRadius: normalize(12),
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#1344FF',
-  },
-  buttonText: {
-    fontSize: normalize(16),
-    fontFamily: 'Pretendard-Bold',
-    color: '#FFFFFF',
+    paddingBottom: normalize(56),
+    backgroundColor: '#F1F3F5',
   },
 });

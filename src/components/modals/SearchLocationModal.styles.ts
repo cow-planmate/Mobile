@@ -141,34 +141,14 @@ export const styles = StyleSheet.create({
 
   centerBox: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: normalize(8),
     paddingHorizontal: normalize(24),
   },
-  loaderText: {
-    fontSize: normalize(14),
-    fontFamily: FONTS.bold,
-    color: '#666666',
-    textAlign: 'center',
+  boneSearch: {
+    marginHorizontal: normalize(16),
   },
-  loaderSub: {
-    fontSize: normalize(12),
-    fontFamily: FONTS.regular,
-    lineHeight: normalize(18),
-    color: COLORS.placeholder,
-    textAlign: 'center',
-  },
-  retryButton: {
-    marginTop: normalize(8),
-    paddingHorizontal: normalize(18),
-    paddingVertical: normalize(10),
-    borderRadius: normalize(12),
-    backgroundColor: COLORS.cell,
-  },
-  retryText: {
-    fontSize: normalize(14),
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
+  boneLabel: {
+    marginTop: normalize(19),
+    marginBottom: normalize(9),
+    marginLeft: normalize(16),
   },
 });

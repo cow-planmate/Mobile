@@ -5,6 +5,7 @@ import { normalize } from '../../../utils/normalize';
 
 const POST_ROWS = 6;
 const FEED_CARDS = 3;
+const COMMENT_WIDTHS = ['78%', '60%', '88%'] as const;
 const BODY_LINES = [100, 96, 100, 72, 90, 48] as const;
 
 /** 게시판 목록의 글 한 줄 모양. 제목, 글쓴이 줄 순이고 일부 글은 오른쪽에 사진이 붙는다. */
@@ -84,6 +85,24 @@ export function FeedListSkeleton({
               <Bone width={140} height={11} />
             </View>
             <Bone width={60} height={11} />
+          </View>
+        </View>
+      ))}
+    </Skeleton>
+  );
+}
+
+/** 댓글 줄 모양. 프로필 사진, 이름, 내용, 답글 달기 자리 순이다. */
+export function CommentListSkeleton() {
+  return (
+    <Skeleton label="댓글을 불러오는 중" delayMs={0}>
+      {COMMENT_WIDTHS.map(width => (
+        <View key={width} style={styles.commentRow}>
+          <Bone width={32} height={32} radius={16} />
+          <View style={styles.commentBody}>
+            <Bone width={96} height={14} />
+            <Bone width={width} height={16} />
+            <Bone width={64} height={12} style={styles.commentAction} />
           </View>
         </View>
       ))}
@@ -268,6 +287,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: normalize(8),
     marginTop: normalize(11),
+  },
+  commentRow: {
+    flexDirection: 'row',
+    gap: normalize(10),
+    paddingTop: normalize(10),
+    paddingBottom: normalize(20),
+  },
+  commentBody: {
+    flex: 1,
+    gap: normalize(8),
+    paddingTop: normalize(3),
+  },
+  commentAction: {
+    marginTop: normalize(4),
   },
   detail: {
     flex: 1,

@@ -375,29 +375,12 @@ export const styles = StyleSheet.create({
   dayTabsFadeOverlayRight: {
     right: 0,
   },
-  loadErrorContainer: {
+  loadingContainer: {
     flex: 1,
     backgroundColor: COLORS.white,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: normalize(32),
-    gap: normalize(16),
   },
-  loadErrorText: {
-    fontSize: normalize(14),
-    fontFamily: FONTS.regular,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-  },
-  loadErrorRetryButton: {
-    paddingHorizontal: normalize(20),
-    paddingVertical: normalize(10),
-    borderRadius: normalize(10),
-    backgroundColor: COLORS.primary,
-  },
-  loadErrorRetryText: {
-    fontSize: normalize(14),
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
+  loadError: {
+    flex: 1,
+    paddingBottom: normalize(44),
   },
 });

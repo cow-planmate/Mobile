@@ -7,7 +7,7 @@ import {
   ScrollView,
   TextInput,
 } from 'react-native';
-import { Spinner } from '../common/LoadingSpinner';
+import { Bone, EmptyState, Skeleton } from '../ui';
 import axios from 'axios';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import CircleX from 'lucide-react-native/dist/esm/icons/circle-x';
@@ -34,6 +34,9 @@ type Props = {
   currentValue?: string;
   onDone?: () => void;
 };
+
+/** 자리 표시로 깔 시·도 칸 수(4열 × 4줄) */
+const SKELETON_CELLS = 16;
 
 const fetchDestinationTree = async (
   signal?: AbortSignal,
@@ -178,28 +181,32 @@ export default function SearchLocationModal({
   const renderBody = () => {
     if (isLoading) {
       return (
-        <View style={styles.centerBox}>
-          <Spinner color={COLORS.primary} />
-          <Text style={styles.loaderSub}>불러오는 중...</Text>
-        </View>
+        <Skeleton label="여행지를 불러오는 중" delayMs={0}>
+          <View style={styles.boneSearch}>
+            <Bone width="100%" height={44} radius={12} />
+          </View>
+          <View style={[styles.divider, { marginTop: normalize(16) }]} />
+          <Bone width={40} height={14} style={styles.boneLabel} />
+          <View style={styles.grid}>
+            {Array.from({ length: SKELETON_CELLS }, (_, index) => (
+              <View key={index} style={styles.gridCell}>
+                <Bone width="100%" height={44} radius={12} />
+              </View>
+            ))}
+          </View>
+        </Skeleton>
       );
     }
     if (isError) {
       return (
-        <View style={styles.centerBox}>
-          <Text style={styles.loaderText}>여행지를 불러오지 못했어요</Text>
-          <Text style={styles.loaderSub}>
-            연결 상태를 확인하고 다시 시도해 주세요.
-          </Text>
-          <TouchableOpacity
-            style={styles.retryButton}
-            onPress={() => refetch()}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-          >
-            <Text style={styles.retryText}>다시 시도</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState
+          plain
+          title="여행지를 불러오지 못했어요"
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
+          actionLabel="다시 시도"
+          onAction={() => refetch()}
+          style={styles.centerBox}
+        />
       );
     }
     return (
@@ -246,14 +253,12 @@ export default function SearchLocationModal({
 
         {keyword ? (
           results.length === 0 ? (
-            <View style={styles.centerBox}>
-              <Text style={styles.loaderText}>
-                {`‘${keyword}’에 맞는 여행지가 없어요`}
-              </Text>
-              <Text style={styles.loaderSub}>
-                다른 이름으로 검색하거나 시·도에서 직접 골라 보세요.
-              </Text>
-            </View>
+            <EmptyState
+              plain
+              title={`‘${keyword}’에 맞는 여행지가 없어요`}
+              description="다른 이름으로 검색하거나 시·도에서 직접 골라 보세요."
+              style={styles.centerBox}
+            />
           ) : (
             <ScrollView
               showsVerticalScrollIndicator={false}

@@ -6,7 +6,11 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useUserProfile } from '../../../hooks/useUserProfile';
 import { resolveApiUrl } from '../../../utils/apiUrl';
-import { getBackendErrorMessage } from '../../../utils/errorHandler';
+import {
+  getBackendErrorMessage,
+  getDisplayErrorMessage,
+  NETWORK_ERROR_MESSAGE,
+} from '../../../utils/errorHandler';
 import { FeedStackParamList } from '../../../navigation/types';
 import { useCreatePost, usePost, useUpdatePost } from '../hooks/queries';
 import { asBlocks, blocksToText, textToBlocks } from '../utils/blocks';
@@ -173,7 +177,11 @@ export default function FeedCreateScreen() {
     } catch (error) {
       showAlert({
         title: '일정을 불러오지 못했어요',
-        message: getBackendErrorMessage(error),
+        message: getDisplayErrorMessage(error, NETWORK_ERROR_MESSAGE),
+        buttons: [
+          { text: '닫기', style: 'cancel' },
+          { text: '다시 시도', onPress: () => void handleSelectPlan(planId) },
+        ],
       });
     } finally {
       setLoadingPlanId(null);
@@ -366,6 +374,7 @@ export default function FeedCreateScreen() {
       isProfileLoading={isProfileLoading}
       isProfileError={isProfileError}
       onRefetchProfile={() => refetchProfile()}
+      onRefetchPost={() => existingPost.refetch()}
       destinationLabel={destinationLabel}
       snapshot={snapshot}
       onOpenRegionModal={() => setIsRegionModalOpen(true)}

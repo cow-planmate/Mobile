@@ -39,6 +39,7 @@ function FeedCreateHarness({ initial = {} }: { initial?: Initial }) {
     isProfileLoading: false,
     isProfileError: false,
     onRefetchProfile: noop,
+    onRefetchPost: noop,
     destinationLabel: '제주',
     snapshot: null,
     onOpenRegionModal: () => setRegionModal(true),

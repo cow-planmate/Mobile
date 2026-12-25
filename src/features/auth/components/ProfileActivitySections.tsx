@@ -167,6 +167,7 @@ export function ProfileTravelLogSection({
         return (
           <EmptyState
             title="여행기 댓글을 불러오지 못했어요"
+            description="인터넷 연결을 확인하고 다시 시도해 주세요."
             actionLabel="다시 시도"
             onAction={() => void refetchComments()}
             style={styles.innerEmpty}
@@ -178,7 +179,7 @@ export function ProfileTravelLogSection({
           <EmptyState
             title="여행기에 남긴 댓글이 없어요"
             description="마음에 든 여행기에 한마디 남겨보세요."
-            actionLabel="여행기 피드 둘러보기"
+            actionLabel="여행기 둘러보기"
             onAction={() =>
               navigation.navigate('MainTabs', { screen: 'FeedTab' })
             }
@@ -217,6 +218,7 @@ export function ProfileTravelLogSection({
       return (
         <EmptyState
           title="여행기를 불러오지 못했어요"
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
           actionLabel="다시 시도"
           onAction={() => void refetch()}
           style={styles.innerEmpty}
@@ -226,9 +228,9 @@ export function ProfileTravelLogSection({
     if (travelLogs.length === 0) {
       return (
         <EmptyState
-          title="아직 작성한 여행기가 없습니다."
-          description="완성한 일정을 피드에 공유해 보세요!"
-          actionLabel="여행기 피드 둘러보기"
+          title="아직 작성한 여행기가 없어요"
+          description="완성한 일정을 여행기로 공유해 보세요."
+          actionLabel="여행기 둘러보기"
           onAction={() =>
             navigation.navigate('MainTabs', { screen: 'FeedTab' })
           }
@@ -326,6 +328,7 @@ export function ProfileCommunitySection({
         return (
           <EmptyState
             title="댓글 활동을 불러오지 못했어요"
+            description="인터넷 연결을 확인하고 다시 시도해 주세요."
             actionLabel="다시 시도"
             onAction={() => void refetchComments()}
             style={styles.innerEmpty}
@@ -337,6 +340,7 @@ export function ProfileCommunitySection({
         return (
           <EmptyState
             title="작성한 댓글이 없어요"
+            description="글에 댓글을 남기면 여기에 모여요."
             actionLabel="커뮤니티 둘러보기"
             onAction={() =>
               navigation.navigate('MainTabs', { screen: 'CommunityTab' })
@@ -376,6 +380,7 @@ export function ProfileCommunitySection({
       return (
         <EmptyState
           title="커뮤니티 활동을 불러오지 못했어요"
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
           actionLabel="다시 시도"
           onAction={() =>
             void (activityTab === 'posts' ? refetchPosts() : refetchLikes())
@@ -389,8 +394,13 @@ export function ProfileCommunitySection({
         <EmptyState
           title={
             activityTab === 'posts'
-              ? '작성한 글이 없습니다.'
-              : '좋아요한 글이 없습니다.'
+              ? '작성한 글이 없어요'
+              : '좋아요한 글이 없어요'
+          }
+          description={
+            activityTab === 'posts'
+              ? '여행 이야기나 궁금한 점을 남겨보세요.'
+              : '마음에 드는 글을 추천하면 여기에 모여요.'
           }
           actionLabel="커뮤니티 둘러보기"
           onAction={() =>
@@ -462,7 +472,7 @@ const styles = StyleSheet.create({
   },
   innerEmpty: {
     borderWidth: 0,
-    paddingVertical: normalize(24),
+    paddingVertical: normalize(28),
   },
   loadMoreButton: {
     height: normalize(44),

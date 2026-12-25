@@ -298,11 +298,10 @@ export default function PlaceDetailSheet({
         <EmptyState
           title={canRetry ? '장소 정보를 불러오지 못했어요' : error}
           description={
-            canRetry ? '연결 상태를 확인하고 다시 시도해 주세요.' : undefined
+            canRetry ? '인터넷 연결을 확인하고 다시 시도해 주세요.' : undefined
           }
           actionLabel={canRetry ? '다시 시도' : undefined}
           onAction={() => setRetryCount(count => count + 1)}
-          actionTone="neutral"
           style={styles.state}
         />
       ) : (

@@ -44,8 +44,6 @@ import User from 'lucide-react-native/dist/esm/icons/user';
 import Camera from 'lucide-react-native/dist/esm/icons/camera';
 import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import Lock from 'lucide-react-native/dist/esm/icons/lock';
-import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
-import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
@@ -68,6 +66,7 @@ import { useChecklist } from '../../itinerary/hooks/useChecklistQueries';
 import gravatarUrl from '../../../utils/gravatarUrl';
 import { resolveAvatarUrl } from '../../community/utils/avatar';
 import FallbackImage from '../../../components/common/FallbackImage';
+import { EmptyState } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
 import {
   ProfileMenuCard,
@@ -934,17 +933,19 @@ export default function ProfileScreenView({
 
   if (loadError) {
     return (
-      <View style={styles.loadErrorContainer}>
-        <Text style={styles.loadErrorText}>
-          프로필을 불러오지 못했어요.{'\n'}잠시 후 다시 시도해 주세요.
-        </Text>
-        <TouchableOpacity
-          style={styles.loadErrorButton}
-          onPress={onRetryLoad}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.loadErrorButtonText}>다시 시도</Text>
-        </TouchableOpacity>
+      <View style={styles.container}>
+        {screenHeader}
+        {isFloatingPage && <View style={{ height: homeTopInset }} />}
+        <View style={styles.loadErrorContainer}>
+          <EmptyState
+            plain
+            title="프로필을 불러오지 못했어요"
+            description="인터넷 연결을 확인하고 다시 시도해 주세요."
+            actionLabel="다시 시도"
+            onAction={onRetryLoad}
+            actionTone="surface"
+          />
+        </View>
       </View>
     );
   }
@@ -1396,38 +1397,18 @@ export default function ProfileScreenView({
                 </View>
               ) : (
                 <View style={styles.planEmpty}>
-                  <CalendarPlus
-                    size={normalize(26)}
-                    color={'#6B7280'}
-                    strokeWidth={1.8}
-                  />
-                  <Text style={styles.noPlanTitle}>
-                    예정된 여행 일정이 없어요
-                  </Text>
-                  <Text style={styles.noPlanDescription}>
-                    새로운 여행을 계획하고 일정을 만들어보세요.
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.createPlanCardButton}
-                    onPress={() =>
+                  <EmptyState
+                    plain
+                    title="예정된 여행 일정이 없어요"
+                    description="새로운 여행을 계획하고 일정을 만들어보세요."
+                    actionLabel="새 일정 만들기"
+                    onAction={() =>
                       navigation.navigate('MainTabs', {
                         screen: INITIAL_TAB,
                         params: { screen: 'Home' },
                       })
                     }
-                    activeOpacity={0.85}
-                    accessibilityRole="button"
-                    accessibilityLabel="새로운 여행 계획하기"
-                  >
-                    <Plus
-                      size={normalize(13)}
-                      color={'#FFFFFF'}
-                      strokeWidth={2.4}
-                    />
-                    <Text style={styles.createPlanCardButtonText}>
-                      새로운 여행 계획하기
-                    </Text>
-                  </TouchableOpacity>
+                  />
                 </View>
               )
             ) : pastPlans.length > 0 ? (
@@ -1448,9 +1429,11 @@ export default function ProfileScreenView({
               </View>
             ) : (
               <View style={styles.planEmpty}>
-                <Text style={styles.noPastRecordText}>
-                  지난 여행 기록이 없어요.
-                </Text>
+                <EmptyState
+                  plain
+                  title="지난 여행 기록이 없어요"
+                  description="다녀온 여행이 여기에 모여요."
+                />
               </View>
             )}
           </View>

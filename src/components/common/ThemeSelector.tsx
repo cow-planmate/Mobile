@@ -5,6 +5,7 @@ import Check from 'lucide-react-native/dist/esm/icons/check';
 import { PreferredThemeVO, getPreferredThemes } from '../../api/themes';
 import PopupModal from './PopupModal';
 import EdgeScrollView from '../ui/EdgeScrollView';
+import EmptyState from '../ui/EmptyState';
 import { normalize } from '../../utils/normalize';
 import { useAlert } from '../../contexts/AlertContext';
 
@@ -54,6 +55,7 @@ export default function ThemeSelector({
   const { showAlert } = useAlert();
   const single = singleCategoryId !== undefined;
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [categories, setCategories] = useState<{ id: number; name: string }[]>(
     [],
   );
@@ -67,6 +69,7 @@ export default function ThemeSelector({
     async (signal?: AbortSignal) => {
       try {
         setLoading(true);
+        setLoadFailed(false);
         const response = await getPreferredThemes(signal);
         if (signal?.aborted) return;
         const themes = response.preferredThemes;
@@ -118,15 +121,12 @@ export default function ThemeSelector({
       } catch (error) {
         if (signal?.aborted) return;
         console.error('Failed to fetch themes:', error);
-        showAlert({
-          title: '취향 목록을 불러오지 못했어요',
-          message: '잠시 후 다시 시도해 주세요.',
-        });
+        setLoadFailed(true);
       } finally {
         if (!signal?.aborted) setLoading(false);
       }
     },
-    [initialSelections, singleCategoryId, showAlert],
+    [initialSelections, singleCategoryId],
   );
 
   useEffect(() => {
@@ -186,6 +186,7 @@ export default function ThemeSelector({
   const currentSelected = selectedIds[currentStep] || new Set();
   const categoryName = categories[currentStep]?.name || '';
   const isLoading = loading || pending;
+  const isBlocked = isLoading || loadFailed;
   const isLastStep = currentStep === categories.length - 1;
 
   const nextLabel = single
@@ -204,7 +205,7 @@ export default function ThemeSelector({
       }
       compactHeader
       leading={
-        single || isLoading ? undefined : (
+        single || isBlocked ? undefined : (
           <Text style={styles.step}>
             {currentStep + 1} / {categories.length}
           </Text>
@@ -241,19 +242,19 @@ export default function ThemeSelector({
             </>
           )}
           <TouchableOpacity
-            style={[styles.nextButton, isLoading && styles.nextButtonOff]}
+            style={[styles.nextButton, isBlocked && styles.nextButtonOff]}
             onPress={handleNext}
-            disabled={isLoading || saving}
+            disabled={isBlocked || saving}
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={nextLabel}
-            accessibilityState={{ disabled: isLoading || saving, busy: saving }}
+            accessibilityState={{ disabled: isBlocked || saving, busy: saving }}
           >
             {saving ? (
               <Spinner color={'#FFFFFF'} trackColor="transparent" />
             ) : (
               <Text
-                style={[styles.nextButtonText, isLoading && styles.nextTextOff]}
+                style={[styles.nextButtonText, isBlocked && styles.nextTextOff]}
               >
                 {single ? '저장' : isLastStep ? '완료' : '다음'}
               </Text>
@@ -266,6 +267,15 @@ export default function ThemeSelector({
         <View style={styles.loading}>
           <Spinner color={'#1344FF'} />
         </View>
+      ) : loadFailed ? (
+        <EmptyState
+          plain
+          title="키워드를 불러오지 못했어요"
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
+          actionLabel="다시 시도"
+          onAction={() => void fetchThemes()}
+          style={styles.loadFailed}
+        />
       ) : (
         <View style={[styles.body, !single && styles.bodyStep]}>
           <View style={styles.meta}>
@@ -338,6 +348,9 @@ const styles = StyleSheet.create({
     height: normalize(204),
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  loadFailed: {
+    height: normalize(216),
   },
   meta: {
     height: normalize(24),

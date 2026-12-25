@@ -75,25 +75,6 @@ export const styles = StyleSheet.create({
     gap: normalize(4),
   },
 
-  stateBox: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: normalize(10),
-    padding: normalize(24),
-  },
-  stateText: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Medium',
-    color: COLORS.textTertiary,
-    textAlign: 'center',
-  },
-  stateLink: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Bold',
-    color: COLORS.primary,
-  },
-
   header: {
     paddingHorizontal: normalize(18),
     paddingVertical: normalize(20),

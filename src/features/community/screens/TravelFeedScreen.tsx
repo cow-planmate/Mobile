@@ -387,7 +387,8 @@ export default function TravelFeedScreen() {
       isError={feedQuery.isError}
       isLoadingMore={feedQuery.isFetchingNextPage}
       isRefreshing={isPulling}
-      isFiltered={isFilterApplied || !!debouncedQuery}
+      isFiltered={isFilterApplied}
+      isSearched={!!debouncedQuery}
       onRefresh={handlePullRefresh}
       onLoadMore={handleLoadMore}
       onScrollOffset={handleFeedScroll}

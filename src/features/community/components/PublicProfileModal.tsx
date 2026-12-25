@@ -10,6 +10,7 @@ import {
 } from '../../../utils/errorHandler';
 import { fetchPublicProfile } from '../../../api/user';
 import PopupModal from '../../../components/common/PopupModal';
+import { EmptyState } from '../../../components/ui';
 import UserAvatar from './UserAvatar';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -99,31 +100,33 @@ export default function PublicProfileModal({
           <Spinner color={'#1344FF'} />
         </View>
       ) : isPrivate ? (
-        <View style={styles.stateBox}>
-          <Lock size={normalize(28)} color={'#6B7280'} strokeWidth={1.5} />
-          <Text style={styles.stateTitle}>비공개 프로필이에요</Text>
-          <Text style={styles.stateText}>
-            {fallbackName ? `${fallbackName}님이 ` : ''}프로필을 공개하지
-            않았어요.
-          </Text>
-        </View>
+        <EmptyState
+          plain
+          icon={
+            <Lock size={normalize(28)} color={'#6B7280'} strokeWidth={1.5} />
+          }
+          title="비공개 프로필이에요"
+          description={`${
+            fallbackName ? `${fallbackName}님이 ` : ''
+          }프로필을 공개하지 않았어요.`}
+          style={styles.state}
+        />
       ) : query.isError || !profile ? (
-        <View style={styles.stateBox}>
-          <Text style={styles.stateText}>{failure.message}</Text>
-          {failure.canRetry && !!userId && (
-            <TouchableOpacity
-              onPress={() => query.refetch()}
-              disabled={query.isFetching}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: query.isFetching }}
-              style={styles.retryButton}
-            >
-              <Text style={styles.retryText}>
-                {query.isFetching ? '불러오는 중…' : '다시 시도'}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        <EmptyState
+          plain
+          title={failure.title}
+          description={failure.description}
+          actionLabel={
+            !failure.canRetry || !userId
+              ? undefined
+              : query.isFetching
+              ? '불러오는 중…'
+              : '다시 시도'
+          }
+          actionDisabled={query.isFetching}
+          onAction={() => query.refetch()}
+          style={styles.state}
+        />
       ) : (
         <View style={styles.body}>
           <UserAvatar
@@ -208,15 +211,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: '#1344FF',
   },
-  retryButton: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: normalize(16),
-  },
-  retryText: {
-    color: '#1344FF',
-    fontFamily: 'Pretendard-SemiBold',
-  },
   stateBox: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -224,17 +218,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(16),
     gap: normalize(8),
   },
-  stateTitle: {
-    fontSize: normalize(18),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-  },
-  stateText: {
-    fontSize: normalize(15),
-    lineHeight: normalize(23),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
-    textAlign: 'center',
+  state: {
+    paddingVertical: normalize(20),
   },
   body: {
     alignItems: 'center',

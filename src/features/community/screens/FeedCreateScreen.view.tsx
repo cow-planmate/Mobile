@@ -2,7 +2,6 @@ import React from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
@@ -20,6 +19,7 @@ import BackTopBar from '../../../components/common/BackTopBar';
 import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
 import PopupModal from '../../../components/common/PopupModal';
 import SearchLocationModal from '../../../components/common/SearchLocationModal';
+import { EmptyState } from '../../../components/ui';
 import FeedEditor from '../components/FeedEditor';
 import { POST_TITLE_MAX_LENGTH } from '../constants/board';
 import { normalize } from '../../../utils/normalize';
@@ -48,6 +48,7 @@ export interface FeedCreateScreenViewProps {
   isProfileLoading: boolean;
   isProfileError: boolean;
   onRefetchProfile: () => void;
+  onRefetchPost: () => void;
   destinationLabel: string;
   snapshot: FeedPlanSnapshot | null;
   onOpenRegionModal: () => void;
@@ -77,6 +78,28 @@ export interface FeedCreateScreenViewProps {
   isPendingSubmit: boolean;
 }
 
+/** 칸 안에서 무엇을 못 불러왔는지 알리고 바로 다시 받게 한다. */
+const LoadFailNotice = ({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) => (
+  <View style={styles.failNotice} accessibilityRole="alert">
+    <Text style={styles.failNoticeText}>{message}</Text>
+    <TouchableOpacity
+      style={styles.failNoticeButton}
+      onPress={onRetry}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel="다시 시도"
+    >
+      <Text style={styles.failNoticeButtonText}>다시 시도</Text>
+    </TouchableOpacity>
+  </View>
+);
+
 export function FeedCreateScreenView({
   isEditMode,
   screenInsets,
@@ -97,6 +120,7 @@ export function FeedCreateScreenView({
   isProfileLoading,
   isProfileError,
   onRefetchProfile,
+  onRefetchPost,
   destinationLabel,
   snapshot,
   onOpenRegionModal,
@@ -208,15 +232,17 @@ export function FeedCreateScreenView({
           {isEditMode && isExistingPostLoading ? (
             <Spinner color={'#1344FF'} />
           ) : isEditMode && isExistingPostError ? (
-            <Text style={styles.emptyText}>여행기를 불러올 수 없어요.</Text>
+            <LoadFailNotice
+              message="여행기를 불러오지 못했어요"
+              onRetry={onRefetchPost}
+            />
           ) : isEditMode ? null : isProfileLoading ? (
             <Spinner color={'#1344FF'} />
           ) : isProfileError ? (
-            <Pressable onPress={onRefetchProfile}>
-              <Text style={styles.emptyText}>
-                일정을 불러오지 못했어요. 다시 시도하려면 눌러 주세요.
-              </Text>
-            </Pressable>
+            <LoadFailNotice
+              message="내 일정을 불러오지 못했어요"
+              onRetry={onRefetchProfile}
+            />
           ) : ownedPlans.length === 0 ? (
             <Text style={styles.emptyText}>
               발행할 내 일정이 없어요. 일정 없이 글만 올려도 돼요.
@@ -463,11 +489,18 @@ export function FeedCreateScreenView({
               style={{ marginVertical: normalize(24) }}
             />
           ) : filteredPlans.length === 0 ? (
-            <Text style={styles.emptyText}>
-              {planSearch
-                ? '검색 결과가 없어요.'
-                : '가져올 수 있는 일정이 없어요.'}
-            </Text>
+            <EmptyState
+              plain
+              title={
+                planSearch
+                  ? '검색 결과가 없어요'
+                  : '가져올 수 있는 일정이 없어요'
+              }
+              description={
+                planSearch ? '다른 이름으로 다시 찾아보세요.' : undefined
+              }
+              style={styles.planListEmpty}
+            />
           ) : (
             filteredPlans.map(plan => {
               const selected = snapshot?.planId === plan.planId;

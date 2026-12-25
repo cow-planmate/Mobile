@@ -484,7 +484,7 @@ describe('빈 목록 문구', () => {
 
     const texts = allText(tree);
     expect(texts).toContain('게시글을 불러오지 못했어요');
-    expect(texts).toContain('연결 상태를 확인하고 다시 시도해 주세요.');
+    expect(texts).toContain('인터넷 연결을 확인하고 다시 시도해 주세요.');
 
     act(() => tree.unmount());
   });

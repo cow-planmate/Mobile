@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -14,10 +13,15 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import Send from 'lucide-react-native/dist/esm/icons/send';
 import BackTopBar from '../../../components/common/BackTopBar';
+import { Bone, EmptyState, Skeleton } from '../../../components/ui';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { useAuthStore } from '../../../store/useAuthStore';
-import { getBackendErrorMessage } from '../../../utils/errorHandler';
+import {
+  getBackendErrorMessage,
+  getDisplayErrorMessage,
+  NETWORK_ERROR_MESSAGE,
+} from '../../../utils/errorHandler';
 import { normalize } from '../../../utils/normalize';
 import type { AppStackParamList } from '../../../navigation/types';
 import { markRoomRead, openChatRoom } from '../api';
@@ -30,6 +34,36 @@ const formatTime = (iso: string) =>
     minute: '2-digit',
   });
 
+/** 말풍선 자리. 상대는 왼쪽, 나는 오른쪽이다. */
+const BUBBLES = [
+  { width: 210, height: 42 },
+  { width: 150, height: 42, mine: true },
+  { width: 240, height: 64 },
+  { width: 230, height: 42, mine: true },
+  { width: 130, height: 42 },
+  { width: 250, height: 64, mine: true },
+  { width: 190, height: 42 },
+];
+
+const ChatSkeleton = () => (
+  <Skeleton
+    label="쪽지를 불러오는 중"
+    delayMs={0}
+    style={styles.skeleton}
+    contentStyle={styles.skeletonBubbles}
+  >
+    {BUBBLES.map(({ width, height, mine }, index) => (
+      <Bone
+        key={index}
+        width={width}
+        height={height}
+        radius={16}
+        style={mine && styles.skeletonMine}
+      />
+    ))}
+  </Skeleton>
+);
+
 /** 1:1 쪽지 — 상대와의 방을 열고(없으면 생성) 보이는 마지막 메시지까지 읽음 처리한다 */
 export default function ChatScreen() {
   const navigation = useNavigation();
@@ -40,22 +74,30 @@ export default function ChatScreen() {
   const myUserId = useAuthStore(state => state.user?.userId);
   const [roomId, setRoomId] = useState<number>();
   const [text, setText] = useState('');
-  const { data, isLoading } = useMessages(roomId);
+  const [openError, setOpenError] = useState<unknown>();
+  const messagesQuery = useMessages(roomId);
+  const { data } = messagesQuery;
   const send = useSendMessage(roomId);
   // 서버가 최신순으로 주므로 inverted 목록에 그대로 넣으면 최신이 아래에 온다
   const messages = data?.messages ?? [];
   const latestId = messages[0]?.id;
 
-  useEffect(() => {
+  const openRoom = useCallback(() => {
+    setOpenError(undefined);
     openChatRoom(params.userId)
       .then(room => setRoomId(room.roomId))
-      .catch(error =>
-        showAlert({
-          title: '쪽지를 열 수 없어요',
-          message: getBackendErrorMessage(error),
-        }),
-      );
-  }, [params.userId, showAlert]);
+      .catch(setOpenError);
+  }, [params.userId]);
+
+  useEffect(openRoom, [openRoom]);
+
+  // 이미 받아 둔 쪽지가 있으면 새로 확인하다 실패해도 화면을 가리지 않는다.
+  const loadError = openError ?? (data ? undefined : messagesQuery.error);
+  const isRetrying = !!messagesQuery.error && messagesQuery.isFetching;
+  const handleRetry = () => {
+    if (roomId == null) openRoom();
+    else messagesQuery.refetch();
+  };
 
   useEffect(() => {
     if (roomId == null || latestId == null) return;
@@ -86,10 +128,18 @@ export default function ChatScreen() {
       <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
       <BackTopBar title={params.nickname} onBack={() => navigation.goBack()} />
 
-      {roomId == null || isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={'#1344FF'} />
-        </View>
+      {loadError ? (
+        <EmptyState
+          plain
+          title="쪽지를 불러오지 못했어요"
+          description={getDisplayErrorMessage(loadError, NETWORK_ERROR_MESSAGE)}
+          actionLabel={isRetrying ? '불러오는 중…' : '다시 시도'}
+          actionDisabled={isRetrying}
+          onAction={handleRetry}
+          style={styles.center}
+        />
+      ) : !data ? (
+        <ChatSkeleton />
       ) : (
         <FlatList
           inverted
@@ -97,9 +147,12 @@ export default function ChatScreen() {
           keyExtractor={item => String(item.id)}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
-            <Text style={[styles.empty, styles.flipped]}>
-              {params.nickname}님에게 첫 쪽지를 보내보세요.
-            </Text>
+            <EmptyState
+              plain
+              title="아직 주고받은 쪽지가 없어요"
+              description={`${params.nickname}님에게 첫 쪽지를 보내 보세요.`}
+              style={styles.center}
+            />
           }
           renderItem={({ item }) => {
             const mine = item.senderId === myUserId;

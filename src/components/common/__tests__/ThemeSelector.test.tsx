@@ -61,6 +61,49 @@ describe('ThemeSelector', () => {
     act(() => tree!.unmount());
   });
 
+  it('목록을 못 불러오면 창 안에서 알리고 다시 받는다', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockGetPreferredThemes
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({
+        preferredThemes: [
+          {
+            preferredThemeId: 1,
+            preferredThemeName: '박물관',
+            category: 'ATTRACTION',
+          },
+        ],
+      });
+    const onComplete = jest.fn();
+
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ThemeSelector visible onClose={jest.fn()} onComplete={onComplete} />,
+      );
+    });
+    const texts = () =>
+      tree!.root.findAllByType(Text).map(node => node.props.children);
+    const button = (accessibilityLabel: string) =>
+      tree!.root
+        .findAllByType(TouchableOpacity)
+        .find(node => node.props.accessibilityLabel === accessibilityLabel)!;
+
+    expect(texts()).toContain('키워드를 불러오지 못했어요');
+    expect(mockShowAlert).not.toHaveBeenCalled();
+
+    // 목록이 없어도 건너뛰면 빈 단계로 넘어가지 않고 바로 끝난다.
+    act(() => button('이 갈래 건너뛰기').props.onPress());
+    expect(onComplete).toHaveBeenCalledWith({});
+
+    await act(async () => button('다시 시도').props.onPress());
+    expect(texts()).not.toContain('키워드를 불러오지 못했어요');
+    expect(texts()).toContain('박물관');
+
+    act(() => tree!.unmount());
+    log.mockRestore();
+  });
+
   it('모달이 닫히면 테마 목록 조회를 취소한다', async () => {
     let resolveThemes:
       | ((value: { preferredThemes: PreferredThemeVO[] }) => void)

@@ -602,10 +602,12 @@ const styles = StyleSheet.create({
   },
 
   empty: {
-    paddingVertical: normalize(48),
+    paddingVertical: normalize(28),
     textAlign: 'center',
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    fontSize: normalize(16),
+    lineHeight: normalize(24),
+    fontFamily: 'Pretendard-Bold',
+    letterSpacing: -0.3,
+    color: '#1A1A1A',
   },
 });

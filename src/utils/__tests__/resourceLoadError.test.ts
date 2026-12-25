@@ -6,7 +6,7 @@ describe('resource load errors', () => {
     error => {
       const failure = getResourceLoadError(error, '여행기');
       expect(failure.canRetry).toBe(true);
-      expect(failure.message).not.toContain('찾을 수 없');
+      expect(failure.title).not.toContain('찾을 수 없');
     },
   );
 
@@ -17,7 +17,7 @@ describe('resource load errors', () => {
   ])('does not offer a retry for HTTP %s', (status, message) => {
     const failure = getResourceLoadError({ response: { status } }, '게시글');
     expect(failure.canRetry).toBe(false);
-    expect(failure.message).toContain(message);
+    expect(failure.title).toContain(message);
   });
 
   it.each(['USER_001', 'USER_002', 'COMMON_004', 'COMMON_003'])('%s is terminal', code => {

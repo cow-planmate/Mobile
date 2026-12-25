@@ -700,10 +700,9 @@ export default function PlaceRecommendationList({
         return (
           <EmptyState
             title="장소를 불러오지 못했어요"
-            description="연결 상태를 확인하고 다시 시도해 주세요."
+            description="인터넷 연결을 확인하고 다시 시도해 주세요."
             actionLabel="다시 시도"
             onAction={() => void handleKeywordSearch()}
-            actionTone="neutral"
             style={plStyles.empty}
           />
         );
@@ -715,7 +714,6 @@ export default function PlaceRecommendationList({
             description="다른 검색어로 찾거나 직접 넣어 보세요."
             actionLabel="직접 추가하기"
             onAction={() => setSelectedTab('직접 추가')}
-            actionTone="neutral"
             style={plStyles.empty}
           />
         );
@@ -749,7 +747,6 @@ export default function PlaceRecommendationList({
         description={`가고 싶은 ${selectedTab}${objectJosa} 직접 넣을 수 있어요.`}
         actionLabel="직접 추가하기"
         onAction={() => setSelectedTab('직접 추가')}
-        actionTone="neutral"
         style={plStyles.empty}
       />
     );

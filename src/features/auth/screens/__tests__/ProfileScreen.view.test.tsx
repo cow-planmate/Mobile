@@ -41,7 +41,11 @@ jest.mock('../../../../components/common', () => ({
   UpdateValueModal: () => null,
 }));
 
-jest.mock('../../../../components/ui', () => ({ UnderlineTabs: () => null }));
+jest.mock('../../../../components/ui', () => ({
+  UnderlineTabs: () => null,
+  EmptyState: jest.requireActual('../../../../components/ui/EmptyState')
+    .default,
+}));
 jest.mock(
   '../../../itinerary/components/checklist/ChecklistSheet',
   () => () => null,

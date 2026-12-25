@@ -102,7 +102,7 @@ export const styles = StyleSheet.create({
 
   state: {
     alignItems: 'center',
-    gap: normalize(6),
+    gap: normalize(8),
     paddingTop: normalize(8),
     paddingHorizontal: normalize(24),
   },
@@ -114,10 +114,11 @@ export const styles = StyleSheet.create({
     paddingBottom: normalize(40),
   },
   stateTitle: {
-    fontSize: normalize(14),
-    lineHeight: normalize(20),
+    fontSize: normalize(16),
+    lineHeight: normalize(24),
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    letterSpacing: -0.3,
+    color: COLORS.text,
     textAlign: 'center',
   },
   stateText: {

@@ -31,6 +31,7 @@ import {
 } from '../hooks/queries';
 import PostContentView from '../components/PostContentView';
 import PostListItem, { PostListDivider } from '../components/PostListItem';
+import DetailLoadFailure from '../components/DetailLoadFailure';
 import { DetailSkeleton } from '../components/CommunitySkeletons';
 import CommentSection from '../components/CommentSection';
 import UserAvatar from '../components/UserAvatar';
@@ -155,30 +156,24 @@ export default function PostDetailScreen() {
   }
 
   if (isError || !post) {
-    const failure = isError
-      ? getResourceLoadError(error, '게시글')
-      : { message: '게시글을 찾을 수 없어요.', canRetry: false };
+    // 응답은 왔지만 글이 비어 있으면 지워진 글로 본다.
+    const failure = getResourceLoadError(
+      isError ? error : { response: { status: 404 } },
+      '게시글',
+    );
     return (
       <View style={styles.container}>
         {renderTopBar()}
-        <View style={styles.stateBox}>
-          <Text style={styles.stateText}>{failure.message}</Text>
-          {failure.canRetry && (
-            <TouchableOpacity
-              onPress={() => refetch()}
-              disabled={isFetching}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: isFetching }}
-            >
-              <Text style={styles.stateLink}>
-                {isFetching ? '불러오는 중…' : '다시 시도'}
-              </Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={styles.stateLink}>목록으로 돌아가기</Text>
-          </TouchableOpacity>
-        </View>
+        <DetailLoadFailure
+          failure={
+            failure.canRetry
+              ? { ...failure, title: '글을 불러오지 못했어요' }
+              : failure
+          }
+          isFetching={isFetching}
+          onRetry={() => refetch()}
+          onBack={() => navigation.goBack()}
+        />
       </View>
     );
   }

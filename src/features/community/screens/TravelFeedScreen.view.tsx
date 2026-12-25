@@ -55,6 +55,7 @@ export interface TravelFeedScreenViewProps {
   isLoadingMore: boolean;
   isRefreshing: boolean;
   isFiltered: boolean;
+  isSearched: boolean;
   onRefresh: () => void;
   onLoadMore: () => void;
   onScrollOffset: (offsetY: number) => void;
@@ -104,6 +105,7 @@ export default function TravelFeedScreenView({
   isLoadingMore,
   isRefreshing,
   isFiltered,
+  isSearched,
   onRefresh,
   onLoadMore,
   onScrollOffset,
@@ -190,6 +192,7 @@ export default function TravelFeedScreenView({
             isLoadingMore={isLoadingMore}
             isRefreshing={isRefreshing}
             isFiltered={isFiltered}
+            isSearched={isSearched}
             onRefresh={onRefresh}
             onLoadMore={onLoadMore}
             onScrollOffset={onScrollOffset}

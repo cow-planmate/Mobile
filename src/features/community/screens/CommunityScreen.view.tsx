@@ -218,11 +218,10 @@ export default function CommunityScreenView({
       return (
         <EmptyState
           title="게시글을 불러오지 못했어요"
-          description="연결 상태를 확인하고 다시 시도해 주세요."
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
           loading={isRefreshing}
           actionLabel={isRefreshing ? undefined : '다시 시도'}
           onAction={onRefresh}
-          actionTone="neutral"
           style={flatEmpty ? styles.listStateCard : styles.listStateBox}
         />
       );
@@ -234,7 +233,6 @@ export default function CommunityScreenView({
           description="필터를 바꿔 보세요."
           actionLabel="조건 지우기"
           onAction={() => onApplyFilters('latest', 'all')}
-          actionTone="neutral"
           style={flatEmpty ? styles.listStateCard : styles.listStateBox}
         />
       );
@@ -249,7 +247,6 @@ export default function CommunityScreenView({
         }
         actionLabel={searchQuery ? '검색어 지우기' : undefined}
         onAction={searchQuery ? () => onSearchChange('') : undefined}
-        actionTone="neutral"
         style={flatEmpty ? styles.listStateCard : styles.listStateBox}
       />
     );

@@ -40,6 +40,8 @@ export const styles = StyleSheet.create({
     color: '#1A1A1A',
     letterSpacing: -0.3,
   },
+  sectionEmpty: { paddingVertical: normalize(24) },
+  roomsEmpty: { paddingVertical: normalize(48) },
   muted: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Medium',

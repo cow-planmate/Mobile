@@ -26,6 +26,8 @@ import {
 import { CommunityComment } from '../types';
 import { mergeCommentPages } from '../utils/commentPages';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
+import { EmptyState } from '../../../components/ui';
+import { CommentListSkeleton } from './CommunitySkeletons';
 import UserAvatar from './UserAvatar';
 import PublicProfileModal from './PublicProfileModal';
 import SendMessageButton from '../../social/components/SendMessageButton';
@@ -412,7 +414,16 @@ export default function CommentSection({
       />
 
       {commentsQuery.isLoading ? (
-        <Spinner color={'#1344FF'} style={styles.loading} />
+        <CommentListSkeleton />
+      ) : commentsQuery.isError && !commentsQuery.data ? (
+        <EmptyState
+          plain
+          title="댓글을 불러오지 못했어요"
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
+          actionLabel="다시 시도"
+          onAction={() => void commentsQuery.refetch()}
+          style={styles.loadFailed}
+        />
       ) : topLevel.length === 0 ? (
         <Text style={styles.empty}>첫 댓글을 남겨보세요!</Text>
       ) : (
@@ -601,8 +612,8 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
 
-  loading: {
-    marginVertical: normalize(20),
+  loadFailed: {
+    paddingVertical: normalize(28),
   },
   empty: {
     textAlign: 'center',

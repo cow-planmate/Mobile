@@ -14,7 +14,6 @@ import EllipsisVertical from 'lucide-react-native/dist/esm/icons/ellipsis-vertic
 import Mail from 'lucide-react-native/dist/esm/icons/mail';
 import UserMinus from 'lucide-react-native/dist/esm/icons/user-minus';
 import UserPlus from 'lucide-react-native/dist/esm/icons/user-plus';
-import Users from 'lucide-react-native/dist/esm/icons/users';
 import BackTopBar from '../../../components/common/BackTopBar';
 import PopupModal from '../../../components/modals/PopupModal';
 import { EmptyState, UnderlineTabs } from '../../../components/ui';
@@ -206,11 +205,16 @@ export default function SocialScreen() {
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>검색 결과</Text>
                 {found.length === 0 ? (
-                  <Text style={styles.muted}>
-                    {search.isFetching
-                      ? '찾는 중…'
-                      : '일치하는 사용자가 없어요.'}
-                  </Text>
+                  search.isFetching ? (
+                    <Text style={styles.muted}>찾는 중…</Text>
+                  ) : (
+                    <EmptyState
+                      plain
+                      title="일치하는 사용자가 없어요"
+                      description="닉네임을 다시 확인해 주세요."
+                      style={styles.sectionEmpty}
+                    />
+                  )
                 ) : (
                   found.map(user =>
                     renderUser(
@@ -266,9 +270,10 @@ export default function SocialScreen() {
               <Text style={styles.sectionTitle}>내 친구 {friends.length}</Text>
               {friends.length === 0 ? (
                 <EmptyState
+                  plain
                   title="아직 친구가 없어요"
                   description="닉네임으로 찾아 친구 요청을 보내보세요."
-                  icon={<Users size={normalize(28)} color={'#6B7280'} />}
+                  style={styles.sectionEmpty}
                 />
               ) : (
                 friends.map(friend =>
@@ -304,9 +309,10 @@ export default function SocialScreen() {
           </>
         ) : rooms.length === 0 ? (
           <EmptyState
+            plain
             title="주고받은 쪽지가 없어요"
             description="게시글 작성자나 친구에게 쪽지를 보내보세요."
-            icon={<Mail size={normalize(28)} color={'#6B7280'} />}
+            style={styles.roomsEmpty}
           />
         ) : (
           <View style={styles.roomGroup}>

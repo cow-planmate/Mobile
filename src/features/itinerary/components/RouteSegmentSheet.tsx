@@ -720,7 +720,7 @@ export default function RouteSegmentSheet({
         <View style={[styles.state, styles.stateCentered]}>
           <Text style={styles.stateTitle}>구간 정보를 불러오지 못했어요</Text>
           <Text style={styles.stateText}>
-            연결 상태를 확인하고 다시 시도해 주세요.
+            인터넷 연결을 확인하고 다시 시도해 주세요.
           </Text>
           <TouchableOpacity
             style={styles.stateButton}

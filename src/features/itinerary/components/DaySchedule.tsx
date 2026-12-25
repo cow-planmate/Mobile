@@ -233,8 +233,10 @@ const styles = StyleSheet.create({
     gap: normalize(6),
   },
   emptyTitle: {
-    fontSize: normalize(15),
+    fontSize: normalize(16),
+    lineHeight: normalize(24),
     fontFamily: 'Pretendard-Bold',
+    letterSpacing: -0.3,
     color: '#1A1A1A',
   },
   emptyHint: {
