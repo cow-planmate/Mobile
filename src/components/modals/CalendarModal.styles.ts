@@ -123,6 +123,15 @@ export const styles = StyleSheet.create({
     borderTopRightRadius: 0,
     borderBottomRightRadius: 0,
   },
+  // 줄이 바뀌는 쪽 모서리만 살짝 둥글려 다음 줄로 이어진다는 것을 알린다.
+  rangeBgWrapLeft: {
+    borderTopLeftRadius: normalize(6),
+    borderBottomLeftRadius: normalize(6),
+  },
+  rangeBgWrapRight: {
+    borderTopRightRadius: normalize(6),
+    borderBottomRightRadius: normalize(6),
+  },
 
   dayCircle: {
     width: normalize(32),

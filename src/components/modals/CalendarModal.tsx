@@ -343,6 +343,8 @@ export default function CalendarModal({
                           styles.rangeBg,
                           isStart && styles.rangeBgStart,
                           isEnd && styles.rangeBgEnd,
+                          index % 7 === 0 && styles.rangeBgWrapLeft,
+                          index % 7 === 6 && styles.rangeBgWrapRight,
                         ]}
                       />
                     )}
