@@ -144,7 +144,7 @@ const noticePermissionDeniedOnce = async () => {
   Toast.show({
     type: 'info',
     text1: '알림이 꺼져 있어요',
-    text2: '일정 초대 알림을 받으려면 설정에서 알림을 켜 주세요.',
+    text2: '휴대폰 설정에서 켜면 초대 소식을 받을 수 있어요',
     position: 'top',
     visibilityTime: 4000,
   });

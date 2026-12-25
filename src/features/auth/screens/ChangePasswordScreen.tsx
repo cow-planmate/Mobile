@@ -96,7 +96,7 @@ export default function ChangePasswordScreen() {
 
         Toast.show({
           type: 'success',
-          text1: '비밀번호를 변경했어요.',
+          text1: '비밀번호를 변경했어요',
           position: 'top',
           visibilityTime: 2500,
         });

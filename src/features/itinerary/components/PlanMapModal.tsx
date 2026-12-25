@@ -9,8 +9,7 @@ import {
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import XIcon from 'lucide-react-native/dist/esm/icons/x';
-import Toast from 'react-native-toast-message';
-import { toastConfig } from '../../../components/common/toastConfig';
+import AppToast from '../../../components/common/AppToast';
 import RouteMapSection, { RouteMapSectionHandle } from './RouteMapSection';
 import { MapPlace } from './KakaoMapView';
 import { normalize } from '../../../utils/normalize';
@@ -114,7 +113,7 @@ export default function PlanMapModal({
         </View>
 
         {/* 앱 맨 위의 알림은 이 창에 가려서 안 보이므로 창 안에 따로 둔다 */}
-        <Toast config={toastConfig} topOffset={insets.top + normalize(88)} />
+        <AppToast offset={normalize(80)} />
       </GestureHandlerRootView>
     </Modal>
   );

@@ -52,14 +52,14 @@ jest.mock('@react-native-clipboard/clipboard', () => ({
   hasString: jest.fn(() => Promise.resolve(true)),
 }));
 
-jest.mock('react-native-toast-message', () => ({
-  show: jest.fn(),
-  hide: jest.fn(),
-  default: {
+jest.mock('react-native-toast-message', () => {
+  // 창 안에서 그려지기도 하므로 컴포넌트로 둔다.
+  const Toast = Object.assign(() => null, {
     show: jest.fn(),
     hide: jest.fn(),
-  },
-}));
+  });
+  return { __esModule: true, default: Toast };
+});
 
 jest.mock('react-native-linear-gradient', () => {
   const React = require('react');

@@ -21,6 +21,7 @@ import Animated, {
 import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { normalize } from '../../utils/normalize';
+import AppToast from '../common/AppToast';
 type Props = {
   visible: boolean;
   /** 없으면 머릿줄에 오른쪽 단추만 남는다. 이때는 accessibilityLabel로 창 이름을 알린다. */
@@ -306,6 +307,9 @@ export default function PopupModal({
             </View>
           )}
         </Animated.View>
+
+        {/* 닫히기 시작하면 치워서, 그 뒤의 토스트는 앱 맨 위에 뜨게 한다. */}
+        {visible && <AppToast />}
       </Root>
     </Modal>
   );

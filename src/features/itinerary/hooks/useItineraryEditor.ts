@@ -29,7 +29,7 @@ import { draftToDays, loadGuestDraft } from '../utils/guestDraft';
 import { mergeItinerarySnapshot } from '../utils/mergeItinerarySnapshot';
 import { dropPlanComplete } from '../../../hooks/planCompleteCache';
 import { MINUTE_HEIGHT } from '../screens/ItineraryEditorScreen.styles';
-import Toast from 'react-native-toast-message';
+import { showToastAfterClose } from '../../../utils/toast';
 
 const parseDestinationName = (destination?: string) => {
   const normalized = destination?.trim() || '';
@@ -353,9 +353,9 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
       const newStartTime = minutesToTime(newStartMinutes);
       const newEndTime = minutesToTime(newEndMinutes);
       updatePlaceTimes(selectedDayIndex, placeId, newStartTime, newEndTime);
-      Toast.show({
+      showToastAfterClose({
         type: 'success',
-        text1: '일정 시간을 수정했어요.',
+        text1: '시간을 수정했어요',
         position: 'top',
         visibilityTime: 2000,
       });
@@ -366,9 +366,9 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
   const handleDeletePlace = useCallback(
     (placeId: string) => {
       deletePlaceFromDay(selectedDayIndex, placeId);
-      Toast.show({
+      showToastAfterClose({
         type: 'success',
-        text1: '일정을 삭제했어요.',
+        text1: '장소를 삭제했어요',
         position: 'top',
         visibilityTime: 2000,
       });
@@ -379,9 +379,9 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
   const handleAddPlace = useCallback(
     (place: Omit<Place, 'startTime' | 'endTime'>) => {
       addPlaceToDay(selectedDayIndex, place);
-      Toast.show({
+      showToastAfterClose({
         type: 'success',
-        text1: '일정을 추가했어요.',
+        text1: '장소를 추가했어요',
         position: 'top',
         visibilityTime: 2000,
       });

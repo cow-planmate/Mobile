@@ -36,8 +36,8 @@ export default function AppNavigator() {
 
       Toast.show({
         type: 'error',
-        text1: '선호 테마를 저장하지 못했어요.',
-        text2: '마이페이지에서 다시 설정할 수 있어요.',
+        text1: '취향을 저장하지 못했어요',
+        text2: '마이페이지에서 다시 고를 수 있어요',
         position: 'top',
         visibilityTime: 3500,
       });

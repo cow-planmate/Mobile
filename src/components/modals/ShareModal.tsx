@@ -101,7 +101,7 @@ export default function ShareModal({
         if (currentPlanIdRef.current !== targetPlanId) return;
         Toast.show({
           type: 'success',
-          text1: newValue ? '일정 공유를 켰습니다.' : '일정 공유를 껐습니다.',
+          text1: newValue ? '링크 공유를 켰어요' : '링크 공유를 껐어요',
           position: 'top',
           visibilityTime: 1500,
         });
@@ -126,7 +126,7 @@ export default function ShareModal({
         Clipboard.setString(shareLink);
         Toast.show({
           type: 'success',
-          text1: '링크가 복사되었습니다.',
+          text1: '링크를 복사했어요',
           position: 'top',
           visibilityTime: 1500,
         });
@@ -209,7 +209,7 @@ export default function ShareModal({
           ]);
           Toast.show({
             type: 'success',
-            text1: '초대를 보냈습니다.',
+            text1: '초대를 보냈어요',
             position: 'top',
             visibilityTime: 1500,
           });
@@ -219,7 +219,7 @@ export default function ShareModal({
           if (currentPlanIdRef.current !== targetPlanId) return;
           Toast.show({
             type: 'success',
-            text1: '초대를 보냈습니다.',
+            text1: '초대를 보냈어요',
             position: 'top',
             visibilityTime: 1500,
           });

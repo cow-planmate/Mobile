@@ -24,8 +24,7 @@ import {
   AppStateStatus,
   LogBox,
 } from 'react-native';
-import Toast from 'react-native-toast-message';
-import { toastConfig } from './src/components/common/toastConfig';
+import AppToast from './src/components/common/AppToast';
 import { useInAppUpdate } from './src/hooks/useInAppUpdate';
 import ForceUpdateModal from './src/components/common/ForceUpdateModal';
 
@@ -83,7 +82,7 @@ function App() {
                     visible={updateRequired}
                     onUpdate={retryUpdate}
                   />
-                  <Toast config={toastConfig} />
+                  <AppToast />
                 </ItineraryProvider>
               </WebSocketProvider>
             </PlacesProvider>

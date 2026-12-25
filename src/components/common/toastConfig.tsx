@@ -8,77 +8,107 @@ import {
   View,
 } from 'react-native';
 import type { ToastConfig } from 'react-native-toast-message';
-import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
-import Info from 'lucide-react-native/dist/esm/icons/info';
-import XCircle from 'lucide-react-native/dist/esm/icons/circle-x';
+import Svg, { Circle, Path } from 'react-native-svg';
+import Bell from 'lucide-react-native/dist/esm/icons/bell';
 import { sf, sp } from '../../utils/normalize';
 
+const SURFACE = '#374151';
+
 const toastStyles = StyleSheet.create({
-  container: {
+  // 좌우 여백 안에서 글 길이만큼만 차지해 양옆 버튼을 덮지 않는다.
+  row: {
+    width: '100%',
     paddingHorizontal: sf(16),
-    paddingVertical: sf(12),
-    borderRadius: sf(14),
-    marginHorizontal: sf(16),
     marginTop: sf(8),
-    backgroundColor: '#FFFFFF',
     alignItems: 'center',
-    justifyContent: 'flex-start',
+  },
+  // 짙은 면이라 그림자 없이도 흰 화면과 구분된다.
+  container: {
+    maxWidth: '100%',
+    minHeight: sf(44),
+    paddingVertical: sf(12),
+    paddingHorizontal: sf(20),
+    borderRadius: sf(22),
+    backgroundColor: SURFACE,
+    alignItems: 'center',
     flexDirection: 'row',
-    // 떠 있는 요소라 테두리 대신 그림자로 바탕과 떼어 놓는다.
-    shadowColor: '#1A1A1A',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
+    gap: sf(10),
+  },
+  containerWithIcon: {
+    paddingLeft: sf(14),
+    paddingRight: sf(18),
   },
   textGroup: {
-    marginLeft: sf(12),
     flexShrink: 1,
   },
-  // 제목은 굵기로, 설명은 옅은 색으로 위계를 만든다.
+  // 제목은 굵기로, 설명은 크기와 옅은 색으로 위계를 만든다.
   text: {
-    color: '#1A1A1A',
+    color: '#FFFFFF',
     fontSize: sp(15),
-    fontFamily: 'Pretendard-Bold',
+    fontFamily: 'Pretendard-SemiBold',
     letterSpacing: -0.2,
-    textAlign: 'left',
-    flexShrink: 1,
-    lineHeight: sp(21),
+    lineHeight: sp(20),
     fontVariant: ['tabular-nums'],
   },
   subText: {
     marginTop: sf(2),
-    color: '#6B7280',
+    color: '#E5E7EB',
     fontSize: sp(13),
     fontFamily: 'Pretendard-Regular',
-    textAlign: 'left',
-    flexShrink: 1,
     lineHeight: sp(18),
     fontVariant: ['tabular-nums'],
   },
+  action: {
+    marginLeft: sf(6),
+    color: '#FFFFFF',
+    fontSize: sp(14),
+    fontFamily: 'Pretendard-Bold',
+    lineHeight: sp(20),
+    textDecorationLine: 'underline',
+  },
 });
 
-// text2를 넘기는 호출부가 있는데 렌더하지 않아 조용히 버려지던 것을 살린다.
-const ToastBody = ({ text1, text2 }: { text1?: string; text2?: string }) => (
-  <View style={toastStyles.textGroup}>
-    <Text style={toastStyles.text}>{text1 ?? ''}</Text>
-    {text2 ? <Text style={toastStyles.subText}>{text2}</Text> : null}
-  </View>
+/** 채운 동그라미에 바탕색으로 표시를 새긴다. 색과 모양이 함께 달라 색만으로 구분하지 않는다. */
+const StatusMark = ({ kind }: { kind: 'success' | 'error' }) => (
+  <Svg width={sf(20)} height={sf(20)} viewBox="0 0 24 24" fill="none">
+    <Circle
+      cx={12}
+      cy={12}
+      r={11}
+      fill={kind === 'success' ? '#4ADE80' : '#FCA5A5'}
+    />
+    <Path
+      d={kind === 'success' ? 'm8 12.2 2.8 2.8 5.2-5.6' : 'M12 7.2v5.6M12 16.6h.01'}
+      stroke={SURFACE}
+      strokeWidth={2.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
 );
 
-/**
- * onPress를 넘겨도 눌리지 않던 것을 살린다.
- *
- * 토스트 라이브러리는 onPress를 그대로 넘겨줄 뿐이라, 여기서 감싸 주지 않으면
- * 손이 닿을 자리가 없다. 넘기지 않은 토스트는 지금까지처럼 그냥 알리기만 한다.
- */
-const ToastShell = ({
-  onPress,
-  children,
-}: {
+type ToastCardProps = {
+  text1?: string;
+  text2?: string;
+  icon?: React.ReactNode;
+  /** 누를 수 있는 토스트의 오른쪽 글자. 이것이 있을 때만 눌린다. */
+  actionLabel?: string;
   onPress?: () => void;
-  children: React.ReactNode;
-}) => {
+  isError?: boolean;
+};
+
+/**
+ * 누를 수 있는지는 actionLabel로 정한다. 라이브러리가 onPress를 안 넘긴 토스트에도
+ * 빈 함수를 채워 주므로 onPress만 보고는 알 수 없다.
+ */
+const ToastCard = ({
+  text1,
+  text2,
+  icon,
+  actionLabel,
+  onPress,
+  isError = false,
+}: ToastCardProps) => {
   // 라이브러리의 슬라이드(스프링, 튕김)는 props로 못 바꾸므로, 본체를 부드럽게 나타나게 해
   // 튕김이 도드라지지 않게 한다. 네이티브 드라이버라 JS 스레드가 바빠도 끊기지 않는다.
   const enter = useRef(new Animated.Value(0)).current;
@@ -109,41 +139,80 @@ const ToastShell = ({
     ],
   };
 
+  const cardStyle = [
+    toastStyles.container,
+    icon ? toastStyles.containerWithIcon : null,
+  ];
+  const content = (
+    <>
+      {icon}
+      <View style={toastStyles.textGroup}>
+        <Text style={toastStyles.text}>{text1 ?? ''}</Text>
+        {text2 ? <Text style={toastStyles.subText}>{text2}</Text> : null}
+      </View>
+      {actionLabel ? (
+        <Text style={toastStyles.action}>{actionLabel}</Text>
+      ) : null}
+    </>
+  );
+
   return (
-    <Animated.View style={enterStyle}>
-      {onPress ? (
+    <Animated.View
+      style={[toastStyles.row, enterStyle]}
+      pointerEvents="box-none"
+    >
+      {actionLabel ? (
         <TouchableOpacity
-          style={toastStyles.container}
+          style={cardStyle}
           onPress={onPress}
           activeOpacity={0.85}
           accessibilityRole="button"
+          accessibilityLiveRegion="polite"
         >
-          {children}
+          {content}
         </TouchableOpacity>
       ) : (
-        <View style={toastStyles.container}>{children}</View>
+        <View
+          style={cardStyle}
+          accessible
+          accessibilityRole={isError ? 'alert' : undefined}
+          accessibilityLiveRegion={isError ? 'assertive' : 'polite'}
+        >
+          {content}
+        </View>
       )}
     </Animated.View>
   );
 };
 
 export const toastConfig: ToastConfig = {
-  error: ({ text1, text2, onPress }) => (
-    <ToastShell onPress={onPress}>
-      <XCircle size={20} color={'#DC2626'} strokeWidth={2} />
-      <ToastBody text1={text1} text2={text2} />
-    </ToastShell>
+  error: ({ text1, text2 }) => (
+    <ToastCard
+      text1={text1}
+      text2={text2}
+      icon={<StatusMark kind="error" />}
+      isError
+    />
   ),
-  success: ({ text1, text2, onPress }) => (
-    <ToastShell onPress={onPress}>
-      <CheckCircle2 size={20} color="#15803D" strokeWidth={2} />
-      <ToastBody text1={text1} text2={text2} />
-    </ToastShell>
+  success: ({ text1, text2 }) => (
+    <ToastCard
+      text1={text1}
+      text2={text2}
+      icon={<StatusMark kind="success" />}
+    />
   ),
-  info: ({ text1, text2, onPress }) => (
-    <ToastShell onPress={onPress}>
-      <Info size={20} color={'#1344FF'} strokeWidth={2} />
-      <ToastBody text1={text1} text2={text2} />
-    </ToastShell>
+  // 단순 안내는 표식 없이 글만, 누를 수 있는 알림은 종 표식과 함께 보여 준다.
+  info: ({ text1, text2, onPress, props }) => (
+    <ToastCard
+      text1={text1}
+      text2={text2}
+      icon={
+        props?.actionLabel ? (
+          <Bell size={sf(20)} color="#FFFFFF" strokeWidth={2} />
+        ) : undefined
+      }
+      actionLabel={props?.actionLabel}
+      onPress={onPress}
+    />
   ),
 };

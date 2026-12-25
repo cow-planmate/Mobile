@@ -21,7 +21,7 @@ export const checklistKeys = {
     ['checklist', planId, scope] as const,
 };
 
-const CHECKLIST_ERROR_FALLBACK = '체크리스트를 저장하지 못했어요.';
+const CHECKLIST_ERROR_FALLBACK = '잠시 후 다시 시도해 주세요';
 
 interface ChecklistSyncEvent {
   action?: string;

@@ -103,8 +103,9 @@ export default function ChecklistSheet({
   const showError = useCallback((error: unknown) => {
     Toast.show({
       type: 'error',
-      text1: getChecklistErrorMessage(error),
-      position: 'bottom',
+      text1: '체크리스트를 저장하지 못했어요',
+      text2: getChecklistErrorMessage(error),
+      position: 'top',
     });
   }, []);
 

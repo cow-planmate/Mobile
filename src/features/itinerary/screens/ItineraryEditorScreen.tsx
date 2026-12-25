@@ -771,7 +771,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       reorderPlacesInDay(selectedDayIndex, orderedPlaceIds);
       Toast.show({
         type: 'success',
-        text1: '방문 순서를 최적화했어요.',
+        text1: '가까운 순서로 정리했어요',
         position: 'top',
         visibilityTime: 2000,
       });

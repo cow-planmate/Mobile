@@ -168,7 +168,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       Toast.show({
         type: 'info',
         text1: '새 일정 알림이 왔어요',
-        text2: '눌러서 확인하기',
+        props: { actionLabel: '보기' },
         position: 'top',
         visibilityTime: 5000,
         onPress: () => {
@@ -523,8 +523,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       }
 
       Toast.show({
-        type: 'info',
-        text1: `'${targetRegion}'을(를) 여행지로 선택했어요.`,
+        type: 'success',
+        text1: '여행지를 정했어요',
+        text2: targetRegion,
         position: 'top',
         visibilityTime: 2000,
       });

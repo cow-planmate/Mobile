@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import NetInfo from '@react-native-community/netinfo';
 import { useAlert } from '../../../contexts/AlertContext';
 import Toast from 'react-native-toast-message';
+import { showToastAfterClose } from '../../../utils/toast';
 import FastImage from 'react-native-fast-image';
 import {
   launchImageLibrary,
@@ -56,7 +57,8 @@ export default function ProfileScreen({ route }: any) {
       wasOffline.current = false;
       Toast.show({
         type: 'success',
-        text1: '다시 연결됐어요. 최신 내용을 불러오고 있어요.',
+        text1: '다시 연결됐어요',
+        text2: '최신 내용을 불러오고 있어요',
         position: 'top',
         visibilityTime: 2500,
       });
@@ -71,7 +73,7 @@ export default function ProfileScreen({ route }: any) {
     }
     Toast.show({
       type: 'info',
-      text1: '아직 인터넷에 연결되지 않았어요.',
+      text1: '아직 인터넷에 연결되지 않았어요',
       position: 'top',
       visibilityTime: 2500,
     });
@@ -114,84 +116,35 @@ export default function ProfileScreen({ route }: any) {
   );
 
   const handleUpdateNickname = async (newNickname: string) => {
-    try {
-      await axios.patch(resolveApiUrl('/api/user/nickname'), {
-        nickname: newNickname,
-      });
-      patchProfile({ name: newNickname });
-      Toast.show({
-        type: 'success',
-        text1: '닉네임을 변경했어요.',
-        position: 'top',
-        visibilityTime: 2500,
-      });
-    } catch (e) {
-      Toast.show({
-        type: 'error',
-
-        text1: getDisplayErrorMessage(e, '닉네임을 변경하지 못했어요.'),
-        position: 'top',
-        visibilityTime: 2500,
-      });
-      throw e;
-    }
+    await axios.patch(resolveApiUrl('/api/user/nickname'), {
+      nickname: newNickname,
+    });
+    patchProfile({ name: newNickname });
   };
 
   const handleUpdateBirthdate = async (newBirthdate: string) => {
-    try {
-      await axios.patch(resolveApiUrl('/api/user/birthdate'), {
-        birthdate: newBirthdate,
-      });
-      patchProfile({ birthdate: newBirthdate });
-      Toast.show({
-        type: 'success',
-        text1: '생년월일을 변경했어요.',
-        position: 'top',
-        visibilityTime: 2500,
-      });
-    } catch (e) {
-      Toast.show({
-        type: 'error',
-        text1: getDisplayErrorMessage(e, '생년월일을 변경하지 못했어요.'),
-        position: 'top',
-        visibilityTime: 2500,
-      });
-      throw e;
-    }
+    await axios.patch(resolveApiUrl('/api/user/birthdate'), {
+      birthdate: newBirthdate,
+    });
+    patchProfile({ birthdate: newBirthdate });
   };
 
   const handleUpdateGender = async (newGender: string) => {
-    try {
-      let genderEnum = 'OTHER';
-      if (newGender === '남성') genderEnum = 'MALE';
-      else if (newGender === '여성') genderEnum = 'FEMALE';
+    let genderEnum = 'OTHER';
+    if (newGender === '남성') genderEnum = 'MALE';
+    else if (newGender === '여성') genderEnum = 'FEMALE';
 
-      await axios.patch(resolveApiUrl('/api/user/gender'), {
-        gender: genderEnum,
-      });
-      patchProfile({ gender: newGender });
-      Toast.show({
-        type: 'success',
-        text1: '성별을 변경했어요.',
-        position: 'top',
-        visibilityTime: 2500,
-      });
-    } catch (e) {
-      Toast.show({
-        type: 'error',
-        text1: getDisplayErrorMessage(e, '성별을 변경하지 못했어요.'),
-        position: 'top',
-        visibilityTime: 2500,
-      });
-      throw e;
-    }
+    await axios.patch(resolveApiUrl('/api/user/gender'), {
+      gender: genderEnum,
+    });
+    patchProfile({ gender: newGender });
   };
 
   const handleUpdateTheme = async () => {
     await refetchProfile();
-    Toast.show({
+    showToastAfterClose({
       type: 'success',
-      text1: '선호 테마를 변경했어요.',
+      text1: '취향을 저장했어요',
       position: 'top',
       visibilityTime: 2500,
     });
@@ -202,9 +155,9 @@ export default function ProfileScreen({ route }: any) {
     try {
       await changePassword(current, newPass, newPass);
 
-      Toast.show({
+      showToastAfterClose({
         type: 'success',
-        text1: '비밀번호를 변경했어요.',
+        text1: '비밀번호를 변경했어요',
         position: 'top',
         visibilityTime: 2500,
       });
@@ -212,7 +165,8 @@ export default function ProfileScreen({ route }: any) {
     } catch (e) {
       Toast.show({
         type: 'error',
-        text1: getDisplayErrorMessage(e, '비밀번호를 변경하지 못했어요.'),
+        text1: '비밀번호를 변경하지 못했어요',
+        text2: getDisplayErrorMessage(e, '잠시 후 다시 시도해 주세요'),
         position: 'top',
         visibilityTime: 2500,
       });
@@ -304,16 +258,18 @@ export default function ProfileScreen({ route }: any) {
               }
             : prev,
         );
-        Toast.show({
+        showToastAfterClose({
           type: 'success',
-          text1: '일정 제목을 변경했어요.',
+          text1: '제목을 저장했어요',
           position: 'top',
           visibilityTime: 2500,
         });
       } catch (e) {
-        Toast.show({
+        // 실패해도 제목 창은 닫힌다.
+        showToastAfterClose({
           type: 'error',
-          text1: '제목을 변경하지 못했어요.',
+          text1: '제목을 저장하지 못했어요',
+          text2: '잠시 후 다시 시도해 주세요',
           position: 'top',
           visibilityTime: 2500,
         });
@@ -335,7 +291,8 @@ export default function ProfileScreen({ route }: any) {
     } catch {
       Toast.show({
         type: 'error',
-        text1: '이미지를 선택하지 못했어요.',
+        text1: '사진을 고르지 못했어요',
+        text2: '잠시 후 다시 시도해 주세요',
         position: 'top',
       });
       return;
@@ -346,7 +303,8 @@ export default function ProfileScreen({ route }: any) {
     if (result.errorCode) {
       Toast.show({
         type: 'error',
-        text1: result.errorMessage || '이미지를 선택하지 못했어요.',
+        text1: '사진을 고르지 못했어요',
+        text2: result.errorMessage || '잠시 후 다시 시도해 주세요',
         position: 'top',
       });
       return;
@@ -354,7 +312,12 @@ export default function ProfileScreen({ route }: any) {
 
     const selected = buildProfileImageUploadFile(result.assets?.[0]);
     if ('error' in selected) {
-      Toast.show({ type: 'error', text1: selected.error, position: 'top' });
+      Toast.show({
+        type: 'error',
+        text1: '이 사진은 등록할 수 없어요',
+        text2: selected.error,
+        position: 'top',
+      });
       return;
     }
 
@@ -365,7 +328,7 @@ export default function ProfileScreen({ route }: any) {
       patchProfile({ profileImageUrl });
       Toast.show({
         type: 'success',
-        text1: '프로필 사진을 변경했어요.',
+        text1: '프로필 사진을 변경했어요',
         position: 'top',
       });
     } catch (error) {
@@ -374,7 +337,8 @@ export default function ProfileScreen({ route }: any) {
         : undefined;
       Toast.show({
         type: 'error',
-        text1: message || '프로필 사진을 변경하지 못했어요.',
+        text1: '프로필 사진을 변경하지 못했어요',
+        text2: message || '잠시 후 다시 시도해 주세요',
         position: 'top',
       });
     } finally {
@@ -390,7 +354,7 @@ export default function ProfileScreen({ route }: any) {
       patchProfile({ profileImageUrl: '' });
       Toast.show({
         type: 'success',
-        text1: '프로필 사진을 삭제했어요.',
+        text1: '프로필 사진을 삭제했어요',
         position: 'top',
       });
     } catch (error) {
@@ -399,7 +363,8 @@ export default function ProfileScreen({ route }: any) {
         : undefined;
       Toast.show({
         type: 'error',
-        text1: message || '프로필 사진을 삭제하지 못했어요.',
+        text1: '프로필 사진을 삭제하지 못했어요',
+        text2: message || '잠시 후 다시 시도해 주세요',
         position: 'top',
       });
     } finally {

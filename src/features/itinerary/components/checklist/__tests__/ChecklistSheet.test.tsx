@@ -137,8 +137,9 @@ describe('ChecklistSheet', () => {
 
     expect(Toast.show).toHaveBeenCalledWith({
       type: 'error',
-      text1: '순서 변경에 실패했습니다.',
-      position: 'bottom',
+      text1: '체크리스트를 저장하지 못했어요',
+      text2: '순서 변경에 실패했습니다.',
+      position: 'top',
     });
   });
 

@@ -165,11 +165,6 @@ jest.mock('../../components/weather/WeatherHeader', () => {
   return () => React.createElement(View, { testID: 'mock-weather-header' });
 });
 
-jest.mock('react-native-toast-message', () => ({
-  show: jest.fn(),
-  hide: jest.fn(),
-}));
-
 jest.mock('axios', () => ({
   get: jest.fn(() => Promise.resolve({ data: {} })),
   post: jest.fn(() => Promise.resolve({ data: {} })),

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import { showToastAfterClose } from '../../../utils/toast';
 import PopupModal from '../../../components/common/PopupModal';
 import EdgeScrollView from '../../../components/ui/EdgeScrollView';
 import { useNavigation } from '@react-navigation/native';
@@ -656,14 +657,15 @@ export default function ProfileScreenView({
                 void invalidatePlanCaches(queryClient);
                 Toast.show({
                   type: 'success',
-                  text1: '편집 권한을 포기했어요.',
+                  text1: '편집 권한을 포기했어요',
                   position: 'top',
                 });
               } catch (e) {
                 console.error('편집 권한 포기 실패:', e);
                 Toast.show({
                   type: 'error',
-                  text1: '편집 권한을 포기하지 못했어요.',
+                  text1: '편집 권한을 포기하지 못했어요',
+                  text2: '잠시 후 다시 시도해 주세요',
                   position: 'top',
                 });
               }
@@ -692,14 +694,15 @@ export default function ProfileScreenView({
                 void invalidatePlanCaches(queryClient);
                 Toast.show({
                   type: 'success',
-                  text1: '일정을 삭제했어요.',
+                  text1: '일정을 삭제했어요',
                   position: 'top',
                 });
               } catch (e) {
                 console.error('일정 삭제 실패:', e);
                 Toast.show({
                   type: 'error',
-                  text1: '일정을 삭제하지 못했어요.',
+                  text1: '일정을 삭제하지 못했어요',
+                  text2: '잠시 후 다시 시도해 주세요',
                   position: 'top',
                 });
               }
@@ -810,8 +813,9 @@ export default function ProfileScreenView({
 
             if (failed > 0) {
               Toast.show({
-                type: processedIds.length > 0 ? 'info' : 'error',
-                text1:
+                type: 'error',
+                text1: `일정 ${failed}개를 삭제하지 못했어요`,
+                text2:
                   processedIds.length > 0
                     ? `나머지 ${processedIds.length}개는 삭제했어요`
                     : '잠시 후 다시 시도해 주세요',
@@ -822,7 +826,7 @@ export default function ProfileScreenView({
 
             Toast.show({
               type: 'success',
-              text1: '선택한 일정을 처리했어요.',
+              text1: `일정 ${processedIds.length}개를 삭제했어요`,
               position: 'top',
             });
           },
@@ -1057,7 +1061,7 @@ export default function ProfileScreenView({
         if (tempBirthdate && tempBirthdate >= toBirthdateString(new Date())) {
           Toast.show({
             type: 'error',
-            text1: '생년월일을 다시 확인해 주세요.',
+            text1: '생년월일을 다시 확인해 주세요',
             position: 'top',
           });
           return;
@@ -1083,9 +1087,9 @@ export default function ProfileScreenView({
         }
 
         if (savedFields.length > 0) {
-          Toast.show({
+          showToastAfterClose({
             type: 'success',
-            text1: '프로필 정보를 저장했어요.',
+            text1: '프로필을 저장했어요',
             position: 'top',
           });
         }
@@ -1109,10 +1113,8 @@ export default function ProfileScreenView({
         } else {
           Toast.show({
             type: 'error',
-            text1: getDisplayErrorMessage(
-              err,
-              '프로필 정보를 저장하지 못했어요. 다시 시도해 주세요.',
-            ),
+            text1: '프로필을 저장하지 못했어요',
+            text2: getDisplayErrorMessage(err, '잠시 후 다시 시도해 주세요'),
             position: 'top',
           });
         }

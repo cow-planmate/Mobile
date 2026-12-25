@@ -173,7 +173,7 @@ describe('ProfileScreen 오프라인', () => {
     expect(Toast.show).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'success',
-        text1: '다시 연결됐어요. 최신 내용을 불러오고 있어요.',
+        text1: '다시 연결됐어요',
       }),
     );
     act(() => tree.unmount());
@@ -202,7 +202,7 @@ describe('ProfileScreen 오프라인', () => {
     });
     expect(mockRefetch).not.toHaveBeenCalled();
     expect(Toast.show).toHaveBeenCalledWith(
-      expect.objectContaining({ text1: '아직 인터넷에 연결되지 않았어요.' }),
+      expect.objectContaining({ text1: '아직 인터넷에 연결되지 않았어요' }),
     );
 
     mockNetInfoFetch.mockResolvedValueOnce({ isConnected: true });

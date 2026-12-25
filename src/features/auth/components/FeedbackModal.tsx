@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import Toast from 'react-native-toast-message';
+import { showToastAfterClose } from '../../../utils/toast';
 import PopupModal from '../../../components/common/PopupModal';
 import { FEEDBACK_MAX_LENGTH, submitFeedback } from '../../../api/feedback';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
@@ -40,9 +41,9 @@ export default function FeedbackModal({
     setIsSending(true);
     try {
       await submitFeedback(content);
-      Toast.show({
+      showToastAfterClose({
         type: 'success',
-        text1: '의견을 보냈어요. 감사합니다!',
+        text1: '의견을 보냈어요. 고마워요!',
         position: 'top',
         visibilityTime: 2500,
       });
@@ -50,7 +51,8 @@ export default function FeedbackModal({
     } catch (e) {
       Toast.show({
         type: 'error',
-        text1: getDisplayErrorMessage(e, '의견을 보내지 못했어요.'),
+        text1: '의견을 보내지 못했어요',
+        text2: getDisplayErrorMessage(e, '잠시 후 다시 시도해 주세요'),
         position: 'top',
         visibilityTime: 2500,
       });
