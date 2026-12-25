@@ -29,7 +29,6 @@ const FILLED: OAuthAdditionalInfoForm = {
 function OAuthHarness({ initial = {} }: { initial?: Initial }) {
   const needEmail = initial.needEmail ?? true;
   const [form, setForm] = useState(initial.form ?? EMPTY);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   return (
@@ -42,7 +41,6 @@ function OAuthHarness({ initial = {} }: { initial?: Initial }) {
         (!needEmail || !!form.email) && !!form.birthdate && !!form.gender
       }
       focusedField={focusedField}
-      isBirthdatePickerOpen={pickerOpen}
       onChange={(field, value) =>
         setForm(
           prev => ({ ...prev, [field]: value } as OAuthAdditionalInfoForm),
@@ -51,7 +49,6 @@ function OAuthHarness({ initial = {} }: { initial?: Initial }) {
       onComplete={action('완료')}
       onBack={action('뒤로')}
       setFocusedField={setFocusedField}
-      setBirthdatePickerOpen={setPickerOpen}
     />
   );
 }
@@ -89,7 +86,7 @@ export const Case04Errors: Story = {
       form: { ...EMPTY, email: 'traveler@' },
       errors: {
         email: '올바른 이메일 형식이 아니에요.',
-        birthdate: '생년월일을 선택해 주세요.',
+        birthdate: '생년월일 8자리를 입력해 주세요.',
         gender: '성별을 선택해 주세요.',
       },
     },

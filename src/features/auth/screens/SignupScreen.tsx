@@ -452,7 +452,12 @@ export default function SignupScreen() {
   );
 
   const isNextEnabled = useMemo(() => {
-    if (step === 1) return isEmailVerified;
+    if (step === 1) {
+      if (!showVerificationInput) return isEmailFormatValid;
+      return (
+        isEmailVerified || (form.verificationCode.length === 6 && !isCodeExpired)
+      );
+    }
     if (step === 2)
       return (
         passwordRequirements.hasMinLength &&
@@ -467,7 +472,11 @@ export default function SignupScreen() {
     );
   }, [
     step,
+    showVerificationInput,
+    isEmailFormatValid,
     isEmailVerified,
+    isCodeExpired,
+    form.verificationCode,
     passwordRequirements,
     isPasswordMatch,
     nicknameStatus,
@@ -478,10 +487,21 @@ export default function SignupScreen() {
 
   const handleNextStep = useCallback(() => {
     if (step === 1) {
-      if (!isEmailVerified) {
-        setFieldError('email', '이메일 인증을 완료해 주세요.');
+      if (!showVerificationInput) {
+        void handleSendEmail();
         return;
       }
+      if (!isEmailVerified) {
+        setFieldError(
+          'verificationCode',
+          isCodeExpired
+            ? '인증번호를 다시 받아 주세요.'
+            : '인증번호 6자리를 입력해 주세요.',
+        );
+        return;
+      }
+      // 인증이 끝나면 잠시 뒤 저절로 넘어간다. 먼저 누르면 두 번 넘어가지 않게 멈춘다.
+      if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     }
     if (step === 2) {
       if (
@@ -516,7 +536,10 @@ export default function SignupScreen() {
   }, [
     step,
     totalSteps,
+    showVerificationInput,
     isEmailVerified,
+    isCodeExpired,
+    handleSendEmail,
     passwordRequirements,
     isPasswordMatch,
     form.nickname,
@@ -546,7 +569,6 @@ export default function SignupScreen() {
       isSendingEmail={isSendingEmail}
       isVerifying={isVerifying}
       isSubmitting={isSubmitting}
-      isEmailFormatValid={isEmailFormatValid}
       showVerificationInput={showVerificationInput}
       isEmailVerified={isEmailVerified}
       isCodeExpired={isCodeExpired}

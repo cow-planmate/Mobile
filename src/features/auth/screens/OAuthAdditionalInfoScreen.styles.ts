@@ -4,7 +4,7 @@ import { sf, sp } from '../../../utils/normalize';
 
 // 로그인·회원가입과 같은 구성: 회색 바탕 위에 흰 카드, 회색 입력칸, 파란 큰 버튼.
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: AUTH_A.ground },
+  container: { flex: 1, backgroundColor: AUTH_A.white },
   flex1: { flex: 1 },
 
   header: {
@@ -22,13 +22,13 @@ export const styles = StyleSheet.create({
   },
 
   scrollContainer: {
-    paddingHorizontal: sf(16),
+    paddingHorizontal: sf(20),
     paddingBottom: sf(24),
   },
   title: {
-    fontSize: sp(24),
+    fontSize: sp(28),
     fontFamily: FONTS.bold,
-    lineHeight: sp(31),
+    lineHeight: sp(36),
     letterSpacing: -0.6,
     color: AUTH_A.text,
   },
@@ -42,18 +42,10 @@ export const styles = StyleSheet.create({
   },
 
   card: {
-    marginTop: sf(20),
-    padding: sf(AUTH_A.cardPadding),
-    borderRadius: sf(AUTH_A.cardRadius),
-    backgroundColor: AUTH_A.white,
-    gap: sf(18),
+    marginTop: sf(28),
+    gap: sf(24),
   },
 
-  authInputRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   authInput: {
     flex: 1,
     minWidth: 0,
@@ -64,7 +56,6 @@ export const styles = StyleSheet.create({
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
-  authInputPlaceholder: { color: AUTH_A.textMuted },
 
   errorRow: {
     flexDirection: 'row',
@@ -90,33 +81,10 @@ export const styles = StyleSheet.create({
     color: AUTH_A.textStrong,
     letterSpacing: -0.2,
   },
-  genderContainer: {
-    flexDirection: 'row',
-    gap: sf(8),
-  },
-  genderButton: {
-    flex: 1,
-    height: sf(52),
-    borderRadius: sf(12),
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  genderButtonError: { borderColor: AUTH_A.error },
-  genderButtonText: {
-    fontSize: sp(16),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.text,
-  },
-  genderButtonTextSelected: {
-    fontFamily: FONTS.bold,
-    color: AUTH_A.white,
-  },
 
   footer: {
     paddingHorizontal: sf(16),
     paddingTop: sf(12),
-    backgroundColor: AUTH_A.ground,
+    backgroundColor: AUTH_A.white,
   },
 });

@@ -8,7 +8,7 @@ import {
 import { useAuthStore } from '../../../store/useAuthStore';
 import { AuthStackParamList } from '../../../navigation/types';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
-import { toBirthdateString } from '../../../utils/birthdate';
+import { isValidBirthdate, toBirthdateString } from '../../../utils/birthdate';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 
 const EMAIL_REGEX = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]+$/;
@@ -39,7 +39,6 @@ export default function OAuthAdditionalInfoScreen({
   });
   const [errors, setErrors] = useState<OAuthAdditionalInfoErrors>({});
   const [focusedField, setFocusedField] = useState<string | null>(null);
-  const [isBirthdatePickerOpen, setBirthdatePickerOpen] = useState(false);
   const { isSubmitting, runExclusive: runCompleteExclusive } = useSubmitLock();
 
   const onChange = useCallback(
@@ -77,9 +76,11 @@ export default function OAuthAdditionalInfoScreen({
     }
 
     if (!form.birthdate) {
-      next.birthdate = '생년월일을 선택해 주세요.';
-    } else if (form.birthdate >= toBirthdateString(new Date())) {
-
+      next.birthdate = '생년월일 8자리를 입력해 주세요.';
+    } else if (
+      !isValidBirthdate(form.birthdate) ||
+      form.birthdate >= toBirthdateString(new Date())
+    ) {
       next.birthdate = '생년월일을 다시 확인해 주세요.';
     }
 
@@ -135,12 +136,10 @@ export default function OAuthAdditionalInfoScreen({
       isSubmitting={isSubmitting}
       isCompleteEnabled={isCompleteEnabled}
       focusedField={focusedField}
-      isBirthdatePickerOpen={isBirthdatePickerOpen}
       onChange={onChange}
       onComplete={handleComplete}
       onBack={handleBack}
       setFocusedField={setFocusedField}
-      setBirthdatePickerOpen={setBirthdatePickerOpen}
     />
   );
 }

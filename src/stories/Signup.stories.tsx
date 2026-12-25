@@ -85,7 +85,9 @@ function SignupHarness({ initial = {} }: { initial?: Initial }) {
 
   const isNextEnabled =
     step === 1
-      ? isEmailVerified
+      ? showVerificationInput
+        ? isEmailVerified
+        : isEmailFormatValid
       : step === 2
       ? passwordRequirements.hasMinLength &&
         passwordRequirements.hasCombination &&
@@ -107,7 +109,6 @@ function SignupHarness({ initial = {} }: { initial?: Initial }) {
       isSendingEmail={false}
       isVerifying={false}
       isSubmitting={initial.isSubmitting ?? false}
-      isEmailFormatValid={isEmailFormatValid}
       showVerificationInput={showVerificationInput}
       isEmailVerified={isEmailVerified}
       isCodeExpired={initial.isCodeExpired ?? false}
@@ -124,7 +125,9 @@ function SignupHarness({ initial = {} }: { initial?: Initial }) {
       onSendEmail={() => setShowVerificationInput(true)}
       onEditEmail={() => setShowVerificationInput(false)}
       onNextStep={() => {
-        if (step < 3) setStep(step + 1);
+        if (step === 1 && !showVerificationInput)
+          setShowVerificationInput(true);
+        else if (step < 3) setStep(step + 1);
         else action('회원가입 완료')();
       }}
       onPrevStep={() => {

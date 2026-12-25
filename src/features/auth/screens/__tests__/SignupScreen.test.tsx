@@ -105,7 +105,6 @@ describe('SignupScreen components & agreement validation', () => {
           isSendingEmail={false}
           isVerifying={false}
           isSubmitting={false}
-          isEmailFormatValid={true}
           showVerificationInput={false}
           isEmailVerified={true}
           isCodeExpired={false}
@@ -276,6 +275,33 @@ describe('SignupScreen components & agreement validation', () => {
     props = screen!.root.findByType(SignupScreenView).props;
     expect(props.form.nickname).toBe('');
     expect(props.nicknameStatus).toBe('idle');
+    ReactTestRenderer.act(() => screen!.unmount());
+  });
+
+  it('1단계 아래 버튼은 인증번호를 보내고, 보낸 뒤에는 인증번호를 확인한다', async () => {
+    mockedAxios.post.mockResolvedValueOnce({ data: {} });
+    let screen: ReactTestRenderer.ReactTestRenderer;
+    ReactTestRenderer.act(() => {
+      screen = ReactTestRenderer.create(<SignupScreen />);
+    });
+    const view = () => screen!.root.findByType(SignupScreenView).props;
+    const press = (label: string) =>
+      screen!.root
+        .findAll(node => node.props.accessibilityLabel === label)
+        .find(node => node.props.onPress)!
+        .props.onPress();
+
+    expect(view().isNextEnabled).toBe(false);
+    ReactTestRenderer.act(() => view().onChange('email', 'user@example.com'));
+    expect(view().isNextEnabled).toBe(true);
+    await ReactTestRenderer.act(async () => press('인증번호 받기'));
+    expect(view().showVerificationInput).toBe(true);
+    expect(view().isNextEnabled).toBe(false);
+
+    ReactTestRenderer.act(() => press('다음'));
+    expect(view().errors.verificationCode).toBe(
+      '인증번호 6자리를 입력해 주세요.',
+    );
     ReactTestRenderer.act(() => screen!.unmount());
   });
 });

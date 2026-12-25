@@ -65,4 +65,40 @@ describe('ForgotPasswordScreen', () => {
     expect(mockViewProps.current.tempPasswordStatus).toBe('idle');
     act(() => tree!.unmount());
   });
+
+  it('아래 버튼 하나로 인증번호를 받고, 인증이 끝나면 한 번만 다음으로 넘어간다', async () => {
+    mockedAxios.post
+      .mockResolvedValueOnce({ data: {} })
+      .mockResolvedValueOnce({ data: { verificationToken: 'token' } })
+      .mockResolvedValueOnce({ data: {} });
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ForgotPasswordScreen />);
+    });
+
+    act(() => mockViewProps.current.onEmailChange('user@example.com'));
+    await act(async () => mockViewProps.current.onNextStep());
+    expect(mockViewProps.current.showVerificationInput).toBe(true);
+
+    act(() => mockViewProps.current.onNextStep());
+    expect(mockViewProps.current.errors.verificationCode).toBe(
+      '인증번호 6자리를 입력해 주세요.',
+    );
+
+    await act(async () =>
+      mockViewProps.current.onVerificationCodeChange('123456'),
+    );
+    expect(mockViewProps.current.isEmailVerified).toBe(true);
+    await act(async () => mockViewProps.current.onNextStep());
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(mockViewProps.current.step).toBe(2);
+    expect(
+      mockedAxios.post.mock.calls.filter(
+        ([url]) => url === '/api/auth/password/email',
+      ),
+    ).toHaveLength(1);
+    act(() => tree!.unmount());
+  });
 });

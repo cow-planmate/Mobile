@@ -74,14 +74,6 @@ export const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   authInputPlaceholder: { color: AUTH_A.textMuted },
-  authValue: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: sp(16),
-    fontFamily: FONTS.regular,
-    color: AUTH_A.textMuted,
-    includeFontPadding: false,
-  },
 
   eyeButton: {
     width: sf(44),
@@ -90,50 +82,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  inlineButton: {
-    height: sf(36),
-    paddingHorizontal: sf(12),
-    borderRadius: sf(10),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  inlineButtonText: {
-    fontSize: sp(13),
-    fontFamily: FONTS.bold,
-    letterSpacing: -0.2,
-  },
 
-  timerText: {
-    paddingHorizontal: sf(10),
-    fontSize: sp(15),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.error,
-    fontVariant: ['tabular-nums'],
-  },
-  verifiedMark: { paddingHorizontal: sf(10) },
-  resendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: sf(6),
-    marginTop: sf(4),
-  },
-  resendHint: {
-    fontSize: sp(13),
-    fontFamily: FONTS.regular,
-    color: AUTH_A.textMuted,
-  },
-  resendButton: {
-    minHeight: sf(44),
-    paddingHorizontal: sf(4),
-    justifyContent: 'center',
-  },
-  resendButtonText: {
-    fontSize: sp(13),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.primary,
-    fontVariant: ['tabular-nums'],
-  },
-  resendButtonTextDisabled: { color: AUTH_A.textMuted },
 
   statusText: {
     marginTop: sf(8),
@@ -186,29 +135,6 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     color: AUTH_A.textStrong,
     letterSpacing: -0.2,
-  },
-  genderContainer: {
-    flexDirection: 'row',
-    gap: sf(8),
-  },
-  genderButton: {
-    flex: 1,
-    height: sf(52),
-    borderRadius: sf(12),
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  genderButtonError: { borderColor: AUTH_A.error },
-  genderButtonText: {
-    fontSize: sp(16),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.text,
-  },
-  genderButtonTextSelected: {
-    fontFamily: FONTS.bold,
-    color: AUTH_A.white,
   },
 
   agreementRow: {

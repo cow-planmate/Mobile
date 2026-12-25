@@ -7,7 +7,6 @@ import {
   ScrollView,
   Dimensions,
 } from 'react-native';
-import { Spinner } from '../../../components/common/LoadingSpinner';
 import Animated, {
   FadeInDown,
   FadeOut,
@@ -28,13 +27,14 @@ import { AUTH_A } from '../authTokens';
 import { sf } from '../../../utils/normalize';
 import { keepWords } from '../../../utils/keepWords';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import PressableScale from '../components/PressableScale';
 import AuthPrimaryButton from '../components/AuthPrimaryButton';
 import AuthFilledField, {
   FilledFieldState,
 } from '../components/AuthFilledField';
 import AuthRule from '../components/AuthRule';
 import AuthProgressBar from '../components/AuthProgressBar';
+import EmailVerifyFields from '../components/EmailVerifyFields';
+import GenderButtons from '../components/GenderButtons';
 import ConsentDialog from '../components/ConsentDialog';
 import { PASSWORD_MAX_LENGTH } from '../../../utils/passwordPolicy';
 import { NICKNAME_MAX_LENGTH } from '../../../utils/nickname';
@@ -80,7 +80,6 @@ export interface SignupScreenViewProps {
   isSendingEmail: boolean;
   isVerifying: boolean;
   isSubmitting: boolean;
-  isEmailFormatValid: boolean;
   showVerificationInput: boolean;
   isEmailVerified: boolean;
   isCodeExpired: boolean;
@@ -124,7 +123,6 @@ export const SignupScreenView = ({
   isSendingEmail,
   isVerifying,
   isSubmitting,
-  isEmailFormatValid,
   showVerificationInput,
   isEmailVerified,
   isCodeExpired,
@@ -203,17 +201,10 @@ export const SignupScreenView = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSeq]);
 
-  const emailLocked = showVerificationInput || isEmailVerified;
   const isBusy = isSendingEmail || isVerifying || isSubmitting;
 
   const fieldState = (invalid: boolean): FilledFieldState =>
     invalid ? 'error' : 'default';
-
-  const codeState: FilledFieldState = errors.verificationCode
-    ? 'error'
-    : isEmailVerified
-    ? 'ok'
-    : 'default';
 
   const nicknameState: FilledFieldState =
     errors.nickname || nicknameStatus === 'taken'
@@ -289,216 +280,34 @@ export const SignupScreenView = ({
       >
         <Animated.View key={step} entering={stepEntering} exiting={stepExiting}>
           <Text style={styles.title}>{STEP_TITLES[step - 1]}</Text>
-          <Text style={styles.description}>{STEP_DESCRIPTIONS[step - 1]}</Text>
+          <Text style={styles.description}>
+            {step === 1 && showVerificationInput
+              ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
+              : STEP_DESCRIPTIONS[step - 1]}
+          </Text>
 
           <View style={styles.card}>
             {step === 1 && (
-              <>
-                <View>
-                  <AuthFilledField
-                    variant="underline"
-                    label="이메일"
-                    state={fieldState(!!errors.email)}
-                  >
-                    {emailLocked ? (
-                      <Text style={styles.authValue} numberOfLines={1}>
-                        {form.email}
-                      </Text>
-                    ) : (
-                      <TextInput
-                        ref={emailRef}
-                        style={styles.authInput}
-                        placeholder="example@email.com"
-                        placeholderTextColor={AUTH_A.textMuted}
-                        value={form.email}
-                        onChangeText={v => onChange('email', v)}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        spellCheck={false}
-                        autoComplete="email"
-                        importantForAutofill="yes"
-                        returnKeyType="send"
-                        onSubmitEditing={onSendEmail}
-                        editable={!isSendingEmail}
-                        onFocus={() => setFocusedField('email')}
-                        onBlur={() => setFocusedField(null)}
-                        accessibilityLabel="이메일"
-                      />
-                    )}
-
-                    {!emailLocked ? (
-                      <PressableScale
-                        style={[
-                          styles.inlineButton,
-                          {
-                            backgroundColor:
-                              !isEmailFormatValid || isSendingEmail
-                                ? AUTH_A.line
-                                : AUTH_A.primary,
-                          },
-                        ]}
-                        baseColor={
-                          !isEmailFormatValid || isSendingEmail
-                            ? AUTH_A.line
-                            : AUTH_A.primary
-                        }
-                        pressedColor={
-                          !isEmailFormatValid || isSendingEmail
-                            ? AUTH_A.line
-                            : AUTH_A.primary
-                        }
-                        scaleTo={0.95}
-                        onPress={onSendEmail}
-                        disabled={!isEmailFormatValid || isSendingEmail}
-                        accessibilityRole="button"
-                        accessibilityLabel="인증번호 요청"
-                        hitSlop={{ top: 4, bottom: 4 }}
-                      >
-                        {isSendingEmail ? (
-                          <Spinner
-                            color={AUTH_A.textMuted}
-                            trackColor="transparent"
-                          />
-                        ) : (
-                          <Text
-                            style={[
-                              styles.inlineButtonText,
-                              {
-                                color: isEmailFormatValid
-                                  ? AUTH_A.white
-                                  : AUTH_A.textMuted,
-                              },
-                            ]}
-                          >
-                            인증번호 받기
-                          </Text>
-                        )}
-                      </PressableScale>
-                    ) : (
-                      !isEmailVerified && (
-                        <PressableScale
-                          style={[
-                            styles.inlineButton,
-                            { backgroundColor: AUTH_A.white },
-                          ]}
-                          baseColor={AUTH_A.white}
-                          pressedColor={AUTH_A.white}
-                          scaleTo={0.95}
-                          onPress={onEditEmail}
-                          accessibilityRole="button"
-                          accessibilityLabel="이메일 수정"
-                          hitSlop={{ top: 4, bottom: 4 }}
-                        >
-                          <Text
-                            style={[
-                              styles.inlineButtonText,
-                              { color: AUTH_A.text },
-                            ]}
-                          >
-                            수정
-                          </Text>
-                        </PressableScale>
-                      )
-                    )}
-                  </AuthFilledField>
-                  {!!errors.email && <InlineError message={errors.email} />}
-                </View>
-
-                {showVerificationInput && (
-                  <Animated.View entering={FadeInDown.duration(220)}>
-                    <AuthFilledField
-                      variant="underline"
-                      label="인증번호"
-                      state={codeState}
-                    >
-                      <TextInput
-                        ref={codeRef}
-                        style={[
-                          styles.authInput,
-                          { fontVariant: ['tabular-nums'] },
-                        ]}
-                        placeholder="6자리 숫자"
-                        placeholderTextColor={AUTH_A.textMuted}
-                        value={form.verificationCode}
-                        onChangeText={v =>
-                          onChange('verificationCode', v.replace(/[^0-9]/g, ''))
-                        }
-                        keyboardType="number-pad"
-                        maxLength={6}
-                        autoComplete="sms-otp"
-                        importantForAutofill="yes"
-                        editable={
-                          !isEmailVerified && !isCodeExpired && !isVerifying
-                        }
-                        onFocus={() => setFocusedField('verificationCode')}
-                        onBlur={() => setFocusedField(null)}
-                        accessibilityLabel="인증번호 6자리"
-                      />
-                      {isVerifying ? (
-                        <View style={styles.verifiedMark}>
-                          <Spinner color={AUTH_A.primary} />
-                        </View>
-                      ) : isEmailVerified ? (
-                        <View style={styles.verifiedMark}>
-                          <Check
-                            size={sf(20)}
-                            color={AUTH_A.primary}
-                            strokeWidth={2.4}
-                          />
-                        </View>
-                      ) : (
-                        <Text style={styles.timerText}>
-                          {formatTime(timeLeft)}
-                        </Text>
-                      )}
-                    </AuthFilledField>
-
-                    {!!errors.verificationCode && (
-                      <InlineError message={errors.verificationCode} />
-                    )}
-
-                    {isEmailVerified ? (
-                      <Animated.Text
-                        style={[styles.statusText, styles.statusTextOk]}
-                        entering={FadeInDown.duration(160)}
-                      >
-                        인증이 완료되었어요.
-                      </Animated.Text>
-                    ) : (
-                      <View style={styles.resendRow}>
-                        <Text style={styles.resendHint}>
-                          {isCodeExpired
-                            ? '인증 시간이 지났어요.'
-                            : '메일이 오지 않았나요?'}
-                        </Text>
-                        <Pressable
-                          onPress={onSendEmail}
-                          disabled={resendCooldown > 0 || isSendingEmail}
-                          style={styles.resendButton}
-                          accessibilityRole="button"
-                          accessibilityLabel="인증번호 다시 받기"
-                          accessibilityState={{
-                            disabled: resendCooldown > 0 || isSendingEmail,
-                          }}
-                        >
-                          <Text
-                            style={[
-                              styles.resendButtonText,
-                              resendCooldown > 0 &&
-                                styles.resendButtonTextDisabled,
-                            ]}
-                          >
-                            {resendCooldown > 0
-                              ? `다시 받기 (${resendCooldown}초)`
-                              : '다시 받기'}
-                          </Text>
-                        </Pressable>
-                      </View>
-                    )}
-                  </Animated.View>
-                )}
-              </>
+              <EmailVerifyFields
+                email={form.email}
+                code={form.verificationCode}
+                emailError={errors.email}
+                codeError={errors.verificationCode}
+                emailRef={emailRef}
+                codeRef={codeRef}
+                isSending={isSendingEmail}
+                isVerifying={isVerifying}
+                isVerified={isEmailVerified}
+                isExpired={isCodeExpired}
+                codeVisible={showVerificationInput}
+                resendCooldown={resendCooldown}
+                timeText={formatTime(timeLeft)}
+                onChangeEmail={v => onChange('email', v)}
+                onChangeCode={v => onChange('verificationCode', v)}
+                onSend={onSendEmail}
+                onEditEmail={onEditEmail}
+                onFocusField={setFocusedField}
+              />
             )}
 
             {step === 2 && (
@@ -680,46 +489,11 @@ export const SignupScreenView = ({
 
                 <View>
                   <Text style={styles.groupLabel}>성별</Text>
-                  <View style={styles.genderContainer}>
-                    {(
-                      [
-                        { key: 'male', label: '남성' },
-                        { key: 'female', label: '여성' },
-                      ] as const
-                    ).map(option => {
-                      const selected = form.gender === option.key;
-                      return (
-                        <PressableScale
-                          key={option.key}
-                          style={[
-                            styles.genderButton,
-                            !!errors.gender && styles.genderButtonError,
-                            {
-                              backgroundColor: selected
-                                ? AUTH_A.primary
-                                : AUTH_A.fill,
-                            },
-                          ]}
-                          baseColor={selected ? AUTH_A.primary : AUTH_A.fill}
-                          pressedColor={selected ? AUTH_A.primary : AUTH_A.fill}
-                          scaleTo={0.96}
-                          onPress={() => onChange('gender', option.key)}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected }}
-                          accessibilityLabel={option.label}
-                        >
-                          <Text
-                            style={[
-                              styles.genderButtonText,
-                              selected && styles.genderButtonTextSelected,
-                            ]}
-                          >
-                            {option.label}
-                          </Text>
-                        </PressableScale>
-                      );
-                    })}
-                  </View>
+                  <GenderButtons
+                    value={form.gender}
+                    onChange={value => onChange('gender', value)}
+                    invalid={!!errors.gender}
+                  />
                   {!!errors.gender && <InlineError message={errors.gender} />}
                 </View>
 
@@ -781,9 +555,19 @@ export const SignupScreenView = ({
           </Text>
         )}
         <AuthPrimaryButton
-          label={step === totalSteps ? '가입하기' : '다음'}
+          label={
+            step === totalSteps
+              ? '가입하기'
+              : step === 1 && !showVerificationInput
+              ? '인증번호 받기'
+              : '다음'
+          }
           onPress={onNextStep}
-          loading={isSubmitting}
+          loading={
+            isSubmitting ||
+            isVerifying ||
+            (isSendingEmail && !showVerificationInput)
+          }
           muted={!isNextEnabled}
           disabled={isBusy}
         />

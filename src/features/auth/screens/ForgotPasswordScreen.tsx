@@ -60,6 +60,7 @@ export default function ForgotPasswordScreen() {
   const resendDeadlineRef = useRef<number | null>(null);
   const tempPasswordSeqRef = useRef(0);
   const verificationSeqRef = useRef(0);
+  const verifiedTokenRef = useRef<string | null>(null);
 
   const setFieldError = useCallback(
     (field: keyof ForgotPasswordErrors, message: string) => {
@@ -180,6 +181,16 @@ export default function ForgotPasswordScreen() {
     }
   }, []);
 
+  // 인증이 끝나면 잠시 뒤 저절로, 또는 다음을 누르면 바로 넘어간다. 한 번만 보낸다.
+  const goToTempPassword = useCallback(() => {
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    const token = verifiedTokenRef.current;
+    if (!token) return;
+    verifiedTokenRef.current = null;
+    setStep(2);
+    void sendTempPassword(token);
+  }, [sendTempPassword]);
+
   const handleVerifyCode = useCallback(async () => {
     if (verificationCode.length !== 6 || isVerifying || isEmailVerified) {
       return;
@@ -211,10 +222,8 @@ export default function ForgotPasswordScreen() {
       setIsEmailVerified(true);
       setIsTimerActive(false);
 
-      advanceTimerRef.current = setTimeout(() => {
-        setStep(2);
-        void sendTempPassword(token);
-      }, ADVANCE_DELAY_MS);
+      verifiedTokenRef.current = token;
+      advanceTimerRef.current = setTimeout(goToTempPassword, ADVANCE_DELAY_MS);
     } catch (error) {
       if (verificationSeq !== verificationSeqRef.current) return;
       setVerificationCode('');
@@ -234,7 +243,7 @@ export default function ForgotPasswordScreen() {
     isEmailVerified,
     clearError,
     setFieldError,
-    sendTempPassword,
+    goToTempPassword,
   ]);
 
   useEffect(() => {
@@ -254,6 +263,7 @@ export default function ForgotPasswordScreen() {
   const handleEditEmail = useCallback(() => {
     verificationSeqRef.current += 1;
     tempPasswordSeqRef.current += 1;
+    verifiedTokenRef.current = null;
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     setShowVerificationInput(false);
     setIsEmailVerified(false);
@@ -281,6 +291,28 @@ export default function ForgotPasswordScreen() {
     });
     return () => sub.remove();
   }, [step, handleEditEmail]);
+
+  const handleNextStep = useCallback(() => {
+    if (!showVerificationInput) {
+      void handleSendVerificationEmail();
+    } else if (isEmailVerified) {
+      goToTempPassword();
+    } else {
+      setFieldError(
+        'verificationCode',
+        isCodeExpired
+          ? '인증번호를 다시 받아 주세요.'
+          : '인증번호 6자리를 입력해 주세요.',
+      );
+    }
+  }, [
+    showVerificationInput,
+    isEmailVerified,
+    isCodeExpired,
+    handleSendVerificationEmail,
+    goToTempPassword,
+    setFieldError,
+  ]);
 
   const handleRetryTempPassword = useCallback(() => {
 
@@ -330,6 +362,7 @@ export default function ForgotPasswordScreen() {
       }}
       onSendVerificationEmail={handleSendVerificationEmail}
       onEditEmail={handleEditEmail}
+      onNextStep={handleNextStep}
       onRetryTempPassword={handleRetryTempPassword}
       onGoToLogin={handleGoToLogin}
       onPrevStep={handlePrevStep}

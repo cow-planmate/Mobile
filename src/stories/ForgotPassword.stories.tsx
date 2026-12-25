@@ -73,6 +73,7 @@ function ForgotPasswordHarness({ initial = {} }: { initial?: Initial }) {
         setShowVerificationInput(false);
         setVerificationCode('');
       }}
+      onNextStep={() => setShowVerificationInput(true)}
       onRetryTempPassword={action('임시 비밀번호 다시 받기')}
       onGoToLogin={action('로그인으로 이동')}
       onPrevStep={() => {

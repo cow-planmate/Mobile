@@ -4,7 +4,7 @@ import { sf, sp } from '../../../utils/normalize';
 
 // 시안 A안(비밀번호 찾기)의 값을 그대로 옮겼다.
 export const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: AUTH_A.ground },
+  container: { flex: 1, backgroundColor: AUTH_A.white },
   flex1: { flex: 1 },
 
   // 뒤로 가기와 제목 자리는 로그인과 같다. 단계 막대는 뒤로 가기와 같은 줄에 둔다.
@@ -32,14 +32,8 @@ export const styles = StyleSheet.create({
   },
 
   scrollContainer: {
-    paddingHorizontal: sf(16),
+    paddingHorizontal: sf(20),
     paddingBottom: sf(24),
-  },
-  // 홈·여행기와 같은 흰 카드.
-  card: {
-    padding: sf(AUTH_A.cardPadding),
-    borderRadius: sf(AUTH_A.cardRadius),
-    backgroundColor: AUTH_A.white,
   },
   title: {
     fontSize: sp(28),
@@ -58,113 +52,17 @@ export const styles = StyleSheet.create({
   },
 
   form: {
-    marginTop: sf(20),
-    gap: sf(18),
+    marginTop: sf(28),
+    gap: sf(24),
   },
 
-  authInputRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: sf(8),
-  },
-  authInput: {
-    flex: 1,
-    minWidth: 0,
-    padding: 0,
-    fontSize: sp(16),
-    fontFamily: FONTS.regular,
-    color: AUTH_A.text,
-    includeFontPadding: false,
-    textAlignVertical: 'center',
-  },
-  authInputLocked: { color: AUTH_A.textMuted },
-  authValue: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: sp(16),
-    fontFamily: FONTS.regular,
-    color: AUTH_A.textMuted,
-    includeFontPadding: false,
-  },
 
-  inlineButton: {
-    height: sf(44),
-    paddingHorizontal: sf(14),
-    borderRadius: sf(10),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  inlineButtonText: {
-    fontSize: sp(14),
-    fontFamily: FONTS.bold,
-    letterSpacing: -0.2,
-  },
 
-  timerText: {
-    paddingHorizontal: sf(10),
-    fontSize: sp(15),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.error,
-    fontVariant: ['tabular-nums'],
-  },
-  verifiedMark: {
-    paddingHorizontal: sf(10),
-  },
-  resendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: sf(6),
-    marginTop: sf(4),
-  },
-  resendHint: {
-    fontSize: sp(13),
-    fontFamily: FONTS.regular,
-    color: AUTH_A.textMuted,
-  },
-  resendButton: {
-    minHeight: sf(44),
-    paddingHorizontal: sf(4),
-    justifyContent: 'center',
-  },
-  resendButtonText: {
-    fontSize: sp(13),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.primary,
-    fontVariant: ['tabular-nums'],
-  },
-  resendButtonTextDisabled: { color: AUTH_A.textMuted },
 
-  statusTextOk: {
-    marginTop: sf(8),
-    marginHorizontal: sf(2),
-    fontSize: sp(13),
-    lineHeight: sp(18),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.primary,
-  },
 
-  errorRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: sf(6),
-    marginTop: sf(8),
-    paddingHorizontal: sf(2),
-  },
-  errorIcon: { marginTop: sf(2) },
-  errorText: {
-    flex: 1,
-    color: AUTH_A.error,
-    fontSize: sp(13),
-    fontFamily: FONTS.medium,
-    lineHeight: sp(18),
-  },
 
   resultContainer: {
     marginTop: sf(20),
-    padding: sf(20),
-    borderRadius: sf(AUTH_A.cardRadius),
-    backgroundColor: AUTH_A.white,
   },
   resultIconWrap: {
     width: sf(56),
@@ -211,6 +109,6 @@ export const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: sf(16),
     paddingTop: sf(12),
-    backgroundColor: AUTH_A.ground,
+    backgroundColor: AUTH_A.white,
   },
 });
