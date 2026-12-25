@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -8,10 +7,9 @@ import {
 } from 'react-native';
 import UserPlusIcon from 'lucide-react-native/dist/esm/icons/user-plus';
 import { normalize } from '../../../utils/normalize';
+import { EdgeScrollView } from '../../../components/ui';
 import FallbackImage from '../../../components/common/FallbackImage';
 import PopupModal from '../../../components/common/PopupModal';
-import { Badge } from '../../../components/ui';
-import { CHECKLIST_POPUP_HEIGHT } from './checklist/ChecklistSheet.styles';
 
 export interface ParticipantUser {
   uid?: string;
@@ -27,7 +25,7 @@ export interface ParticipantsModalProps {
   /** 로그인한 사용자의 userId — 목록에서 '나'를 짚을 때 쓴다 */
   currentUserId?: string | null;
   isPlanOwner?: boolean;
-  /** 혼자일 때 아래쪽 '친구 초대'를 누르면 불린다. 공유 창을 여는 자리다. */
+  /** 아래쪽 '친구 초대하기'를 누르면 불린다. 공유 창을 여는 자리다. */
   onInvite?: () => void;
 }
 
@@ -55,106 +53,133 @@ export default function ParticipantsModal({
   return (
     <PopupModal
       visible={visible}
-      // 인원은 도구 줄 아이콘의 숫자와 목록 줄 수가 이미 알려 준다.
-      title="현재 편집자"
+      accessibilityLabel="지금 접속 중"
       onClose={onClose}
-      // 혼자일 때 창이 너무 작아져 다른 창과 크기가 달라 보였다. 인원과
-      // 상관없이 여행 준비 창과 같은 높이로 고정한다.
+      compactHeader
+      // 인원과 상관없이 같은 높이로 둔다. 사람이 많으면 목록만 스크롤된다.
       size="fixed"
-      fixedHeight={CHECKLIST_POPUP_HEIGHT}
+      fixedHeight={PARTICIPANTS_SHEET_HEIGHT}
+      footerDivider={!!onInvite}
       footer={
-        isAlone && onInvite ? (
+        onInvite ? (
           <TouchableOpacity
-            style={styles.inviteButton}
+            style={[styles.inviteButton, !isAlone && styles.inviteButtonQuiet]}
             onPress={onInvite}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel="친구 초대"
+            accessibilityLabel="친구 초대하기"
           >
             <UserPlusIcon
-              size={normalize(20)}
-              color={'#FFFFFF'}
-              strokeWidth={2}
+              size={normalize(21)}
+              color={isAlone ? '#FFFFFF' : '#1A1A1A'}
+              strokeWidth={1.8}
             />
-            <Text style={styles.inviteButtonText}>친구 초대</Text>
+            <Text
+              style={[
+                styles.inviteButtonText,
+                !isAlone && styles.inviteButtonTextQuiet,
+              ]}
+            >
+              친구 초대하기
+            </Text>
           </TouchableOpacity>
         ) : null
       }
     >
-      <ScrollView
+      <Text style={styles.heading} accessibilityRole="header">
+        지금 접속 중 <Text style={styles.headingCount}>{users.length}명</Text>
+      </Text>
+      <EdgeScrollView
+        frameStyle={styles.listFrame}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
       >
-        {users.length === 0 ? (
-          <Text style={styles.empty}>지금 함께 보고 있는 사람이 없어요</Text>
-        ) : (
-          // 여행 준비 목록과 같은 모양. 상자 하나에 줄은 선으로 나눈다.
-          <View style={styles.box}>
-            {ordered.map((user, idx) => {
-              const name =
-                user.userNickname || user.userInfo?.nickname || '사용자';
-              const me = isMe(user);
+        {ordered.map((user, idx) => {
+          const name = user.userNickname || user.userInfo?.nickname || '사용자';
+          const me = isMe(user);
 
-              return (
-                <View
-                  key={user.uid || `user-${idx}`}
-                  style={[styles.row, idx > 0 && styles.rowDivided]}
-                >
-                  <FallbackImage
-                    uri={user.avatarUrl}
-                    style={styles.avatar}
-                    fallback={
-                      <View style={[styles.avatar, styles.avatarEmpty]}>
-                        <Text style={styles.avatarText}>
-                          {name.charAt(0) || '?'}
-                        </Text>
-                      </View>
-                    }
-                  />
-                  {/* '지금 보고 있어요'는 제목이 이미 말해서 뺐다. 나·소유자는 배지로. */}
-                  <View style={styles.info}>
-                    <Text style={styles.name} numberOfLines={1}>
-                      {name}
+          return (
+            <View
+              key={user.uid || `user-${idx}`}
+              style={[
+                styles.row,
+                (isAlone || idx < ordered.length - 1) && styles.rowDivided,
+              ]}
+            >
+              <FallbackImage
+                uri={user.avatarUrl}
+                style={styles.avatar}
+                fallback={
+                  <View style={[styles.avatar, styles.avatarEmpty]}>
+                    <Text style={styles.avatarText}>
+                      {name.charAt(0) || '?'}
                     </Text>
-                    {me && <Badge label="나" tone="primary" />}
-                    {me && isPlanOwner && (
-                      <Badge label="소유자" tone="neutral" />
-                    )}
                   </View>
-                </View>
-              );
-            })}
+                }
+              />
+              <View style={styles.info}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {name}
+                </Text>
+                {me && (
+                  <View style={[styles.badge, styles.badgeMe]}>
+                    <Text style={[styles.badgeText, styles.badgeTextMe]}>
+                      나
+                    </Text>
+                  </View>
+                )}
+                {me && isPlanOwner && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>소유자</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+          );
+        })}
+        {isAlone && (
+          <View style={styles.alone}>
+            <Text style={styles.aloneTitle}>지금은 혼자 보고 있어요</Text>
+            <Text style={styles.aloneHint}>친구가 들어오면 여기에 보여요.</Text>
           </View>
         )}
-        {isAlone && (
-          <Text style={styles.aloneHint}>
-            링크를 보내면 친구와 같이 일정을 고칠 수 있어요
-          </Text>
-        )}
-      </ScrollView>
+      </EdgeScrollView>
     </PopupModal>
   );
 }
 
+const PARTICIPANTS_SHEET_HEIGHT = normalize(392);
+
 const styles = StyleSheet.create({
-  list: {
+  heading: {
     paddingHorizontal: normalize(16),
-    paddingTop: normalize(4),
-    paddingBottom: normalize(16),
+    paddingTop: normalize(16),
+    paddingBottom: normalize(4),
+    fontSize: normalize(16),
+    lineHeight: normalize(22),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
-  box: {
-    gap: normalize(6),
+  headingCount: {
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
+  },
+  listFrame: { flex: 1 },
+  list: {
+    flexGrow: 1,
+    paddingHorizontal: normalize(16),
   },
   row: {
+    height: normalize(64),
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(12),
-    minHeight: normalize(64),
-    paddingHorizontal: normalize(14),
-    borderRadius: normalize(14),
-    backgroundColor: '#F8F9FA',
   },
-  rowDivided: {},
+  rowDivided: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+  },
   avatar: {
     width: normalize(40),
     height: normalize(40),
@@ -183,34 +208,56 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
-  empty: {
-    paddingVertical: normalize(36),
-    textAlign: 'center',
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+  badge: {
+    height: normalize(22),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(8),
+    borderRadius: normalize(6),
+    backgroundColor: '#E5E7EB',
   },
-  aloneHint: {
-    marginTop: normalize(14),
-    paddingHorizontal: normalize(4),
+  badgeMe: { backgroundColor: '#F0F4FF' },
+  badgeText: {
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Bold',
+    color: '#4B5563',
+  },
+  badgeTextMe: { color: '#1344FF' },
+  alone: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: normalize(6),
+    paddingHorizontal: normalize(8),
+  },
+  aloneTitle: {
     textAlign: 'center',
     fontSize: normalize(14),
+    lineHeight: normalize(20),
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
+  },
+  aloneHint: {
+    textAlign: 'center',
+    fontSize: normalize(12),
+    lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
   inviteButton: {
-    height: normalize(52),
-    borderRadius: normalize(12),
+    height: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
   },
+  // 함께 보는 사람이 있으면 초대는 급한 일이 아니므로 회색으로 둔다.
+  inviteButtonQuiet: { backgroundColor: '#F1F3F5' },
   inviteButtonText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
-    letterSpacing: -0.3,
     color: '#FFFFFF',
   },
+  inviteButtonTextQuiet: { color: '#1A1A1A' },
 });

@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  ScrollView,
   Share,
   NativeModules,
   Switch,
@@ -25,7 +24,7 @@ import {
   removeEditor,
 } from '../../api/trips';
 import PopupModal from './PopupModal';
-import { SectionHeader } from '../ui';
+import { EdgeScrollView } from '../ui';
 import { useAlert } from '../../contexts/AlertContext';
 import { getNicknameLengthError } from '../../utils/nickname';
 import { normalize } from '../../utils/normalize';
@@ -62,10 +61,12 @@ export default function ShareModal({
     ? buildShareUrl(planId)
     : '';
   const [nickname, setNickname] = useState('');
+  const [isNicknameFocused, setNicknameFocused] = useState(false);
   const [isShared, setIsShared] = useState(true);
   const [editors, setEditors] = useState<any[]>([]);
   const shareStatusLock = useSubmitLock();
   const inviteLock = useSubmitLock();
+  const canInvite = nickname.trim().length > 0 && !inviteLock.isSubmitting;
   const currentPlanIdRef = useRef(planId);
   currentPlanIdRef.current = planId;
 
@@ -295,31 +296,31 @@ export default function ShareModal({
   return (
     <PopupModal
       visible={visible}
-      title="공유 및 초대"
+      accessibilityLabel="공유 및 초대"
       onClose={onClose}
       footer={null}
-      size="fixed"
-      fixedHeightRatio={0.6}
+      compactHeader
       avoidKeyboard
     >
-      <ScrollView
-        contentContainerStyle={styles.body}
+      <EdgeScrollView
+        frameStyle={styles.frame}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.box}>
-          <SectionHeader
-            title="링크로 공유"
-            size="compact"
-            style={styles.headerGap}
-          />
-          <View style={styles.sharePanel}>
+        <View style={styles.section}>
+          <View>
             <View style={styles.switchRow}>
               <View style={styles.statusBody}>
-                <Text style={styles.statusDescription}>
+                <Text style={styles.sectionTitle} accessibilityRole="header">
+                  링크로 공유{' '}
+                  <Text style={styles.sectionMeta}>
+                    {isShared ? '켜짐' : '꺼짐'}
+                  </Text>
+                </Text>
+                <Text style={styles.sectionDescription}>
                   {isShared
-                    ? '링크를 아는 사람은 일정을 볼 수 있어요.'
-                    : '초대받은 사용자만 일정에 접근할 수 있어요.'}
+                    ? '링크를 받은 사람은 보기만 할 수 있어요.'
+                    : '초대받은 편집자만 볼 수 있어요.'}
                 </Text>
               </View>
               {isOwner && (
@@ -332,11 +333,11 @@ export default function ShareModal({
                   }}
                   disabled={shareStatusLock.isSubmitting}
                   onPress={() => handleToggleShare(!isShared)}
-                  hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+                  hitSlop={{ top: 8, bottom: 8, left: 4 }}
                   style={[
                     styles.switchTrack,
                     {
-                      backgroundColor: isShared ? '#1344FF' : '#D1D5DB',
+                      backgroundColor: isShared ? '#1344FF' : '#8B93A0',
                     },
                     shareStatusLock.isSubmitting && styles.switchDisabled,
                   ]}
@@ -392,29 +393,38 @@ export default function ShareModal({
 
                 <View style={styles.actionRow}>
                   <TouchableOpacity
-                    style={[styles.actionButton, styles.copyButton]}
+                    style={styles.actionButton}
                     onPress={handleCopyLink}
                     activeOpacity={0.85}
                     accessibilityRole="button"
                     accessibilityLabel="공유 링크 복사"
                   >
-                    <Copy size={normalize(16)} color={'#1A1A1A'} />
-                    <Text style={styles.copyText}>링크 복사</Text>
+                    <Copy
+                      size={normalize(17)}
+                      color={'#1A1A1A'}
+                      strokeWidth={1.9}
+                    />
+                    <Text style={styles.actionText}>링크 복사</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.actionButton, styles.shareButton]}
+                    style={styles.actionButton}
                     onPress={handleShareLink}
                     activeOpacity={0.85}
                     accessibilityRole="button"
                     accessibilityLabel="공유 링크 보내기"
                   >
-                    <Share2 size={normalize(16)} color={'#1A1A1A'} />
-                    <Text style={styles.shareText}>공유하기</Text>
+                    <Share2
+                      size={normalize(17)}
+                      color={'#1A1A1A'}
+                      strokeWidth={1.9}
+                    />
+                    <Text style={styles.actionText}>링크 보내기</Text>
                   </TouchableOpacity>
                 </View>
               </>
             )}
-            {!isShared && (
+            {/* 스위치가 없는 사람에게 '켜면'이라고 하면 켤 방법을 찾게 되므로 주인에게만 보인다. */}
+            {!isShared && isOwner && (
               <View style={styles.linkPlaceholder}>
                 <Text style={styles.linkPlaceholderText}>
                   공유를 켜면 링크가 여기에 나와요
@@ -424,54 +434,72 @@ export default function ShareModal({
           </View>
         </View>
 
-        <View style={styles.box}>
-          <SectionHeader
-            title="편집자 초대"
-            size="compact"
-            style={styles.headerGap}
-          />
+        <View style={styles.divider} />
+
+        <View
+          style={[styles.section, editors.length === 0 && styles.lastSection]}
+        >
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            편집자 초대
+          </Text>
+          <Text style={styles.sectionDescription}>
+            초대를 받은 친구는 일정을 같이 고칠 수 있어요.
+          </Text>
           <View style={styles.inviteRow}>
             <TextInput
-              style={styles.input}
-              placeholder="닉네임"
+              style={[styles.input, isNicknameFocused && styles.inputFocused]}
+              placeholder="닉네임을 입력하세요"
               placeholderTextColor={'#6B7280'}
+              accessibilityLabel="초대할 사람 닉네임"
               value={nickname}
               onChangeText={setNickname}
+              onFocus={() => setNicknameFocused(true)}
+              onBlur={() => setNicknameFocused(false)}
               autoCapitalize="none"
             />
             <TouchableOpacity
               style={[
                 styles.inviteButton,
-                inviteLock.isSubmitting && styles.inviteButtonOff,
+                !canInvite && styles.inviteButtonDisabled,
               ]}
               onPress={handleInvite}
-              disabled={inviteLock.isSubmitting}
+              disabled={!canInvite}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityState={{ disabled: inviteLock.isSubmitting }}
+              accessibilityState={{ disabled: !canInvite }}
             >
               {inviteLock.isSubmitting ? (
-                <Spinner color={'#FFFFFF'} trackColor="transparent" />
+                <Spinner color={'#1344FF'} trackColor="transparent" />
               ) : (
-                <Text style={styles.inviteText}>초대</Text>
+                <Text
+                  style={[
+                    styles.inviteText,
+                    !canInvite && styles.inviteTextDisabled,
+                  ]}
+                >
+                  초대
+                </Text>
               )}
             </TouchableOpacity>
           </View>
         </View>
 
         {editors.length > 0 && (
-          <View style={styles.box}>
-            <SectionHeader
-              title={`편집자 · ${editors.length}명`}
-              size="compact"
-              style={styles.headerGap}
-            />
-            {editors.map((editor: any, index: number) => (
-              <View
-                key={editor.userId}
-                style={[styles.editorRow, index > 0 && styles.editorRowDivider]}
-              >
-                <View style={styles.editorInfo}>
+          <>
+            <View style={styles.divider} />
+            <View style={styles.editorSection}>
+              <Text style={styles.sectionTitle} accessibilityRole="header">
+                편집자{' '}
+                <Text style={styles.sectionMeta}>{editors.length}명</Text>
+              </Text>
+              {editors.map((editor: any, index: number) => (
+                <View
+                  key={editor.userId}
+                  style={[
+                    styles.editorRow,
+                    index > 0 && styles.editorRowDivider,
+                  ]}
+                >
                   <View style={styles.avatar}>
                     <Text style={styles.avatarText}>
                       {editor.nickname ? editor.nickname.charAt(0) : '?'}
@@ -480,60 +508,73 @@ export default function ShareModal({
                   <Text style={styles.editorName} numberOfLines={1}>
                     {editor.nickname}
                   </Text>
+                  {isOwner && (
+                    <TouchableOpacity
+                      onPress={() => handleRemoveEditor(editor.userId)}
+                      style={styles.removeButton}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${editor.nickname} 편집 권한 삭제`}
+                    >
+                      <Text style={styles.removeText}>삭제</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
-                {isOwner && (
-                  <TouchableOpacity
-                    onPress={() => handleRemoveEditor(editor.userId)}
-                    style={styles.removeButton}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${editor.nickname} 편집 권한 삭제`}
-                  >
-                    <Text style={styles.removeText}>삭제</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            ))}
-          </View>
+              ))}
+            </View>
+          </>
         )}
-      </ScrollView>
+      </EdgeScrollView>
     </PopupModal>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {
+  frame: {
+    marginBottom: normalize(20),
+  },
+  lastSection: {
+    paddingBottom: 0,
+  },
+  section: {
     paddingHorizontal: normalize(16),
-    paddingTop: normalize(6),
+    paddingTop: normalize(16),
     paddingBottom: normalize(18),
-    gap: normalize(10),
   },
-  // 시안: 구역마다 연한 회색 상자 하나.
-  box: {
-    padding: normalize(14),
-    borderRadius: normalize(16),
-    backgroundColor: '#F8F9FA',
+  editorSection: {
+    paddingHorizontal: normalize(16),
+    paddingTop: normalize(16),
   },
-  headerGap: {
-    marginBottom: normalize(8),
+  divider: {
+    height: 1,
+    marginHorizontal: normalize(16),
+    backgroundColor: '#E5E7EB',
   },
-  // 카드로 감싸지 않는다. 구역 제목과 구분선만으로 나눈다.
-  sharePanel: {},
-  statusBody: {
-    flex: 1,
+  sectionTitle: {
+    fontSize: normalize(16),
+    lineHeight: normalize(22),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
-  // 켜짐·꺼짐은 스위치가 보여 주므로 그 결과를 알리는 이 한 줄만 둔다.
-  statusDescription: {
+  sectionMeta: {
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
+  },
+  sectionDescription: {
+    marginTop: normalize(2),
     fontSize: normalize(13),
     lineHeight: normalize(19),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
+  statusBody: {
+    flex: 1,
+    minWidth: 0,
+  },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: normalize(12),
-    gap: normalize(8),
+    gap: normalize(4),
   },
   switchTrack: {
     width: normalize(48),
@@ -558,26 +599,28 @@ const styles = StyleSheet.create({
     height: 0,
     overflow: 'hidden',
   },
-  // 주소는 회색 면 하나에 한 줄로 두고, 그 아래 같은 크기의 두 동작을 나란히 놓는다.
   linkBox: {
     height: normalize(44),
+    marginTop: normalize(12),
     justifyContent: 'center',
-    paddingHorizontal: normalize(14),
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: normalize(12),
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     borderRadius: normalize(12),
   },
   linkText: {
     fontSize: normalize(14),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#1A1A1A',
-    textAlign: 'left',
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
   },
-  // 공유를 꺼도 링크 상자와 두 버튼이 있던 높이(44 + 8 + 44)를 그대로 비워 아래 초대 영역이 움직이지 않게 한다.
   linkPlaceholder: {
-    height: normalize(96),
+    height: normalize(44),
+    marginTop: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F1F3F5',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#D1D5DB',
     borderRadius: normalize(12),
   },
   linkPlaceholderText: {
@@ -590,6 +633,7 @@ const styles = StyleSheet.create({
     gap: normalize(8),
     marginTop: normalize(8),
   },
+  // 복사와 보내기는 같은 무게의 짝이라 같은 회색 면을 쓴다. 파란 채운 버튼은 초대 하나다.
   actionButton: {
     flex: 1,
     height: normalize(44),
@@ -598,92 +642,89 @@ const styles = StyleSheet.create({
     borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#F1F3F5',
   },
-  // 복사와 공유는 같은 무게의 짝이라 같은 흰 면과 선을 쓴다. 파란 채운 버튼은 초대 하나다.
-  copyButton: {
-    backgroundColor: '#FFFFFF',
-  },
-  copyText: {
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#1A1A1A',
-  },
-  shareButton: {
-    backgroundColor: '#FFFFFF',
-  },
-  shareText: {
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-SemiBold',
+  actionText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
   },
   inviteRow: {
     flexDirection: 'row',
     gap: normalize(8),
+    marginTop: normalize(12),
   },
   input: {
     flex: 1,
+    minWidth: 0,
     height: normalize(44),
-    backgroundColor: '#FFFFFF',
-    borderRadius: normalize(12),
-    paddingHorizontal: normalize(14),
+    paddingHorizontal: normalize(12),
     paddingVertical: 0,
+    borderRadius: normalize(12),
+    // 누르기 전에도 테두리 자리를 잡아 두어 글자가 밀리지 않게 한다.
+    borderWidth: 1,
+    borderColor: '#F1F3F5',
+    backgroundColor: '#F1F3F5',
     fontSize: normalize(15),
     fontFamily: 'Pretendard-Regular',
     color: '#1A1A1A',
   },
+  inputFocused: {
+    borderColor: '#1344FF',
+  },
   inviteButton: {
+    width: normalize(61),
     height: normalize(44),
-    paddingHorizontal: normalize(18),
     borderRadius: normalize(12),
     backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  inviteButtonOff: {
-    opacity: 0.6,
+  inviteButtonDisabled: {
+    backgroundColor: '#E5E7EB',
   },
   inviteText: {
     fontSize: normalize(15),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },
-  // 사람 한 줄마다 회색 상자를 두면 입력칸처럼 보이므로, 면 없이 줄 사이 선으로만 나눈다.
+  inviteTextDisabled: {
+    color: '#4B5563',
+  },
   editorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: normalize(56),
+    gap: normalize(10),
+    height: normalize(48),
   },
-  editorRowDivider: {},
-  editorInfo: {
-    flexShrink: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(12),
+  editorRowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
   },
   avatar: {
-    width: normalize(36),
-    height: normalize(36),
-    borderRadius: normalize(18),
+    width: normalize(32),
+    height: normalize(32),
+    borderRadius: normalize(16),
     backgroundColor: '#E5E7EB',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: normalize(15),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
   },
   editorName: {
-    flexShrink: 1,
-    fontSize: normalize(16),
+    flex: 1,
+    minWidth: 0,
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
   removeButton: {
-    minHeight: normalize(44),
+    height: normalize(44),
     minWidth: normalize(44),
-    paddingLeft: normalize(12),
+    paddingLeft: normalize(14),
     alignItems: 'flex-end',
     justifyContent: 'center',
   },
@@ -691,6 +732,6 @@ const styles = StyleSheet.create({
   removeText: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#DC2626',
+    color: '#4B5563',
   },
 });

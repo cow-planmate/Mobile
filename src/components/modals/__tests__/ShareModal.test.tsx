@@ -1,7 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { KeyboardAvoidingView, StyleSheet, Switch, TouchableOpacity } from 'react-native';
-import { SectionHeader } from '../../ui';
 import { WEB_URL } from '@env';
 
 // 설정값이 슬래시로 끝나도 링크에는 슬래시가 한 번만 있어야 한다.
@@ -168,7 +167,7 @@ describe('ShareModal', () => {
     });
 
     const nicknameInput = tree!.root.findByProps({
-      placeholder: '닉네임',
+      placeholder: '닉네임을 입력하세요',
     });
     act(() => nicknameInput.props.onChangeText('친구'));
     const inviteButton = tree!.root
@@ -260,7 +259,7 @@ describe('ShareModal', () => {
     });
     act(() => {
       tree!.root
-        .findByProps({ placeholder: '닉네임' })
+        .findByProps({ placeholder: '닉네임을 입력하세요' })
         .props.onChangeText('친구');
     });
     const inviteButton = tree!.root
@@ -322,11 +321,11 @@ describe('ShareModal', () => {
     );
     act(() => tree!.unmount());
   });
-  const mountShare = async () => {
+  const mountShare = async (isOwner = true) => {
     let tree!: renderer.ReactTestRenderer;
     await act(async () => {
       tree = renderer.create(
-        <ShareModal visible onClose={jest.fn()} planId="plan-1" isOwner />,
+        <ShareModal visible onClose={jest.fn()} planId="plan-1" isOwner={isOwner} />,
       );
       await Promise.resolve();
     });
@@ -349,44 +348,40 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
-  it('채운 파란 버튼은 초대 하나이고 복사·공유는 같은 흰 면이다', async () => {
+  it('채운 파란 버튼은 초대 하나이고 복사·보내기는 같은 회색 면이다', async () => {
     const tree = await mountShare();
     const copy = StyleSheet.flatten(button(tree, '공유 링크 복사').props.style);
     const share = StyleSheet.flatten(button(tree, '공유 링크 보내기').props.style);
     expect(share.backgroundColor).toBe(copy.backgroundColor);
-    expect(copy.backgroundColor).toBe('#FFFFFF');
+    expect(copy.backgroundColor).toBe('#F1F3F5');
     act(() => tree.unmount());
   });
 
-  it('버튼 글자는 링크 복사와 공유하기다', async () => {
+  it('버튼 글자는 링크 복사와 링크 보내기다', async () => {
     const tree = await mountShare();
     const textsOf = (label: string) =>
       button(tree, label)
         .findAll(n => (n.type as unknown) === 'Text')
         .map(n => n.props.children);
     expect(textsOf('공유 링크 복사')).toEqual(['링크 복사']);
-    expect(textsOf('공유 링크 보내기')).toEqual(['공유하기']);
+    expect(textsOf('공유 링크 보내기')).toEqual(['링크 보내기']);
     act(() => tree.unmount());
   });
 
-  it('공유가 꺼지면 링크가 있던 자리에 안내를 두어 아래 영역이 움직이지 않는다', async () => {
-    mockGetShareUrl.mockResolvedValueOnce({ shareUrl: 'https://example.com', isShared: false });
-    const tree = await mountShare();
-    expect(
+  it('공유가 꺼지면 주인에게만 켜는 안내를 보인다', async () => {
+    const hint = (tree: renderer.ReactTestRenderer) =>
       tree.root.findAll(
         node => node.props.children === '공유를 켜면 링크가 여기에 나와요',
-      ).length,
-    ).toBeGreaterThan(0);
-    act(() => tree.unmount());
-  });
+      ).length;
+    mockGetShareUrl.mockResolvedValue({ shareUrl: 'https://example.com', isShared: false });
+    const owner = await mountShare();
+    expect(hint(owner)).toBeGreaterThan(0);
+    act(() => owner.unmount());
 
-  it('공유를 꺼서 링크가 사라져도 창 크기는 그대로다', async () => {
-    mockGetShareUrl.mockResolvedValueOnce({ shareUrl: 'https://example.com', isShared: false });
-    const tree = await mountShare();
-    expect(
-      StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height,
-    ).toBe('60%');
-    act(() => tree.unmount());
+    const editor = await mountShare(false);
+    expect(hint(editor)).toBe(0);
+    expect(editor.root.findAllByType(Switch)).toHaveLength(0);
+    act(() => editor.unmount());
   });
 
   it('닉네임을 적을 때 자판에 가려지지 않게 자판을 피한다', async () => {
@@ -395,16 +390,18 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
-  it('섹션은 머릿줄로 나뉜다', async () => {
+  it('제목 없이 구역 머리글로 나눈다', async () => {
     mockGetEditors.mockResolvedValue([{ userId: 1, nickname: '홍길동' }] as any);
     const tree = await mountShare();
-    const headers = tree.root.findAllByType(SectionHeader);
-    expect(headers.map(h => h.props.title)).toEqual([
+    const headers = tree.root.findAll(
+      n =>
+        (n.type as unknown) === 'Text' && n.props.accessibilityRole === 'header',
+    );
+    expect(headers.map(h => [h.props.children].flat()[0])).toEqual([
       '링크로 공유',
       '편집자 초대',
-      '편집자 · 1명',
+      '편집자',
     ]);
-    expect(headers.map(h => Boolean(h.props.divider))).toEqual([false, false, false]);
     act(() => tree.unmount());
   });
 
@@ -417,22 +414,23 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
-  it('편집자 줄 사이에 선이 없고 삭제는 빨간 글자다', async () => {
+  it('편집자 줄은 선으로 나누고 삭제는 차분한 색이다', async () => {
     mockGetEditors.mockResolvedValue([
       { userId: 1, nickname: '홍길동' },
       { userId: 2, nickname: '김철수' },
     ] as any);
     const tree = await mountShare();
-    const rows = ['홍길동', '김철수'].map(name =>
+    const [first, second] = ['홍길동', '김철수'].map(name =>
       StyleSheet.flatten(
         button(tree, `${name} 편집 권한 삭제`).parent!.props.style,
       ),
     );
-    rows.forEach(row => expect(row.borderTopWidth).toBeUndefined());
+    expect(first.borderTopWidth).toBeUndefined();
+    expect(second.borderTopWidth).toBe(1);
     const removeText = button(tree, '홍길동 편집 권한 삭제').findByType(
       'Text' as any,
     );
-    expect(StyleSheet.flatten(removeText.props.style).color).toBe('#DC2626');
+    expect(StyleSheet.flatten(removeText.props.style).color).toBe('#4B5563');
     act(() => tree.unmount());
   });
 });

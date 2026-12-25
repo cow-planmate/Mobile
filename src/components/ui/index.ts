@@ -17,3 +17,4 @@ export { default as UnderlineTabs } from './UnderlineTabs';
 export * from './UnderlineTabs';
 export { default as SearchField } from './SearchField';
 export * from './SearchField';
+export { default as EdgeScrollView } from './EdgeScrollView';
