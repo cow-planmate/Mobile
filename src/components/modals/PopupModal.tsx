@@ -25,6 +25,8 @@ type Props = {
   visible: boolean;
   /** 없으면 머릿줄에 오른쪽 단추만 남는다. 이때는 accessibilityLabel로 창 이름을 알린다. */
   title?: string;
+  /** 'small'은 이름만 짧게 보여 주는 메뉴 창에 쓴다. */
+  titleSize?: 'default' | 'small';
   /** 제목을 화면에 쓰지 않는 창의 스크린 리더용 이름. */
   accessibilityLabel?: string;
   /** 제목 아래에 작게 붙는 보조 줄. 무엇에 대한 창인지 알릴 때 쓴다. */
@@ -98,6 +100,7 @@ const EXIT_MS = 160;
 export default function PopupModal({
   visible,
   title,
+  titleSize = 'default',
   accessibilityLabel,
   subtitle,
   leading,
@@ -231,7 +234,15 @@ export default function PopupModal({
                   </Text>
                 </View>
               ) : title ? (
-                <Text style={styles.title}>{title}</Text>
+                <Text
+                  style={[
+                    styles.title,
+                    titleSize === 'small' && styles.titleSmall,
+                  ]}
+                  numberOfLines={titleSize === 'small' ? 1 : undefined}
+                >
+                  {title}
+                </Text>
               ) : null}
               <View
                 style={[styles.headerRight, !title && styles.headerRightAlone]}
@@ -396,6 +407,11 @@ const styles = StyleSheet.create({
       letterSpacing: -0.4,
     },
     fontSize: normalize(20),
+  },
+  titleSmall: {
+    flex: 1,
+    fontSize: normalize(17),
+    letterSpacing: -0.3,
   },
   // 시안: 배경 없는 X. 눌리는 자리는 44.
   closeMark: {

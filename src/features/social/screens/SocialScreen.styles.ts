@@ -82,12 +82,37 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(10),
   },
   chip_primary: { backgroundColor: '#1344FF' },
-  chip_soft: { backgroundColor: '#EFF6FF' },
+  chip_soft: { backgroundColor: '#F0F4FF' },
   chip_muted: { backgroundColor: '#F1F3F5' },
   chipText: { fontSize: normalize(13), fontFamily: 'Pretendard-Bold' },
   chipText_primary: { color: '#FFFFFF' },
   chipText_soft: { color: '#1344FF' },
   chipText_muted: { color: '#666666' },
+  // 보이는 점은 작아도 누르는 자리는 44. 오른쪽 여백은 줄 끝에 맞춘다.
+  menuButton: {
+    width: normalize(44),
+    height: normalize(44),
+    marginLeft: normalize(-4),
+    marginRight: normalize(-10),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuList: {
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(12),
+  },
+  menuRow: {
+    height: normalize(56),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(12),
+  },
+  menuText: {
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
+  },
+  menuTextDanger: { color: '#DC2626' },
   roomGroup: {
     paddingTop: normalize(4),
     paddingHorizontal: normalize(16),

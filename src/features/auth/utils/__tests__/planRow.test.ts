@@ -45,8 +45,8 @@ describe('getUpcomingRail', () => {
 
   it('날짜가 없으면 레일이 비지 않도록 미정으로 채운다', () => {
     expect(getUpcomingRail(undefined)).toEqual({
-      value: 'D-Day',
-      caption: '날짜 미정',
+      value: '미정',
+      caption: '',
     });
   });
 });

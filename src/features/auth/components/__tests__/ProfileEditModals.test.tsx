@@ -96,10 +96,10 @@ describe('profile editing modals', () => {
     });
     act(() => {
       tree!.root
-        .findByProps({ accessibilityLabel: '일정 제목 편집' })
+        .findByProps({ accessibilityLabel: '일정 이름 수정' })
         .props.onPress();
       tree!.root
-        .findByProps({ accessibilityLabel: '기간 편집' })
+        .findByProps({ accessibilityLabel: '기간 수정' })
         .props.onPress();
     });
     expect(onEditName).toHaveBeenCalledTimes(1);

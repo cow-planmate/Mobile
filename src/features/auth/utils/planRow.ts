@@ -26,7 +26,7 @@ export const getDaysUntilStart = (startDate?: string): number | undefined => {
 /** 예정된 일정 레일 — D-1 / 내일 */
 export const getUpcomingRail = (startDate?: string): PlanRail => {
   const days = getDaysUntilStart(startDate);
-  if (days === undefined) return { value: 'D-Day', caption: '날짜 미정' };
+  if (days === undefined) return { value: '미정', caption: '' };
   if (days === 0) return { value: 'D-Day', caption: '오늘' };
   if (days === 1) return { value: 'D-1', caption: '내일' };
   if (days < 0) return { value: `D+${Math.abs(days)}`, caption: '지남' };

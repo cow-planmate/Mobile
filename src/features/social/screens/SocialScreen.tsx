@@ -10,10 +10,13 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Search from 'lucide-react-native/dist/esm/icons/search';
+import EllipsisVertical from 'lucide-react-native/dist/esm/icons/ellipsis-vertical';
 import Mail from 'lucide-react-native/dist/esm/icons/mail';
+import UserMinus from 'lucide-react-native/dist/esm/icons/user-minus';
 import UserPlus from 'lucide-react-native/dist/esm/icons/user-plus';
 import Users from 'lucide-react-native/dist/esm/icons/users';
 import BackTopBar from '../../../components/common/BackTopBar';
+import PopupModal from '../../../components/modals/PopupModal';
 import { EmptyState, UnderlineTabs } from '../../../components/ui';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
@@ -49,6 +52,9 @@ export default function SocialScreen() {
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const [profileUser, setProfileUser] = useState<SocialUser | null>(null);
+  // 닫히는 동안에도 닉네임이 남아 있도록 대상과 열림 여부를 따로 둔다.
+  const [menuUser, setMenuUser] = useState<SocialUser | null>(null);
+  const [menuVisible, setMenuVisible] = useState(false);
 
   const friends = useFriends().data?.items ?? [];
   const requests = useFriendRequests().data?.items ?? [];
@@ -272,9 +278,23 @@ export default function SocialScreen() {
                         '쪽지',
                         () => openChat(friend),
                         'soft',
-                        <Mail size={normalize(13)} color={'#1344FF'} />,
+                        <Mail size={normalize(14)} color={'#1344FF'} />,
                       )}
-                      {chip('삭제', () => handleRemove(friend), 'muted')}
+                      <TouchableOpacity
+                        style={styles.menuButton}
+                        onPress={() => {
+                          setMenuUser(friend);
+                          setMenuVisible(true);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${friend.nickname} 메뉴 열기`}
+                      >
+                        <EllipsisVertical
+                          size={normalize(18)}
+                          color="#4B5563"
+                          strokeWidth={2.4}
+                        />
+                      </TouchableOpacity>
                     </>,
                   ),
                 )
@@ -351,6 +371,45 @@ export default function SocialScreen() {
           </View>
         )}
       </ScrollView>
+
+      <PopupModal
+        visible={menuVisible}
+        title={menuUser?.nickname}
+        titleSize="small"
+        compactHeader
+        onClose={() => setMenuVisible(false)}
+        footer={null}
+      >
+        <View style={styles.menuList}>
+          <TouchableOpacity
+            style={styles.menuRow}
+            onPress={() => {
+              setMenuVisible(false);
+              if (menuUser) openChat(menuUser);
+            }}
+            activeOpacity={0.6}
+            accessibilityRole="button"
+          >
+            <Mail size={normalize(20)} color="#4B5563" strokeWidth={2} />
+            <Text style={styles.menuText}>쪽지 보내기</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.menuRow}
+            onPress={() => {
+              setMenuVisible(false);
+              if (menuUser) handleRemove(menuUser);
+            }}
+            disabled={remove.isPending}
+            activeOpacity={0.6}
+            accessibilityRole="button"
+          >
+            <UserMinus size={normalize(20)} color="#DC2626" strokeWidth={1.8} />
+            <Text style={[styles.menuText, styles.menuTextDanger]}>
+              친구 삭제
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </PopupModal>
 
       <PublicProfileModal
         visible={!!profileUser}

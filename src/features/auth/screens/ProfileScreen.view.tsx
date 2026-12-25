@@ -271,8 +271,17 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
       )}
 
       <View style={styles.planRail}>
-        <Text style={styles.planRailValue}>{rail.value}</Text>
-        <Text style={styles.planRailCaption}>{rail.caption}</Text>
+        <Text
+          style={[
+            styles.planRailValue,
+            !plan.startDate && styles.planRailValueUndated,
+          ]}
+        >
+          {rail.value}
+        </Text>
+        {!!rail.caption && (
+          <Text style={styles.planRailCaption}>{rail.caption}</Text>
+        )}
       </View>
 
       <View style={styles.planBody}>

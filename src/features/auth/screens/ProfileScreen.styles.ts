@@ -765,6 +765,10 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.4,
     fontVariant: ['tabular-nums'],
   },
+  planRailValueUndated: {
+    fontSize: normalize(16),
+    color: '#4B5563',
+  },
   planRailValuePast: {
     color: '#6B7280',
   },
