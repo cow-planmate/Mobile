@@ -2,10 +2,20 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import RouteMapSection from '../RouteMapSection';
 import RouteSegmentSheet from '../RouteSegmentSheet';
-import { PermissionsAndroid, Platform, TouchableOpacity } from 'react-native';
+import {
+  PermissionsAndroid,
+  Platform,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import { useDirections, useSegmentInfo } from '../../hooks/useRouteQueries';
-import { fetchRouteTrip, RouteTripResponse } from '../../../../api/route';
+import {
+  fetchRouteTable,
+  fetchRouteTrip,
+  RouteTripResponse,
+} from '../../../../api/route';
+import OptimizedOrderSheet from '../OptimizedOrderSheet';
 
 jest.mock('../KakaoMapView', () => {
   const ReactLib = require('react');
@@ -27,6 +37,8 @@ jest.mock('../KakaoMapView', () => {
 
 jest.mock('../RouteSegmentSheet', () => ({
   __esModule: true,
+  ROUTE_TOP_BAR_BOTTOM: 76,
+  NumberBadge: () => null,
   default: () => null,
 }));
 
@@ -40,7 +52,8 @@ jest.mock('../../hooks/useRouteQueries', () => ({
 
 jest.mock('../../../../api/route', () => ({
   fetchRouteTrip: jest.fn(),
-  isRouteFallback: () => false,
+  fetchRouteTable: jest.fn(),
+  isRouteFallback: (result: unknown) => !result,
 }));
 
 jest.mock('@react-native-community/geolocation', () => ({
@@ -61,6 +74,18 @@ jest.mock('../../../../contexts/AlertContext', () => ({
 const mockFetchRouteTrip = fetchRouteTrip as jest.MockedFunction<
   typeof fetchRouteTrip
 >;
+
+const mockFetchRouteTable = fetchRouteTable as jest.MockedFunction<
+  typeof fetchRouteTable
+>;
+
+/** 화면 글자로 버튼을 찾는다 */
+const buttonByText = (tree: renderer.ReactTestRenderer, text: string) =>
+  tree.root
+    .findAllByType(TouchableOpacity)
+    .find(node =>
+      node.findAllByType(Text).some(label => label.props.children === text),
+    )!;
 
 const mapMock = jest.requireMock('../KakaoMapView') as {
   __move: jest.Mock;
@@ -93,109 +118,160 @@ describe('RouteMapSection', () => {
     });
   });
 
-  it('도보 탭을 선택하면 도보 프로필 경로를 지도에 적용한다', () => {
+  it('구간마다 고른 이동 방법대로 선을 긋고 대중교통은 점선으로 그린다', () => {
+    const drivingMid = { lat: 37.15, lng: 127.12 };
+    const footMid = { lat: 37.25, lng: 127.29 };
+    const point = (i: number) => ({
+      lat: places[i].latitude,
+      lng: places[i].longitude,
+    });
     mockUseDirections.mockImplementation(
-      (_points, profile = 'driving') =>
+      (target, profile = 'driving') =>
         ({
-          data: {
-            path:
-              profile === 'foot'
-                ? [
-                    { lat: 37.1, lng: 127.1 },
-                    { lat: 37.15, lng: 127.15 },
-                  ]
-                : [
-                    { lat: 37.1, lng: 127.1 },
-                    { lat: 37.2, lng: 127.2 },
-                  ],
-            distance: 100,
-            duration: 60,
-          },
+          data:
+            target.length < 2
+              ? undefined
+              : {
+                  path:
+                    profile === 'foot'
+                      ? [point(0), point(1), footMid, point(2)]
+                      : [point(0), drivingMid, point(1), point(2)],
+                  distance: 100,
+                  duration: 60,
+                },
         } as ReturnType<typeof useDirections>),
     );
-
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteMapSection places={places} inlineSegments />,
-      );
-    });
-    expect(mockUseDirections).toHaveBeenLastCalledWith(
-      expect.any(Array),
-      'driving',
-    );
-    expect(mapMock.__captured.props?.routePath?.[1]).toEqual({
-      lat: 37.2,
-      lng: 127.2,
-    });
-
-    act(() =>
-      tree!.root
-        .findByType(RouteSegmentSheet)
-        .props.onSelectRouteProfile('foot'),
-    );
-
-    expect(mockUseDirections).toHaveBeenLastCalledWith(
-      expect.any(Array),
-      'foot',
-    );
-    expect(mapMock.__captured.props?.routePath?.[1]).toEqual({
-      lat: 37.15,
-      lng: 127.15,
-    });
-
     const alternative = {
       duration: 90,
       distance: 120,
-      path: [
-        { lat: 37.1, lng: 127.1 },
-        { lat: 37.18, lng: 127.18 },
-      ],
+      path: [point(0), { lat: 37.18, lng: 127.18 }, point(1)],
     };
-    act(() =>
-      tree!.root
-        .findByType(RouteSegmentSheet)
-        .props.onSelectRoadAlternative('driving', alternative),
-    );
-
-    expect(mapMock.__captured.props?.routePath).toEqual(alternative.path);
-    act(() => tree!.unmount());
-  });
-
-  it('편집 지도는 구간 정보를 기본 조회하고 닫은 뒤에도 펼칠 수 있다', () => {
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteMapSection places={places} inlineSegments dayLabel="1일차" />,
-      );
+    (useSegmentInfo as jest.Mock).mockReturnValue({
+      data: {
+        driving: {
+          legs: [{ fromIndex: 0, toIndex: 1, alternatives: [alternative] }],
+        },
+        foot: null,
+        transit: [null, null],
+      },
     });
-    const findSummaryBar = () =>
-      tree!.root
-        .findAllByType(TouchableOpacity)
-        .find(node => node.props.accessibilityLabel === '구간 정보 펼치기');
 
-    expect(useSegmentInfo).toHaveBeenLastCalledWith(expect.any(Array), true);
-    expect(tree!.root.findByType(RouteSegmentSheet).props.visible).toBe(true);
-    // 펼쳐 있는 동안에는 요약 바를 내지 않는다
-    expect(findSummaryBar()).toBeUndefined();
-    act(() => tree!.root.findByType(RouteSegmentSheet).props.onClose());
-    expect(tree!.root.findByType(RouteSegmentSheet).props.visible).toBe(false);
-    expect(JSON.stringify(tree!.toJSON())).toContain('구간별 이동');
-    expect(useSegmentInfo).toHaveBeenLastCalledWith(expect.any(Array), true);
-    act(() => findSummaryBar()!.props.onPress());
-    expect(tree!.root.findByType(RouteSegmentSheet).props.visible).toBe(true);
-    act(() => tree!.unmount());
-  });
-
-  it('기존 지도는 구간 정보를 열기 전에는 조회하지 않는다', () => {
     let tree: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(<RouteMapSection places={places} />);
     });
-    expect(useSegmentInfo).toHaveBeenLastCalledWith(expect.any(Array), false);
-    expect(tree!.root.findByType(RouteSegmentSheet).props.visible).toBe(false);
+    const segments = () => mapMock.__captured.props!.segments;
+    const sheet = () => tree!.root.findByType(RouteSegmentSheet).props;
+    expect(segments().map((s: any) => s.dashed)).toEqual([true, true]);
+
+    act(() => sheet().onChangeMode(0, 'driving'));
+    act(() => sheet().onChangeMode(1, 'foot'));
+    expect(segments().map((s: any) => s.dashed)).toEqual([false, false]);
+    expect(segments()[0].path).toContainEqual(drivingMid);
+    expect(segments()[1].path).toContainEqual(footMid);
+
+    act(() => sheet().onSelectAlternative(0, 0));
+    expect(segments()[0].path).toEqual(alternative.path);
+
+    // 이동 방법을 바꾸면 고른 대안 경로는 버린다
+    act(() => sheet().onChangeMode(0, 'transit'));
+    expect(segments()[0].dashed).toBe(true);
+    expect(sheet().alternativeIndexes[0]).toBeUndefined();
     act(() => tree!.unmount());
   });
+
+  it('구간 정보는 열자마자 조회하고 접었다 펼 수 있다', () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<RouteMapSection places={places} />);
+    });
+    const sheet = () => tree!.root.findByType(RouteSegmentSheet).props;
+    expect(useSegmentInfo).toHaveBeenLastCalledWith(expect.any(Array), true);
+    expect(sheet().collapsed).toBe(false);
+    act(() => sheet().onChangeCollapsed(true));
+    expect(sheet().collapsed).toBe(true);
+    act(() => tree!.unmount());
+  });
+
+  const trip = (visitOrder: number[]): RouteTripResponse => ({
+    visitOrder,
+    totalDistance: 0,
+    totalDuration: 0,
+    legs: [],
+  });
+  const table = (...seconds: number[]) => ({
+    profile: 'driving',
+    distances: [],
+    durations: seconds.map((value, i) => {
+      const row: (number | null)[] = [];
+      row[i + 1] = value;
+      return row;
+    }),
+  });
+
+  it('새 순서는 확인을 받은 뒤에만 적용한다', async () => {
+    mockFetchRouteTrip.mockResolvedValue(trip([0, 2, 1]));
+    mockFetchRouteTable
+      .mockResolvedValueOnce(table(2400, 2400))
+      .mockResolvedValueOnce(table(1560, 1560))
+      .mockResolvedValueOnce(table(2400, 2400))
+      .mockResolvedValueOnce(table(1560, 1560));
+    const onApplyOptimizedOrder = jest.fn();
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <RouteMapSection
+          places={places}
+          onApplyOptimizedOrder={onApplyOptimizedOrder}
+        />,
+      );
+    });
+
+    const findOrder = async () => {
+      await act(async () => {
+        await buttonByText(tree!, '가까운 순서로 정리').props.onPress();
+      });
+    };
+    await findOrder();
+    const sheet = tree!.root.findByType(OptimizedOrderSheet).props;
+    expect(sheet.beforeMinutes).toBe(80);
+    expect(sheet.afterMinutes).toBe(52);
+    expect(sheet.items.map((item: any) => item.originalNumber)).toEqual([
+      1, 3, 2,
+    ]);
+    expect(onApplyOptimizedOrder).not.toHaveBeenCalled();
+
+    act(() => buttonByText(tree!, '취소').props.onPress());
+    expect(tree!.root.findAllByType(OptimizedOrderSheet)).toHaveLength(0);
+    expect(onApplyOptimizedOrder).not.toHaveBeenCalled();
+
+    await findOrder();
+    act(() => buttonByText(tree!, '이 순서로 바꾸기').props.onPress());
+    expect(onApplyOptimizedOrder).toHaveBeenCalledWith(['1', '3', '2']);
+    act(() => tree!.unmount());
+  });
+
+  it('새 순서가 더 빠르지 않으면 바꾸자고 하지 않는다', async () => {
+    mockShowAlert.mockClear();
+    mockFetchRouteTrip.mockResolvedValue(trip([0, 2, 1]));
+    mockFetchRouteTable.mockResolvedValue(table(600, 600));
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <RouteMapSection places={places} onApplyOptimizedOrder={jest.fn()} />,
+      );
+    });
+    await act(async () => {
+      await buttonByText(tree!, '가까운 순서로 정리').props.onPress();
+    });
+    expect(tree!.root.findAllByType(OptimizedOrderSheet)).toHaveLength(0);
+    expect(mockShowAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ title: '이미 최적 순서예요' }),
+    );
+    mockShowAlert.mockClear();
+    act(() => tree!.unmount());
+  });
+
   it('장소 좌표가 바뀌면 진행 중인 순서 최적화를 취소한다', async () => {
     let resolveTrip: ((value: RouteTripResponse) => void) | undefined;
     mockFetchRouteTrip.mockImplementationOnce(
@@ -217,11 +293,9 @@ describe('RouteMapSection', () => {
     });
 
     act(() => {
-      tree!.root
-        .find(node => node.props.accessibilityLabel === '경로 순서 최적화')
-        .props.onPress();
+      buttonByText(tree!, '가까운 순서로 정리').props.onPress();
     });
-    const signal = mockFetchRouteTrip.mock.calls[0][3];
+    const signal = mockFetchRouteTrip.mock.lastCall![3];
 
     act(() => {
       tree!.update(
@@ -263,7 +337,7 @@ describe('RouteMapSection', () => {
     let tree: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(
-        <RouteMapSection places={places} inlineSegments />,
+        <RouteMapSection places={places} />,
       );
     });
     // 지도 조작 단추는 구간 정보를 펼쳐도 그대로 남는다

@@ -11,11 +11,6 @@ export const PATH_TYPE = {
   SUBWAY_BUS: 3,
 } as const;
 
-export const LANE_CLASS = {
-  BUS: 1,
-  SUBWAY: 2,
-} as const;
-
 export const BUS_TYPE_LABELS: Record<number, string> = {
   1: '일반',
   2: '좌석',
@@ -23,6 +18,8 @@ export const BUS_TYPE_LABELS: Record<number, string> = {
   4: '직행',
   5: '공항',
   6: '간선',
+  11: '간선',
+  12: '지선',
 };
 
 export const SUBWAY_COLORS: Record<number, string> = {
@@ -39,21 +36,29 @@ export const SUBWAY_COLORS: Record<number, string> = {
 
 export const DEFAULT_SUBWAY_COLOR = '#3B82F6';
 
-export const BUS_COLOR = '#33B540';
+/** 간선 버스만 파랑, 나머지 버스는 초록 */
+export const TRUNK_BUS_COLOR = '#1D4ED8';
+export const BUS_COLOR = '#4D7C0F';
 
 export const WALK_COLOR = '#D1D5DB';
 
-export const stepColor = (trafficType: number | null, subwayCode: number | null): string | null => {
-  if (trafficType === TRAFFIC_TYPE.BUS) return BUS_COLOR;
-  if (trafficType === TRAFFIC_TYPE.SUBWAY) {
-    return (subwayCode != null && SUBWAY_COLORS[subwayCode]) || DEFAULT_SUBWAY_COLOR;
+export const stepColor = (step: {
+  trafficType: number | null;
+  subwayCode: number | null;
+  busType: number | null;
+}): string => {
+  if (step.trafficType === TRAFFIC_TYPE.BUS) {
+    return step.busType != null && BUS_TYPE_LABELS[step.busType] === '간선'
+      ? TRUNK_BUS_COLOR
+      : BUS_COLOR;
   }
-  return null;
-};
-
-export const laneColor = (trafficClass: number | null, type: number | null): string => {
-  if (trafficClass === LANE_CLASS.BUS) return BUS_COLOR;
-  return (type != null && SUBWAY_COLORS[type]) || DEFAULT_SUBWAY_COLOR;
+  if (step.trafficType === TRAFFIC_TYPE.SUBWAY) {
+    return (
+      (step.subwayCode != null && SUBWAY_COLORS[step.subwayCode]) ||
+      DEFAULT_SUBWAY_COLOR
+    );
+  }
+  return WALK_COLOR;
 };
 
 // ODsay 일일 호출 한도를 넘기면 apiKeyAuthFailed가 돌아온다. 경로가 실제로 없는

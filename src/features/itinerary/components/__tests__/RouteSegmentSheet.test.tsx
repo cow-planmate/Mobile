@@ -1,267 +1,212 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Modal, Text, TouchableOpacity, View } from 'react-native';
-import RouteSegmentSheet from '../RouteSegmentSheet';
-import { styles } from '../RouteSegmentSheet.styles';
+import { Text, TouchableOpacity } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+import RouteSegmentSheet, {
+  RouteSegmentSheetProps,
+} from '../RouteSegmentSheet';
+
+const PATH = [
+  { lat: 37.1, lng: 127.1 },
+  { lat: 37.2, lng: 127.2 },
+];
+
+const DATA: NonNullable<RouteSegmentSheetProps['data']> = {
+  driving: {
+    profile: 'driving',
+    durations: [
+      [0, 840],
+      [null, 0, 2280],
+    ],
+    distances: [
+      [0, 6200],
+      [null, 0, 31000],
+    ],
+    legs: [
+      {
+        fromIndex: 0,
+        toIndex: 1,
+        duration: 840,
+        distance: 6200,
+        alternatives: [{ duration: 1020, distance: 6800, path: PATH }],
+      },
+    ],
+  },
+  foot: null,
+  transit: [
+    null,
+    {
+      available: true,
+      message: null,
+      busCount: 1,
+      subwayCount: 0,
+      subwayBusCount: 0,
+      routes: [
+        {
+          pathType: 2,
+          totalTime: 52,
+          payment: 1200,
+          totalWalk: 640,
+          totalDistance: null,
+          busTransitCount: 2,
+          subwayTransitCount: 0,
+          firstStartStation: null,
+          lastEndStation: null,
+          steps: [],
+          mapObj: 'map-object',
+        },
+      ],
+    },
+  ],
+};
+
+const render = (props: Partial<RouteSegmentSheetProps> = {}) => {
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(
+      <RouteSegmentSheet
+        collapsed={false}
+        onChangeCollapsed={jest.fn()}
+        height={{ value: 0 } as SharedValue<number>}
+        placeNames={['성산일출봉', '섭지코지', '자매국수']}
+        data={DATA}
+        isLoading={false}
+        isError={false}
+        onRetry={jest.fn()}
+        modes={{}}
+        onChangeMode={jest.fn()}
+        alternativeIndexes={{}}
+        onSelectAlternative={jest.fn()}
+        activeLaneKey={null}
+        onToggleLane={jest.fn()}
+        {...props}
+      />,
+    );
+  });
+  return tree;
+};
+
+const texts = (tree: renderer.ReactTestRenderer) =>
+  tree.root
+    .findAllByType(Text)
+    .map(node => [node.props.children].flat().join(''));
+
+const button = (tree: renderer.ReactTestRenderer, label: string) =>
+  tree.root
+    .findAllByType(TouchableOpacity)
+    .find(
+      node =>
+        node.props.accessibilityLabel === label ||
+        node.findAllByType(Text).some(text => text.props.children === label),
+    )!;
 
 describe('RouteSegmentSheet', () => {
-  it('인라인 패널은 대중교통을 기본 선택하고 구간별 탭과 닫기를 연결한다', () => {
-    const onClose = jest.fn();
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteSegmentSheet
-          inline
-          visible
-          onClose={onClose}
-          placeNames={['A', 'B', 'C']}
-          data={{
-            driving: {
-              profile: 'driving',
-              durations: [
-                [0, 600],
-                [null, 0, 900],
-              ],
-              distances: [
-                [0, 2500],
-                [null, 0, 4000],
-              ],
-            },
-            foot: null,
-            transit: [null, null],
-          }}
-          isLoading={false}
-          isError={false}
-          activeLaneKey={null}
-          onToggleLane={jest.fn()}
-        />,
-      );
-    });
-    const tab = (label: string) =>
-      tree!.root
-        .findAllByType(TouchableOpacity)
-        .find(node => node.props.accessibilityLabel === label)!;
-    expect(tree!.root.findAllByType(Modal)).toHaveLength(0);
-    expect(tab('1구간 대중교통').props.accessibilityState.selected).toBe(true);
-    expect(JSON.stringify(tree!.toJSON())).toContain(
-      '이 구간은 대중교통 경로가 없어요',
-    );
-    act(() => tab('1구간 자동차').props.onPress());
-    expect(JSON.stringify(tree!.toJSON())).toContain('10분');
-    expect(JSON.stringify(tree!.toJSON())).toContain('2.5km');
-    expect(tab('2구간 대중교통').props.accessibilityState.selected).toBe(true);
-    act(() => tab('1구간 도보').props.onPress());
-    expect(JSON.stringify(tree!.toJSON())).toContain('정보 없음');
-    act(() => tab('구간 정보 접기').props.onPress());
-    expect(onClose).toHaveBeenCalledTimes(1);
-    act(() => tree!.unmount());
-  });
+  it('이동 방법 탭에 시간을 함께 보여 주고 고른 방법을 알린다', () => {
+    const onChangeMode = jest.fn();
+    const tree = render({ onChangeMode });
 
-  it('인라인 패널은 로딩과 조회 실패를 구분하고 실패 시 재시도한다', () => {
-    const onRetry = jest.fn();
-    const props = {
-      inline: true,
-      visible: true,
-      onClose: jest.fn(),
-      placeNames: ['A', 'B'],
-      activeLaneKey: null,
-      onToggleLane: jest.fn(),
-      onRetry,
-    };
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteSegmentSheet {...props} isLoading isError={false} />,
-      );
-    });
-    expect(JSON.stringify(tree!.toJSON())).toContain(
-      '구간 정보를 불러오는 중…',
-    );
-    expect(JSON.stringify(tree!.toJSON())).not.toContain(
-      '대중교통 경로가 없어요',
-    );
-    act(() => {
-      tree!.update(<RouteSegmentSheet {...props} isLoading={false} isError />);
-    });
-    expect(JSON.stringify(tree!.toJSON())).toContain(
-      '구간 정보를 불러오지 못했어요.',
-    );
-    const button = tree!.root
-      .findAllByType(TouchableOpacity)
-      .find(node => node.props.onPress === onRetry)!;
-    act(() => button.props.onPress());
-    expect(onRetry).toHaveBeenCalledTimes(1);
-    act(() => {
-      tree!.update(
-        <RouteSegmentSheet
-          {...props}
-          visible={false}
-          isLoading={false}
-          isError={false}
-        />,
-      );
-    });
-    expect(tree!.toJSON()).toBeNull();
-    act(() => tree!.unmount());
-  });
-  it('부분 실패를 표시하고 재시도를 연결한다', () => {
-    const onRetry = jest.fn();
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteSegmentSheet
-          visible
-          onClose={jest.fn()}
-          placeNames={['A', 'B']}
-          data={{
-            driving: null,
-            foot: null,
-            transit: [null],
-            failures: { driving: true, foot: false, transit: [true] },
-          }}
-          isLoading={false}
-          isError={false}
-          activeLaneKey={null}
-          onToggleLane={jest.fn()}
-          onRetry={onRetry}
-        />,
-      );
-    });
-    expect(JSON.stringify(tree!.toJSON())).toContain('조회 실패');
-    const button = tree!.root
-      .findAllByType(TouchableOpacity)
-      .find(node => node.props.onPress === onRetry)!;
-    act(() => button.props.onPress());
-    expect(onRetry).toHaveBeenCalledTimes(1);
-    act(() => tree!.unmount());
-  });
-  it('방문 순서와 구간별 시간·거리를 표시하고 누락된 경로도 렌더링한다', () => {
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteSegmentSheet
-          visible
-          onClose={jest.fn()}
-          placeNames={['서울역', '경복궁', '북촌 한옥마을']}
-          data={{
-            driving: {
-              profile: 'driving',
-              durations: [
-                [0, 600, null],
-                [null, 0, null],
-                [null, null, 0],
-              ],
-              distances: [
-                [0, 2500, null],
-                [null, 0, null],
-                [null, null, 0],
-              ],
-            },
-            foot: null,
-            transit: [null, null],
-          }}
-          isLoading={false}
-          isError={false}
-          activeLaneKey={null}
-          onToggleLane={jest.fn()}
-        />,
-      );
-    });
-    const labels = tree!.root
-      .findAllByType(Text)
-      .map(node => node.props.children);
     expect(
-      labels.filter(label =>
-        ['서울역', '경복궁', '북촌 한옥마을'].includes(label),
-      ),
-    ).toEqual(['서울역', '경복궁', '북촌 한옥마을']);
-    expect(labels).toContain('10분 · 2.5km');
-    expect(labels).toContain('정보 없음');
-    act(() => tree!.unmount());
-  });
-
-  it('인라인 패널은 높이 조절 손잡이를 단일 제공하고 제스처 접근성을 갖춘다', () => {
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteSegmentSheet
-          inline
-          visible
-          onClose={jest.fn()}
-          placeNames={['A', 'B']}
-          isLoading={false}
-          isError={false}
-          activeLaneKey={null}
-          onToggleLane={jest.fn()}
-        />,
-      );
-    });
-
-    const grabAreas = tree!.root
-      .findAllByType(View)
-      .filter(
-        node => node.props.accessibilityLabel === '구간 정보 카드 높이 조절',
-      );
-    expect(grabAreas).toHaveLength(1);
-    expect(grabAreas[0].props.accessibilityRole).toBe('adjustable');
-
-    const grabbers = tree!.root
-      .findAllByType(View)
-      .filter(node => node.props.style === styles.inlineGrabber);
-    expect(grabbers).toHaveLength(1);
-
-    act(() => tree!.unmount());
-  });
-
-  it('자동차 대안 경로를 카드로 보여 주고 선택을 지도에 전달한다', () => {
-    const onSelectRoadAlternative = jest.fn();
-    let tree: renderer.ReactTestRenderer;
-    act(() => {
-      tree = renderer.create(
-        <RouteSegmentSheet
-          inline
-          visible
-          onClose={jest.fn()}
-          placeNames={['A', 'B']}
-          data={{
-            driving: {
-              profile: 'driving',
-              durations: [[0, 600]],
-              distances: [[0, 2500]],
-              legs: [{
-                fromIndex: 0,
-                toIndex: 1,
-                duration: 600,
-                distance: 2500,
-                alternatives: [{
-                  duration: 720,
-                  distance: 2800,
-                  path: [{ lat: 37.1, lng: 127.1 }, { lat: 37.2, lng: 127.2 }],
-                }],
-              }],
-            },
-            foot: null,
-            transit: [null],
-          }}
-          isLoading={false}
-          isError={false}
-          activeLaneKey={null}
-          onToggleLane={jest.fn()}
-          onSelectRoadAlternative={onSelectRoadAlternative}
-        />,
-      );
-    });
-    const button = (label: string) => tree!.root
-      .findAllByType(TouchableOpacity)
-      .find(node => node.props.accessibilityLabel === label)!;
-
-    act(() => button('1구간 자동차').props.onPress());
-    expect(button('추천 경로').props.accessibilityState.selected).toBe(true);
-    act(() => button('대안 경로 1').props.onPress());
-    expect(onSelectRoadAlternative).toHaveBeenCalledWith(
-      'driving',
-      expect.objectContaining({ duration: 720, distance: 2800 }),
+      button(tree, '1구간 대중교통 경로 없음').props.accessibilityState,
+    ).toEqual({ selected: true });
+    expect(button(tree, '2구간 대중교통 52분')).toBeDefined();
+    act(() => button(tree, '1구간 자동차 14분').props.onPress());
+    expect(onChangeMode).toHaveBeenCalledWith(0, 'driving');
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining([
+        '자동차나 도보로 확인해 보세요',
+        '1,200원 · 환승 1회',
+      ]),
     );
-    act(() => tree!.unmount());
+    act(() => tree.unmount());
+  });
+
+  it('고른 방법으로 합계를 내고, 모르는 구간이 있으면 이상이라고 적는다', () => {
+    let tree = render({ modes: { 0: 'driving' } });
+    expect(texts(tree)).toContain('총 1시간 6분');
+    act(() => tree.unmount());
+
+    tree = render({ modes: { 0: 'driving', 1: 'foot' } });
+    expect(texts(tree)).toContain('총 14분 이상');
+    act(() => tree.unmount());
+
+    tree = render({ modes: { 0: 'driving' }, alternativeIndexes: { 0: 0 } });
+    expect(texts(tree)).toContain('총 1시간 9분');
+    act(() => tree.unmount());
+  });
+
+  it('불러오는 동안과 실패했을 때를 구분하고 다시 시도할 수 있다', () => {
+    let tree = render({ data: undefined, isLoading: true });
+    expect(texts(tree)).toContain('불러오는 중…');
+    expect(texts(tree)).toContain('성산일출봉');
+    act(() => tree.unmount());
+
+    const onRetry = jest.fn();
+    tree = render({ data: undefined, isError: true, onRetry });
+    expect(texts(tree)).toContain('구간 정보를 불러오지 못했어요');
+    act(() => button(tree, '다시 시도').props.onPress());
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
+  it('일부만 실패하면 띠로 알리고 그 구간에 조회 실패라고 적는다', () => {
+    const onRetry = jest.fn();
+    const tree = render({
+      onRetry,
+      data: {
+        ...DATA,
+        failures: { driving: false, foot: false, transit: [true, false] },
+      },
+    });
+    expect(texts(tree)).toContain('일부 이동 정보를 불러오지 못했어요');
+    expect(button(tree, '1구간 대중교통 조회 실패')).toBeDefined();
+    expect(texts(tree)).toContain('대중교통 정보를 불러오지 못했어요');
+    act(() => button(tree, '다시 시도').props.onPress());
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
+  it('장소가 모자라면 접기 없이 장소 추가하기를 보여 준다', () => {
+    const onAddPlace = jest.fn();
+    let tree = render({ placeNames: ['성산일출봉'], onAddPlace });
+    expect(texts(tree)).toContain('아직 이동할 구간이 없어요');
+    expect(button(tree, '구간별 이동 접기')).toBeUndefined();
+    act(() => button(tree, '장소 추가하기').props.onPress());
+    expect(onAddPlace).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+
+    // 보기 화면에서는 장소를 넣을 수 없으므로 버튼을 두지 않는다
+    tree = render({ placeNames: [] });
+    expect(button(tree, '장소 추가하기')).toBeUndefined();
+    act(() => tree.unmount());
+  });
+
+  it('접기 단추로 접고 편다', () => {
+    const onChangeCollapsed = jest.fn();
+    const tree = render({ onChangeCollapsed });
+    act(() => button(tree, '구간별 이동 접기').props.onPress());
+    expect(onChangeCollapsed).toHaveBeenCalledWith(true);
+    act(() => tree.unmount());
+  });
+
+  it('경로 자세히를 열면 다른 길을 고를 수 있다', () => {
+    const onSelectAlternative = jest.fn();
+    const tree = render({ modes: { 0: 'driving' }, onSelectAlternative });
+    act(() => button(tree, '1구간 경로 자세히').props.onPress());
+    expect(button(tree, '추천 경로').props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(texts(tree)).toContain('17분 · 6.8km');
+    act(() => button(tree, '대안 경로 1').props.onPress());
+    expect(onSelectAlternative).toHaveBeenCalledWith(0, 0);
+    act(() => tree.unmount());
+  });
+
+  it('대중교통 경로를 지도에서 보도록 알린다', () => {
+    const onToggleLane = jest.fn();
+    const tree = render({ onToggleLane });
+    act(() => button(tree, '2구간 경로 자세히').props.onPress());
+    act(() => button(tree, '지도에서 보기').props.onPress());
+    expect(onToggleLane).toHaveBeenCalledWith('map-object', '1-0');
+    act(() => tree.unmount());
   });
 });

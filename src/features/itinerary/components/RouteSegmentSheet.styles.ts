@@ -3,274 +3,184 @@ import { normalize } from '../../../utils/normalize';
 
 export const COLORS = {
   primary: '#1344FF',
-  primaryPressed: '#0D34CC',
-  primaryTint: '#F0F4FF',
-  primarySurface: '#EFF6FF',
-  sub: '#E8EDFF',
-  background: '#FFFFFF',
-  surface: '#F8F9FA',
-  pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
   textLabel: '#4B5563',
+  textMuted: '#6B7280',
   border: '#E5E7EB',
-  borderLight: '#F3F4F6',
-  borderStrong: '#D1D5DB',
-  disabled: '#E5E7EB',
-  danger: '#DC2626',
+  fill: '#F1F3F5',
 };
 
 export const styles = StyleSheet.create({
-  inlinePanel: {
+  panel: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
+    overflow: 'hidden',
     borderTopLeftRadius: normalize(20),
     borderTopRightRadius: normalize(20),
     backgroundColor: COLORS.white,
     shadowColor: COLORS.text,
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.12,
     shadowRadius: 8,
-    shadowOffset: { width: 0, height: -2 },
+    shadowOffset: { width: 0, height: 2 },
     elevation: 6,
   },
-  inlineGrabArea: {
-    width: '100%',
-    paddingTop: normalize(12),
-    paddingBottom: normalize(10),
+  grabArea: {
+    height: normalize(16),
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: normalize(8),
   },
-  inlineGrabber: {
-    alignSelf: 'center',
+  grabber: {
     width: normalize(40),
     height: normalize(4),
     borderRadius: normalize(2),
-    backgroundColor: '#D1D5DB',
+    backgroundColor: COLORS.border,
   },
-  inlineHeader: {
+  header: {
+    height: normalize(48),
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: normalize(20),
+    paddingLeft: normalize(16),
     paddingRight: normalize(8),
   },
-  inlineHeading: {
+  heading: {
+    flex: 1,
+    height: '100%',
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     gap: normalize(8),
   },
-  inlineTitle: {
+  title: {
     fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
-  inlineCount: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+  total: {
+    flexShrink: 1,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: COLORS.textLabel,
     fontVariant: ['tabular-nums'],
   },
-  inlineClose: {
-    width: normalize(48),
-    height: normalize(48),
+  collapseButton: {
+    width: normalize(44),
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
-  inlineScroll: { paddingTop: normalize(16) },
-  inlineSegmentCaption: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  // 시안: 구간마다 연한 회색 상자. 교통수단 탭은 상자 안의 흰 알약이다.
-  inlineModePanel: {
-    borderRadius: normalize(14),
-    backgroundColor: '#F8F9FA',
-    overflow: 'hidden',
-  },
-  modeTabs: {
-    flexDirection: 'row',
-    gap: normalize(2),
-    padding: normalize(4),
-  },
-  modeTab: {
-    flex: 1,
+  body: { flex: 1 },
+
+  banner: {
     minHeight: normalize(44),
-    paddingVertical: normalize(8),
-    borderRadius: normalize(10),
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: normalize(5),
+    marginHorizontal: normalize(16),
+    marginBottom: normalize(10),
+    paddingLeft: normalize(12),
+    paddingRight: normalize(6),
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.fill,
   },
-  modeTabText: {
-    flexShrink: 1,
+  bannerText: {
+    flex: 1,
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Medium',
-    color: COLORS.textMuted,
+    color: COLORS.textLabel,
   },
-  modeTabTextActive: { color: COLORS.text, fontFamily: 'Pretendard-Bold' },
-  modeTabActive: { backgroundColor: COLORS.white },
-  modeTabUnderline: {
-    position: 'absolute',
-    bottom: 0,
-    left: normalize(8),
-    right: normalize(8),
-    height: 0,
+  bannerButton: {
+    height: normalize(44),
+    justifyContent: 'center',
+    paddingHorizontal: normalize(8),
   },
-  modeSummary: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    gap: normalize(6),
-    paddingHorizontal: normalize(16),
-    paddingVertical: normalize(14),
-    minHeight: normalize(53),
-  },
-  modeSummaryValue: {
-    fontSize: normalize(17),
+  bannerButtonText: {
+    fontSize: normalize(13),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
-  modeSummarySecondary: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Medium',
-    color: COLORS.textMuted,
-  },
-  roadOptions: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderLight,
-    padding: normalize(12),
-    gap: normalize(8),
-  },
-  roadOptionsTitle: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-SemiBold',
-    color: COLORS.textLabel,
-  },
-  roadOption: {
-    minHeight: normalize(52),
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(9),
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 8,
-    backgroundColor: COLORS.white,
-  },
-  roadOptionSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primaryTint,
-  },
-  roadOptionHeader: {
-    flexDirection: 'row',
+
+  state: {
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: normalize(6),
+    paddingTop: normalize(8),
+    paddingHorizontal: normalize(24),
   },
-  roadOptionTitle: {
+  stateCentered: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: normalize(8),
+    paddingTop: 0,
+    paddingBottom: normalize(40),
+  },
+  stateTitle: {
+    fontSize: normalize(14),
+    lineHeight: normalize(20),
+    fontFamily: 'Pretendard-Bold',
+    color: '#666666',
+    textAlign: 'center',
+  },
+  stateText: {
     fontSize: normalize(13),
-    fontFamily: 'Pretendard-SemiBold',
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Regular',
+    color: COLORS.textMuted,
+    textAlign: 'center',
+  },
+  stateButton: {
+    height: normalize(44),
+    marginTop: normalize(8),
+    paddingHorizontal: normalize(18),
+    borderRadius: normalize(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.fill,
+  },
+  stateButtonText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
-  roadOptionBadge: {
-    paddingHorizontal: normalize(6),
-    paddingVertical: normalize(2),
-    borderRadius: 6,
-    backgroundColor: COLORS.primary,
-    fontSize: normalize(10),
-    fontFamily: 'Pretendard-SemiBold',
-    color: COLORS.white,
-  },
-  roadOptionMeta: {
-    marginTop: normalize(3),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textSecondary,
-  },
-  transitEmpty: { padding: normalize(14), gap: normalize(6) },
-  transitEmptyTitle: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-SemiBold',
-    color: COLORS.textLabel,
-  },
-  transitEmptyHint: {
-    fontSize: normalize(11),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textMuted,
-    lineHeight: normalize(17),
-  },
-  inlineExpandButton: {
-    paddingLeft: 0,
-    minHeight: normalize(48),
-    justifyContent: 'center',
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderLight,
-  },
-  inlineRouteDetails: {
-    paddingHorizontal: normalize(12),
-    paddingBottom: normalize(12),
-  },
-  inlineRetryButton: {
-    backgroundColor: COLORS.primaryTint,
-    marginTop: normalize(12),
-    marginHorizontal: normalize(16),
-  },
-  inlineRetryText: { color: COLORS.primary },
-  retryButton: {
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    backgroundColor: COLORS.primary,
-  },
-  retryText: { color: COLORS.white, fontFamily: 'Pretendard-SemiBold' },
-  partialError: {
-    color: COLORS.textSecondary,
-    marginBottom: normalize(16),
-    fontSize: normalize(13),
-  },
-  // 껍데기의 몸통이 줄어들 때 같이 줄어야 목록이 잘리지 않고 굴러간다.
-  scrollArea: {
-    flexShrink: 1,
-  },
+
+  scrollFrame: { flex: 1 },
   scroll: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(16),
+    paddingBottom: normalize(8),
   },
-  summary: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Medium',
-    color: COLORS.textSecondary,
-    marginBottom: normalize(20),
+  segment: {
+    flexDirection: 'row',
+    gap: normalize(12),
   },
-  timelineRail: {
-    alignItems: 'center',
+  rail: {
     width: normalize(26),
+    alignItems: 'center',
   },
-  timelineLine: {
+  railLine: {
     flex: 1,
-    width: 1,
-    backgroundColor: COLORS.borderStrong,
-    marginVertical: normalize(5),
+    width: 2,
+    backgroundColor: COLORS.border,
   },
-  segmentBody: {
-    flex: 1,
-    minWidth: 0,
-    paddingBottom: normalize(22),
+  numberBadge: {
+    minWidth: normalize(26),
+    height: normalize(26),
+    paddingHorizontal: normalize(4),
+    borderRadius: normalize(13),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.primary,
   },
-  segmentCaption: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Medium',
-    color: COLORS.textSecondary,
-    marginBottom: normalize(8),
+  numberBadgeText: {
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Bold',
+    color: COLORS.white,
   },
-  modePanel: {
-    backgroundColor: COLORS.surface,
-    borderRadius: normalize(12),
-    padding: normalize(12),
+  segmentBody: { flex: 1, minWidth: 0 },
+  placeName: {
+    flexShrink: 1,
+    fontSize: normalize(15),
+    lineHeight: normalize(26),
+    fontFamily: 'Pretendard-Bold',
+    color: COLORS.text,
   },
   destination: {
     flexDirection: 'row',
@@ -278,265 +188,210 @@ export const styles = StyleSheet.create({
     gap: normalize(12),
   },
 
-  stateBox: {
-    paddingVertical: normalize(40),
-    alignItems: 'center',
-    gap: normalize(8),
-  },
-  stateText: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Medium',
-    color: COLORS.textTertiary,
-    textAlign: 'center',
-  },
-
-  segment: {
+  tabs: {
     flexDirection: 'row',
-    gap: normalize(12),
-  },
-  segmentHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: normalize(26),
-    marginBottom: normalize(8),
-    gap: normalize(5),
-  },
-  segmentPlaceName: {
-    flexShrink: 1,
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-SemiBold',
-    color: COLORS.text,
-  },
-  numberBadge: {
-    minWidth: normalize(26),
-    height: normalize(26),
-    paddingHorizontal: normalize(4),
+    marginTop: normalize(6),
+    padding: normalize(3),
     borderRadius: normalize(13),
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.fill,
+  },
+  tab: {
+    flex: 1,
+    height: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 1,
+    borderRadius: normalize(10),
   },
-  numberBadgeText: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: COLORS.white,
-  },
-
-  modeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(8),
-    paddingVertical: normalize(8),
-  },
-  modeLabel: {
-    width: normalize(52),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textSecondary,
-  },
-  modeValue: {
-    flex: 1,
-    fontSize: normalize(13),
+  tabActive: { backgroundColor: COLORS.white },
+  tabTime: {
+    fontSize: normalize(15),
+    lineHeight: normalize(20),
     fontFamily: 'Pretendard-Medium',
     color: COLORS.textLabel,
+    fontVariant: ['tabular-nums'],
   },
-  modeValueMuted: {
-    color: COLORS.textTertiary,
-  },
-
-  expandButton: {
+  tabTimeActive: { fontFamily: 'Pretendard-Bold', color: COLORS.text },
+  tabLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(4),
-    paddingLeft: normalize(28),
-    minHeight: normalize(44),
   },
-  expandButtonText: {
-    fontSize: normalize(11),
+  tabLabel: {
+    fontSize: normalize(12),
+    lineHeight: normalize(16),
     fontFamily: 'Pretendard-Medium',
-    color: COLORS.primary,
+    color: COLORS.textLabel,
+  },
+  tabLabelActive: { color: COLORS.text },
+
+  skeletonTabs: {
+    height: normalize(54),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    marginTop: normalize(6),
+    marginBottom: normalize(20),
+    borderRadius: normalize(13),
+    backgroundColor: COLORS.fill,
+  },
+  skeletonBar: {
+    width: normalize(48),
+    height: normalize(14),
+    borderRadius: normalize(6),
+    backgroundColor: COLORS.border,
+  },
+
+  detailRow: {
+    minHeight: normalize(44),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: normalize(8),
+  },
+  detailText: {
+    flexShrink: 1,
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Regular',
+    color: COLORS.textMuted,
+    fontVariant: ['tabular-nums'],
+  },
+  detailButton: {
+    height: normalize(44),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(3),
+  },
+  detailButtonText: {
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-SemiBold',
+    color: COLORS.textLabel,
+  },
+
+  options: { gap: normalize(8), paddingBottom: normalize(16) },
+  option: {
+    minHeight: normalize(52),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(8),
+    paddingHorizontal: normalize(12),
+    borderRadius: normalize(12),
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
+  },
+  optionSelected: {
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    backgroundColor: '#F0F4FF',
+  },
+  optionTitle: {
+    flex: 1,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    color: COLORS.text,
+  },
+  optionTitleSelected: { fontFamily: 'Pretendard-Bold' },
+  optionMeta: {
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Regular',
+    color: COLORS.textLabel,
+    fontVariant: ['tabular-nums'],
   },
 
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: normalize(6),
-    marginTop: normalize(8),
-    marginBottom: normalize(4),
+    paddingBottom: normalize(12),
   },
-  chip: {
-    minHeight: normalize(44),
-    justifyContent: 'center',
-    paddingHorizontal: normalize(10),
-    paddingVertical: normalize(5),
-    borderRadius: 9999,
-    backgroundColor: COLORS.borderLight,
-  },
-  chipActive: {
-    backgroundColor: COLORS.primary,
-  },
-  chipText: {
-    fontSize: normalize(11),
-    fontFamily: 'Pretendard-Medium',
-    color: COLORS.textSecondary,
-  },
-  chipTextActive: {
-    color: COLORS.white,
-  },
-
-  routeCard: {
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 12,
+  card: {
     padding: normalize(12),
-    marginTop: normalize(8),
+    marginBottom: normalize(12),
+    borderRadius: normalize(14),
+    backgroundColor: '#F8F9FA',
   },
-  routeCardTop: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
-  routeTotalTime: {
+  cardTop: { flexDirection: 'row', alignItems: 'baseline' },
+  cardTime: {
+    flex: 1,
     fontSize: normalize(16),
+    lineHeight: normalize(22),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },
-  routePayment: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-SemiBold',
+  cardPayment: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
     color: COLORS.textLabel,
   },
-  routeSubtitle: {
-    marginTop: normalize(2),
-    fontSize: normalize(11),
+  cardMeta: {
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: COLORS.textTertiary,
+    color: COLORS.textMuted,
   },
-
   bar: {
+    height: normalize(20),
     flexDirection: 'row',
-    height: normalize(18),
-    borderRadius: 9999,
+    marginVertical: normalize(10),
+    borderRadius: normalize(10),
     overflow: 'hidden',
-    marginTop: normalize(8),
-    marginBottom: normalize(8),
   },
   barSegment: {
-    minWidth: normalize(12),
+    minWidth: normalize(14),
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  barSegmentText: {
-    fontSize: normalize(9),
-    fontFamily: 'Pretendard-Medium',
+  barText: {
+    fontSize: normalize(11),
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
-  barSegmentTextWalk: {
-    color: COLORS.textSecondary,
-  },
-
-  stepRow: {
-    marginTop: normalize(4),
-  },
-  stepLine: {
+  barTextWalk: { color: '#374151' },
+  step: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: normalize(4),
+    gap: normalize(8),
+    paddingVertical: normalize(6),
   },
   stepTag: {
+    height: normalize(20),
+    justifyContent: 'center',
     paddingHorizontal: normalize(6),
-    paddingVertical: normalize(1),
-    borderRadius: 4,
+    borderRadius: normalize(6),
   },
   stepTagText: {
-    fontSize: normalize(10),
-    fontFamily: 'Pretendard-SemiBold',
+    fontSize: normalize(11),
+    fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
-  stepBusTag: {
-    backgroundColor: '#ECFDF3',
-  },
-  stepBusTagText: {
-    color: '#15803D',
-  },
-  stepLaneBadge: {
-    paddingHorizontal: normalize(5),
-    paddingVertical: normalize(1),
-    borderWidth: 1,
-    borderColor: COLORS.borderStrong,
-    borderRadius: 4,
-  },
-  stepLaneBadgeText: {
-    fontSize: normalize(10),
-    fontFamily: 'Pretendard-SemiBold',
-    color: COLORS.textLabel,
-  },
+  stepBody: { flex: 1, minWidth: 0 },
   stepText: {
-    fontSize: normalize(11),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textSecondary,
+    fontSize: normalize(14),
+    lineHeight: normalize(20),
+    fontFamily: 'Pretendard-Medium',
+    color: COLORS.text,
   },
-  stepTextMuted: {
-    fontSize: normalize(10),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textTertiary,
-  },
-
-  passStopsButton: {
+  stepLane: { fontFamily: 'Pretendard-Bold', color: COLORS.primary },
+  stepMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(3),
-    paddingVertical: normalize(3),
   },
-  passStopsButtonText: {
-    fontSize: normalize(10),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textTertiary,
-  },
-  passStopsList: {
-    paddingLeft: normalize(10),
-    paddingTop: normalize(2),
-    gap: normalize(2),
-  },
-  passStopItem: {
-    fontSize: normalize(10),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textSecondary,
-  },
-
   mapToggle: {
-    minHeight: normalize(44),
-    justifyContent: 'center',
-    marginTop: normalize(10),
-    paddingVertical: normalize(7),
-    borderRadius: 8,
-    backgroundColor: COLORS.borderLight,
+    height: normalize(44),
     alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: normalize(8),
+    borderRadius: normalize(12),
+    backgroundColor: COLORS.white,
   },
-  mapToggleActive: {
-    backgroundColor: COLORS.primary,
-  },
+  mapToggleActive: { backgroundColor: '#E8EDFF' },
   mapToggleText: {
-    fontSize: normalize(11),
-    fontFamily: 'Pretendard-SemiBold',
-    color: COLORS.textSecondary,
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: COLORS.text,
   },
-  mapToggleTextActive: {
-    color: COLORS.white,
-  },
-  mapUnavailable: {
-    marginTop: normalize(6),
-    color: COLORS.textMuted,
-    fontSize: normalize(12),
-  },
-
-  lastEndStation: {
-    marginTop: normalize(6),
-    fontSize: normalize(10),
-    fontFamily: 'Pretendard-Regular',
-    color: COLORS.textTertiary,
-  },
+  mapToggleTextActive: { color: COLORS.primary },
+  mapUnavailable: { marginTop: normalize(6) },
 });

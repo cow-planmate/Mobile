@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -14,18 +15,21 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import Geolocation from '@react-native-community/geolocation';
-import RouteIcon from 'lucide-react-native/dist/esm/icons/route';
 import Wand2 from 'lucide-react-native/dist/esm/icons/wand-sparkles';
-import ChevronUp from 'lucide-react-native/dist/esm/icons/chevron-up';
 import LocateFixed from 'lucide-react-native/dist/esm/icons/locate-fixed';
 import KakaoMapView, {
   KakaoMapViewHandle,
   MapPlace,
-  MapTransitLane,
+  MapSegment,
 } from './KakaoMapView';
-import RouteSegmentSheet from './RouteSegmentSheet';
+import OptimizedOrderSheet from './OptimizedOrderSheet';
+import RouteSegmentSheet, { ROUTE_TOP_BAR_BOTTOM } from './RouteSegmentSheet';
 import {
   pointsKey,
   useDirections,
@@ -33,20 +37,24 @@ import {
   useTransitLane,
 } from '../hooks/useRouteQueries';
 import {
+  fetchRouteTable,
   fetchRouteTrip,
   isRouteFallback,
-  RouteAlternative,
   RoutePoint,
-  RouteProfile,
 } from '../../../api/route';
-import { laneColor } from '../constants/transit';
 import { normalize } from '../../../utils/normalize';
-import { formatMinutes } from '../utils/formatDuration';
 import {
   buildOptimizedOrder,
   hasMapPosition,
   isSameOrder,
 } from '../utils/routeOptimization';
+import {
+  DEFAULT_SEGMENT_MODE,
+  SegmentMode,
+  segmentAlternatives,
+  splitPathByPoints,
+  tableTotalMinutes,
+} from '../utils/routeSegments';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -55,31 +63,58 @@ Geolocation.setRNConfiguration({
   locationProvider: 'playServices',
 });
 
+export interface RouteMapSectionHandle {
+  /** 순서 확인 시트가 떠 있으면 닫고 true. 뒤로 가기가 지도까지 닫지 않게 한다. */
+  dismissProposal: () => boolean;
+}
+
 interface RouteMapSectionProps {
   places: MapPlace[];
 
   onApplyOptimizedOrder?: (orderedPlaceIds: string[]) => void;
-  style?: object;
-  inlineSegments?: boolean;
-  dayLabel?: string;
+  onAddPlace?: () => void;
+  ref?: React.Ref<RouteMapSectionHandle>;
 }
+
+interface OrderProposal {
+  orderedIds: string[];
+  places: MapPlace[];
+  beforeMinutes: number | null;
+  afterMinutes: number | null;
+}
+
+const NO_POINTS: RoutePoint[] = [];
+
+const toRoutePoint = (place: MapPlace): RoutePoint => {
+  const placeId = place.placeRefId?.trim();
+
+  return {
+    lat: place.latitude,
+    lng: place.longitude,
+    ...(placeId && !placeId.startsWith('custom_') ? { placeId } : {}),
+  };
+};
 
 export default function RouteMapSection({
   places,
   onApplyOptimizedOrder,
-  style,
-  inlineSegments = false,
-  dayLabel,
+  onAddPlace,
+  ref,
 }: RouteMapSectionProps) {
   const { showAlert } = useAlert();
   const insets = useSafeAreaInsets();
   const { height: winHeight } = useWindowDimensions();
   const mapRef = useRef<KakaoMapViewHandle>(null);
-  // 지도 조작 단추는 아래쪽 패널(펼침) 또는 요약 바(접힘) 바로 위에 뜬다.
-  // 둘 다 높이가 상황에 따라 달라지므로 실제로 잡힌 높이를 받아서 쓴다.
-  const [dockHeight, setDockHeight] = useState(0);
+  // 지도 조작 단추는 아래쪽 시트 바로 위에 붙어 함께 움직인다. 시트가 멈춘 높이는
+  // 단추를 감출지, 지도에서 장소를 어디에 보여 줄지 정하는 데 쓴다.
+  const sheetHeight = useSharedValue(0);
+  const [settledHeight, setSettledHeight] = useState(0);
+  const [openHeight, setOpenHeight] = useState(0);
+  const [proposalHeight, setProposalHeight] = useState(0);
+  const [isCollapsed, setCollapsed] = useState(false);
   const [isLocating, setLocating] = useState(false);
   const [isOptimizing, setOptimizing] = useState(false);
+  const [proposal, setProposal] = useState<OrderProposal | null>(null);
   const optimizeControllerRef = useRef<AbortController | null>(null);
 
   const isMountedRef = useRef(true);
@@ -92,65 +127,110 @@ export default function RouteMapSection({
   }, []);
 
   const validPlaces = useMemo(() => places.filter(hasMapPosition), [places]);
-
-  const points: RoutePoint[] = useMemo(
-    () =>
-      validPlaces.map(place => {
-        const placeId = place.placeRefId?.trim();
-
-        return {
-          lat: place.latitude,
-          lng: place.longitude,
-          ...(placeId && !placeId.startsWith('custom_') ? { placeId } : {}),
-        };
-      }),
-    [validPlaces],
-  );
+  const points = useMemo(() => validPlaces.map(toRoutePoint), [validPlaces]);
   const key = pointsKey(points);
 
-  const [isSheetVisible, setSheetVisible] = useState(inlineSegments);
-
-  const [isSegmentEnabled, setSegmentEnabled] = useState(inlineSegments);
   const [activeLane, setActiveLane] = useState<{
     key: string;
     mapObj: string;
   } | null>(null);
-  const [routeProfile, setRouteProfile] = useState<RouteProfile>('driving');
-  const [activeRoadAlternative, setActiveRoadAlternative] = useState<{
-    profile: RouteProfile;
-    path: RoutePoint[];
-  } | null>(null);
+  const [modes, setModes] = useState<Record<number, SegmentMode>>({});
+  const [alternativeIndexes, setAlternativeIndexes] = useState<
+    Record<number, number | undefined>
+  >({});
 
   useEffect(() => {
     optimizeControllerRef.current?.abort();
     optimizeControllerRef.current = null;
     setOptimizing(false);
+    setProposal(null);
     setActiveLane(null);
-    setActiveRoadAlternative(null);
-    setRouteProfile('driving');
+    setModes({});
+    setAlternativeIndexes({});
   }, [key]);
 
-  const directionsQuery = useDirections(points, routeProfile);
-  const segmentQuery = useSegmentInfo(points, isSegmentEnabled);
+  useImperativeHandle(
+    ref,
+    () => ({
+      dismissProposal: () => {
+        if (!proposal) return false;
+        setProposal(null);
+        return true;
+      },
+    }),
+    [proposal],
+  );
+
+  const proposalPoints = useMemo(
+    () => proposal?.places.map(toRoutePoint) ?? NO_POINTS,
+    [proposal],
+  );
+  const usesFoot = Object.values(modes).includes('foot');
+  const drivingQuery = useDirections(points, 'driving');
+  const footQuery = useDirections(usesFoot ? points : NO_POINTS, 'foot');
+  const proposalQuery = useDirections(proposalPoints, 'driving');
+  const segmentQuery = useSegmentInfo(points, true);
   const laneQuery = useTransitLane(activeLane?.mapObj ?? null);
 
-  const routePath = useMemo(() => {
-    if (activeRoadAlternative?.profile === routeProfile) {
-      return activeRoadAlternative.path;
-    }
-    if (isRouteFallback(directionsQuery.data)) {
-      return undefined;
-    }
-    return directionsQuery.data?.path;
-  }, [activeRoadAlternative, directionsQuery.data, routeProfile]);
+  const lanePath = useMemo(
+    () => (laneQuery.data?.lanes ?? []).flatMap(lane => lane.path ?? []),
+    [laneQuery.data],
+  );
 
-  const transitLanes: MapTransitLane[] = useMemo(() => {
-    const lanes = laneQuery.data?.lanes ?? [];
-    return lanes.map(lane => ({
-      color: laneColor(lane.trafficClass, lane.type),
-      path: lane.path ?? [],
-    }));
-  }, [laneQuery.data]);
+  const segments: MapSegment[] = useMemo(() => {
+    const split = (
+      query: ReturnType<typeof useDirections>,
+      target: RoutePoint[],
+    ) =>
+      isRouteFallback(query.data)
+        ? null
+        : splitPathByPoints(query.data?.path, target);
+
+    if (proposal) {
+      const paths = split(proposalQuery, proposalPoints);
+      return proposalPoints.slice(0, -1).map((point, i) => ({
+        path: paths?.[i] ?? [point, proposalPoints[i + 1]],
+        dashed: false,
+      }));
+    }
+
+    const drivingPaths = split(drivingQuery, points);
+    const footPaths = split(footQuery, points);
+    return points.slice(0, -1).map((point, i) => {
+      const next = points[i + 1];
+      const mode = modes[i] ?? DEFAULT_SEGMENT_MODE;
+      if (mode === 'transit') {
+        // 노선을 지도에서 보는 중이면 그 길을 실선으로, 아니면 대강의 길을 점선으로
+        return activeLane?.key.startsWith(`${i}-`) && lanePath.length > 1
+          ? { path: [point, ...lanePath, next], dashed: false }
+          : { path: drivingPaths?.[i] ?? [point, next], dashed: true };
+      }
+      const alternativeIndex = alternativeIndexes[i];
+      const alternative =
+        alternativeIndex == null
+          ? undefined
+          : segmentAlternatives(segmentQuery.data?.[mode], i)[alternativeIndex];
+      const paths = mode === 'foot' ? footPaths : drivingPaths;
+      return {
+        path: alternative?.path ?? paths?.[i] ?? [point, next],
+        dashed: false,
+      };
+    });
+    // 질의 객체는 그릴 때마다 새로 생겨서 실제로 쓰는 응답만 지켜본다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    activeLane,
+    alternativeIndexes,
+    drivingQuery.data,
+    footQuery.data,
+    lanePath,
+    modes,
+    points,
+    proposal,
+    proposalPoints,
+    proposalQuery.data,
+    segmentQuery.data,
+  ]);
 
   const activeLaneStatus = useMemo(() => {
     if (!activeLane) {
@@ -159,10 +239,7 @@ export default function RouteMapSection({
     if (laneQuery.isFetching) {
       return 'loading' as const;
     }
-    if (
-      laneQuery.isError ||
-      (laneQuery.isSuccess && transitLanes.length === 0)
-    ) {
+    if (laneQuery.isError || (laneQuery.isSuccess && lanePath.length === 0)) {
       return 'unavailable' as const;
     }
     return 'visible' as const;
@@ -171,13 +248,8 @@ export default function RouteMapSection({
     laneQuery.isError,
     laneQuery.isFetching,
     laneQuery.isSuccess,
-    transitLanes.length,
+    lanePath.length,
   ]);
-
-  const handleOpenSheet = useCallback(() => {
-    setSegmentEnabled(true);
-    setSheetVisible(true);
-  }, []);
 
   const handleToggleLane = useCallback((mapObj: string, laneKey: string) => {
     setActiveLane(prev =>
@@ -185,34 +257,28 @@ export default function RouteMapSection({
     );
   }, []);
 
-  const handleSelectRouteProfile = useCallback((profile: RouteProfile) => {
-    setActiveLane(null);
-    setActiveRoadAlternative(null);
-    setRouteProfile(profile);
-  }, []);
-
-  const handleSelectRoadAlternative = useCallback(
-    (profile: RouteProfile, alternative: RouteAlternative | null) => {
-      setActiveLane(null);
-      setRouteProfile(profile);
-      setActiveRoadAlternative(
-        alternative ? { profile, path: alternative.path } : null,
+  const handleChangeMode = useCallback(
+    (segmentIndex: number, mode: SegmentMode) => {
+      setModes(prev => ({ ...prev, [segmentIndex]: mode }));
+      setAlternativeIndexes(prev => ({ ...prev, [segmentIndex]: undefined }));
+      setActiveLane(prev =>
+        prev?.key.startsWith(`${segmentIndex}-`) ? null : prev,
       );
     },
     [],
   );
 
+  const handleSelectAlternative = useCallback(
+    (segmentIndex: number, alternativeIndex?: number) => {
+      setAlternativeIndexes(prev => ({
+        ...prev,
+        [segmentIndex]: alternativeIndex,
+      }));
+    },
+    [],
+  );
+
   const placeNames = useMemo(() => validPlaces.map(p => p.name), [validPlaces]);
-  const collapsedSummary = useMemo(() => {
-    const parts = [`${Math.max(placeNames.length - 1, 0)}구간`];
-    const first = segmentQuery.data?.transit?.[0];
-    const best = first?.available ? first.routes?.[0] : null;
-    const time = formatMinutes(best?.totalTime);
-    if (time) {
-      parts.push(`대중교통 ${time}`);
-    }
-    return parts.join(' · ');
-  }, [placeNames.length, segmentQuery.data]);
 
   const handleLocateResult = useCallback(
     (ok: boolean) => {
@@ -315,16 +381,41 @@ export default function RouteMapSection({
         return;
       }
 
-      if (isSameOrder(places, orderedIds)) {
+      const showAlreadyBest = () =>
         showAlert({
           title: '이미 최적 순서예요',
           message: '지금 순서가 가장 짧은 동선이에요.',
           type: 'info',
         });
+
+      if (isSameOrder(places, orderedIds)) {
+        showAlreadyBest();
         return;
       }
 
-      onApplyOptimizedOrder(orderedIds);
+      const ordered = result.visitOrder.map(index => validPlaces[index]);
+      // 순서를 찾는 계산과 구간별 시간은 서로 다른 곳에서 와서 바로 비교하면 어긋난다.
+      // 지금 순서와 새 순서를 같은 표로 다시 물어 비교한다. 못 받으면 시간만 뺀다.
+      const [before, after] = await Promise.all(
+        [points, ordered.map(toRoutePoint)].map(target =>
+          fetchRouteTable(target, 'driving', controller.signal)
+            .then(table => tableTotalMinutes(table, target.length))
+            .catch(() => null),
+        ),
+      );
+      if (!isMountedRef.current || controller.signal.aborted) return;
+
+      if (before != null && after != null && after >= before) {
+        showAlreadyBest();
+        return;
+      }
+
+      setProposal({
+        orderedIds,
+        places: ordered,
+        beforeMinutes: before,
+        afterMinutes: after,
+      });
     } catch (e) {
       if (!isMountedRef.current || controller.signal.aborted) return;
       console.warn('순서 최적화 실패:', e);
@@ -339,152 +430,150 @@ export default function RouteMapSection({
         if (isMountedRef.current) setOptimizing(false);
       }
     }
-  }, [onApplyOptimizedOrder, places, points, isOptimizing, showAlert]);
+  }, [
+    onApplyOptimizedOrder,
+    places,
+    points,
+    validPlaces,
+    isOptimizing,
+    showAlert,
+  ]);
 
-  const controlsHeight = normalize(
-    onApplyOptimizedOrder && points.length >= 3 ? 98 : 44,
-  );
-  const topBarBottom = insets.top + normalize(76);
-  // 컨트롤 박스가 상단 여행 동선 바와 겹칠 정도로 카드가 올라오면 숨김
+  const handleApplyProposal = useCallback(() => {
+    if (!proposal) return;
+    setProposal(null);
+    onApplyOptimizedOrder?.(proposal.orderedIds);
+  }, [onApplyOptimizedOrder, proposal]);
+
+  const handleSettle = useCallback((height: number) => {
+    setSettledHeight(height);
+  }, []);
+
+  // 접었을 때는 지도가 다시 움직이지 않도록 펼친 높이만 기억한다.
+  useEffect(() => {
+    if (!isCollapsed) setOpenHeight(settledHeight);
+  }, [isCollapsed, settledHeight]);
+
+  const topBarBottom = insets.top + ROUTE_TOP_BAR_BOTTOM;
+  // 시트가 위쪽 막대에 닿을 만큼 올라오면 단추 놓을 자리가 없다.
   const showMapControls =
-    dockHeight + normalize(16) + controlsHeight + normalize(16) <
-    winHeight - topBarBottom;
+    !proposal &&
+    settledHeight + normalize(12 + 44 + 12) < winHeight - topBarBottom;
+  const controlsStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -sheetHeight.value }],
+  }));
+
+  const markerRoom = normalize(12) + 17;
+  const mapPadding = useMemo(
+    () => ({
+      top: topBarBottom + markerRoom,
+      bottom: proposal
+        ? proposalHeight + markerRoom
+        : openHeight + normalize(12 + 44) + markerRoom,
+    }),
+    [markerRoom, openHeight, proposal, proposalHeight, topBarBottom],
+  );
 
   return (
-    <View style={[sectionStyles.container, style]}>
-      <View style={sectionStyles.mapStage}>
-        <KakaoMapView
-          ref={mapRef}
-          onLocateResult={handleLocateResult}
-          fitOnResize={inlineSegments}
-          places={places}
-          routePath={routePath}
-          transitLanes={transitLanes}
-          style={inlineSegments ? sectionStyles.edgeMap : undefined}
-        />
+    <View style={sectionStyles.container}>
+      <KakaoMapView
+        ref={mapRef}
+        onLocateResult={handleLocateResult}
+        keepMapWhenEmpty
+        places={proposal?.places ?? places}
+        segments={segments}
+        padding={mapPadding}
+        style={sectionStyles.edgeMap}
+      />
 
-        {!inlineSegments && points.length >= 2 && (
-          <TouchableOpacity
-            style={sectionStyles.segmentButton}
-            onPress={handleOpenSheet}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="구간 정보 펼치기"
-            accessibilityState={{ expanded: isSheetVisible }}
-          >
-            <RouteIcon size={normalize(16)} color={'#1344FF'} />
-            <Text style={sectionStyles.segmentButtonText}>구간 정보</Text>
-          </TouchableOpacity>
-        )}
-
-        {inlineSegments && showMapControls && (
-          <View
-            style={[
-              sectionStyles.mapControls,
-              { bottom: dockHeight + normalize(16) },
-            ]}
-          >
-            {onApplyOptimizedOrder && points.length >= 3 && (
-              <TouchableOpacity
-                style={sectionStyles.mapControl}
-                onPress={handleOptimizeOrder}
-                disabled={isOptimizing}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel="경로 순서 최적화"
-                accessibilityState={{ disabled: isOptimizing }}
-              >
-                {isOptimizing ? (
-                  <Spinner color={'#1344FF'} />
-                ) : (
-                  <Wand2 size={normalize(20)} color={'#1344FF'} />
-                )}
-              </TouchableOpacity>
-            )}
-
+      {showMapControls && (
+        <Animated.View style={[sectionStyles.mapControls, controlsStyle]}>
+          {onApplyOptimizedOrder && points.length >= 3 && (
             <TouchableOpacity
-              style={sectionStyles.mapControl}
-              onPress={handleLocate}
-              disabled={isLocating}
+              style={[sectionStyles.mapControl, sectionStyles.optimizeButton]}
+              onPress={handleOptimizeOrder}
+              disabled={isOptimizing}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel="내 위치로 이동"
-              accessibilityState={{ disabled: isLocating }}
+              accessibilityState={{ disabled: isOptimizing, busy: isOptimizing }}
             >
-              {isLocating ? (
-                <Spinner color={'#1344FF'} />
+              {isOptimizing ? (
+                <Spinner />
               ) : (
-                <LocateFixed size={normalize(20)} color={'#1344FF'} />
+                <Wand2
+                  size={normalize(17)}
+                  color={'#1A1A1A'}
+                  strokeWidth={1.9}
+                />
               )}
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {inlineSegments && !isSheetVisible && points.length >= 2 && (
-          <TouchableOpacity
-            style={[
-              sectionStyles.summaryBar,
-              { paddingBottom: insets.bottom + normalize(16) },
-            ]}
-            onPress={handleOpenSheet}
-            onLayout={event => setDockHeight(event.nativeEvent.layout.height)}
-            activeOpacity={0.9}
-            accessibilityRole="button"
-            accessibilityLabel="구간 정보 펼치기"
-            accessibilityState={{ expanded: false }}
-          >
-            <View style={sectionStyles.summaryGrabberRow} pointerEvents="none">
-              <View style={sectionStyles.summaryGrabber} />
-            </View>
-            <View style={sectionStyles.summaryIcon}>
-              <RouteIcon size={normalize(16)} color={'#1344FF'} />
-            </View>
-            <View style={sectionStyles.summaryText}>
-              <Text style={sectionStyles.summaryTitle}>구간별 이동</Text>
-              <Text style={sectionStyles.summaryMeta} numberOfLines={1}>
-                {collapsedSummary}
+              <Text
+                style={[
+                  sectionStyles.optimizeText,
+                  isOptimizing && sectionStyles.optimizeTextBusy,
+                ]}
+              >
+                {isOptimizing ? '순서 찾는 중' : '가까운 순서로 정리'}
               </Text>
-            </View>
-            <ChevronUp size={normalize(20)} color={'#6B7280'} />
-          </TouchableOpacity>
-        )}
+            </TouchableOpacity>
+          )}
 
-        {!inlineSegments && onApplyOptimizedOrder && points.length >= 3 && (
           <TouchableOpacity
-            style={sectionStyles.optimizeButton}
-            onPress={handleOptimizeOrder}
-            disabled={isOptimizing}
+            style={sectionStyles.mapControl}
+            onPress={handleLocate}
+            disabled={isLocating}
             activeOpacity={0.85}
-            accessibilityLabel="경로 순서 최적화"
-            accessibilityState={{ disabled: isOptimizing }}
+            accessibilityRole="button"
+            accessibilityLabel="내 위치로 이동"
+            accessibilityState={{ disabled: isLocating }}
           >
-            <Wand2 size={normalize(13)} color={'#1344FF'} />
-            <Text style={sectionStyles.segmentButtonText}>
-              {isOptimizing ? '계산 중…' : '순서 최적화'}
-            </Text>
+            {isLocating ? (
+              <Spinner />
+            ) : (
+              <LocateFixed
+                size={normalize(20)}
+                color={'#1A1A1A'}
+                strokeWidth={1.9}
+              />
+            )}
           </TouchableOpacity>
-        )}
-      </View>
+        </Animated.View>
+      )}
 
-      <RouteSegmentSheet
-        key={key}
-        inline={inlineSegments}
-        onPanelLayout={setDockHeight}
-        dayLabel={dayLabel}
-        visible={isSheetVisible}
-        onClose={() => setSheetVisible(false)}
-        placeNames={placeNames}
-        data={segmentQuery.data}
-        isLoading={segmentQuery.isFetching}
-        isError={segmentQuery.isError}
-        onRetry={() => segmentQuery.refetch()}
-        activeLaneKey={activeLane?.key ?? null}
-        activeLaneStatus={activeLaneStatus}
-        onToggleLane={handleToggleLane}
-        onSelectRouteProfile={handleSelectRouteProfile}
-        activeRoadAlternative={activeRoadAlternative}
-        onSelectRoadAlternative={handleSelectRoadAlternative}
-      />
+      {proposal ? (
+        <OptimizedOrderSheet
+          items={proposal.places.map(place => ({
+            id: place.id,
+            name: place.name,
+            originalNumber: validPlaces.findIndex(p => p.id === place.id) + 1,
+          }))}
+          beforeMinutes={proposal.beforeMinutes}
+          afterMinutes={proposal.afterMinutes}
+          onCancel={() => setProposal(null)}
+          onApply={handleApplyProposal}
+          onLayoutHeight={setProposalHeight}
+        />
+      ) : (
+        <RouteSegmentSheet
+          listKey={key}
+          collapsed={isCollapsed}
+          onChangeCollapsed={setCollapsed}
+          height={sheetHeight}
+          onSettle={handleSettle}
+          placeNames={placeNames}
+          data={segmentQuery.data}
+          isLoading={segmentQuery.isFetching}
+          isError={segmentQuery.isError}
+          onRetry={() => segmentQuery.refetch()}
+          onAddPlace={onAddPlace}
+          modes={modes}
+          onChangeMode={handleChangeMode}
+          alternativeIndexes={alternativeIndexes}
+          onSelectAlternative={handleSelectAlternative}
+          activeLaneKey={activeLane?.key ?? null}
+          activeLaneStatus={activeLaneStatus}
+          onToggleLane={handleToggleLane}
+        />
+      )}
     </View>
   );
 }
@@ -493,11 +582,13 @@ const sectionStyles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  mapStage: { flex: 1, minHeight: 0 },
+  edgeMap: { borderRadius: 0 },
   mapControls: {
     position: 'absolute',
-    right: normalize(14),
-    gap: normalize(10),
+    right: normalize(12),
+    bottom: normalize(12),
+    flexDirection: 'row',
+    gap: normalize(8),
   },
   mapControl: {
     width: normalize(44),
@@ -505,120 +596,23 @@ const sectionStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: normalize(22),
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
-    ...{
-      shadowColor: '#1A1A1A',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 2,
-    },
-  },
-  summaryBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(12),
-    paddingTop: normalize(18),
-    paddingHorizontal: normalize(16),
-    borderTopLeftRadius: normalize(20),
-    borderTopRightRadius: normalize(20),
-    backgroundColor: '#FFFFFF',
-    ...{
-      shadowColor: '#1A1A1A',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 2,
-    },
-  },
-  summaryGrabberRow: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: normalize(9),
-    alignItems: 'center',
-  },
-  summaryGrabber: {
-    width: normalize(36),
-    height: normalize(4),
-    borderRadius: normalize(2),
-    backgroundColor: '#E5E7EB',
-  },
-  summaryIcon: {
-    width: normalize(36),
-    height: normalize(36),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: normalize(18),
-    backgroundColor: '#EFF6FF',
-  },
-  summaryText: { flex: 1, minWidth: 0 },
-  summaryTitle: {
-    fontSize: normalize(14.5),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-    letterSpacing: -0.3,
-  },
-  summaryMeta: {
-    marginTop: normalize(2),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
-  },
-  edgeMap: { borderRadius: 0 },
-  segmentButton: {
-    position: 'absolute',
-    top: normalize(12),
-    left: normalize(12),
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(5),
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(7),
-    borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000',
+    shadowColor: '#1A1A1A',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 4,
   },
   optimizeButton: {
-    position: 'absolute',
-    top: normalize(12),
-    right: normalize(12),
+    width: 'auto',
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(5),
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(7),
-    borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    gap: normalize(6),
+    paddingHorizontal: normalize(14),
   },
-  segmentButtonText: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#4B5563',
+  optimizeText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
+  optimizeTextBusy: { color: '#4B5563' },
 });

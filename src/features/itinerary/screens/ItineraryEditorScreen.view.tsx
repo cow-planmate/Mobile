@@ -275,10 +275,8 @@ export default function ItineraryEditorScreenView({
     updateDayFades(dayScrollXRef.current);
   }, [updateDayFades]);
 
-  const handleDaySelect = useCallback(
+  const scrollToDayTab = useCallback(
     (index: number) => {
-      setSelectedDayIndex(index);
-
       const layout = dayTabLayoutsRef.current[index];
       if (!layout || dayScrollLayoutWidth <= 0) return;
 
@@ -303,8 +301,13 @@ export default function ItineraryEditorScreenView({
         dayTabsScrollRef.current?.scrollTo({ x: nextX, animated: true });
       }
     },
-    [dayScrollContentWidth, dayScrollLayoutWidth, setSelectedDayIndex],
+    [dayScrollContentWidth, dayScrollLayoutWidth],
   );
+
+  // 여행 동선 화면에서 날짜를 넘기고 돌아왔을 때도 고른 날짜 탭이 보이게 한다.
+  useEffect(() => {
+    scrollToDayTab(selectedDayIndex);
+  }, [scrollToDayTab, selectedDayIndex]);
 
   React.useEffect(() => {
     const keyboardDidHideListener = Keyboard.addListener(
@@ -1152,7 +1155,7 @@ export default function ItineraryEditorScreenView({
               <TouchableOpacity
                 key={index}
                 style={[styles.dayTab, isSelected && styles.dayTabSelected]}
-                onPress={() => handleDaySelect(index)}
+                onPress={() => setSelectedDayIndex(index)}
                 onLayout={event => {
                   const { x, width } = event.nativeEvent.layout;
                   dayTabLayoutsRef.current[index] = { x, width };

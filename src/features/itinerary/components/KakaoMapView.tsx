@@ -13,7 +13,7 @@ import { KAKAO_APP_KEY } from '@env';
 import { RoutePoint } from '../../../api/route';
 
 /** WebView로 주입되는 SVG 문자열 안에서 쓰는 색 — JSX가 아니라 문자열이라 토큰을 직접 넣는다 */
-const ROUTE_ARROW_COLOR = '#1344FF';
+const ROUTE_COLOR = '#1344FF';
 
 export interface MapPlace {
   id: string;
@@ -25,19 +25,26 @@ export interface MapPlace {
   place_url?: string;
 }
 
-export interface MapTransitLane {
-  color: string;
+export interface MapSegment {
   path: RoutePoint[];
+  /** 대중교통처럼 실제 길을 그대로 따라가지 않는 구간은 점선으로 그린다 */
+  dashed: boolean;
+}
+
+/** 지도 위에 겹쳐 뜬 막대와 시트를 피해 장소를 보여 줄 위아래 여백 */
+export interface MapPadding {
+  top: number;
+  bottom: number;
 }
 
 interface KakaoMapViewProps {
   places: MapPlace[];
 
-  routePath?: RoutePoint[];
-
-  transitLanes?: MapTransitLane[];
+  segments?: MapSegment[];
+  padding?: MapPadding;
   style?: object;
-  fitOnResize?: boolean;
+  /** 장소가 없어도 안내 대신 지도를 보여 준다 */
+  keepMapWhenEmpty?: boolean;
   /** 내 위치 이동 결과 — 성공하면 true, 권한 거부나 조회 실패면 false */
   onLocateResult?: (ok: boolean) => void;
 }
@@ -57,10 +64,10 @@ const toScriptSafeJson = (value: unknown): string =>
 function KakaoMapView(
   {
     places,
-    routePath,
-    transitLanes,
+    segments,
+    padding,
     style,
-    fitOnResize = false,
+    keepMapWhenEmpty = false,
     onLocateResult,
   }: KakaoMapViewProps,
   ref: React.Ref<KakaoMapViewHandle>,
@@ -90,20 +97,56 @@ function KakaoMapView(
         order: idx + 1,
       })),
     );
-    const pathJson = toScriptSafeJson(routePath ?? []);
-    const lanesJson = toScriptSafeJson(transitLanes ?? []);
 
     webViewRef.current.injectJavaScript(`
       if (window.__setPlaces) { window.__setPlaces(${placesJson}); }
-      if (window.__setRoute) { window.__setRoute(${pathJson}); }
-      if (window.__setLanes) { window.__setLanes(${lanesJson}); }
       true;
     `);
-  }, [validPlaces, routePath, transitLanes]);
+  }, [validPlaces]);
+
+  // 장소를 다시 보내면 지도 위치가 처음으로 돌아가므로, 선과 여백은 따로 보낸다.
+  const pushSegments = useCallback(() => {
+    if (!isLoadedRef.current || !webViewRef.current) {
+      return;
+    }
+    webViewRef.current.injectJavaScript(`
+      if (window.__setSegments) {
+        window.__setSegments(${toScriptSafeJson(segments ?? [])});
+      }
+      true;
+    `);
+  }, [segments]);
+
+  const paddingTop = padding?.top;
+  const paddingBottom = padding?.bottom;
+  const pushPadding = useCallback(() => {
+    if (
+      !isLoadedRef.current ||
+      !webViewRef.current ||
+      paddingTop == null ||
+      paddingBottom == null
+    ) {
+      return;
+    }
+    webViewRef.current.injectJavaScript(`
+      if (window.__setPadding) {
+        window.__setPadding(${paddingTop}, ${paddingBottom});
+      }
+      true;
+    `);
+  }, [paddingTop, paddingBottom]);
+
+  useEffect(() => {
+    pushPadding();
+  }, [pushPadding]);
 
   useEffect(() => {
     pushMapState();
   }, [pushMapState]);
+
+  useEffect(() => {
+    pushSegments();
+  }, [pushSegments]);
 
   const handleLoadStart = useCallback(() => {
     isLoadedRef.current = false;
@@ -111,8 +154,10 @@ function KakaoMapView(
 
   const handleLoadEnd = useCallback(() => {
     isLoadedRef.current = true;
+    pushPadding();
     pushMapState();
-  }, [pushMapState]);
+    pushSegments();
+  }, [pushPadding, pushMapState, pushSegments]);
 
   useImperativeHandle(
     ref,
@@ -164,31 +209,34 @@ function KakaoMapView(
     html, body { width: 100%; height: 100%; overflow: hidden; }
     #map { width: 100%; height: 100%; }
 
+    /* 번호 동그라미의 가운데가 장소 위치에 오도록 폭을 동그라미에 맞춘다 */
     .marker-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.18));
+      position: relative;
+      display: block;
+      width: 34px;
+      height: 34px;
       cursor: pointer;
       border: 0;
       background: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .marker-pill {
+      position: absolute;
+      left: 0;
+      top: 0;
       display: flex;
       align-items: center;
-      justify-content: center;
-      max-width: 180px;
-      min-height: 36px;
+      width: max-content;
+      max-width: 200px;
+      height: 34px;
       gap: 7px;
-      padding: 5px 12px 5px 5px;
-      background: ${'#FFFFFF'};
-      color: ${'#1A1A1A'};
-      border-radius: 18px;
-      font-size: 12px;
+      padding: 0 12px 0 5px;
+      background: #FFFFFF;
+      color: #1A1A1A;
+      border-radius: 17px;
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.2px;
-      border: 1px solid ${'#E5E7EB'};
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(26, 26, 26, 0.12);
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .marker-number {
@@ -196,25 +244,17 @@ function KakaoMapView(
       flex-shrink: 0;
       align-items: center;
       justify-content: center;
-      min-width: 24px;
+      width: 24px;
       height: 24px;
-      padding: 0 4px;
-      border-radius: 12px;
-      color: ${'#FFFFFF'};
-      background: ${'#1344FF'};
+      border-radius: 50%;
+      color: #FFFFFF;
+      background: ${ROUTE_COLOR};
     }
     .marker-name {
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .marker-tail {
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 6px solid ${'#FFFFFF'};
-      margin-top: -1px;
     }
 
     .info-card {
@@ -276,27 +316,17 @@ function KakaoMapView(
       box-shadow: 0 0 0 4px rgba(19, 68, 255, 0.22);
     }
 
-    .empty-msg {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #9CA3AF;
-      font-size: 15px;
-      background: #F9FAFB;
-    }
   </style>
 </head>
 <body>
   <div id="map"></div>
   <script>
-    var __pending = { places: null, route: null, lanes: null };
+    var __pending = { places: null, segments: null, padding: null };
     window.__setPlaces = function(places) { __pending.places = places; };
-    window.__setRoute = function(path) { __pending.route = path; };
-    window.__setLanes = function(lanes) { __pending.lanes = lanes; };
+    window.__setSegments = function(segments) { __pending.segments = segments; };
+    window.__setPadding = function(top, bottom) {
+      __pending.padding = { top: top, bottom: bottom };
+    };
     // 장소 이름·주소는 사용자가 쓰거나 함께 편집하는 사람이 넣은 글이라 HTML로
     // 그대로 붙이면 스크립트가 실행될 수 있다. 글자로만 보이게 바꾼다.
     window.__escapeHtml = function(value) {
@@ -327,16 +357,8 @@ function KakaoMapView(
       var clickMarkers = [];
       var infoWindows = [];
       var openInfowindow = null;
-      var straightOverlays = [];
-
-      var roadPolyline = null;
-      var lanePolylines = [];
-
-      function showStraight(visible) {
-        straightOverlays.forEach(function(overlay) {
-          overlay.setMap(visible ? map : null);
-        });
-      }
+      var segmentLines = [];
+      var padding = null;
 
       function clearPlaceOverlays() {
         markerOverlays.forEach(function(o) { o.setMap(null); });
@@ -345,8 +367,6 @@ function KakaoMapView(
         clickMarkers = [];
         infoWindows.forEach(function(iw) { iw.close(); });
         infoWindows = [];
-        straightOverlays.forEach(function(o) { o.setMap(null); });
-        straightOverlays = [];
         if (openInfowindow) {
           openInfowindow.close();
           openInfowindow = null;
@@ -358,29 +378,28 @@ function KakaoMapView(
         places = places || [];
 
         if (places.length === 0) {
-          document.getElementById('map').innerHTML = '<div class="empty-msg">표시할 장소가 없어요</div>';
+          window.__fitPlaces = null;
           return;
         }
 
         var bounds = new kakao.maps.LatLngBounds();
-        var linePath = [];
 
         places.forEach(function(place) {
           var position = new kakao.maps.LatLng(place.lat, place.lng);
           bounds.extend(position);
-          linePath.push(position);
 
           var markerContent = document.createElement('button');
           markerContent.className = 'marker-wrap';
           markerContent.type = 'button';
           markerContent.setAttribute('aria-label', place.order + '번 장소 ' + place.name);
-          markerContent.innerHTML = '<span class="marker-pill"><span class="marker-number"></span><span class="marker-name"></span></span><span class="marker-tail"></span>';
+          markerContent.innerHTML = '<span class="marker-pill"><span class="marker-number"></span><span class="marker-name"></span></span>';
           markerContent.querySelector('.marker-number').textContent = place.order;
           markerContent.querySelector('.marker-name').textContent = place.name;
           var customOverlay = new kakao.maps.CustomOverlay({
             position: position,
             content: markerContent,
-            yAnchor: 1,
+            xAnchor: 0.5,
+            yAnchor: 0.5,
             zIndex: 10
           });
           customOverlay.setMap(map);
@@ -421,108 +440,42 @@ function KakaoMapView(
           kakao.maps.event.addListener(marker, 'click', openPlaceInfo);
         });
 
-        if (linePath.length > 1) {
-          var polyline = new kakao.maps.Polyline({
-            path: linePath,
-            strokeWeight: 3,
-            strokeColor: "${ROUTE_ARROW_COLOR}",
-            strokeOpacity: 0.35,
-            strokeStyle: 'dash'
-          });
-          polyline.setMap(map);
-          straightOverlays.push(polyline);
-
-          for (var i = 0; i < places.length - 1; i++) {
-            var p1 = places[i];
-            var p2 = places[i + 1];
-
-            var midLat = (p1.lat + p2.lat) / 2;
-            var midLng = (p1.lng + p2.lng) / 2;
-            var midPosition = new kakao.maps.LatLng(midLat, midLng);
-
-            var dy = p1.lat - p2.lat;
-            var dx = p2.lng - p1.lng;
-            var angle = Math.atan2(dy, dx) * 180 / Math.PI;
-
-            var arrowContent =
-              '<div style="transform: rotate(' + angle + 'deg); display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;">' +
-                '<svg width="22" height="22" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-                  '<path d="M3 2L7 5L3 8" stroke="${ROUTE_ARROW_COLOR}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.8"/>' +
-                '</svg>' +
-              '</div>';
-
-            var arrowOverlay = new kakao.maps.CustomOverlay({
-              position: midPosition,
-              content: arrowContent,
-              xAnchor: 0.5,
-              yAnchor: 0.5
-            });
-            arrowOverlay.setMap(map);
-            straightOverlays.push(arrowOverlay);
-          }
-        }
-        showStraight(!roadPolyline);
-
         window.__fitPlaces = function() {
+          var top = padding ? padding.top : 32;
+          var bottom = padding ? padding.bottom : 32;
+          // 시트를 크게 올려 지도가 거의 안 보이면 맞출 자리가 없으므로 그대로 둔다.
+          if (container.clientHeight - top - bottom < 80) return;
           if (places.length > 1) {
-            if (${fitOnResize}) {
-              map.setBounds(bounds, 56, 32, 40, 32);
-            } else {
-              map.setBounds(bounds);
-            }
+            // 이름표가 동그라미 오른쪽으로 뻗어서 오른쪽을 더 비운다.
+            map.setBounds(bounds, top, 140, bottom, 40);
           } else {
-            map.setCenter(new kakao.maps.LatLng(places[0].lat, places[0].lng));
             map.setLevel(3);
+            map.setCenter(new kakao.maps.LatLng(places[0].lat, places[0].lng));
+            map.panBy(0, (bottom - top) / 2);
           }
         };
         window.__fitPlaces();
       };
 
-      window.__setRoute = function(path) {
-        if (roadPolyline) {
-          roadPolyline.setMap(null);
-          roadPolyline = null;
-        }
-
-        if (!path || path.length < 2) {
-          showStraight(true);
-          return;
-        }
-
-        roadPolyline = new kakao.maps.Polyline({
-          path: path.map(function(p) {
-            return new kakao.maps.LatLng(p.lat, p.lng);
-          }),
-          strokeWeight: 4,
-          strokeColor: "${ROUTE_ARROW_COLOR}",
-          strokeOpacity: 0.6,
-          strokeStyle: 'solid'
-        });
-        roadPolyline.setMap(map);
-        showStraight(false);
+      window.__setPadding = function(top, bottom) {
+        padding = { top: top, bottom: bottom };
+        if (window.__fitPlaces) window.__fitPlaces();
       };
 
-      window.__setLanes = function(lanes) {
-        lanePolylines.forEach(function(line) { line.setMap(null); });
-        lanePolylines = [];
-
-        if (!lanes || lanes.length === 0) {
-          return;
-        }
-
-        lanes.forEach(function(lane) {
-          if (!lane.path || lane.path.length < 2) return;
+      window.__setSegments = function(segments) {
+        segmentLines.forEach(function(line) { line.setMap(null); });
+        segmentLines = (segments || []).map(function(segment) {
           var line = new kakao.maps.Polyline({
-            path: lane.path.map(function(p) {
+            path: segment.path.map(function(p) {
               return new kakao.maps.LatLng(p.lat, p.lng);
             }),
             strokeWeight: 5,
-            strokeColor: lane.color,
-            strokeOpacity: 0.85,
-            strokeStyle: 'solid'
+            strokeColor: "${ROUTE_COLOR}",
+            strokeOpacity: 1,
+            strokeStyle: segment.dashed ? 'dot' : 'solid'
           });
           line.setMap(map);
-          lanePolylines.push(line);
+          return line;
         });
       };
 
@@ -554,22 +507,22 @@ function KakaoMapView(
           __postLocate(true);
       };
 
-      if (${fitOnResize}) {
-        window.addEventListener('resize', function() {
-          map.relayout();
-          if (window.__fitPlaces) window.__fitPlaces();
-        });
-      }
+      window.addEventListener('resize', function() {
+        map.relayout();
+        if (window.__fitPlaces) window.__fitPlaces();
+      });
 
+      if (__pending.padding) {
+        window.__setPadding(__pending.padding.top, __pending.padding.bottom);
+      }
       if (__pending.places) window.__setPlaces(__pending.places);
-      if (__pending.route) window.__setRoute(__pending.route);
-      if (__pending.lanes) window.__setLanes(__pending.lanes);
-      __pending = { places: null, route: null, lanes: null };
+      if (__pending.segments) window.__setSegments(__pending.segments);
+      __pending = { places: null, segments: null, padding: null };
     });
   </script>
 </body>
 </html>`;
-  }, [fitOnResize]);
+  }, []);
 
   if (!hasKakaoAppKey) {
     return (
@@ -585,7 +538,7 @@ function KakaoMapView(
     );
   }
 
-  if (validPlaces.length === 0) {
+  if (validPlaces.length === 0 && !keepMapWhenEmpty) {
     return (
       <View style={[mapStyles.container, style]}>
         <View style={mapStyles.emptyContainer}>

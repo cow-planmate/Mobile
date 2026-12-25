@@ -1,17 +1,19 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
 } from 'react-native';
+import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import XIcon from 'lucide-react-native/dist/esm/icons/x';
-import RouteMapSection from './RouteMapSection';
+import Toast from 'react-native-toast-message';
+import { toastConfig } from '../../../components/common/toastConfig';
+import RouteMapSection, { RouteMapSectionHandle } from './RouteMapSection';
 import { MapPlace } from './KakaoMapView';
 import { normalize } from '../../../utils/normalize';
-import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -19,23 +21,30 @@ export interface PlanMapModalProps {
   visible: boolean;
   onClose: () => void;
   places: MapPlace[];
-  onApplyOptimizedOrder?: (orderedPlaceIds: string[]) => void;
+  /** 예: '1일차' */
   dayLabel?: string;
-  inlineSegments?: boolean;
+  /** 예: '1.6(수)' */
+  dateLabel?: string;
+  /** 없으면(첫날·마지막 날) 그쪽 화살표를 끈다 */
+  onPrevDay?: () => void;
+  onNextDay?: () => void;
+  onApplyOptimizedOrder?: (orderedPlaceIds: string[]) => void;
+  onAddPlace?: () => void;
 }
 
 export default function PlanMapModal({
   visible,
   onClose,
   places,
-  onApplyOptimizedOrder,
   dayLabel,
-  inlineSegments = false,
+  dateLabel,
+  onPrevDay,
+  onNextDay,
+  onApplyOptimizedOrder,
+  onAddPlace,
 }: PlanMapModalProps) {
-  // 안드로이드가 edge-to-edge를 강제해 상단바를 직접 그리는 화면은
-  // 이 여백을 얹지 않으면 제목이 상태바 아래로 깔린다.
-  const screenInsets = useScreenInsets();
   const insets = useSafeAreaInsets();
+  const sectionRef = useRef<RouteMapSectionHandle>(null);
   if (!visible) return null;
 
   return (
@@ -43,87 +52,69 @@ export default function PlanMapModal({
       visible={visible}
       transparent={false}
       animationType="slide"
-      statusBarTranslucent={inlineSegments}
-      navigationBarTranslucent={inlineSegments}
-      onRequestClose={onClose}
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={() => {
+        if (!sectionRef.current?.dismissProposal()) onClose();
+      }}
     >
-      <GestureHandlerRootView
-        style={[styles.container, !inlineSegments && screenInsets]}
-      >
-        {inlineSegments ? (
-          <>
-            <RouteMapSection
-              places={places}
-              onApplyOptimizedOrder={onApplyOptimizedOrder}
-              inlineSegments
-              dayLabel={dayLabel}
+      <GestureHandlerRootView style={styles.container}>
+        <RouteMapSection
+          ref={sectionRef}
+          places={places}
+          onApplyOptimizedOrder={onApplyOptimizedOrder}
+          onAddPlace={onAddPlace}
+        />
+
+        <View style={[styles.topBar, { top: insets.top + normalize(12) }]}>
+          <TouchableOpacity
+            onPress={onPrevDay}
+            disabled={!onPrevDay}
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel="이전 날"
+            accessibilityState={{ disabled: !onPrevDay }}
+          >
+            <ChevronLeft
+              color={onPrevDay ? '#4B5563' : '#D1D5DB'}
+              size={normalize(20)}
             />
+          </TouchableOpacity>
+          <View style={styles.heading}>
+            <Text style={styles.title} numberOfLines={1}>
+              {dayLabel ? `${dayLabel} 여행 동선` : '여행 동선'}
+            </Text>
+            <Text style={styles.subtitle} numberOfLines={1}>
+              {dateLabel ? `${dateLabel} · ` : ''}
+              {places.length}곳
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={onNextDay}
+            disabled={!onNextDay}
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel="다음 날"
+            accessibilityState={{ disabled: !onNextDay }}
+          >
+            <ChevronRight
+              color={onNextDay ? '#4B5563' : '#D1D5DB'}
+              size={normalize(20)}
+            />
+          </TouchableOpacity>
+          <View style={styles.divider} />
+          <TouchableOpacity
+            onPress={onClose}
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel="여행 동선 닫기"
+          >
+            <XIcon color={'#4B5563'} size={normalize(22)} />
+          </TouchableOpacity>
+        </View>
 
-            <View
-              style={[
-                styles.floatingHeader,
-                { top: insets.top + normalize(12) },
-              ]}
-            >
-              <View style={styles.headerText}>
-                <Text style={styles.floatingTitle}>여행 동선</Text>
-                <Text style={styles.floatingSubtitle} numberOfLines={1}>
-                  {dayLabel ?? '선택한 일차'} · {places.length}곳
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={onClose}
-                style={styles.closeButton}
-                accessibilityRole="button"
-                accessibilityLabel="여행 동선 지도 닫기"
-              >
-                <XIcon color={'#1A1A1A'} size={normalize(22)} />
-              </TouchableOpacity>
-            </View>
-          </>
-        ) : (
-          <>
-            <View style={styles.header}>
-              <View style={styles.headerText}>
-                <Text style={styles.title}>여행 동선</Text>
-                <Text style={styles.subtitle}>
-                  {dayLabel ?? '선택한 일차'} · {places.length}곳
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={onClose}
-                accessibilityRole="button"
-                accessibilityLabel="여행 동선 지도 닫기"
-                hitSlop={12}
-              >
-                <XIcon color={'#6B7280'} size={normalize(20)} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.body}>
-              <RouteMapSection
-                places={places}
-                onApplyOptimizedOrder={onApplyOptimizedOrder}
-              />
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.placeStrip}
-              contentContainerStyle={styles.placeStripContent}
-            >
-              {places.map((place, index) => (
-                <View key={place.id} style={styles.placeLabel}>
-                  <Text style={styles.placeNumber}>{index + 1}</Text>
-                  <Text style={styles.placeName} numberOfLines={1}>
-                    {place.name}
-                  </Text>
-                </View>
-              ))}
-            </ScrollView>
-          </>
-        )}
+        {/* 앱 맨 위의 알림은 이 창에 가려서 안 보이므로 창 안에 따로 둔다 */}
+        <Toast config={toastConfig} topOffset={insets.top + normalize(88)} />
       </GestureHandlerRootView>
     </Modal>
   );
@@ -134,98 +125,51 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(14),
-    paddingBottom: normalize(12),
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  headerText: {
-    flex: 1,
-    minWidth: 0,
-  },
-  floatingHeader: {
+  topBar: {
     position: 'absolute',
     left: normalize(12),
     right: normalize(12),
+    height: normalize(64),
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(4),
-    minHeight: normalize(64),
-    paddingVertical: normalize(8),
-    paddingLeft: normalize(16),
-    paddingRight: normalize(8),
+    paddingHorizontal: normalize(6),
     borderRadius: normalize(16),
     backgroundColor: '#FFFFFF',
-    ...{
-      shadowColor: '#1A1A1A',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 2,
-    },
+    shadowColor: '#1A1A1A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  floatingTitle: {
-    fontSize: normalize(18),
+  heading: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: normalize(17),
+    lineHeight: normalize(24),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
     letterSpacing: -0.4,
   },
-  floatingSubtitle: {
-    marginTop: normalize(2),
-    fontSize: normalize(14),
+  subtitle: {
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
-  closeButton: {
+  iconButton: {
     width: normalize(44),
     height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: {
-    fontSize: normalize(18),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-    letterSpacing: -0.3,
-  },
-  subtitle: {
-    marginTop: normalize(3),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
-  },
-  body: {
-    flex: 1,
-  },
-  placeStrip: { flexGrow: 0, maxHeight: normalize(68) },
-  placeStripContent: { padding: normalize(12), gap: normalize(8) },
-  placeLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(8),
-    paddingHorizontal: normalize(12),
-    minHeight: normalize(40),
-    borderRadius: normalize(12),
-    backgroundColor: '#F0F4FF',
-  },
-  placeNumber: {
-    color: '#1344FF',
-    fontFamily: 'Pretendard-Bold',
-    fontSize: normalize(13),
-  },
-  placeName: {
-    maxWidth: normalize(180),
-    color: '#1A1A1A',
-    fontFamily: 'Pretendard-Medium',
-    fontSize: normalize(13),
+  divider: {
+    width: 1,
+    height: normalize(24),
+    marginHorizontal: normalize(2),
+    backgroundColor: '#E5E7EB',
   },
 });

@@ -28,6 +28,7 @@ import { createFullPlan } from '../../../api/trips';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
 import {
   formatDateLocal,
+  formatShortMonthDayWeekday,
   normalizeTime,
   timeToMinutes,
   minutesToTime,
@@ -1110,10 +1111,25 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       />
 
       <PlanMapModal
-        inlineSegments
         dayLabel={selectedDay ? `${selectedDay.dayNumber}일차` : undefined}
+        dateLabel={
+          selectedDay
+            ? formatShortMonthDayWeekday(selectedDay.date)
+            : undefined
+        }
+        onPrevDay={
+          selectedDayIndex > 0
+            ? () => setSelectedDayIndex(selectedDayIndex - 1)
+            : undefined
+        }
+        onNextDay={
+          selectedDayIndex < days.length - 1
+            ? () => setSelectedDayIndex(selectedDayIndex + 1)
+            : undefined
+        }
         visible={isMapPreviewVisible}
         onClose={handleCloseMap}
+        onAddPlace={handleCloseMap}
         onApplyOptimizedOrder={handleApplyOptimizedOrder}
         places={
           selectedDay?.places.map(place => ({

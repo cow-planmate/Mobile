@@ -274,11 +274,21 @@ export default function ItineraryViewScreenView({
       </View>
 
       <PlanMapModal
-        inlineSegments
         visible={isMapVisible}
         onClose={() => setMapVisible(false)}
         places={mapPlaces}
         dayLabel={selectedDay ? `${selectedDay.dayNumber}일차` : undefined}
+        dateLabel={selectedDay ? formatDate(selectedDay.date) : undefined}
+        onPrevDay={
+          selectedDayIndex > 0
+            ? () => handleDaySelect(selectedDayIndex - 1)
+            : undefined
+        }
+        onNextDay={
+          selectedDayIndex < days.length - 1
+            ? () => handleDaySelect(selectedDayIndex + 1)
+            : undefined
+        }
       />
 
       <View style={styles.flex1}>
