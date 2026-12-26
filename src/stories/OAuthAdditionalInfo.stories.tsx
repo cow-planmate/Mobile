@@ -12,6 +12,7 @@ type Initial = {
   form?: OAuthAdditionalInfoForm;
   errors?: OAuthAdditionalInfoErrors;
   isSubmitting?: boolean;
+  isAgreed?: boolean;
 };
 
 const EMPTY: OAuthAdditionalInfoForm = {
@@ -29,6 +30,7 @@ const FILLED: OAuthAdditionalInfoForm = {
 function OAuthHarness({ initial = {} }: { initial?: Initial }) {
   const needEmail = initial.needEmail ?? true;
   const [form, setForm] = useState(initial.form ?? EMPTY);
+  const [isAgreed, setIsAgreed] = useState(initial.isAgreed ?? false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   return (
@@ -38,15 +40,20 @@ function OAuthHarness({ initial = {} }: { initial?: Initial }) {
       errors={initial.errors ?? {}}
       isSubmitting={initial.isSubmitting ?? false}
       isCompleteEnabled={
-        (!needEmail || !!form.email) && !!form.birthdate && !!form.gender
+        (!needEmail || !!form.email) &&
+        !!form.birthdate &&
+        !!form.gender &&
+        isAgreed
       }
+      isAgreed={isAgreed}
+      onChangeAgreement={setIsAgreed}
       focusedField={focusedField}
       onChange={(field, value) =>
         setForm(
           prev => ({ ...prev, [field]: value } as OAuthAdditionalInfoForm),
         )
       }
-      onComplete={action('완료')}
+      onComplete={action('가입하기')}
       onBack={action('뒤로')}
       setFocusedField={setFocusedField}
     />
@@ -76,7 +83,7 @@ export const Case02NoEmail: Story = {
 
 export const Case03Filled: Story = {
   name: '03. 입력 완료',
-  args: { initial: { form: FILLED } },
+  args: { initial: { form: FILLED, isAgreed: true } },
 };
 
 export const Case04Errors: Story = {
@@ -88,6 +95,7 @@ export const Case04Errors: Story = {
         email: '올바른 이메일 형식이 아니에요.',
         birthdate: '생년월일 8자리를 입력해 주세요.',
         gender: '성별을 선택해 주세요.',
+        agreement: '개인정보 수집·이용에 동의해 주세요.',
       },
     },
   },
@@ -95,5 +103,5 @@ export const Case04Errors: Story = {
 
 export const Case05Submitting: Story = {
   name: '05. 완료 처리 중',
-  args: { initial: { form: FILLED, isSubmitting: true } },
+  args: { initial: { form: FILLED, isAgreed: true, isSubmitting: true } },
 };

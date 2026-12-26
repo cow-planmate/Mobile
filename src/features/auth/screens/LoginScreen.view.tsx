@@ -100,7 +100,7 @@ export const LoginScreenView = ({
     () => [
       {
         method: 'google' as const,
-        label: 'Google 로그인',
+        label: 'Google로 계속하기',
         icon: <GoogleIcon size={20} />,
         onPress: onGoogleLogin,
       },

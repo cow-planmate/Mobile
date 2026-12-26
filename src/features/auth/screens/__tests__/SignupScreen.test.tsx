@@ -9,12 +9,14 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 const mockNavigate = jest.fn();
 const mockGoBack = jest.fn();
+const mockPopTo = jest.fn();
 jest.mock('@react-navigation/native', () => {
   const React = require('react');
   return {
     useNavigation: () => ({
       goBack: mockGoBack,
       navigate: mockNavigate,
+      popTo: mockPopTo,
     }),
 
     useFocusEffect: (effect: React.EffectCallback) =>
@@ -115,6 +117,7 @@ describe('SignupScreen components & agreement validation', () => {
           passwordRequirements={{ hasMinLength: true, hasCombination: true }}
           isPasswordMatch={true}
           isNextEnabled={false} 
+          isEmailTaken={false}
           isAgreed={false}
           onChangeAgreement={mockOnChangeAgreement}
           onChange={mockOnChange}
@@ -302,6 +305,56 @@ describe('SignupScreen components & agreement validation', () => {
     expect(view().errors.verificationCode).toBe(
       '인증번호 6자리를 입력해 주세요.',
     );
+    ReactTestRenderer.act(() => screen!.unmount());
+  });
+
+  it('이미 가입된 이메일이면 아래 버튼이 그 이메일로 로그인하러 보낸다', async () => {
+    mockedAxios.post.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 409, data: { code: 'AUTH_004', message: '중복' } },
+    });
+    let screen: ReactTestRenderer.ReactTestRenderer;
+    ReactTestRenderer.act(() => {
+      screen = ReactTestRenderer.create(<SignupScreen />);
+    });
+    const view = () => screen!.root.findByType(SignupScreenView).props;
+    const labels = () =>
+      screen!.root
+        .findAll(node => !!node.props.accessibilityLabel)
+        .map(node => node.props.accessibilityLabel);
+
+    ReactTestRenderer.act(() => view().onChange('email', 'used@example.com'));
+    await ReactTestRenderer.act(async () => view().onNextStep());
+    expect(labels()).toContain('이 이메일로 로그인');
+
+    ReactTestRenderer.act(() => view().onNextStep());
+    expect(mockPopTo).toHaveBeenCalledWith('Login', {
+      email: 'used@example.com',
+    });
+
+    ReactTestRenderer.act(() => view().onChange('email', 'new@example.com'));
+    expect(labels()).toContain('인증번호 받기');
+    ReactTestRenderer.act(() => screen!.unmount());
+  });
+
+  it('인증 시간이 지나면 아래 버튼으로 인증번호를 다시 받는다', async () => {
+    mockedAxios.post.mockResolvedValue({ data: {} });
+    let screen: ReactTestRenderer.ReactTestRenderer;
+    ReactTestRenderer.act(() => {
+      screen = ReactTestRenderer.create(<SignupScreen />);
+    });
+    const view = () => screen!.root.findByType(SignupScreenView).props;
+
+    ReactTestRenderer.act(() => view().onChange('email', 'user@example.com'));
+    await ReactTestRenderer.act(async () => view().onNextStep());
+    jest.setSystemTime(Date.now() + 11 * 60 * 1000);
+    ReactTestRenderer.act(() => jest.advanceTimersByTime(1000));
+    expect(view().isCodeExpired).toBe(true);
+    expect(view().isNextEnabled).toBe(true);
+
+    await ReactTestRenderer.act(async () => view().onNextStep());
+    expect(mockedAxios.post).toHaveBeenCalledTimes(2);
+    expect(view().isCodeExpired).toBe(false);
     ReactTestRenderer.act(() => screen!.unmount());
   });
 });

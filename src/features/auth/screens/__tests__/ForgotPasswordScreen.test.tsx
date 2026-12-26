@@ -101,4 +101,25 @@ describe('ForgotPasswordScreen', () => {
     ).toHaveLength(1);
     act(() => tree!.unmount());
   });
+
+  it('인증 시간이 지나면 아래 버튼으로 인증번호를 다시 받는다', async () => {
+    mockedAxios.post.mockResolvedValue({ data: {} });
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ForgotPasswordScreen />);
+    });
+
+    act(() => mockViewProps.current.onEmailChange('user@example.com'));
+    await act(async () => mockViewProps.current.onNextStep());
+    jest.setSystemTime(Date.now() + 11 * 60 * 1000);
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(mockViewProps.current.isCodeExpired).toBe(true);
+
+    await act(async () => mockViewProps.current.onNextStep());
+    expect(mockedAxios.post).toHaveBeenCalledTimes(2);
+    expect(mockViewProps.current.isCodeExpired).toBe(false);
+    act(() => tree!.unmount());
+  });
 });

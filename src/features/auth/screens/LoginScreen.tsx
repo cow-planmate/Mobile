@@ -17,9 +17,10 @@ type LoginScreenProps = {
     navigate: (screen: string, params?: any) => void;
     goBack: () => void;
   };
+  route?: { params?: { email?: string } };
 };
 
-export default function LoginScreen({ navigation }: LoginScreenProps) {
+export default function LoginScreen({ navigation, route }: LoginScreenProps) {
   const lastLoginEmail = useAuthStore(state => state.lastLoginEmail);
   const [form, setForm] = useState({
     email: lastLoginEmail || '',
@@ -44,6 +45,14 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
     if (!lastLoginEmail) return;
     setForm(prev => (prev.email ? prev : { ...prev, email: lastLoginEmail }));
   }, [lastLoginEmail]);
+
+  // 가입하려던 이메일이 이미 있어 로그인으로 넘어온 경우 그 이메일을 채워 준다.
+  const routeEmail = route?.params?.email;
+  React.useEffect(() => {
+    if (!routeEmail) return;
+    setForm({ email: routeEmail, password: '' });
+    setErrors({});
+  }, [routeEmail]);
 
   const handleChange = (key: 'email' | 'password', value: string) => {
     setForm(prev => ({ ...prev, [key]: value }));

@@ -177,27 +177,30 @@ export default function EmailVerifyFields({
                   ? '인증 시간이 지났어요.'
                   : '메일을 받지 못하셨나요?'}
               </Text>
-              <Pressable
-                onPress={onSend}
-                disabled={resendDisabled}
-                style={styles.resendButton}
-                accessibilityRole="button"
-                accessibilityLabel="인증번호 다시 받기"
-                accessibilityState={{ disabled: resendDisabled }}
-              >
-                <Text
-                  style={[
-                    styles.resendText,
-                    resendDisabled && styles.resendTextOff,
-                  ]}
+              {/* 시간이 지나면 아래 큰 버튼이 다시 받기를 맡는다. */}
+              {!isExpired && (
+                <Pressable
+                  onPress={onSend}
+                  disabled={resendDisabled}
+                  style={styles.resendButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="인증번호 다시 받기"
+                  accessibilityState={{ disabled: resendDisabled }}
                 >
-                  {isSending
-                    ? '보내는 중…'
-                    : resendCooldown > 0
-                    ? `다시 받기 (${resendCooldown}초)`
-                    : '인증번호 다시 받기'}
-                </Text>
-              </Pressable>
+                  <Text
+                    style={[
+                      styles.resendText,
+                      resendDisabled && styles.resendTextOff,
+                    ]}
+                  >
+                    {isSending
+                      ? '보내는 중…'
+                      : resendCooldown > 0
+                      ? `다시 받기 (${resendCooldown}초)`
+                      : '인증번호 다시 받기'}
+                  </Text>
+                </Pressable>
+              )}
             </View>
           )}
         </Animated.View>

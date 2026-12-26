@@ -1,17 +1,14 @@
 import React, { useRef } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import SheetModal from './SheetModal';
-import { navigationRef } from '../../navigation/navigationRef';
+import { ProfileLoginSheet } from '../../features/auth';
 import {
   LOGIN_PROMPT_MESSAGES,
   LoginPromptReason,
   useLoginPromptStore,
 } from '../../store/useLoginPromptStore';
-import { normalize } from '../../utils/normalize';
 
 /**
- * 비회원이 로그인이 필요한 행동을 눌렀을 때 뜨는 시트.
- * 앱 전체에서 하나만 두고 useLoginPromptStore의 reason으로 연다.
+ * 비회원이 로그인이 필요한 행동을 눌렀을 때 뜨는 시트. 상단 로그인 시트와 같은 모양에
+ * 제목만 하려던 행동에 맞춘다. 앱 전체에서 하나만 두고 useLoginPromptStore의 reason으로 연다.
  */
 export default function LoginPromptSheet() {
   const reason = useLoginPromptStore(state => state.reason);
@@ -22,84 +19,13 @@ export default function LoginPromptSheet() {
   const lastReasonRef = useRef<LoginPromptReason>('savePlan');
   if (reason) lastReasonRef.current = reason;
 
-  const handleLogin = () => {
-    confirm();
-    navigationRef.navigate('Login');
-  };
-
   return (
-    <SheetModal
+    <ProfileLoginSheet
       visible={reason !== null}
-      title="로그인이 필요해요"
+      title={LOGIN_PROMPT_MESSAGES[lastReasonRef.current]}
       onClose={dismiss}
-      footer={
-        <View style={styles.footer}>
-          <TouchableOpacity
-            style={styles.primaryButton}
-            onPress={handleLogin}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="로그인하기"
-          >
-            <Text style={styles.primaryText}>로그인하기</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.laterButton}
-            onPress={dismiss}
-            activeOpacity={0.6}
-            accessibilityRole="button"
-            accessibilityLabel="다음에 할게요"
-          >
-            <Text style={styles.laterText}>다음에 할게요</Text>
-          </TouchableOpacity>
-        </View>
-      }
-    >
-      <View style={styles.body}>
-        <Text style={styles.message}>
-          {LOGIN_PROMPT_MESSAGES[lastReasonRef.current]}
-        </Text>
-      </View>
-    </SheetModal>
+      onProceed={confirm}
+      onGoogleAbort={dismiss}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  body: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(4),
-    paddingBottom: normalize(12),
-  },
-  message: {
-    fontSize: normalize(15),
-    lineHeight: normalize(22),
-    fontFamily: 'Pretendard-Regular',
-    color: '#4B5563',
-    letterSpacing: -0.2,
-  },
-  footer: {
-    gap: normalize(4),
-  },
-  primaryButton: {
-    height: normalize(52),
-    borderRadius: normalize(12),
-    backgroundColor: '#1344FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryText: {
-    fontSize: normalize(17),
-    fontFamily: 'Pretendard-Bold',
-    color: '#FFFFFF',
-  },
-  laterButton: {
-    height: normalize(44),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  laterText: {
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
-  },
-});

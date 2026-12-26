@@ -13,12 +13,20 @@ import SnsLoginModal from './SnsLoginModal';
 interface ProfileLoginSheetProps {
   visible: boolean;
   onClose: () => void;
+  title?: string;
+  /** 로그인 방법을 고른 순간. 시트도 여기서 닫는다. 없으면 onClose를 부른다. */
+  onProceed?: () => void;
+  /** 구글 로그인을 취소했거나 실패했을 때. */
+  onGoogleAbort?: () => void;
 }
 
-/** 비회원이 상단의 '로그인'을 눌렀을 때 뜨는 시트. 구글·이메일 로그인과 가입이 한곳에 모인다. */
+/** 비회원에게 로그인 방법을 고르게 하는 시트. 구글·이메일 로그인과 가입이 한곳에 모인다. */
 export default function ProfileLoginSheet({
   visible,
   onClose,
+  title = '로그인하고 여행을 시작해 보세요',
+  onProceed = onClose,
+  onGoogleAbort,
 }: ProfileLoginSheetProps) {
   const navigation =
     useNavigation<NativeStackNavigationProp<AppStackParamList>>();
@@ -30,16 +38,20 @@ export default function ProfileLoginSheet({
     handleSnsNavigationStateChange,
     handleSnsShouldStartLoad,
   } = useGoogleLogin({
-    onError: message => showAlert({ title: '로그인하지 못했어요', message }),
+    onError: message => {
+      onGoogleAbort?.();
+      showAlert({ title: '로그인하지 못했어요', message });
+    },
+    onCancel: onGoogleAbort,
   });
 
   const handleGoogle = () => {
-    onClose();
+    onProceed();
     startGoogleLogin();
   };
 
   const goTo = (screen: 'Login' | 'Signup') => {
-    onClose();
+    onProceed();
     navigation.navigate(screen);
   };
 
@@ -47,7 +59,7 @@ export default function ProfileLoginSheet({
     <>
       <SheetModal
         visible={visible}
-        title="로그인하고 여행을 시작해 보세요"
+        title={title}
         titleLines={2}
         onClose={onClose}
         footer={

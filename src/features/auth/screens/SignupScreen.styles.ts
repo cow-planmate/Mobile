@@ -101,6 +101,8 @@ export const styles = StyleSheet.create({
     marginTop: sf(8),
     marginHorizontal: sf(2),
   },
+  // 공용 로딩 표시(20)를 글자 높이에 맞춰 줄인다.
+  checkingSpinner: { margin: -3, transform: [{ scale: 0.7 }] },
   checkingText: { fontSize: sp(13), fontFamily: FONTS.semibold },
 
   errorRow: {
@@ -135,58 +137,6 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     color: AUTH_A.textStrong,
     letterSpacing: -0.2,
-  },
-
-  agreementRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: sf(6),
-    minHeight: sf(48),
-  },
-  checkboxHit: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: sf(10),
-    minHeight: sf(48),
-  },
-  checkbox: {
-    width: sf(22),
-    height: sf(22),
-    borderRadius: sf(6),
-    borderWidth: 2,
-    borderColor: '#D1D5DB',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: AUTH_A.white,
-  },
-  checkboxActive: {
-    backgroundColor: AUTH_A.primary,
-    borderColor: AUTH_A.primary,
-  },
-  agreementText: {
-    flex: 1,
-    fontSize: sp(15),
-    fontFamily: FONTS.medium,
-    color: AUTH_A.text,
-  },
-  requiredText: {
-    color: AUTH_A.primary,
-    fontFamily: FONTS.bold,
-  },
-  agreementViewButton: {
-    minHeight: sf(48),
-    paddingLeft: sf(8),
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: sf(2),
-    justifyContent: 'center',
-  },
-  agreementViewText: {
-    fontSize: sp(14),
-    fontFamily: FONTS.regular,
-    color: AUTH_A.textMuted,
   },
 
   footer: {

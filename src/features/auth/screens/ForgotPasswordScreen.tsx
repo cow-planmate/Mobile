@@ -293,17 +293,12 @@ export default function ForgotPasswordScreen() {
   }, [step, handleEditEmail]);
 
   const handleNextStep = useCallback(() => {
-    if (!showVerificationInput) {
+    if (!showVerificationInput || (isCodeExpired && !isEmailVerified)) {
       void handleSendVerificationEmail();
     } else if (isEmailVerified) {
       goToTempPassword();
     } else {
-      setFieldError(
-        'verificationCode',
-        isCodeExpired
-          ? '인증번호를 다시 받아 주세요.'
-          : '인증번호 6자리를 입력해 주세요.',
-      );
+      setFieldError('verificationCode', '인증번호 6자리를 입력해 주세요.');
     }
   }, [
     showVerificationInput,

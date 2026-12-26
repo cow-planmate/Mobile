@@ -72,6 +72,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: AUTH_A.tint,
   },
+  // 공용 큰 로딩 표시(40)를 다른 그림(28)과 같은 크기로 줄인다.
+  resultSpinner: { transform: [{ scale: 0.7 }] },
   resultIconWrapError: { backgroundColor: '#FEF2F2' },
   resultTitle: {
     marginTop: sf(18),

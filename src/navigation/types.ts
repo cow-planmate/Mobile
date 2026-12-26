@@ -71,7 +71,7 @@ export type ScheduleStackParamList = {
     avatarHash?: string | null;
   };
   // 비회원도 메인을 쓸 수 있으므로 로그인·가입 화면은 메인 스택 위에 올라온다.
-  Login: undefined;
+  Login: { email?: string } | undefined;
   Signup: undefined;
   ForgotPassword: undefined;
   OAuthAdditionalInfo: {

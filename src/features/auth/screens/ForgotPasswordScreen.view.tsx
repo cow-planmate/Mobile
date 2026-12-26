@@ -10,7 +10,6 @@ import Animated, {
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import Mail from 'lucide-react-native/dist/esm/icons/mail';
 import XCircle from 'lucide-react-native/dist/esm/icons/circle-x';
-import Loader from 'lucide-react-native/dist/esm/icons/loader';
 import { styles } from './ForgotPasswordScreen.styles';
 import { AUTH_A } from '../authTokens';
 import { sf } from '../../../utils/normalize';
@@ -19,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AuthPrimaryButton from '../components/AuthPrimaryButton';
 import EmailVerifyFields from '../components/EmailVerifyFields';
 import AuthProgressBar from '../components/AuthProgressBar';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 
 export interface ForgotPasswordErrors {
   email?: string;
@@ -151,7 +151,7 @@ export const ForgotPasswordScreenView = ({
                 {keepWords(
                   showVerificationInput
                     ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
-                    : '비밀번호를 재설정할 이메일을 입력해 주세요.',
+                    : '이메일을 인증하면 임시 비밀번호를 보내 드려요.',
                 )}
               </Text>
 
@@ -219,7 +219,9 @@ export const ForgotPasswordScreenView = ({
               ) : (
                 <>
                   <View style={styles.resultIconWrap}>
-                    <Loader size={sf(28)} color={AUTH_A.primary} />
+                    <View style={styles.resultSpinner}>
+                      <Spinner size="large" color={AUTH_A.primary} />
+                    </View>
                   </View>
                   <Text style={styles.resultTitle}>
                     임시 비밀번호를 보내고 있어요
@@ -239,13 +241,23 @@ export const ForgotPasswordScreenView = ({
           style={[styles.footer, { paddingBottom: sf(24) + insets.bottom }]}
         >
           <AuthPrimaryButton
-            label={showVerificationInput ? '다음' : '인증번호 받기'}
+            label={
+              !showVerificationInput
+                ? '인증번호 받기'
+                : isCodeExpired
+                ? '인증번호 다시 받기'
+                : '다음'
+            }
             onPress={onNextStep}
-            loading={isVerifying || (isSendingEmail && !showVerificationInput)}
+            loading={
+              isVerifying ||
+              (isSendingEmail && (!showVerificationInput || isCodeExpired))
+            }
             muted={
               showVerificationInput
                 ? !isEmailVerified &&
-                  (verificationCode.length !== 6 || isCodeExpired)
+                  !isCodeExpired &&
+                  verificationCode.length !== 6
                 : !isEmailFormatValid
             }
             disabled={isSendingEmail || isVerifying}

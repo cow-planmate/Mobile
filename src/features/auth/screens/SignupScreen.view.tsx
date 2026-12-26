@@ -18,10 +18,7 @@ import Animated, {
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
-import Check from 'lucide-react-native/dist/esm/icons/check';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
-import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
-import Loader from 'lucide-react-native/dist/esm/icons/loader';
 import { styles } from './SignupScreen.styles';
 import { AUTH_A } from '../authTokens';
 import { sf } from '../../../utils/normalize';
@@ -35,7 +32,8 @@ import AuthRule from '../components/AuthRule';
 import AuthProgressBar from '../components/AuthProgressBar';
 import EmailVerifyFields from '../components/EmailVerifyFields';
 import GenderButtons from '../components/GenderButtons';
-import ConsentDialog from '../components/ConsentDialog';
+import AgreementField from '../components/AgreementField';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 import { PASSWORD_MAX_LENGTH } from '../../../utils/passwordPolicy';
 import { NICKNAME_MAX_LENGTH } from '../../../utils/nickname';
 import { revealStep } from '../motion';
@@ -90,6 +88,8 @@ export interface SignupScreenViewProps {
   passwordRequirements: { hasMinLength: boolean; hasCombination: boolean };
   isPasswordMatch: boolean;
   isNextEnabled: boolean;
+  /** 이미 가입된 이메일이라 아래 버튼이 로그인으로 보낸다. */
+  isEmailTaken: boolean;
   isAgreed: boolean;
   onChangeAgreement: (agreed: boolean) => void;
   onChange: (name: string, value: string) => void;
@@ -109,7 +109,7 @@ const STEP_TITLES = ['이메일 인증', '비밀번호 설정', '프로필 설�
 const STEP_DESCRIPTIONS = [
   '로그인에 사용할 이메일을 인증해 주세요.',
   '안전하게 사용할 비밀번호를 설정해 주세요.',
-  '프로필과 여행 맞춤 정보를 설정해 주세요.',
+  '닉네임과 기본 정보를 입력해 주세요.',
 ];
 
 export const SignupScreenView = ({
@@ -132,6 +132,7 @@ export const SignupScreenView = ({
   passwordRequirements,
   isPasswordMatch,
   isNextEnabled,
+  isEmailTaken,
   isAgreed,
   onChangeAgreement,
   onChange,
@@ -146,7 +147,6 @@ export const SignupScreenView = ({
   formatTime,
 }: SignupScreenViewProps) => {
   const insets = useSafeAreaInsets();
-  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   // 생년월일은 점이 들어간 글자(2000.05.15)로 보여 주고, 폼에는 8자리가 차면 2000-05-15로 넣는다.
   const [birthdateText, setBirthdateText] = useState(
     form.birthdate ? form.birthdate.replace(/-/g, '.') : '',
@@ -217,7 +217,9 @@ export const SignupScreenView = ({
     if (nicknameStatus === 'checking') {
       return (
         <View style={styles.checkingRow}>
-          <Loader size={sf(14)} color={AUTH_A.textMuted} />
+          <View style={styles.checkingSpinner}>
+            <Spinner color={AUTH_A.textMuted} />
+          </View>
           <Text style={[styles.statusTextMuted, styles.checkingText]}>
             확인 중…
           </Text>
@@ -500,48 +502,12 @@ export const SignupScreenView = ({
                 </View>
 
                 <View>
-                  <View style={styles.agreementRow}>
-                    <Pressable
-                      testID="agreement-checkbox"
-                      style={styles.checkboxHit}
-                      onPress={() => onChangeAgreement(!isAgreed)}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: isAgreed }}
-                      accessibilityLabel="개인정보 수집 및 이용 동의, 필수"
-                    >
-                      <View
-                        style={[
-                          styles.checkbox,
-                          isAgreed && styles.checkboxActive,
-                        ]}
-                      >
-                        {isAgreed && (
-                          <Check
-                            size={sf(14)}
-                            color={AUTH_A.white}
-                            strokeWidth={3}
-                          />
-                        )}
-                      </View>
-                      <Text style={styles.agreementText}>
-                        <Text style={styles.requiredText}>(필수) </Text>
-                        {keepWords('개인정보 수집 및 이용 동의')}
-                      </Text>
-                    </Pressable>
-
-                    <Pressable
-                      style={styles.agreementViewButton}
-                      onPress={() => setShowPrivacyModal(true)}
-                      accessibilityRole="button"
-                      accessibilityLabel="개인정보 수집 및 이용 약관 보기"
-                    >
-                      <Text style={styles.agreementViewText}>보기</Text>
-                      <ChevronRight size={sf(14)} color={AUTH_A.textMuted} />
-                    </Pressable>
-                  </View>
-                  {!!errors.agreement && (
-                    <InlineError message={errors.agreement} />
-                  )}
+                  <AgreementField
+                    checked={isAgreed}
+                    onChange={onChangeAgreement}
+                    collectedItems="이메일, 비밀번호, 닉네임, 생년월일, 성별"
+                    error={errors.agreement}
+                  />
                   {!!errors.form && <InlineError message={errors.form} />}
                 </View>
               </>
@@ -560,25 +526,24 @@ export const SignupScreenView = ({
           label={
             step === totalSteps
               ? '가입하기'
+              : isEmailTaken
+              ? '이 이메일로 로그인'
               : step === 1 && !showVerificationInput
               ? '인증번호 받기'
+              : step === 1 && isCodeExpired
+              ? '인증번호 다시 받기'
               : '다음'
           }
           onPress={onNextStep}
           loading={
             isSubmitting ||
             isVerifying ||
-            (isSendingEmail && !showVerificationInput)
+            (isSendingEmail && (!showVerificationInput || isCodeExpired))
           }
           muted={!isNextEnabled}
           disabled={isBusy}
         />
       </View>
-
-      <ConsentDialog
-        visible={showPrivacyModal}
-        onClose={() => setShowPrivacyModal(false)}
-      />
     </View>
   );
 };

@@ -37,6 +37,7 @@ export default function OAuthAdditionalInfoScreen({
     birthdate: '',
     gender: '',
   });
+  const [isAgreed, setIsAgreed] = useState(false);
   const [errors, setErrors] = useState<OAuthAdditionalInfoErrors>({});
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const { isSubmitting, runExclusive: runCompleteExclusive } = useSubmitLock();
@@ -59,9 +60,15 @@ export default function OAuthAdditionalInfoScreen({
     () =>
       (!needEmail || form.email.trim().length > 0) &&
       !!form.birthdate &&
-      !!form.gender,
-    [needEmail, form.email, form.birthdate, form.gender],
+      !!form.gender &&
+      isAgreed,
+    [needEmail, form.email, form.birthdate, form.gender, isAgreed],
   );
+
+  const handleChangeAgreement = useCallback((agreed: boolean) => {
+    setIsAgreed(agreed);
+    setErrors(({ agreement: _agreement, form: _form, ...rest }) => rest);
+  }, []);
 
   const validate = useCallback((): OAuthAdditionalInfoErrors => {
     const next: OAuthAdditionalInfoErrors = {};
@@ -88,8 +95,12 @@ export default function OAuthAdditionalInfoScreen({
       next.gender = '성별을 선택해 주세요.';
     }
 
+    if (!isAgreed) {
+      next.agreement = '개인정보 수집·이용에 동의해 주세요.';
+    }
+
     return next;
-  }, [needEmail, form.email, form.birthdate, form.gender]);
+  }, [needEmail, form.email, form.birthdate, form.gender, isAgreed]);
 
   const handleComplete = useCallback(async () => {
     const nextErrors = validate();
@@ -135,6 +146,8 @@ export default function OAuthAdditionalInfoScreen({
       errors={errors}
       isSubmitting={isSubmitting}
       isCompleteEnabled={isCompleteEnabled}
+      isAgreed={isAgreed}
+      onChangeAgreement={handleChangeAgreement}
       focusedField={focusedField}
       onChange={onChange}
       onComplete={handleComplete}

@@ -21,7 +21,7 @@ interface ConsentSection {
 const SUMMARY =
   '가입과 서비스 제공을 위해 아래 정보를 수집하고, 탈퇴하면 바로 삭제해요.';
 
-const SECTIONS: ConsentSection[] = [
+const getSections = (collectedItems: string): ConsentSection[] => [
   {
     title: '1. 수집·이용 목적',
     bullets: [
@@ -32,7 +32,7 @@ const SECTIONS: ConsentSection[] = [
   },
   {
     title: '2. 수집하는 개인정보 항목',
-    bullets: ['필수 항목: 이메일, 비밀번호, 닉네임, 생년월일, 성별'],
+    bullets: [`필수 항목: ${collectedItems}`],
   },
   {
     title: '3. 개인정보 보유·이용 기간',
@@ -51,12 +51,15 @@ const SECTIONS: ConsentSection[] = [
 
 interface ConsentDialogProps {
   visible: boolean;
+  /** 수집하는 항목. 예: 이메일, 닉네임, 생년월일, 성별 */
+  collectedItems: string;
   onClose: () => void;
 }
 
 /** 회원가입 개인정보 수집·이용 동의 내용을 보여 주는 가운데 창. 닫아도 동의는 자동으로 체크되지 않는다. */
 export default function ConsentDialog({
   visible,
+  collectedItems,
   onClose,
 }: ConsentDialogProps) {
   const { width, height } = useWindowDimensions();
@@ -98,7 +101,7 @@ export default function ConsentDialog({
           >
             <Text style={styles.name}>개인정보 수집·이용 동의</Text>
             <Text style={styles.summary}>{SUMMARY}</Text>
-            {SECTIONS.map(section => (
+            {getSections(collectedItems).map(section => (
               <View key={section.title} style={styles.section}>
                 <Text style={styles.sectionTitle}>{section.title}</Text>
                 {section.bullets.map(bullet => (

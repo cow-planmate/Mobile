@@ -8,6 +8,7 @@ import { AUTH_A } from '../authTokens';
 import { sf } from '../../../utils/normalize';
 import { keepWords } from '../../../utils/keepWords';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AgreementField from '../components/AgreementField';
 import GenderButtons from '../components/GenderButtons';
 import AuthPrimaryButton from '../components/AuthPrimaryButton';
 import AuthFilledField, {
@@ -24,6 +25,7 @@ export interface OAuthAdditionalInfoErrors {
   email?: string;
   birthdate?: string;
   gender?: string;
+  agreement?: string;
   form?: string;
 }
 
@@ -40,6 +42,8 @@ interface OAuthAdditionalInfoScreenViewProps {
   errors: OAuthAdditionalInfoErrors;
   isSubmitting: boolean;
   isCompleteEnabled: boolean;
+  isAgreed: boolean;
+  onChangeAgreement: (agreed: boolean) => void;
   focusedField: string | null;
   onChange: (field: keyof OAuthAdditionalInfoForm, value: string) => void;
   onComplete: () => void;
@@ -65,6 +69,8 @@ export const OAuthAdditionalInfoScreenView = ({
   errors,
   isSubmitting,
   isCompleteEnabled,
+  isAgreed,
+  onChangeAgreement,
   onChange,
   onComplete,
   onBack,
@@ -174,13 +180,22 @@ export const OAuthAdditionalInfoScreenView = ({
             {!!errors.gender && <InlineError message={errors.gender} />}
           </View>
 
-          {!!errors.form && <InlineError message={errors.form} />}
+          <View>
+            <AgreementField
+              checked={isAgreed}
+              onChange={onChangeAgreement}
+              collectedItems="이메일, 닉네임, 생년월일, 성별"
+              error={errors.agreement}
+              disabled={isSubmitting}
+            />
+            {!!errors.form && <InlineError message={errors.form} />}
+          </View>
         </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: sf(24) + insets.bottom }]}>
         <AuthPrimaryButton
-          label="완료"
+          label="가입하기"
           onPress={onComplete}
           loading={isSubmitting}
           muted={!isCompleteEnabled}

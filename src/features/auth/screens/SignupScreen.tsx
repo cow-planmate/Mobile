@@ -27,6 +27,7 @@ import { deadlineFromNow, secondsUntil } from '../../../utils/countdown';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 
 const DUPLICATE_EMAIL_CODE = 'AUTH_004';
+const DUPLICATE_EMAIL_MESSAGE = '이미 가입된 이메일이에요.';
 const NICKNAME_TAKEN_CODE = 'AUTH_005';
 
 const GENDER_ENUM: Record<string, string> = { male: 'MALE', female: 'FEMALE' };
@@ -216,7 +217,7 @@ export default function SignupScreen() {
           setFieldError(
             'email',
             code === DUPLICATE_EMAIL_CODE
-              ? '이미 가입된 이메일이에요.'
+              ? DUPLICATE_EMAIL_MESSAGE
               : getDisplayErrorMessage(
                   error,
                   '인증번호를 보내지 못했어요. 잠시 후 다시 시도해 주세요.',
@@ -439,6 +440,8 @@ export default function SignupScreen() {
     setFieldError,
   ]);
 
+  const isEmailTaken = step === 1 && errors.email === DUPLICATE_EMAIL_MESSAGE;
+
   const passwordRequirements = useMemo(
     () => getPasswordRequirements(form.password),
     [form.password],
@@ -452,9 +455,10 @@ export default function SignupScreen() {
 
   const isNextEnabled = useMemo(() => {
     if (step === 1) {
+      if (isEmailTaken) return true;
       if (!showVerificationInput) return isEmailFormatValid;
       return (
-        isEmailVerified || (form.verificationCode.length === 6 && !isCodeExpired)
+        isEmailVerified || isCodeExpired || form.verificationCode.length === 6
       );
     }
     if (step === 2)
@@ -475,6 +479,7 @@ export default function SignupScreen() {
     isEmailFormatValid,
     isEmailVerified,
     isCodeExpired,
+    isEmailTaken,
     form.verificationCode,
     passwordRequirements,
     isPasswordMatch,
@@ -486,17 +491,17 @@ export default function SignupScreen() {
 
   const handleNextStep = useCallback(() => {
     if (step === 1) {
-      if (!showVerificationInput) {
+      if (isEmailTaken) {
+        // 로그인 화면에서 왔으면 그 화면으로 돌아가고, 아니면 이 화면을 로그인으로 바꾼다.
+        navigation.popTo('Login', { email: form.email.trim() });
+        return;
+      }
+      if (!showVerificationInput || (isCodeExpired && !isEmailVerified)) {
         void handleSendEmail();
         return;
       }
       if (!isEmailVerified) {
-        setFieldError(
-          'verificationCode',
-          isCodeExpired
-            ? '인증번호를 다시 받아 주세요.'
-            : '인증번호 6자리를 입력해 주세요.',
-        );
+        setFieldError('verificationCode', '인증번호 6자리를 입력해 주세요.');
         return;
       }
       // 인증이 끝나면 잠시 뒤 저절로 넘어간다. 먼저 누르면 두 번 넘어가지 않게 멈춘다.
@@ -535,6 +540,9 @@ export default function SignupScreen() {
   }, [
     step,
     totalSteps,
+    isEmailTaken,
+    navigation,
+    form.email,
     showVerificationInput,
     isEmailVerified,
     isCodeExpired,
@@ -578,8 +586,12 @@ export default function SignupScreen() {
       passwordRequirements={passwordRequirements}
       isPasswordMatch={isPasswordMatch}
       isNextEnabled={isNextEnabled}
+      isEmailTaken={isEmailTaken}
       isAgreed={isAgreed}
-      onChangeAgreement={setIsAgreed}
+      onChangeAgreement={agreed => {
+        setIsAgreed(agreed);
+        clearError('agreement');
+      }}
       onChange={handleChange}
       onSendEmail={handleSendEmail}
       onEditEmail={handleEditEmail}

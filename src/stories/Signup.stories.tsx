@@ -119,6 +119,7 @@ function SignupHarness({ initial = {} }: { initial?: Initial }) {
       passwordRequirements={passwordRequirements}
       isPasswordMatch={isPasswordMatch}
       isNextEnabled={isNextEnabled}
+      isEmailTaken={initial.errors?.email === '이미 가입된 이메일이에요.'}
       isAgreed={isAgreed}
       onChangeAgreement={setIsAgreed}
       onChange={(name, value) => setForm(prev => ({ ...prev, [name]: value }))}

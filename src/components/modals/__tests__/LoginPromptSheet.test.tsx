@@ -3,20 +3,43 @@ import renderer, { act } from 'react-test-renderer';
 import LoginPromptSheet from '../LoginPromptSheet';
 import { useLoginPromptStore } from '../../../store/useLoginPromptStore';
 
+const mockReact = React;
 const mockNavigate = jest.fn();
 
-jest.mock('../../../navigation/navigationRef', () => ({
-  navigationRef: { navigate: (...args: unknown[]) => mockNavigate(...args) },
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ navigate: mockNavigate }),
+}));
+
+let mockGoogleOptions: any;
+const mockStartGoogle = jest.fn();
+jest.mock('../../../features/auth/hooks/useGoogleLogin', () => ({
+  useGoogleLogin: (options: unknown) => {
+    mockGoogleOptions = options;
+    return { snsAuthUrl: null, startGoogleLogin: mockStartGoogle };
+  },
+}));
+
+jest.mock('../../../contexts/AlertContext', () => ({
+  useAlert: () => ({ showAlert: jest.fn() }),
+}));
+
+jest.mock('../../../features/auth/components/SnsLoginModal', () => () => null);
+
+jest.mock('../../../features/auth', () => ({
+  ProfileLoginSheet: jest.requireActual(
+    '../../../features/auth/components/ProfileLoginSheet',
+  ).default,
 }));
 
 jest.mock('../SheetModal', () => ({
   __esModule: true,
-  default: ({ visible, children, footer, onClose }: any) =>
+  default: ({ visible, title, children, footer, onClose }: any) =>
     visible ? (
       <>
+        {title}
         {children}
         {footer}
-        {onClose && null}
+        {mockReact.createElement('mock-close', { onPress: onClose })}
       </>
     ) : null,
 }));
@@ -48,13 +71,15 @@ describe('LoginPromptSheet', () => {
     expect(tree.toJSON()).toBeNull();
   });
 
-  it('로그인하기는 행동을 대기시키고 로그인 화면으로 보낸다', () => {
+  it('이메일로 로그인은 행동을 대기시키고 로그인 화면으로 보낸다', () => {
     const action = jest.fn();
     act(() => useLoginPromptStore.getState().open('fork', action));
     const tree = render();
 
     act(() =>
-      tree.root.findByProps({ accessibilityLabel: '로그인하기' }).props.onPress(),
+      tree.root
+        .findAllByProps({ accessibilityLabel: '이메일로 로그인' })[0]
+        .props.onPress(),
     );
 
     expect(mockNavigate).toHaveBeenCalledWith('Login');
@@ -62,15 +87,28 @@ describe('LoginPromptSheet', () => {
     expect(useLoginPromptStore.getState().takePendingAction()).toBe(action);
   });
 
-  it('다음에 할게요는 행동을 버린다', () => {
-    act(() => useLoginPromptStore.getState().open('react', jest.fn()));
+  it('Google로 계속하면 행동을 대기시키고, 취소하면 버린다', () => {
+    const action = jest.fn();
+    act(() => useLoginPromptStore.getState().open('fork', action));
     const tree = render();
 
     act(() =>
       tree.root
-        .findByProps({ accessibilityLabel: '다음에 할게요' })
+        .findAllByProps({ accessibilityLabel: 'Google로 계속하기' })[0]
         .props.onPress(),
     );
+    expect(mockStartGoogle).toHaveBeenCalledTimes(1);
+    expect(useLoginPromptStore.getState().pendingAction).toBe(action);
+
+    act(() => mockGoogleOptions.onCancel());
+    expect(useLoginPromptStore.getState().takePendingAction()).toBeNull();
+  });
+
+  it('닫으면 행동을 버린다', () => {
+    act(() => useLoginPromptStore.getState().open('react', jest.fn()));
+    const tree = render();
+
+    act(() => tree.root.findByType('mock-close' as any).props.onPress());
 
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(useLoginPromptStore.getState().reason).toBeNull();

@@ -44,8 +44,9 @@ jest.mock('../../snsCallbackConfig', () => ({
 }));
 
 let hook: ReturnType<typeof useGoogleLogin>;
+const onCancel = jest.fn();
 const Probe = ({ onError }: { onError: (m: string) => void }) => {
-  hook = useGoogleLogin({ onError });
+  hook = useGoogleLogin({ onError, onCancel });
   return null;
 };
 
@@ -75,6 +76,7 @@ describe('useGoogleLogin - 웹뷰 이동 가로채기', () => {
     expect(hook.snsAuthUrl).toBeNull();
     expect(mockShowAlert).toHaveBeenCalledTimes(1);
     expect(mockShowAlert.mock.calls[0][0].title).toBe('로그인하지 못했어요');
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
   it('성공 콜백은 페이지를 열지 않고 code로 로그인한다', async () => {
@@ -185,6 +187,7 @@ describe('useGoogleLogin - 안드로이드 네이티브 로그인', () => {
 
     await ReactTestRenderer.act(async () => hook.startGoogleLogin());
 
+    expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onError).not.toHaveBeenCalled();
     expect(mockGoogleIdTokenLogin).not.toHaveBeenCalled();
   });
