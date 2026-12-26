@@ -76,8 +76,8 @@ export const styles = StyleSheet.create({
     backgroundColor: '#1A1A1A',
   },
   filterBadgeText: {
-    fontSize: normalize(11),
-    lineHeight: normalize(13),
+    fontSize: normalize(12),
+    lineHeight: normalize(14),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
     fontVariant: ['tabular-nums'],

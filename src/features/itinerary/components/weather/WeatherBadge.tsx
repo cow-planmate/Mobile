@@ -38,7 +38,7 @@ const s = StyleSheet.create({
     marginTop: 3,
   },
   tempText: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: 'Pretendard-Medium',
     color: '#666666',
   },

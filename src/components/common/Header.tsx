@@ -425,12 +425,12 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: normalize(6),
-    right: normalize(4),
+    top: normalize(5),
+    right: normalize(3),
     backgroundColor: '#DC2626',
     borderRadius: 10,
-    minWidth: 18,
-    height: 18,
+    minWidth: 20,
+    height: 20,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -438,7 +438,8 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: 'white',
-    fontSize: 10,
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: 'Pretendard-Bold',
   },
   modalOverlay: {

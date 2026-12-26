@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   dataSourceText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#666666',
     marginTop: 1,
   },

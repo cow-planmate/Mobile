@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../../utils/textScale';
 import { styles } from '../../screens/ItineraryEditorScreen.styles';
 
 /** 도구줄의 아이콘 버튼. 테두리와 바탕 없이 아이콘만 보인다. */
@@ -36,7 +37,10 @@ const ToolbarIconButton = ({
     {children}
     {typeof badgeCount === 'number' && badgeCount > 0 && (
       <View style={styles.toolbarBadge}>
-        <Text style={styles.toolbarBadgeText}>
+        <Text
+          style={styles.toolbarBadgeText}
+          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+        >
           {badgeCount > 9 ? '9+' : badgeCount}
         </Text>
       </View>

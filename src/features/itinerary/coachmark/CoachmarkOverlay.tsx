@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   tipHint: {
     marginTop: 7,
     fontFamily: FONTS.semibold,
-    fontSize: 11.5,
+    fontSize: 12,
     lineHeight: 16,
     color: COLORS.primary,
   },
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   },
   tipCount: {
     fontFamily: FONTS.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.textTertiary,
   },
   tipNext: {

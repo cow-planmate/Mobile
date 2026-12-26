@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
   },
 
   kicker: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#666666',
     marginBottom: normalize(3),
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
   },
   bylineText: {
     flex: 1,
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#666666',
   },
@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     color: '#666666',
   },
   bylineReactions: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#666666',
     fontVariant: ['tabular-nums'],
@@ -739,7 +739,7 @@ const styles = StyleSheet.create({
     gap: normalize(4),
   },
   forkText: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
   },

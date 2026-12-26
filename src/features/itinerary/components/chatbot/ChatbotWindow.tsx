@@ -343,7 +343,7 @@ function PlanCard({
                     style={styles.previewBlockCard}
                     testID="chatbot-preview-block"
                   >
-                    <Text style={[styles.previewBlockTime, { width: normalize(78) * textScale }]}>
+                    <Text style={[styles.previewBlockTime, { width: normalize(84) * textScale }]}>
                       {blockTime(block)}
                     </Text>
                     <Text style={styles.previewBlockName} numberOfLines={1}>

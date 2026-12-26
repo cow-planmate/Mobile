@@ -43,7 +43,7 @@ export const styles = StyleSheet.create({
   bubbleTextMine: { color: '#FFFFFF' },
   deletedText: { fontStyle: 'italic' },
   time: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     fontVariant: ['tabular-nums'],

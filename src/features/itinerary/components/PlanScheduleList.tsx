@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6',
   },
   badgeText: {
-    fontSize: normalize(9.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#666666',
   },

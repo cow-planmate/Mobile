@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
     color: COLORS.text,
   },
   counterSubLabel: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: FONTS.regular,
     fontWeight: '400',
     color: COLORS.placeholder,

@@ -332,13 +332,13 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: 'flex-start',
-    height: normalize(19),
-    paddingHorizontal: normalize(7),
+    height: normalize(20),
+    paddingHorizontal: normalize(6),
     borderRadius: normalize(6),
     justifyContent: 'center',
   },
   badgeText: {
-    fontSize: normalize(10),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
   },
   name: {
@@ -370,8 +370,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   mapButtonText: {
-    fontSize: normalize(11),
-    lineHeight: normalize(14),
+    fontSize: normalize(12),
+    lineHeight: normalize(16),
     fontFamily: 'Pretendard-Medium',
     color: '#4B5563',
   },

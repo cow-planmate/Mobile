@@ -226,7 +226,7 @@ const CommunityTabIcon = ({
 );
 
 const tabLabelStyles = StyleSheet.create({
-  base: { fontSize: 11, marginTop: 4 },
+  base: { fontSize: 12, marginTop: 4 },
   inactive: { fontFamily: 'Pretendard-SemiBold' },
   active: { fontFamily: 'Pretendard-Bold' },
 });

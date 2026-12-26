@@ -111,7 +111,7 @@ export const styles = StyleSheet.create({
   },
   badge: {
     height: 20,
-    paddingHorizontal: 7,
+    paddingHorizontal: 6,
     borderRadius: 6,
     justifyContent: 'center',
   },
@@ -121,7 +121,7 @@ export const styles = StyleSheet.create({
     flexShrink: 0,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: FONTS.bold,
   },
   compactRow: {

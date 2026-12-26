@@ -127,7 +127,7 @@ export const styles = StyleSheet.create({
   },
   photoCopyrightText: {
     fontFamily: 'Pretendard-Medium',
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     color: COLORS.white,
   },
 
@@ -263,7 +263,7 @@ export const styles = StyleSheet.create({
   },
   noticeName: {
     fontFamily: 'Pretendard-Bold',
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     color: COLORS.textTertiary,
   },
   noticeText: {

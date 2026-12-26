@@ -78,7 +78,7 @@ export const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   experienceValue: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     color: COLORS.placeholder,
   },
   progressBarTrack: {
@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statLabel: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     color: COLORS.textSecondary,
   },
 
@@ -134,7 +134,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
   },
   achievementProgressText: {
-    fontSize: normalize(10),
+    fontSize: normalize(12),
     color: COLORS.primary,
     fontWeight: 'bold',
   },
@@ -152,7 +152,7 @@ export const styles = StyleSheet.create({
     gap: normalize(4),
   },
   badgeText: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontWeight: 'bold',
   },
 
@@ -188,7 +188,7 @@ export const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
   },
   avatarUploadingText: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: FONTS.medium,
     color: COLORS.primary,
     marginTop: normalize(4),
@@ -470,7 +470,7 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(6),
   },
   editActionCancelText: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     color: COLORS.textSecondary,
     fontWeight: 'bold',
   },
@@ -604,7 +604,7 @@ export const styles = StyleSheet.create({
     color: '#4B5563',
   },
   profileMeta: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     color: COLORS.placeholder,
     marginTop: normalize(3),
   },
@@ -630,7 +630,7 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   profileStatLabel: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     color: COLORS.placeholder,
   },
   tasteRow: {
@@ -641,7 +641,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   tasteHeading: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: FONTS.bold,
     color: COLORS.placeholder,
     marginBottom: normalize(5),
@@ -652,7 +652,7 @@ export const styles = StyleSheet.create({
     lineHeight: normalize(20),
   },
   tasteLabel: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: FONTS.bold,
     color: COLORS.placeholder,
   },
@@ -742,7 +742,7 @@ export const styles = StyleSheet.create({
     color: '#6B7280',
   },
   planRailCaption: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },

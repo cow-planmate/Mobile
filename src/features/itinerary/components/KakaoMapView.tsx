@@ -275,7 +275,7 @@ function KakaoMapView(
       text-overflow: ellipsis;
     }
     .info-card .place-addr {
-      font-size: 11px;
+      font-size: 12px;
       color: #9CA3AF;
       margin-bottom: 6px;
       white-space: nowrap;
@@ -296,7 +296,7 @@ function KakaoMapView(
       background: #E8EDFF;
       color: #1344FF;
       border-radius: 50%;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
     }

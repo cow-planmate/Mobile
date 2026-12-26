@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   },
   caption: {
     marginTop: normalize(5),
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     color: '#6B7280',
     fontFamily: 'Pretendard-Regular',
     textAlign: 'center',

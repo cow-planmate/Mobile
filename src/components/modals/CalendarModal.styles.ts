@@ -150,8 +150,8 @@ export const styles = StyleSheet.create({
   },
   // 오늘은 원 대신 파란 숫자와 작은 글자로 알린다. 채운 원은 고른 날짜만 쓴다.
   todayLabel: {
-    fontSize: normalize(9),
-    lineHeight: normalize(10),
+    fontSize: normalize(12),
+    lineHeight: normalize(14),
     fontFamily: FONTS.medium,
     color: COLORS.primary,
   },

@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     marginTop: normalize(2),
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   rowHint: {
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
     marginTop: normalize(1),
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6',
   },
   pillText: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Medium',
     color: '#4B5563',
   },
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   addPillText: {
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Medium',
     color: '#1344FF',
   },

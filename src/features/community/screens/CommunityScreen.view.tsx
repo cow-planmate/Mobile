@@ -23,6 +23,7 @@ import { Header, NotificationModal } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
 import { EmptyState } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 import { CommunityPostSummary } from '../types';
 import {
   AnswerFilterKey,
@@ -357,7 +358,12 @@ export default function CommunityScreenView({
           <Text style={styles.filterButtonText}>필터</Text>
           {activeFilterCount > 0 && (
             <View style={styles.filterBadge}>
-              <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
+              <Text
+                style={styles.filterBadgeText}
+                maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+              >
+                {activeFilterCount}
+              </Text>
             </View>
           )}
         </TouchableOpacity>

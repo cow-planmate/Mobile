@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(2),
   },
   headSubtitleText: {
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Medium',
     color: '#6B7280',
   },
@@ -167,7 +167,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(4),
   },
   stampText: {
-    fontSize: normalize(9.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
@@ -212,7 +212,7 @@ export const styles = StyleSheet.create({
   },
   pendingSub: {
     marginTop: normalize(3),
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },
@@ -280,7 +280,7 @@ export const styles = StyleSheet.create({
     flexShrink: 0,
   },
   placeAddressText: {
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#666666',
     flex: 1,
@@ -296,7 +296,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   placeCategory: {
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
   },
@@ -325,7 +325,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F0F4FF',
   },
   previewEyebrow: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
   },
@@ -351,7 +351,7 @@ export const styles = StyleSheet.create({
     borderColor: '#E8EDFF',
   },
   previewBadgeText: {
-    fontSize: normalize(10),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#666666',
   },
@@ -393,14 +393,14 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F8F9FA',
   },
   previewBlockTime: {
-    width: normalize(78),
-    fontSize: normalize(11),
+    width: normalize(84),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#6B7280',
   },
   previewBlockName: {
     flex: 1,
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
   },
@@ -425,7 +425,7 @@ export const styles = StyleSheet.create({
   },
   /** 며칠차인지. 이틀 이상일 때만 붙어 같은 시각이 두 번 나오는 것을 가른다. */
   previewDayLabel: {
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
   },
@@ -434,7 +434,7 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(8),
     borderRadius: 8,
     backgroundColor: '#F8F9FA',
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     lineHeight: normalize(16),
     fontFamily: 'Pretendard-Medium',
     color: '#666666',
@@ -524,7 +524,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(4),
   },
   carryText: {
-    fontSize: normalize(10.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
   },
@@ -558,7 +558,7 @@ export const styles = StyleSheet.create({
   disclaimer: {
     marginTop: normalize(8),
     textAlign: 'center',
-    fontSize: normalize(10),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#6B7280',
   },

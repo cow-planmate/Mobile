@@ -17,6 +17,7 @@ import FilterOption from '../components/FilterOption';
 import TravelFeedList, { TravelFeedItem } from '../components/TravelFeedList';
 import { ALL, DURATIONS, SORT_CHOICES, TAGS } from '../constants/travelFeed';
 import { normalize } from '../../../utils/normalize';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 import { styles } from './TravelFeedScreen.styles';
 
 type SortOrder = 'asc' | 'desc';
@@ -177,7 +178,12 @@ export default function TravelFeedScreenView({
             <Text style={styles.filterButtonText}>필터</Text>
             {activeFilterCount > 0 && (
               <View style={styles.filterBadge}>
-                <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
+                <Text
+                  style={styles.filterBadgeText}
+                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                >
+                  {activeFilterCount}
+                </Text>
               </View>
             )}
           </TouchableOpacity>

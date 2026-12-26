@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
   // 웹 CreatePostHeader의 부제. 무엇을 쓰는 곳인지 한 줄로 알린다.
   headerSubtitle: {
     marginTop: normalize(2),
-    fontSize: normalize(11.5),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
     color: '#666666',
   },
@@ -405,7 +405,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   previewDayText: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
     fontVariant: ['tabular-nums'],

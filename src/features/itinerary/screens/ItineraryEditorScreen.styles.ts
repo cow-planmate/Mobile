@@ -199,11 +199,11 @@ export const styles = StyleSheet.create({
   },
   toolbarBadge: {
     position: 'absolute',
-    top: normalize(4),
+    top: normalize(3),
     right: normalize(0),
-    minWidth: normalize(16),
-    height: normalize(16),
-    borderRadius: normalize(8),
+    minWidth: normalize(18),
+    height: normalize(18),
+    borderRadius: normalize(9),
     // 접속자 수는 확인할 일이 있다는 경고가 아니라 지금 같이 있다는 표시라서 브랜드 파랑이다.
     backgroundColor: COLORS.primary,
     justifyContent: 'center',
@@ -236,9 +236,9 @@ export const styles = StyleSheet.create({
   },
   toolbarBadgeText: {
     color: COLORS.white,
-    fontSize: normalize(9),
+    fontSize: normalize(12),
     fontFamily: FONTS.bold,
-    lineHeight: normalize(12),
+    lineHeight: normalize(14),
   },
   loadingContainer: {
     flex: 1,
@@ -373,9 +373,9 @@ export const styles = StyleSheet.create({
   },
   bottomTabLabel: {
     fontFamily: FONTS.semibold,
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     marginTop: normalize(-2),
-    lineHeight: normalize(14),
+    lineHeight: normalize(16),
     color: COLORS.placeholder,
   },
   bottomTabLabelActive: {
@@ -725,7 +725,7 @@ export const styles = StyleSheet.create({
   },
   moreUsersText: {
     color: 'white',
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: FONTS.medium,
   },
 
@@ -782,12 +782,12 @@ export const styles = StyleSheet.create({
   },
   floatingChatBadge: {
     position: 'absolute',
-    top: -normalize(4),
-    right: -normalize(6),
-    minWidth: normalize(22),
-    height: normalize(16),
+    top: -normalize(7),
+    right: -normalize(8),
+    minWidth: normalize(28),
+    height: normalize(20),
     paddingHorizontal: normalize(4),
-    borderRadius: normalize(8),
+    borderRadius: normalize(10),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.white,
@@ -795,8 +795,8 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
   floatingChatBadgeText: {
-    fontSize: normalize(9),
-    lineHeight: normalize(11),
+    fontSize: normalize(12),
+    lineHeight: normalize(14),
     fontFamily: FONTS.bold,
     color: COLORS.primary,
   },

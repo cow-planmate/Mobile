@@ -1115,8 +1115,8 @@ const plStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   mapButtonText: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: FONTS.medium,
     color: '#4B5563',
   },
@@ -1199,7 +1199,7 @@ const plStyles = StyleSheet.create({
     color: '#1A1A1A',
   },
   filterSubText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: FONTS.regular,
     color: '#666666',
   },

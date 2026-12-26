@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    fontSize: normalize(10),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
   },
 });

@@ -339,13 +339,13 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   barSegment: {
-    minWidth: normalize(14),
+    minWidth: normalize(18),
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   barText: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
@@ -362,7 +362,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(6),
   },
   stepTagText: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },

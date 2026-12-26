@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F3F5',
   },
   tagText: {
-    fontSize: normalize(11),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#4B5563',
   },
