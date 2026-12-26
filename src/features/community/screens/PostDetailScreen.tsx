@@ -226,6 +226,8 @@ export default function PostDetailScreen() {
 
             <View style={styles.metaRow}>
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`${post.author} 프로필 보기`}
                 style={styles.authorTouchable}
                 onPress={() =>
                   requireLogin('profile', () => setAuthorProfileVisible(true))
@@ -254,6 +256,7 @@ export default function PostDetailScreen() {
               <View style={styles.authorActions}>
                 {post.category === 'qna' && (
                   <TouchableOpacity
+                    accessibilityRole="button"
                     style={[
                       styles.authorActionButton,
                       styles.authorActionAccent,
@@ -284,6 +287,7 @@ export default function PostDetailScreen() {
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
+                  accessibilityRole="button"
                   style={styles.authorActionButton}
                   onPress={() =>
                     navigation.navigate('CommunityCreate', {
@@ -295,6 +299,7 @@ export default function PostDetailScreen() {
                   <Text style={styles.authorActionText}>수정</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
+                  accessibilityRole="button"
                   style={[styles.authorActionButton, styles.authorActionDanger]}
                   onPress={handleDelete}
                   activeOpacity={0.8}
@@ -325,6 +330,7 @@ export default function PostDetailScreen() {
 
           <View style={styles.reactionRow}>
             <TouchableOpacity
+              accessibilityRole="button"
               style={[
                 styles.reactionButton,
                 post.myReaction === 'like' && styles.reactionButtonActive,
@@ -333,6 +339,7 @@ export default function PostDetailScreen() {
               activeOpacity={0.85}
               disabled={react.isPending || reactLock.isSubmitting}
               accessibilityState={{
+                selected: post.myReaction === 'like',
                 disabled: react.isPending || reactLock.isSubmitting,
               }}
             >
@@ -353,6 +360,7 @@ export default function PostDetailScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
               style={[
                 styles.reactionButton,
                 post.myReaction === 'dislike' &&
@@ -362,6 +370,7 @@ export default function PostDetailScreen() {
               activeOpacity={0.85}
               disabled={react.isPending || reactLock.isSubmitting}
               accessibilityState={{
+                selected: post.myReaction === 'dislike',
                 disabled: react.isPending || reactLock.isSubmitting,
               }}
             >

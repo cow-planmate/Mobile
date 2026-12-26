@@ -216,7 +216,11 @@ export default function PrivacyPolicyModal({
             </ScrollView>
           </View>
 
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <TouchableOpacity
+            style={styles.closeButton}
+            onPress={onClose}
+            accessibilityRole="button"
+          >
             <Text style={styles.closeButtonText}>{content.closeLabel}</Text>
           </TouchableOpacity>
         </Animated.View>

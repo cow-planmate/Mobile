@@ -310,6 +310,8 @@ const TimelineComponent = React.memo(
             ]}
           >
             <Pressable
+              // 빈 곳을 눌러 자리를 고르는 바탕이라 버튼으로 읽히지 않게 한다.
+              accessible={false}
               onPress={evt => {
                 if (!pendingPlace || !setPreviewStartTime || !setPreviewEndTime)
                   return;

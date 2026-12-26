@@ -141,6 +141,7 @@ export default function PostCreateScreen() {
         onBack={handleBack}
         right={
           <TouchableOpacity
+            accessibilityRole="button"
             style={[
               styles.submitButton,
               !canSubmit && styles.submitButtonDisabled,

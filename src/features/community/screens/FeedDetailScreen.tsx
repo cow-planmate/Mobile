@@ -250,6 +250,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
   const renderReactions = () => (
     <View style={styles.reactionRow}>
       <TouchableOpacity
+        accessibilityRole="button"
         style={[
           styles.reactionButton,
           post.myReaction === 'like' && styles.reactionButtonActive,
@@ -258,6 +259,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         activeOpacity={0.85}
         disabled={react.isPending || reactionLock.isSubmitting}
         accessibilityState={{
+          selected: post.myReaction === 'like',
           disabled: react.isPending || reactionLock.isSubmitting,
         }}
       >
@@ -276,6 +278,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
       </TouchableOpacity>
 
       <TouchableOpacity
+        accessibilityRole="button"
         style={[
           styles.reactionButton,
           post.myReaction === 'dislike' && styles.reactionButtonActiveDislike,
@@ -284,6 +287,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         activeOpacity={0.85}
         disabled={react.isPending || reactionLock.isSubmitting}
         accessibilityState={{
+          selected: post.myReaction === 'dislike',
           disabled: react.isPending || reactionLock.isSubmitting,
         }}
       >
@@ -346,6 +350,8 @@ ${buildWebUrl(`travel/${post.id}`)}`,
 
             <View style={styles.metaRow}>
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`${post.author} 프로필 보기`}
                 style={styles.authorTouchable}
                 onPress={() =>
                   requireLogin('profile', () => setAuthorProfileVisible(true))
@@ -492,6 +498,8 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                     {/* 며칠짜리인지, 흐름이 어떤지는 하루씩 봐서는 안 잡힌다. */}
                     {days.length > 1 && (
                       <TouchableOpacity
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: selectedDay === ALL_DAYS }}
                         style={[
                           styles.dayTab,
                           selectedDay === ALL_DAYS && styles.dayTabActive,
@@ -513,6 +521,8 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                       const isActive = selectedDay === index;
                       return (
                         <TouchableOpacity
+                          accessibilityRole="tab"
+                          accessibilityState={{ selected: isActive }}
                           key={day.day ?? index}
                           style={[
                             styles.dayTab,

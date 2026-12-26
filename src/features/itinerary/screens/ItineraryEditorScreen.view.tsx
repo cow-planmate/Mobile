@@ -1118,6 +1118,8 @@ export default function ItineraryEditorScreenView({
               </View>
             ) : (
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`일정 이름 수정, ${tripName}`}
                 onPress={() => setIsEditingTripName(true)}
                 activeOpacity={0.8}
                 style={styles.toolbarTitleButton}
@@ -1269,6 +1271,8 @@ export default function ItineraryEditorScreenView({
             '{pendingPlace.name}' 놓을 자리를 눌러 주세요
           </Text>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="장소 놓기 취소"
             onPress={onCancelPlacement}
             style={styles.pendingPlaceBannerCancelButton}
           >

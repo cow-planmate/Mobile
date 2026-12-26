@@ -137,10 +137,18 @@ const CommentEditor = React.memo(function CommentEditor({
         accessibilityLabel="댓글 수정"
       />
       <View style={styles.commentActions}>
-        <TouchableOpacity onPress={() => onSubmit(text)} hitSlop={6}>
+        <TouchableOpacity
+          onPress={() => onSubmit(text)}
+          hitSlop={6}
+          accessibilityRole="button"
+        >
           <Text style={styles.actionPrimary}>저장</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={onCancel} hitSlop={6}>
+        <TouchableOpacity
+          onPress={onCancel}
+          hitSlop={6}
+          accessibilityRole="button"
+        >
           <Text style={styles.action}>취소</Text>
         </TouchableOpacity>
       </View>
@@ -340,6 +348,7 @@ export default function CommentSection({
                 <View style={styles.commentActions}>
                   {!isReply && isLoggedIn && (
                     <TouchableOpacity
+                      accessibilityRole="button"
                       onPress={() => {
                         setReplyingTo(
                           replyingTo === comment.id ? null : comment.id,
@@ -357,6 +366,7 @@ export default function CommentSection({
                   {isAuthor && (
                     <>
                       <TouchableOpacity
+                        accessibilityRole="button"
                         onPress={() => {
                           setEditingId(comment.id);
                           setReplyingTo(null);
@@ -366,6 +376,7 @@ export default function CommentSection({
                         <Text style={styles.action}>수정</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
+                        accessibilityRole="button"
                         onPress={() =>
                           handleDelete(comment.id, replies.length > 0)
                         }
@@ -431,11 +442,14 @@ export default function CommentSection({
           {topLevel.map(comment => renderComment(comment, false))}
           {commentsQuery.hasNextPage && (
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="댓글 더 보기"
               style={styles.loadMoreButton}
               onPress={() => void commentsQuery.fetchNextPage()}
               disabled={commentsQuery.isFetchingNextPage}
               accessibilityState={{
                 disabled: commentsQuery.isFetchingNextPage,
+                busy: commentsQuery.isFetchingNextPage,
               }}
             >
               {commentsQuery.isFetchingNextPage ? (

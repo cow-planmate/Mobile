@@ -473,6 +473,8 @@ export function FeedCreateScreenView({
           />
           {planSearch.length > 0 && (
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="검색어 지우기"
               onPress={() => onChangePlanSearch('')}
               hitSlop={6}
             >
@@ -509,6 +511,12 @@ export function FeedCreateScreenView({
               const isLoading = loadingPlanId === plan.planId;
               return (
                 <TouchableOpacity
+                  accessibilityRole="radio"
+                  accessibilityState={{
+                    selected,
+                    busy: isLoading,
+                    disabled: loadingPlanId !== null,
+                  }}
                   key={plan.planId}
                   style={[styles.planCard, selected && styles.planCardSelected]}
                   onPress={() => onSelectPlan(plan.planId)}

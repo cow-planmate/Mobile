@@ -637,6 +637,8 @@ export default function PlaceRecommendationList({
       if (!onPickUpPlace) {
         return (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`${item.name} 일정에 추가`}
             style={plStyles.placeCard}
             activeOpacity={0.7}
             onPress={() => onAddPlace(place)}
@@ -683,6 +685,7 @@ export default function PlaceRecommendationList({
     if (hasMoreData) {
       return (
         <TouchableOpacity
+          accessibilityRole="button"
           style={plStyles.loadMoreButton}
           onPress={handleLoadMore}
         >
@@ -876,6 +879,8 @@ export default function PlaceRecommendationList({
               const isSelected = selectedTab === tab;
               return (
                 <TouchableOpacity
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isSelected }}
                   key={tab}
                   onPress={() => setSelectedTab(tab)}
                   style={[plStyles.tab, isSelected && plStyles.tabSelected]}

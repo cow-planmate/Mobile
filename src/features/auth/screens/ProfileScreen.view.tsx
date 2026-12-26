@@ -1347,6 +1347,8 @@ export default function ProfileScreenView({
             {isEditMode && (
               <View style={styles.editSubToolbar}>
                 <TouchableOpacity
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isAllSelected }}
                   style={styles.editActionSelectAll}
                   onPress={handleSelectAll}
                   activeOpacity={0.8}
@@ -1369,6 +1371,7 @@ export default function ProfileScreenView({
                 </TouchableOpacity>
 
                 <TouchableOpacity
+                  accessibilityRole="button"
                   style={[
                     styles.editActionDeleteSelected,
                     selectedPlanIds.length === 0 && styles.disabledOpacity,
