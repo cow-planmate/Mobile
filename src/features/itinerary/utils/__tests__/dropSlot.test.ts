@@ -117,10 +117,10 @@ describe('findDropSlot', () => {
         { start: 540, end: 600 },
         { start: 610, end: 700 },
       ];
-      // 10:00~10:10 틈(10분)은 건너뛰고 다음 빈칸으로 간다
+      // 10:00~10:10 틈(10분)은 건너뛰고 다음 빈칸의 첫 눈금으로 간다
       const slot = findDropSlot(600, HOUR, tight, DAY);
-      expect(slot?.start).toBe(700);
-      expect(slot?.end).toBe(760);
+      expect(slot?.start).toBe(705);
+      expect(slot?.end).toBe(765);
     });
 
     it('빈칸이 전혀 없으면 여전히 포기한다', () => {
@@ -133,6 +133,18 @@ describe('findDropSlot', () => {
         end: 780,
         moved: false,
       });
+    });
+  });
+
+  it('이웃이 눈금 사이에서 끝나면 겹치지 않는 다음 눈금에 놓는다', () => {
+    const busy = [
+      { start: 540, end: 605 },
+      { start: 700, end: 1200 },
+    ];
+    expect(findDropSlot(600, HOUR, busy, DAY)).toEqual({
+      start: 615,
+      end: 675,
+      moved: true,
     });
   });
 });

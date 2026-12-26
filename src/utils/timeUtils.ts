@@ -117,6 +117,10 @@ export const toWireTime = (time: string): string => {
   return time.length === 5 ? `${time}:00` : time;
 };
 
+/** 서버가 준 `HH:MM:SS`를 앱에서 계산할 값으로 바꾼다. 하루 끝(23:59)만 24:00:00이 된다. */
+export const fromWireTime = (time: string): string =>
+  time.substring(0, 5) === '23:59' ? `${DAY_END_DISPLAY}:00` : time;
+
 // toLocaleTimeString은 엔진의 ICU 구현에 따라 'HH:mm'이 아닌 형식을 내줄 수
 // 있고, 그 결과가 timeToMinutes로 들어가면 NaN이 되어 시간이 통째로 깨진다.
 // 화면 표시가 아니라 계산에 쓰이는 값이므로 직접 조합한다.

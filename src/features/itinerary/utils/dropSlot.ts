@@ -4,15 +4,24 @@ export type BusySlot = { start: number; end: number };
 /** 이보다 좁은 틈에는 놓지 않는다. 15분 눈금 한 칸이다. */
 const MIN_BLOCK = 15;
 
-/** busy를 합쳐, 하루 안에서 비어 있는 구간들을 앞에서부터 돌려준다. */
+/** 시간표에 놓을 때 맞추는 눈금(분). */
+const STEP = 15;
+const floorStep = (minutes: number) => Math.floor(minutes / STEP) * STEP;
+const ceilStep = (minutes: number) => Math.ceil(minutes / STEP) * STEP;
+
+/**
+ * busy를 합쳐, 하루 안에서 비어 있는 구간들을 앞에서부터 돌려준다.
+ * 놓은 시각은 15분 눈금으로 반올림되므로, 이웃이 눈금 사이(10:05)에서 끝나면
+ * 빈칸을 안쪽 눈금까지 줄인다. 그대로 두면 반올림한 뒤 이웃과 겹친다.
+ */
 const freeGaps = (busy: BusySlot[], bounds: { min: number; max: number }) => {
   const gaps: BusySlot[] = [];
   let cursor = bounds.min;
   [...busy]
     .sort((a, b) => a.start - b.start)
     .forEach(b => {
-      if (b.start > cursor) gaps.push({ start: cursor, end: Math.min(b.start, bounds.max) });
-      cursor = Math.max(cursor, b.end);
+      if (b.start > cursor) gaps.push({ start: cursor, end: Math.min(floorStep(b.start), bounds.max) });
+      cursor = Math.max(cursor, ceilStep(b.end));
     });
   if (cursor < bounds.max) gaps.push({ start: cursor, end: bounds.max });
   return gaps;
@@ -40,10 +49,9 @@ export const findDropSlot = (
   bounds: { min: number; max: number },
   maxShift = 120,
 ): { start: number; end: number; moved: boolean } | null => {
-  const step = 15;
   const base = Math.max(
     bounds.min,
-    Math.min(Math.round(want / step) * step, bounds.max - duration),
+    Math.min(Math.round(want / STEP) * STEP, bounds.max - duration),
   );
 
   let best: { start: number; end: number; distance: number } | null = null;

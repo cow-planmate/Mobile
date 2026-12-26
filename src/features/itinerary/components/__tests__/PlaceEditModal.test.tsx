@@ -80,3 +80,22 @@ it('창은 내용만큼이고 메모가 길어도 칸 안에서 스크롤한다'
   expect(style.maxHeight).toBeGreaterThan(style.minHeight);
   act(() => tree.unmount());
 });
+
+it('종료 00:00은 다음 날이 아니라 그날의 끝으로 저장한다', () => {
+  const onSave = jest.fn();
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(
+      <PlaceEditModal visible place={place} dayStartTime="09:00" dayEndTime="24:00:00" hasNextDay onSave={onSave} onClose={jest.fn()} onDelete={jest.fn()} />,
+    );
+  });
+  act(() => tree.root.findAllByType(DatePicker)[0].props.onConfirm(timeToDate('22:00')));
+  act(() => tree.root.findAllByType(DatePicker)[1].props.onConfirm(timeToDate('00:00')));
+  act(() => tree.root.findByProps({ accessibilityLabel: '저장' }).props.onPress());
+  expect(mockShowAlert).not.toHaveBeenCalled();
+  expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({ startTime: '22:00:00', endTime: '24:00:00' }),
+  );
+  expect(onSave.mock.calls[0][0].overnightEndTime).toBeUndefined();
+  act(() => tree.unmount());
+});

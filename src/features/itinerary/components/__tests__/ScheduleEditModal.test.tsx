@@ -248,3 +248,28 @@ describe('getWeekSegment', () => {
     expect(getWeekSegment(week(17), range, 40)).toBeNull();
   });
 });
+
+describe('이미 최대 일수를 넘긴 일정', () => {
+  it('줄이면 하루만 줄어든다', () => {
+    const { press, onConfirm } = mount(
+      Array.from({ length: 16 }, (_, i) => day(i + 1)),
+    );
+    press('하루 줄이기');
+    press('14박 15일로 변경');
+    expect(onConfirm.mock.calls[0][0]).toHaveLength(15);
+  });
+});
+
+describe('장소보다 좁힌 하루 시간', () => {
+  it('장소가 시간표 밖으로 밀려나지 않게 모자란 쪽을 넓힌다', () => {
+    const { press, turn, texts } = mount([
+      day(6, [{ id: 'a', startTime: '09:30', endTime: '10:30' }]),
+    ]);
+    press('하루 시간 바꾸기');
+    press('1일차 시간 바꾸기');
+    turn('시', 'increment', 2);
+    press('시간 선택');
+    press('시간 선택');
+    expect(texts()).toContain('09:00 ~ 20:00');
+  });
+});

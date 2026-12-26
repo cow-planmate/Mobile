@@ -4,6 +4,7 @@ import {
   formatDateLocal,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
+  fromWireTime,
 } from '../../../utils/timeUtils';
 import {
   buildTimeTableDto,
@@ -123,14 +124,14 @@ export const mergeScheduleEditDays = (
       startTime: normalizeStart(updated.startTime) !== normalizeStart(original.day.startTime)
         ? normalizeStart(updated.startTime) : current.startTime,
       endTime: normalizeEnd(updated.endTime) !== normalizeEnd(original.day.endTime)
-        ? normalizeEnd(updated.endTime) : current.endTime,
+        ? fromWireTime(normalizeEnd(updated.endTime)) : current.endTime,
     }];
   });
   updatedDays.slice(originalDays.length).forEach(updated => merged.push({
     date: updated.date,
     dayNumber: 0,
     startTime: normalizeStart(updated.startTime),
-    endTime: normalizeEnd(updated.endTime),
+    endTime: fromWireTime(normalizeEnd(updated.endTime)),
     places: [],
   }));
   return merged.sort((a, b) => a.date.getTime() - b.date.getTime())

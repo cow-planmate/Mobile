@@ -413,7 +413,8 @@ export default function PlaceRecommendationList({
     }
 
     const placeId = `custom_${Date.now()}`;
-    onAddPlace({
+    // 목록의 장소를 누를 때처럼 시트를 접어 놓을 자리가 보이게 한다.
+    (onPressPlace ?? onAddPlace)({
       id: placeId,
       placeRefId: placeId,
       name: trimmedName,
@@ -426,7 +427,7 @@ export default function PlaceRecommendationList({
       longitude: 0,
     });
     setCustomPlaceName('');
-  }, [customPlaceName, destination, onAddPlace]);
+  }, [customPlaceName, destination, onAddPlace, onPressPlace]);
 
   const handleKeywordSearch = useCallback(async () => {
     const query = searchQuery.trim();

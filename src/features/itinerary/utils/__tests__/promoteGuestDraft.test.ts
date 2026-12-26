@@ -112,4 +112,14 @@ describe('promoteGuestDraft', () => {
     ).rejects.toThrow();
     expect(createPlan).not.toHaveBeenCalled();
   });
+
+  it('저장한 뒤 기기에서 지우지 못해도 만든 일정으로 이어 간다', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    mockClear.mockRejectedValueOnce(new Error('저장소 오류'));
+    await expect(promoteGuestDraft({ createPlan, renamePlan })).resolves.toBe(
+      'server-9',
+    );
+    expect(createPlan).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
 });

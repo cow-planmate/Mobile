@@ -3,6 +3,7 @@ import {
   DEFAULT_DAY_START,
   normalizeTime,
   timeToMinutes,
+  toWireTime,
 } from '../../../utils/timeUtils';
 
 export const MAX_TRIP_DAYS = 14;
@@ -122,6 +123,30 @@ export const getSaveLabel = (initial: PeriodDay[], draft: PeriodDraft) => {
   }
   if (changes.count) return `${formatTripLength(draft.count)}로 변경`;
   return '하루 시간 변경';
+};
+
+/**
+ * 그날 넣은 장소가 시간표 밖으로 밀려나 사라지지 않게, 모자란 쪽만 정시까지 넓힌다.
+ * 일정을 다시 열 때 하루 범위를 넓히는 것과 같은 기준이다.
+ */
+export const coverPlaces = (times: DayTimes, places: any[]): DayTimes => {
+  const starts = places.map(place => timeToMinutes(place.startTime));
+  const ends = places.map(place =>
+    timeToMinutes(normalizeTime(place.endTime)),
+  );
+  const first = Math.min(...starts);
+  const last = Math.max(...ends);
+  const toTime = (hour: number) => `${String(hour).padStart(2, '0')}:00:00`;
+  return {
+    startTime:
+      first < timeToMinutes(times.startTime)
+        ? toTime(Math.floor(first / 60))
+        : times.startTime,
+    endTime:
+      last > timeToMinutes(normalizeTime(times.endTime))
+        ? toWireTime(toTime(Math.ceil(last / 60)))
+        : times.endTime,
+  };
 };
 
 /** 하루 시간이 잘못됐으면 알림에 쓸 제목과 문구를, 괜찮으면 null을 준다. */

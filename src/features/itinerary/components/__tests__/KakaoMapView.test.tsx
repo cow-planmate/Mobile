@@ -2,11 +2,14 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import KakaoMapView from '../KakaoMapView';
 
+const mockInject = jest.fn();
 jest.mock('react-native-webview', () => {
   const { View } = require('react-native');
-  const MockWebView = require('react').forwardRef((props: any, _ref: any) => (
-    <View {...props} />
-  ));
+  const ReactLib = require('react');
+  const MockWebView = ReactLib.forwardRef((props: any, ref: any) => {
+    ReactLib.useImperativeHandle(ref, () => ({ injectJavaScript: mockInject }));
+    return <View {...props} />;
+  });
   return { __esModule: true, default: MockWebView, WebView: MockWebView };
 });
 
@@ -50,4 +53,25 @@ describe('지도 정보 창에 넣는 글', () => {
     expect(__safeUrl(' JavaScript:alert(1)')).toBe('');
     expect(__safeUrl('')).toBe('');
   });
+});
+
+it('목록이 새로 만들어져도 내용이 같으면 지도에 다시 보내지 않는다', () => {
+  const list = (name = '장소') => [
+    { id: '1', name, latitude: 37.5, longitude: 127 } as any,
+  ];
+  const sent = () =>
+    mockInject.mock.calls.filter(([js]) => js.includes('__setPlaces(')).length;
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(<KakaoMapView places={list()} />);
+  });
+  act(() =>
+    tree.root.findAll(n => !!n.props.source?.html)[0].props.onLoadEnd(),
+  );
+  expect(sent()).toBe(1);
+  act(() => tree.update(<KakaoMapView places={list()} />));
+  expect(sent()).toBe(1);
+  act(() => tree.update(<KakaoMapView places={list('바뀐 이름')} />));
+  expect(sent()).toBe(2);
+  act(() => tree.unmount());
 });

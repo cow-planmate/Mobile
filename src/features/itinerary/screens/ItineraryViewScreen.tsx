@@ -97,7 +97,11 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
   const [isWeatherLoading, setIsWeatherLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  const fetchCompletePlan = useCallback(async (signal?: AbortSignal) => {
+  const fetchCompletePlan = useCallback(async (
+    signal?: AbortSignal,
+    /** 편집하고 돌아왔을 때. 지운 장소도 반영되도록 받은 내용으로 바꾼다. */
+    replace = false,
+  ) => {
     if (!planId) return;
     try {
       setLoadError(false);
@@ -117,7 +121,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
       }
 
       if (planFrame?.planName) {
-        setTripName(prev => (prev ? prev : planFrame.planName));
+        setTripName(prev => (prev && !replace ? prev : planFrame.planName));
       }
       if (planFrame?.destinationName) {
         setDestinationCity(planFrame.destinationName);
@@ -196,7 +200,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
         });
 
         setDays(prevDays =>
-          isFetchAtLeastAsComplete(fetchedDays, prevDays)
+          replace || isFetchAtLeastAsComplete(fetchedDays, prevDays)
             ? fetchedDays
             : prevDays,
         );
@@ -226,6 +230,35 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
     }
     return () => controller.abort();
   }, [planId, fetchCompletePlan, initialDays]);
+
+  // 다른 화면에 다녀오면 그사이 편집한 내용을 다시 받는다.
+  useEffect(() => {
+    if (!planId) return;
+    let hasLeft = false;
+    let controller: AbortController | undefined;
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      hasLeft = true;
+      controller?.abort();
+    });
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      if (!hasLeft) return;
+      hasLeft = false;
+      controller = new AbortController();
+      void fetchCompletePlan(controller.signal, true);
+    });
+    return () => {
+      controller?.abort();
+      unsubscribeBlur();
+      unsubscribeFocus();
+    };
+  }, [fetchCompletePlan, navigation, planId]);
+
+  // 편집하며 일수를 줄였으면 사라진 날 대신 마지막 날을 보여 준다.
+  useEffect(() => {
+    if (days.length > 0 && selectedDayIndex > days.length - 1) {
+      setSelectedDayIndex(days.length - 1);
+    }
+  }, [days.length, selectedDayIndex]);
 
   useEffect(() => {
     if (!planId) return;

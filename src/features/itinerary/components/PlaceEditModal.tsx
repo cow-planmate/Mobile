@@ -92,6 +92,8 @@ export default function PlaceEditModal({
 
     let startMinutes = startTime.getHours() * 60 + startTime.getMinutes();
     let endMinutes = endTime.getHours() * 60 + endTime.getMinutes();
+    // 마치는 시간의 00:00은 다음 날이 아니라 그날의 끝(24:00)이다.
+    if (endMinutes === 0 && startMinutes > 0) endMinutes = 24 * 60;
     const requestedStart = startMinutes;
     const requestedEnd = endMinutes;
 

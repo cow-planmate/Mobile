@@ -269,4 +269,44 @@ describe('ItineraryViewScreen - Loading & Weather Logic', () => {
       .find(node => node.props.accessibilityLabel === '내 일정으로');
     expect(action).toBeUndefined();
   });
+
+  it('편집하고 돌아오면 지운 장소까지 반영해 다시 받는다', async () => {
+    const listeners: Record<string, Array<() => void>> = {};
+    mockAddListener.mockImplementation((event: string, callback: () => void) => {
+      (listeners[event] ??= []).push(callback);
+      return () => {};
+    });
+    const emit = (event: string) =>
+      ReactTestRenderer.act(async () => listeners[event].forEach(run => run()));
+    const plan = (names: string[]) => ({
+      data: {
+        planFrame: { planName: '새 이름' },
+        timetables: [{ timetableId: 1, date: '2026-08-01' }],
+        placeBlocks: names.map((name, i) => ({
+          blockId: i + 1,
+          timetableId: 1,
+          placeName: name,
+          startTime: '10:00:00',
+          endTime: '11:00:00',
+        })),
+      },
+    });
+    mockedAxios.get.mockResolvedValueOnce(plan(['A', 'B']));
+    const instance = await mount(
+      <ItineraryViewScreen navigation={mockNavigation} route={mockRoute} />,
+    );
+    const names = () =>
+      instance.root
+        .findByType(require('../ItineraryViewScreen.view').default)
+        .props.days[0].places.map((p: { name: string }) => p.name);
+    expect(names()).toEqual(['A', 'B']);
+
+    await emit('focus');
+    expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+
+    mockedAxios.get.mockResolvedValueOnce(plan(['A']));
+    await emit('blur');
+    await emit('focus');
+    expect(names()).toEqual(['A']);
+  });
 });

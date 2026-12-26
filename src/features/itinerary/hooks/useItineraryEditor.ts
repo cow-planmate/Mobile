@@ -361,8 +361,16 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
 
   const handleUpdatePlaceTimes = useCallback(
     (placeId: string, newStartMinutes: number, newEndMinutes: number) => {
-      const newStartTime = minutesToTime(newStartMinutes);
-      const newEndTime = minutesToTime(newEndMinutes);
+      const place = daysRef.current[selectedDayIndex]?.places.find(
+        p => p.id === placeId,
+      );
+      // 옮기지 않은 쪽 시각은 그대로 둔다. 눈금에 맞추면 10:05가 10:00으로 바뀐다.
+      const toTime = (minutes: number, original?: string) =>
+        original && timeToMinutes(original) === minutes
+          ? original
+          : minutesToTime(minutes);
+      const newStartTime = toTime(newStartMinutes, place?.startTime);
+      const newEndTime = toTime(newEndMinutes, place?.endTime);
       updatePlaceTimes(selectedDayIndex, placeId, newStartTime, newEndTime);
       showToastAfterClose({
         type: 'success',

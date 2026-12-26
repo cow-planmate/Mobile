@@ -149,6 +149,15 @@ export default function RouteMapSection({
     setAlternativeIndexes({});
   }, [key]);
 
+  // 좌표가 같아도 그날 장소가 바뀌면 찾아 둔 순서를 그대로 적용할 수 없다.
+  const placeIds = places.map(place => place.id).join('|');
+  useEffect(() => {
+    optimizeControllerRef.current?.abort();
+    optimizeControllerRef.current = null;
+    setOptimizing(false);
+    setProposal(null);
+  }, [placeIds]);
+
   useImperativeHandle(
     ref,
     () => ({

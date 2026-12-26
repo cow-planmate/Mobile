@@ -251,6 +251,36 @@ describe('RouteMapSection', () => {
     act(() => tree!.unmount());
   });
 
+  it('찾아 둔 뒤 그날 장소가 바뀌면 제안을 거둔다', async () => {
+    mockFetchRouteTrip.mockResolvedValue(trip([0, 2, 1]));
+    mockFetchRouteTable
+      .mockResolvedValueOnce(table(2400, 2400))
+      .mockResolvedValueOnce(table(1560, 1560));
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <RouteMapSection places={places} onApplyOptimizedOrder={jest.fn()} />,
+      );
+    });
+    await act(async () => {
+      await buttonByText(tree!, '가까운 순서로 정리').props.onPress();
+    });
+    expect(tree!.root.findAllByType(OptimizedOrderSheet)).toHaveLength(1);
+    act(() => {
+      tree!.update(
+        <RouteMapSection
+          places={[
+            ...places,
+            { ...places[0], id: 'custom', latitude: 0, longitude: 0 },
+          ]}
+          onApplyOptimizedOrder={jest.fn()}
+        />,
+      );
+    });
+    expect(tree!.root.findAllByType(OptimizedOrderSheet)).toHaveLength(0);
+    act(() => tree!.unmount());
+  });
+
   it('새 순서가 더 빠르지 않으면 바꾸자고 하지 않는다', async () => {
     mockShowAlert.mockClear();
     mockFetchRouteTrip.mockResolvedValue(trip([0, 2, 1]));

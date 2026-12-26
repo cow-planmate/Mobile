@@ -89,7 +89,11 @@ export default function ScheduleEditModal({
   const changeCount = (amount: number) =>
     setDraft(prev => ({
       ...prev,
-      count: Math.min(MAX_TRIP_DAYS, Math.max(1, prev.count + amount)),
+      // 이미 최대 일수를 넘긴 일정도 줄일 때는 하루씩만 줄인다.
+      count:
+        amount > 0
+          ? Math.max(prev.count, Math.min(MAX_TRIP_DAYS, prev.count + amount))
+          : Math.max(1, prev.count + amount),
     }));
 
   const save = () =>

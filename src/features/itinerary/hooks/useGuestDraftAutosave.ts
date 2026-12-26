@@ -43,28 +43,39 @@ export function useGuestDraftAutosave({ enabled, days, planName, meta }: Options
     // 일정을 아직 불러오는 중이면 빈 값으로 저장된 일정을 덮어쓰지 않는다.
     if (current.days.length === 0) return;
 
-    await saveGuestDraft({
-      version: 1,
-      planName: current.planName,
-      ...current.meta,
-      days: daysToDraftDays(current.days),
-      updatedAt: Date.now(),
-    });
+    try {
+      await saveGuestDraft({
+        version: 1,
+        planName: current.planName,
+        ...current.meta,
+        days: daysToDraftDays(current.days),
+        updatedAt: Date.now(),
+      });
+    } catch (error) {
+      // 저장하지 못한 변경으로 남겨 다음 기회에 다시 저장한다.
+      dirtyRef.current = true;
+      throw error;
+    }
   }, []);
+
+  /** 기다리는 사람이 없는 저장. 실패는 기록만 하고 다음 기회에 다시 시도한다. */
+  const flushQuietly = useCallback(() => {
+    flush().catch(error => console.warn('임시 일정 자동 저장 실패:', error));
+  }, [flush]);
 
   useEffect(() => {
     if (!enabled || days.length === 0 || suspendedRef.current) return;
     dirtyRef.current = true;
     if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => void flush(), AUTOSAVE_DELAY_MS);
-  }, [enabled, days, planName, flush]);
+    timerRef.current = setTimeout(flushQuietly, AUTOSAVE_DELAY_MS);
+  }, [enabled, days, planName, flushQuietly]);
 
   // 화면을 나가거나 꺼질 때 대기 중인 변경을 잃지 않는다.
   useEffect(
     () => () => {
-      void flush();
+      flushQuietly();
     },
-    [enabled, flush],
+    [enabled, flushQuietly],
   );
 
   const suspend = useCallback(() => {
@@ -85,10 +96,10 @@ export function useGuestDraftAutosave({ enabled, days, planName, meta }: Options
   useEffect(() => {
     if (!enabled) return;
     const subscription = AppState.addEventListener('change', state => {
-      if (state !== 'active') void flush();
+      if (state !== 'active') flushQuietly();
     });
     return () => subscription.remove();
-  }, [enabled, flush]);
+  }, [enabled, flushQuietly]);
 
   return { flush, suspend, resume };
 }

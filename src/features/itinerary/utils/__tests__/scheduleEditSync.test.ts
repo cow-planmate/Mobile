@@ -230,4 +230,15 @@ describe('mergeScheduleEditDays', () => {
       1,
     );
   });
+
+  it('하루 끝은 화면에서 24:00으로 둔다', () => {
+    const current = [
+      { ...day(100, 2026, 8, 10), timetableId: 100, dayNumber: 1, places: [] },
+    ];
+    const merged = mergeScheduleEditDays(current, [
+      day(null, 2026, 8, 10, '09:00:00', '23:59:00'),
+      day(null, 2026, 8, 11, '09:00:00', '23:59:00'),
+    ]);
+    expect(merged.map(d => d.endTime)).toEqual(['24:00:00', '24:00:00']);
+  });
 });

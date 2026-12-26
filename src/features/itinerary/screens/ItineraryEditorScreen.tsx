@@ -930,7 +930,12 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   const onComplete = async () => {
     if (isDraft) {
       // 기기에는 바로 저장해 두고, 서버에 올리는 것은 로그인한 뒤에 한다.
-      await flushGuestDraft();
+      // 여기서 실패해도 서버에 올리기 전에 한 번 더 저장하므로 로그인은 막지 않는다.
+      try {
+        await flushGuestDraft();
+      } catch (error) {
+        console.warn('임시 일정 저장 실패:', error);
+      }
       requireLogin('savePlan', () => {
         completeAfterSaveRef.current = true;
         void promoteDraftRef.current();

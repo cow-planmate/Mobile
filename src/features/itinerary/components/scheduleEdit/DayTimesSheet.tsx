@@ -16,6 +16,7 @@ import {
   toWireTime,
 } from '../../../../utils/timeUtils';
 import {
+  coverPlaces,
   DayTimes,
   getDayTimeError,
   PeriodDay,
@@ -71,7 +72,10 @@ export default function DayTimesSheet({
       showAlert(error);
       return;
     }
-    setTimes(prev => ({ ...prev, [picking.index]: next }));
+    setTimes(prev => ({
+      ...prev,
+      [picking.index]: coverPlaces(next, days[picking.index].places),
+    }));
   };
 
   const isPickingEnd = picking !== null && picking.startTime !== null;

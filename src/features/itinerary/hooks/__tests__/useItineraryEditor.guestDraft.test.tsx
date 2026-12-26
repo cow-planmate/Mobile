@@ -4,16 +4,18 @@ import axios from 'axios';
 import { useItineraryEditor } from '../useItineraryEditor';
 
 const mockSetDays = jest.fn();
+const mockUpdatePlaceTimes = jest.fn();
+let mockDays: any[] = [];
 const mockLoadGuestDraft = jest.fn<Promise<unknown>, []>();
 
 jest.mock('../../contexts/ItineraryContext', () => ({
   useItinerary: () => ({
-    days: [],
+    days: mockDays,
     setDays: mockSetDays,
     resetItinerary: jest.fn(),
     deletePlaceFromDay: jest.fn(),
     addPlaceToDay: jest.fn(),
-    updatePlaceTimes: jest.fn(),
+    updatePlaceTimes: mockUpdatePlaceTimes,
     lastAddedPlaceId: null,
     setLastAddedPlaceId: jest.fn(),
   }),
@@ -130,5 +132,24 @@ describe('useItineraryEditor 비회원 임시 일정', () => {
 
     expect(mockLoadGuestDraft).not.toHaveBeenCalled();
     act(() => tree.unmount());
+  });
+});
+
+describe('장소 시간 바꾸기', () => {
+  it('옮기지 않은 쪽 시각은 눈금에 맞추지 않는다', async () => {
+    mockLoadGuestDraft.mockResolvedValue(null);
+    mockDays = [
+      { places: [{ id: 'a', startTime: '10:05', endTime: '11:00' }] },
+    ];
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <Harness params={{ isDraft: true, startDate: '2026-12-01', endDate: '2026-12-01' }} />,
+      );
+    });
+    act(() => hookResult.handleUpdatePlaceTimes('a', 605, 688));
+    expect(mockUpdatePlaceTimes).toHaveBeenCalledWith(0, 'a', '10:05', '11:30');
+    act(() => tree.unmount());
+    mockDays = [];
   });
 });

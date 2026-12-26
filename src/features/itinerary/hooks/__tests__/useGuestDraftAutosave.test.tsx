@@ -229,4 +229,24 @@ describe('useGuestDraftAutosave', () => {
     expect(remove).toHaveBeenCalled();
     jest.restoreAllMocks();
   });
+
+  it('저장에 실패한 변경은 버리지 않고 다음 기회에 다시 저장한다', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    mockSave.mockRejectedValueOnce(new Error('공간 부족'));
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<Probe days={[day(['A'])]} />);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await latest.flush();
+    });
+    expect(mockSave).toHaveBeenCalledTimes(2);
+    expect(lastSavedPlaceNames()).toEqual(['A']);
+    act(() => tree.unmount());
+    warn.mockRestore();
+  });
 });

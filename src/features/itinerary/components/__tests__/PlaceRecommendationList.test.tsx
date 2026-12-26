@@ -213,4 +213,35 @@ describe('PlaceRecommendationList pagination', () => {
     expect(shown(tree)).toContain('다시 시도');
     act(() => tree.unmount());
   });
+
+  it('직접 추가도 목록의 장소를 누를 때처럼 시트를 접는 길로 넘긴다', () => {
+    const onAddPlace = jest.fn();
+    const onPressPlace = jest.fn();
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PlaceRecommendationList
+          travelId={1}
+          onAddPlace={onAddPlace}
+          onPressPlace={onPressPlace}
+          selectedTab="직접 추가"
+          hideTabs
+        />,
+      );
+    });
+    const input = tree.root.findAll(
+      n => !!n.props.onChangeText && !!n.props.onSubmitEditing,
+    )[0];
+    act(() => input.props.onChangeText('우리 집'));
+    act(() =>
+      tree.root
+        .findAll(n => !!n.props.onChangeText && !!n.props.onSubmitEditing)[0]
+        .props.onSubmitEditing(),
+    );
+    expect(onPressPlace).toHaveBeenCalledWith(
+      expect.objectContaining({ name: '우리 집' }),
+    );
+    expect(onAddPlace).not.toHaveBeenCalled();
+    act(() => tree.unmount());
+  });
 });

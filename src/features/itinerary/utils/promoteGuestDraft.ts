@@ -28,7 +28,12 @@ export async function promoteGuestDraft({
   if (!planId) {
     throw new Error('서버 응답에 일정 번호가 없어요.');
   }
-  await clearGuestDraft();
+  // 여기서 멈추면 이미 만든 일정을 두고 다시 저장하게 되어 같은 일정이 두 개 생긴다.
+  try {
+    await clearGuestDraft();
+  } catch (error) {
+    console.warn('임시 일정 지우기 실패:', error);
+  }
 
   // 서버가 정한 기본 이름 대신 사용자가 지은 이름을 쓴다. 이름만 못 바꿔도 일정은 저장된 것이다.
   if (draft.planName && draft.planName !== draft.destination) {

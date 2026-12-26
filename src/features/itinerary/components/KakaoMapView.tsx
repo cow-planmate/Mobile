@@ -81,28 +81,33 @@ function KakaoMapView(
     [places],
   );
 
+  // 글자로 견주면 목록이 새로 만들어져도 내용이 같을 때는 다시 보내지 않는다.
+  const placesJson = useMemo(
+    () =>
+      toScriptSafeJson(
+        validPlaces.map((p, idx) => ({
+          id: p.id,
+          name: p.name,
+          address: p.address,
+          lat: p.latitude,
+          lng: p.longitude,
+          placeUrl: p.place_url || '',
+          order: idx + 1,
+        })),
+      ),
+    [validPlaces],
+  );
+
   const pushMapState = useCallback(() => {
     if (!isLoadedRef.current || !webViewRef.current) {
       return;
     }
 
-    const placesJson = toScriptSafeJson(
-      validPlaces.map((p, idx) => ({
-        id: p.id,
-        name: p.name,
-        address: p.address,
-        lat: p.latitude,
-        lng: p.longitude,
-        placeUrl: p.place_url || '',
-        order: idx + 1,
-      })),
-    );
-
     webViewRef.current.injectJavaScript(`
       if (window.__setPlaces) { window.__setPlaces(${placesJson}); }
       true;
     `);
-  }, [validPlaces]);
+  }, [placesJson]);
 
   // 장소를 다시 보내면 지도 위치가 처음으로 돌아가므로, 선과 여백은 따로 보낸다.
   const pushSegments = useCallback(() => {

@@ -4,6 +4,7 @@ import {
   formatDateLocal,
   parseLocalDate,
   normalizeTime,
+  fromWireTime,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
 } from '../../../utils/timeUtils';
@@ -68,7 +69,7 @@ export const applyTimetableBroadcast = (
           ...existing,
           date: dateChanged ? parseLocalDate(dateStr) : existing.date,
           startTime: nextStartTime,
-          endTime: nextEndTime,
+          endTime: nextEndTime && fromWireTime(nextEndTime),
           timetableId: hasId ? timetableId : existing.timetableId,
         };
         changed = true;
@@ -79,7 +80,7 @@ export const applyTimetableBroadcast = (
         date: parseLocalDate(dateStr),
         dayNumber: 0,
         startTime: respVO.timeTableStartTime || DEFAULT_DAY_START,
-        endTime: respVO.timeTableEndTime || DEFAULT_DAY_END,
+        endTime: fromWireTime(respVO.timeTableEndTime || DEFAULT_DAY_END),
         places: [],
       });
       changed = true;
