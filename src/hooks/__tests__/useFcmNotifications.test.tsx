@@ -13,9 +13,26 @@ import {
   classifyInvitationPush,
 } from '../useFcmNotifications';
 
+import { AppState, Platform } from 'react-native';
+import { resetNotificationPermission } from '../useNotificationPermission';
+
+const originalOS = Platform.OS;
+const setAndroid = () =>
+  Object.defineProperty(Platform, 'OS', {
+    value: 'android',
+    configurable: true,
+  });
+afterAll(() =>
+  Object.defineProperty(Platform, 'OS', {
+    value: originalOS,
+    configurable: true,
+  }),
+);
+
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 
+const mockHasPermission = jest.fn();
 const mockGetToken = jest.fn();
 const mockOnTokenRefresh = jest.fn();
 const mockOnMessage = jest.fn();
@@ -26,6 +43,7 @@ const mockRegisterDeviceForRemoteMessages = jest.fn();
 jest.mock('@react-native-firebase/messaging', () => ({
   __esModule: true,
   default: () => ({
+    hasPermission: mockHasPermission,
     getToken: mockGetToken,
     onTokenRefresh: mockOnTokenRefresh,
     onMessage: mockOnMessage,
@@ -48,6 +66,17 @@ function TestComponent({
   useFcmNotifications({ enabled, onInvitationPush });
   return null;
 }
+
+// 켜짐 여부를 화면끼리 함께 쓰므로, 남은 화면이 다음 테스트에 섞이지 않게 치운다.
+const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
+const mount = (element: React.ReactElement) => {
+  const tree = ReactTestRenderer.create(element);
+  mounted.push(tree);
+  return tree;
+};
+afterEach(() => {
+  act(() => mounted.splice(0).forEach(tree => tree.unmount()));
+});
 
 describe('isInvitationMessage', () => {
   it('서버가 보낸 타입을 우선 신뢰한다', () => {
@@ -90,6 +119,9 @@ describe('useFcmNotifications', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     AsyncStorage.clear();
+    resetNotificationPermission();
+    setAndroid();
+    mockHasPermission.mockResolvedValue(1);
     mockGetToken.mockResolvedValue('test-fcm-token');
     mockGetInitialNotification.mockResolvedValue(null);
     mockRegisterDeviceForRemoteMessages.mockResolvedValue(undefined);
@@ -101,7 +133,7 @@ describe('useFcmNotifications', () => {
 
   it('should sync token on initial render when enabled', async () => {
     await act(async () => {
-      ReactTestRenderer.create(
+      mount(
         <TestComponent enabled={true} onInvitationPush={jest.fn()} />,
       );
 
@@ -111,10 +143,33 @@ describe('useFcmNotifications', () => {
     expect(mockGetToken).toHaveBeenCalled();
   });
 
+  it('알림이 꺼져 있으면 기다렸다가 켜고 돌아오면 기기를 등록한다', async () => {
+    const listeners: Array<(state: any) => void> = [];
+    const original = AppState.addEventListener;
+    AppState.addEventListener = ((_type: string, listener: any) => {
+      listeners.push(listener);
+      return { remove: jest.fn() };
+    }) as any;
+    mockHasPermission.mockResolvedValue(0);
+    await act(async () => {
+      mount(<TestComponent enabled={true} />);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    });
+    expect(mockGetToken).not.toHaveBeenCalled();
+
+    mockHasPermission.mockResolvedValue(1);
+    await act(async () => {
+      listeners.forEach(listener => listener('active'));
+      await new Promise(resolve => setTimeout(resolve, 50));
+    });
+    expect(mockGetToken).toHaveBeenCalledTimes(1);
+    AppState.addEventListener = original;
+  });
+
   it('should deduplicate sync calls when component re-renders with new callback prop', async () => {
     let renderer: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
-      renderer = ReactTestRenderer.create(
+      renderer = mount(
         <TestComponent enabled={true} onInvitationPush={() => {}} />,
       );
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -142,7 +197,7 @@ describe('useFcmNotifications', () => {
     });
 
     await act(async () => {
-      ReactTestRenderer.create(
+      mount(
         <TestComponent enabled={true} onInvitationPush={onInvitationPush} />,
       );
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -160,7 +215,7 @@ describe('useFcmNotifications', () => {
     });
 
     await act(async () => {
-      ReactTestRenderer.create(
+      mount(
         <TestComponent enabled={true} onInvitationPush={onInvitationPush} />,
       );
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -194,7 +249,7 @@ describe('useFcmNotifications', () => {
 
     let renderer: ReactTestRenderer.ReactTestRenderer;
     await act(async () => {
-      renderer = ReactTestRenderer.create(
+      renderer = mount(
         <TestComponent enabled={true} onInvitationPush={jest.fn()} />,
       );
     });

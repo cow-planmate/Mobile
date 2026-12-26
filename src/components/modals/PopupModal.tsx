@@ -41,6 +41,8 @@ type Props = {
   overlayClose?: boolean;
   /** 제목 없이 닫기만 있는 창의 머릿줄 높이를 줄인다. */
   compactHeader?: boolean;
+  /** 닫기 X를 없앤다. 아래 버튼에 그만두는 선택이 따로 있는 창에 쓴다. */
+  hideClose?: boolean;
   /** 머릿줄 오른쪽, 닫기 왼쪽 자리. 창 전체에 걸리는 일(예: 초기화)만 둔다. */
   headerAction?: React.ReactNode;
   /** 배경 탭·뒤로가기·완료 어느 쪽으로 닫히든 불린다. */
@@ -109,6 +111,7 @@ export default function PopupModal({
   leading,
   overlayClose = false,
   compactHeader = false,
+  hideClose = false,
   headerAction,
   onClose,
   onDone,
@@ -262,7 +265,7 @@ export default function PopupModal({
                 style={[styles.headerRight, !title && styles.headerRightAlone]}
               >
                 {headerAction}
-                {closeButton}
+                {!hideClose && closeButton}
               </View>
             </View>
           )}

@@ -23,6 +23,12 @@ jest.mock('../../../social/api', () => ({
 jest.mock('../../../../store/useAuthStore', () => ({
   useAuthStore: (selector: any) => selector({ user: { userId: 'me' } }),
 }));
+let mockIsOn: boolean | null = true;
+const mockTurnOn = jest.fn(() => Promise.resolve('on'));
+jest.mock('../../../../hooks/useNotificationPermission', () => ({
+  useNotificationPermission: () => mockIsOn,
+  turnOnNotifications: () => mockTurnOn(),
+}));
 const mockShowAlert = jest.fn();
 jest.mock('../../../../contexts/AlertContext', () => ({
   useAlert: () => ({ showAlert: mockShowAlert }),
@@ -106,6 +112,7 @@ const dialogOpen = () => tree.root.findAllByProps({ testID: 'dialog' }).length >
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockIsOn = true;
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
@@ -135,6 +142,28 @@ describe('NotificationScreen', () => {
     await press('친구1');
     expect(texts()).toContain('민준님이 친구 요청을 보냈어요.');
     expect(texts()).not.toContain('일정 초대');
+  });
+
+  it('알림이 꺼져 있는 동안만 켜기 줄을 보이고, 켜지면 알린다', async () => {
+    mockIsOn = null;
+    await render();
+    expect(texts()).not.toContain('알림이 꺼져 있어요');
+    act(() => tree.unmount());
+
+    mockIsOn = false;
+    await render();
+    expect(texts()).toContain('알림이 꺼져 있어요');
+    await press('알림 켜기');
+    expect(mockTurnOn).toHaveBeenCalledTimes(1);
+
+    mockIsOn = true;
+    await press('일정2');
+    expect(texts()).not.toContain('알림이 꺼져 있어요');
+    expect(Toast.show).toHaveBeenCalledTimes(1);
+    expect(Toast.show).toHaveBeenCalledWith({
+      type: 'success',
+      text1: '알림을 켰어요',
+    });
   });
 
   it('초대를 수락하면 창을 닫고 그 일정의 편집 화면으로 간다', async () => {

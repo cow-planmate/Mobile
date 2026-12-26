@@ -22,7 +22,7 @@ export const GUEST_DRAFT_KEY = 'guestPlanDraft';
 
 export const FCM_STORAGE_KEYS = ['fcmToken', 'lastSyncedFcmToken'];
 
-// 알림 권한 거부 안내를 이미 보여줬는지. 기기 설정에 대한 안내라
+// 알림을 받을지 이미 물었거나 꺼져 있다고 알렸는지. 기기 설정에 대한 안내라
 // 계정과 무관하므로 로그아웃·탈퇴 시 정리 대상에 넣지 않는다.
 export const FCM_PERMISSION_NOTICE_KEY = 'fcmPermissionNoticeShown';
 

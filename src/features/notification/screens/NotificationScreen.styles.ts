@@ -4,6 +4,39 @@ import { normalize } from '../../../utils/normalize';
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFFFFF' },
   content: { flexGrow: 1, paddingVertical: normalize(8) },
+  // 목록의 위 여백 8과 합쳐 탭에서 12 떨어진다.
+  offNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(12),
+    marginTop: normalize(4),
+    marginBottom: normalize(12),
+    marginHorizontal: normalize(16),
+    paddingVertical: normalize(14),
+    paddingLeft: normalize(16),
+    paddingRight: normalize(12),
+    borderRadius: normalize(16),
+    backgroundColor: '#F1F3F5',
+  },
+  offDescription: {
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
+  },
+  turnOn: {
+    minHeight: 44,
+    paddingHorizontal: normalize(14),
+    borderRadius: normalize(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  turnOnText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+  },
   // 구분선 없이 위아래 여백으로 한 건씩 나눈다.
   row: {
     flexDirection: 'row',

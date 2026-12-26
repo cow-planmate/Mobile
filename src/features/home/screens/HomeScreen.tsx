@@ -42,7 +42,7 @@ import {
   loadGuestDraft,
   saveGuestDraft,
 } from '../../itinerary';
-import { useNotificationCount } from '../../notification';
+import { NotificationGuide, useNotificationCount } from '../../notification';
 import { FRIEND_REQUESTS_QUERY_KEY } from '../../social';
 import { useGuestDraftPrompt } from '../hooks/useGuestDraftPrompt';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
@@ -481,6 +481,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         onCreateItinerary={handleCreateItinerary}
         isCreating={isCreating}
       />
+      <NotificationGuide enabled={!!user && IS_FCM_RUNTIME_ENABLED} />
       <Modal
         visible={isCreating}
         transparent={false}

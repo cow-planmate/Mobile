@@ -1,13 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { PermissionsAndroid, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { resolveApiUrl } from '../utils/apiUrl';
-import Toast from 'react-native-toast-message';
-import {
-  FCM_PERMISSION_NOTICE_KEY,
-  FCM_STORAGE_KEYS,
-} from '../constants/storageKeys';
+import { FCM_STORAGE_KEYS } from '../constants/storageKeys';
+import { useNotificationPermission } from './useNotificationPermission';
 
 /**
  * 알림이 어떻게 도착했는지.
@@ -109,47 +105,6 @@ const resolveDeclaredType = (data: Record<string, unknown>): string | null => {
   return null;
 };
 
-const requestAndroidNotificationPermission = async (): Promise<boolean> => {
-  if (Platform.OS !== 'android') {
-    return true;
-  }
-
-  if (Platform.Version < 33) {
-    return true;
-  }
-
-  const granted = await PermissionsAndroid.request(
-    PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-  );
-
-  return granted === PermissionsAndroid.RESULTS.GRANTED;
-};
-
-/**
- * 알림 권한을 거부하면 초대 알림이 오지 않는데, 그동안 로그만 남기고
- * 사용자에게는 아무 안내가 없어 이유를 알 수 없었다.
- * 켤 때마다 띄우면 성가시므로 기기당 한 번만 알린다.
- */
-const noticePermissionDeniedOnce = async () => {
-  try {
-    if (await AsyncStorage.getItem(FCM_PERMISSION_NOTICE_KEY)) {
-      return;
-    }
-    await AsyncStorage.setItem(FCM_PERMISSION_NOTICE_KEY, '1');
-  } catch (error) {
-    fcmLog('[FCM] 권한 안내 표시 여부를 저장하지 못했습니다:', error);
-    return;
-  }
-
-  Toast.show({
-    type: 'info',
-    text1: '알림이 꺼져 있어요',
-    text2: '휴대폰 설정에서 켜면 초대 소식을 받을 수 있어요',
-    position: 'top',
-    visibilityTime: 4000,
-  });
-};
-
 export const classifyInvitationPush = (
   remoteMessage: any,
 ): InvitationPushKind | null => {
@@ -212,13 +167,15 @@ export function useFcmNotifications({
 }: UseFcmNotificationsParams) {
   const seenMessageIdsRef = useRef<Set<string>>(new Set());
   const onInvitationPushRef = useRef(onInvitationPush);
+  // 허용은 안내 창(NotificationGuide)과 알림 화면에서 묻는다. 여기서는 켜지면 기기를 등록한다.
+  const isPermissionOn = useNotificationPermission();
 
   useEffect(() => {
     onInvitationPushRef.current = onInvitationPush;
   }, [onInvitationPush]);
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !isPermissionOn) {
       return;
     }
 
@@ -265,14 +222,6 @@ export function useFcmNotifications({
       if (!messaging) {
         return;
       }
-
-      const permissionGranted = await requestAndroidNotificationPermission();
-      if (!permissionGranted) {
-        fcmLog('[FCM] 알림 권한이 거부되었습니다.');
-        await noticePermissionDeniedOnce();
-        return;
-      }
-      if (cancelled) return;
 
       await messaging().registerDeviceForRemoteMessages();
       if (cancelled) return;
@@ -345,5 +294,5 @@ export function useFcmNotifications({
       cancelled = true;
       teardown();
     };
-  }, [enabled]);
+  }, [enabled, isPermissionOn]);
 }

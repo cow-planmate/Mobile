@@ -9,6 +9,10 @@ import {
   usePendingInvitationActions,
   usePendingInvitations,
 } from '../../../hooks/usePendingInvitations';
+import {
+  turnOnNotifications,
+  useNotificationPermission,
+} from '../../../hooks/useNotificationPermission';
 import type { AppStackParamList } from '../../../navigation/types';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useFriendRequests, useRespondFriendRequest } from '../../social';
@@ -51,6 +55,26 @@ export default function NotificationScreen({ navigation }: Props) {
       mountedRef.current = false;
     };
   }, []);
+
+  const isPermissionOn = useNotificationPermission();
+  const wasPermissionOnRef = useRef(isPermissionOn);
+  useEffect(() => {
+    // 허용 창에서 켰든 휴대폰 설정에서 켜고 돌아왔든 똑같이 알린다.
+    if (wasPermissionOnRef.current === false && isPermissionOn) {
+      Toast.show({ type: 'success', text1: '알림을 켰어요' });
+    }
+    wasPermissionOnRef.current = isPermissionOn;
+  }, [isPermissionOn]);
+
+  const handleTurnOnNotifications = () => {
+    turnOnNotifications().catch(() =>
+      Toast.show({
+        type: 'error',
+        text1: '알림을 켜지 못했어요',
+        text2: '휴대폰 설정에서 알림을 켜 주세요',
+      }),
+    );
+  };
 
   // 종을 누른 순간의 목록을 보여 준다. 받아 둔 것이 있으면 그것부터 보인다.
   const refetchRef = useRef(() => {});
@@ -152,6 +176,8 @@ export default function NotificationScreen({ navigation }: Props) {
     <NotificationScreenView
       tab={tab}
       onSelectTab={setTab}
+      isNotificationOff={isPermissionOn === false}
+      onTurnOnNotifications={handleTurnOnNotifications}
       planItems={planItems}
       friendItems={friendItems}
       planFailed={invitations.isError && !invitations.data}

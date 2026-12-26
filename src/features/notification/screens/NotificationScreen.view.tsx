@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import BellOff from 'lucide-react-native/dist/esm/icons/bell-off';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import PenLine from 'lucide-react-native/dist/esm/icons/pen-line';
@@ -29,6 +30,9 @@ export type NotificationTab = 'all' | 'plan' | 'friend';
 export interface NotificationScreenViewProps {
   tab: NotificationTab;
   onSelectTab: (tab: NotificationTab) => void;
+  /** 휴대폰에서 이 앱의 알림이 꺼져 있을 때. */
+  isNotificationOff: boolean;
+  onTurnOnNotifications: () => void;
   /** 아직 못 받은 목록의 수는 undefined다. */
   planItems?: NotificationItem[];
   friendItems?: NotificationItem[];
@@ -92,6 +96,8 @@ const tabCount = (count: number) => count || undefined;
 export default function NotificationScreenView({
   tab,
   onSelectTab,
+  isNotificationOff,
+  onTurnOnNotifications,
   planItems,
   friendItems,
   planFailed,
@@ -210,6 +216,25 @@ export default function NotificationScreenView({
         onSelect={key => onSelectTab(key as NotificationTab)}
       />
       <ScrollView contentContainerStyle={styles.content}>
+        {isNotificationOff && (
+          <View style={styles.offNotice}>
+            <BellOff size={normalize(20)} color="#4B5563" strokeWidth={2} />
+            <View style={styles.texts}>
+              <Text style={styles.label}>알림이 꺼져 있어요</Text>
+              <Text style={styles.offDescription}>
+                켜면 일정 초대를 바로 알 수 있어요
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.turnOn}
+              onPress={onTurnOnNotifications}
+              activeOpacity={0.6}
+              accessibilityRole="button"
+            >
+              <Text style={styles.turnOnText}>알림 켜기</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         {renderContent()}
       </ScrollView>
       <RequestDialog
