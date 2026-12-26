@@ -18,6 +18,8 @@ import { styles, COLORS } from './SearchLocationModal.styles';
 import { isRegionMatch } from '../../utils/regionMatcher';
 import { resolveApiUrl } from '../../utils/apiUrl';
 import { normalize } from '../../utils/normalize';
+import { keepWords } from '../../utils/keepWords';
+import { useTextScale } from '../../utils/textScale';
 
 /** 백엔드 여행지 트리의 한 칸. 시·도 아래에 시·군이 붙는다. */
 export interface DestinationNode {
@@ -80,7 +82,11 @@ const Tile = ({
   onPress: () => void;
 }) => (
   <TouchableOpacity
-    style={wide ? styles.gridCellWide : styles.gridCell}
+    style={[
+      wide ? styles.gridCellWide : styles.gridCell,
+      useTextScale() > 1 &&
+        (wide ? styles.gridCellWideLargeText : styles.gridCellLargeText),
+    ]}
     onPress={onPress}
     activeOpacity={0.7}
     accessibilityRole="button"
@@ -113,6 +119,7 @@ export default function SearchLocationModal({
   const [selected, setSelected] = useState<DestinationNode | null>(null);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const isLargeText = useTextScale() > 1;
 
   const { data, isLoading, isError, refetch } = useDestinationTree(visible);
   const sidos = useMemo(() => data ?? [], [data]);
@@ -189,7 +196,13 @@ export default function SearchLocationModal({
           <Bone width={40} height={14} style={styles.boneLabel} />
           <View style={styles.grid}>
             {Array.from({ length: SKELETON_CELLS }, (_, index) => (
-              <View key={index} style={styles.gridCell}>
+              <View
+                key={index}
+                style={[
+                  styles.gridCell,
+                  isLargeText && styles.gridCellLargeText,
+                ]}
+              >
                 <Bone width="100%" height={44} radius={12} />
               </View>
             ))}
@@ -255,8 +268,10 @@ export default function SearchLocationModal({
           results.length === 0 ? (
             <EmptyState
               plain
-              title={`‘${keyword}’에 맞는 여행지가 없어요`}
-              description="다른 이름으로 검색하거나 시·도에서 직접 골라 보세요."
+              title={keepWords(`‘${keyword}’에 맞는 여행지가 없어요`)}
+              description={keepWords(
+                '다른 이름으로 검색하거나 시·도에서 직접 골라 보세요.',
+              )}
               style={styles.centerBox}
             />
           ) : (

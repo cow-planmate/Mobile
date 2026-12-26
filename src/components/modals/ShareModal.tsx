@@ -28,6 +28,7 @@ import { EdgeScrollView } from '../ui';
 import { useAlert } from '../../contexts/AlertContext';
 import { getNicknameLengthError } from '../../utils/nickname';
 import { normalize } from '../../utils/normalize';
+import { keepWords } from '../../utils/keepWords';
 import {
   getDisplayErrorMessage,
   parseBackendError,
@@ -318,9 +319,11 @@ export default function ShareModal({
                   </Text>
                 </Text>
                 <Text style={styles.sectionDescription}>
-                  {isShared
-                    ? '링크를 받은 사람은 보기만 할 수 있어요.'
-                    : '초대받은 편집자만 볼 수 있어요.'}
+                  {keepWords(
+                    isShared
+                      ? '링크를 받은 사람은 보기만 할 수 있어요.'
+                      : '초대받은 편집자만 볼 수 있어요.',
+                  )}
                 </Text>
               </View>
               {isOwner && (
@@ -443,7 +446,7 @@ export default function ShareModal({
             편집자 초대
           </Text>
           <Text style={styles.sectionDescription}>
-            초대를 받은 친구는 일정을 같이 고칠 수 있어요.
+            {keepWords('초대를 받은 친구는 일정을 같이 고칠 수 있어요.')}
           </Text>
           <View style={styles.inviteRow}>
             <TextInput

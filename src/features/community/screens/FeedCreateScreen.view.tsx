@@ -24,6 +24,7 @@ import FeedEditor from '../components/FeedEditor';
 import { POST_TITLE_MAX_LENGTH } from '../constants/board';
 import { useTextScale } from '../../../utils/textScale';
 import { normalize } from '../../../utils/normalize';
+import { keepWords } from '../../../utils/keepWords';
 import { styles } from './FeedCreateScreen.styles';
 import { FeedPlanSnapshot } from '../utils/planToItinerary';
 import { FeedImageUploadFile } from '../utils/feedImage';
@@ -336,7 +337,7 @@ export function FeedCreateScreenView({
             <View style={styles.memoTextWrap}>
               <Text style={styles.memoLabel}>일정의 개인 메모도 함께 공개</Text>
               <Text style={styles.memoHint}>
-                켜면 일정에 적은 메모가 여행기에 표시됩니다
+                {keepWords('켜면 일정에 적은 메모가 여행기에 표시됩니다')}
               </Text>
             </View>
           </TouchableOpacity>

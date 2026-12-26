@@ -22,6 +22,7 @@ import { useUnreadMessageCount } from '../../features/social';
 import { useProfileLoginSheetStore } from '../../store/useProfileLoginSheetStore';
 import { useWebSocket } from '../../contexts/WebSocketContext';
 import { normalize } from '../../utils/normalize';
+import { FIXED_SLOT_TEXT_SCALE, useTextScale } from '../../utils/textScale';
 import gravatarUrl from '../../utils/gravatarUrl';
 import FallbackImage from './FallbackImage';
 import Logo from './Logo';
@@ -50,6 +51,7 @@ const Header: React.FC<HeaderProps> = ({
   showDivider = true,
 }) => {
   const insets = useSafeAreaInsets();
+  const isLargeText = useTextScale() > 1;
   const navigation = useNavigation<any>();
   const logout = useAuthStore(state => state.logout);
   const user = useAuthStore(state => state.user);
@@ -205,7 +207,12 @@ const Header: React.FC<HeaderProps> = ({
               <Bell size={24} color={'#1A1A1A'} strokeWidth={1.6} />
               {pendingRequestsCount > 0 && (
                 <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{pendingRequestsCount}</Text>
+                  <Text
+                    style={styles.badgeText}
+                    maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                  >
+                    {pendingRequestsCount}
+                  </Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -224,7 +231,10 @@ const Header: React.FC<HeaderProps> = ({
               <Mail size={24} color={'#1A1A1A'} strokeWidth={1.6} />
               {unreadMessages > 0 && (
                 <View style={styles.badge}>
-                  <Text style={styles.badgeText}>
+                  <Text
+                    style={styles.badgeText}
+                    maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                  >
                     {unreadMessages > 99 ? '99+' : unreadMessages}
                   </Text>
                 </View>
@@ -288,6 +298,7 @@ const Header: React.FC<HeaderProps> = ({
             testID="profile-menu"
             style={[
               styles.dropdownMenu,
+              isLargeText && styles.dropdownMenuLargeText,
               { top: menuPosition.top, right: menuPosition.right },
               reduceMotion
                 ? null
@@ -452,6 +463,7 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 8,
   },
+  dropdownMenuLargeText: { width: normalize(254) },
   accountInfo: {
     flexDirection: 'row',
     alignItems: 'center',

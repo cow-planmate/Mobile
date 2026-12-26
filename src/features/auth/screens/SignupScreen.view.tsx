@@ -281,9 +281,11 @@ export const SignupScreenView = ({
         <Animated.View key={step} entering={stepEntering} exiting={stepExiting}>
           <Text style={styles.title}>{STEP_TITLES[step - 1]}</Text>
           <Text style={styles.description}>
-            {step === 1 && showVerificationInput
-              ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
-              : STEP_DESCRIPTIONS[step - 1]}
+            {keepWords(
+              step === 1 && showVerificationInput
+                ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
+                : STEP_DESCRIPTIONS[step - 1],
+            )}
           </Text>
 
           <View style={styles.card}>

@@ -48,6 +48,7 @@ export default function ProfileLoginSheet({
       <SheetModal
         visible={visible}
         title="로그인하고 여행을 시작해 보세요"
+        titleLines={2}
         onClose={onClose}
         footer={
           <TouchableOpacity

@@ -44,6 +44,7 @@ import {
 } from '../utils/routeSegments';
 import { formatMinutes } from '../utils/formatDuration';
 import { normalize } from '../../../utils/normalize';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 import { styles, COLORS } from './RouteSegmentSheet.styles';
 
 /** 위쪽 막대가 끝나는 자리(상태바 아래로 12 띄운 64 높이) */
@@ -128,6 +129,7 @@ const ModeTabs = ({
           <Text
             style={[styles.tabTime, selected && styles.tabTimeActive]}
             numberOfLines={1}
+            maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
           >
             {time}
           </Text>

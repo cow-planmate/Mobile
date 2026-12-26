@@ -6,6 +6,7 @@ import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import { styles } from './OAuthAdditionalInfoScreen.styles';
 import { AUTH_A } from '../authTokens';
 import { sf } from '../../../utils/normalize';
+import { keepWords } from '../../../utils/keepWords';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import GenderButtons from '../components/GenderButtons';
 import AuthPrimaryButton from '../components/AuthPrimaryButton';
@@ -101,7 +102,7 @@ export const OAuthAdditionalInfoScreenView = ({
       >
         <Text style={styles.title}>추가 정보 입력</Text>
         <Text style={styles.description}>
-          서비스 이용을 위해 몇 가지만 더 알려주세요.
+          {keepWords('서비스 이용을 위해 몇 가지만 더 알려주세요.')}
         </Text>
 
         <View style={styles.card}>

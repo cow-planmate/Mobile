@@ -23,9 +23,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { normalize } from '../../utils/normalize';
+import { keepWords } from '../../utils/keepWords';
 type Props = {
   visible: boolean;
   title: string;
+  /** 제목 줄 수. 문장형 제목은 2를 주면 글자를 키웠을 때 잘리지 않고 다음 줄로 넘어간다. */
+  titleLines?: number;
   /** 제목 아래에 작게 붙는 보조 줄. 무엇에 대한 시트인지 알릴 때 쓴다. */
   subtitle?: string;
   /** 제목 앞에 붙는 작은 그림(사진 등). */
@@ -64,6 +67,7 @@ const EXIT_MS = 220;
 export default function SheetModal({
   visible,
   title,
+  titleLines = 1,
   subtitle,
   leading,
   onClose,
@@ -156,8 +160,12 @@ export default function SheetModal({
             <View style={styles.headerLeft}>
               {leading}
               <View style={styles.titleBlock}>
-                <Text style={styles.title} numberOfLines={1}>
-                  {title}
+                <Text
+                  style={styles.title}
+                  numberOfLines={titleLines}
+                  accessibilityLabel={title}
+                >
+                  {titleLines > 1 ? keepWords(title) : title}
                 </Text>
                 {subtitle ? (
                   <Text style={styles.subtitle} numberOfLines={1}>

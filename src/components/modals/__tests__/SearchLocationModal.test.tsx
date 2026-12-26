@@ -63,7 +63,9 @@ const texts = (tree: renderer.ReactTestRenderer) =>
     [n.props.children]
       .flat()
       .filter(c => typeof c === 'string')
-      .join(''),
+      .join('')
+      // 낱말이 갈라지지 않게 끼운, 눈에 보이지 않는 표시는 빼고 비교한다.
+      .replace(/\u2060/g, ''),
   );
 
 const type = (tree: renderer.ReactTestRenderer, text: string) =>

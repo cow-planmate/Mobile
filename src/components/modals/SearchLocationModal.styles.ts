@@ -88,6 +88,9 @@ export const styles = StyleSheet.create({
     width: '50%',
     padding: normalize(4),
   },
+  // 글자를 키우면 한 줄에 세 칸씩 둔다.
+  gridCellLargeText: { width: '33.33%' },
+  gridCellWideLargeText: { width: '66.66%' },
   cell: {
     minHeight: normalize(44),
     paddingHorizontal: normalize(4),
