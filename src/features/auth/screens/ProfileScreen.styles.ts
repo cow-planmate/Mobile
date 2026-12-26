@@ -45,6 +45,16 @@ export const styles = StyleSheet.create({
   scrollGround: {
     backgroundColor: COLORS.pageGround,
   },
+  // 일정·내 활동은 탭 아래로 흰 바탕에 줄만 이어진다.
+  flatGround: {
+    backgroundColor: COLORS.white,
+  },
+  flatContent: {
+    gap: 0,
+    paddingTop: 0,
+    paddingHorizontal: normalize(16),
+    backgroundColor: COLORS.white,
+  },
   // 덩어리 사이만 회색 띠로 벌리고, 마지막 덩어리 아래로 남는 자리는 흰색이다.
   // 바탕을 통째로 회색으로 두면 내용이 짧은 갈래에서 화면 절반이 회색으로 뜬다.
   scrollContainer: {
@@ -327,6 +337,8 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
   },
   saveButton: {
+    flexDirection: 'row',
+    gap: normalize(8),
     backgroundColor: COLORS.primary,
     borderRadius: normalize(16),
     height: normalize(56),
@@ -430,40 +442,26 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
-    minHeight: normalize(40),
+    minHeight: normalize(44),
   },
-  selectAllCheckSquare: {
-    width: normalize(20),
-    height: normalize(20),
-    borderWidth: 2,
-    borderColor: '#D1D5DB',
-    borderRadius: normalize(6),
+  checkCircle: {
+    width: normalize(24),
+    height: normalize(24),
+    borderWidth: 1.5,
+    borderColor: '#9CA3AF',
+    borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.white,
   },
-  selectAllCheckSquareChecked: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+  checkCircleOn: {
+    backgroundColor: '#1A1A1A',
+    borderColor: '#1A1A1A',
   },
   editActionSelectAllText: {
-    fontSize: normalize(14),
+    fontSize: normalize(15),
     color: COLORS.text,
     fontFamily: 'Pretendard-SemiBold',
-  },
-  editActionDeleteSelected: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: normalize(36),
-    paddingHorizontal: normalize(12),
-    borderRadius: normalize(10),
-    backgroundColor: '#FEF2F2',
-  },
-  editActionDeleteSelectedText: {
-    fontSize: normalize(13),
-    color: '#DC2626',
-    fontFamily: 'Pretendard-Bold',
-    fontVariant: ['tabular-nums'],
   },
   editActionCancel: {
     paddingHorizontal: normalize(10),
@@ -474,25 +472,42 @@ export const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontWeight: 'bold',
   },
-  cardCheckboxSquare: {
-    width: normalize(22),
-    height: normalize(22),
-    borderWidth: 2,
-    borderColor: '#D1D5DB',
-    borderRadius: normalize(6),
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.white,
-  },
   editSubToolbar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: normalize(10),
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(6),
-    borderRadius: normalize(14),
+    paddingHorizontal: normalize(16),
+    paddingVertical: normalize(8),
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
     backgroundColor: COLORS.white,
+  },
+  deleteBar: {
+    paddingTop: normalize(12),
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(18),
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.white,
+  },
+  deleteBarHint: {
+    marginBottom: normalize(10),
+    textAlign: 'center',
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: FONTS.regular,
+    color: '#4B5563',
+  },
+  deleteButton: {
+    height: normalize(56),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: normalize(16),
+    backgroundColor: '#DC2626',
+  },
+  bottomButtonOff: {
+    backgroundColor: COLORS.border,
+  },
+  bottomButtonTextOff: {
+    color: '#4B5563',
   },
   header: {
     flexDirection: 'row',
@@ -659,26 +674,9 @@ export const styles = StyleSheet.create({
   tasteDivider: {
     color: COLORS.border,
   },
-  // 여행 일정 탭은 시안 B처럼 좌우 16에 맞춘다. 스크롤 바깥 여백 12에 4를 더한다.
-  travelBody: {
-    paddingHorizontal: normalize(4),
-  },
-  timelineHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingHorizontal: normalize(4),
-    paddingVertical: normalize(8),
-  },
-  planList: {
-    marginTop: normalize(12),
-    paddingHorizontal: normalize(16),
-    borderRadius: normalize(16),
-    backgroundColor: COLORS.white,
-  },
   planDivider: {
     height: 1,
-    backgroundColor: COLORS.borderLight,
+    backgroundColor: COLORS.border,
   },
   sectionHeaderAction: {
     fontSize: normalize(12.5),
@@ -686,21 +684,17 @@ export const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   manageButton: {
-    height: normalize(36),
-    paddingHorizontal: normalize(14),
-    borderRadius: normalize(18),
+    height: normalize(44),
+    paddingHorizontal: normalize(8),
     justifyContent: 'center',
-    backgroundColor: COLORS.white,
   },
   manageButtonText: {
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#1A1A1A',
+    fontSize: normalize(16),
+    fontFamily: FONTS.bold,
+    color: COLORS.primary,
   },
-  manageCancelButtonText: {
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#4B5563',
+  manageButtonTextCancel: {
+    color: '#6B7280',
   },
 
   // ── 마이페이지 재설계: 일정 행(R3) ──
@@ -725,7 +719,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: normalize(2),
     borderRadius: normalize(14),
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.pageGround,
   },
   planRailValue: {
     fontSize: normalize(18),
@@ -806,14 +800,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   planEmpty: {
-    marginTop: normalize(12),
-    paddingHorizontal: normalize(20),
-    paddingVertical: normalize(32),
-    alignItems: 'center',
+    flexGrow: 1,
     justifyContent: 'center',
-    gap: normalize(6),
-    borderRadius: normalize(16),
-    backgroundColor: COLORS.white,
+    paddingBottom: normalize(48),
   },
   // ---- 프로필 수정 팝업 ----
   editBody: {
@@ -859,41 +848,20 @@ export const styles = StyleSheet.create({
   linkValueOff: {
     color: '#6B7280',
   },
-  disabledOpacity: {
-    opacity: 0.4,
-  },
-  iconSpacingSmall: {
-    marginRight: normalize(4),
-  },
 
   // ── 하단 회원탈퇴 ──
   // 자주 누르는 로그아웃과 떨어뜨려 맨 아래에 조용히 둔다. 높이는 터치 기준 44.
   resignAction: {
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     justifyContent: 'center',
     minHeight: normalize(44),
-    paddingHorizontal: normalize(8),
+    marginTop: normalize(10),
+    paddingHorizontal: normalize(16),
   },
   resignActionText: {
-    fontSize: normalize(13),
+    textDecorationLine: 'underline',
+    fontSize: normalize(14),
     fontFamily: FONTS.medium,
     color: '#6B7280',
-  },
-
-  // ── 프로필 수정 팝업: 비밀번호 설정 행 ──
-  passwordSettingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: normalize(52),
-    paddingLeft: normalize(16),
-    paddingRight: normalize(12),
-    borderRadius: normalize(12),
-    backgroundColor: '#F1F3F5',
-  },
-  passwordSettingText: {
-    fontSize: normalize(15),
-    fontFamily: FONTS.semibold,
-    color: COLORS.text,
   },
 });

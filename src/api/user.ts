@@ -26,6 +26,14 @@ export async function deleteProfileImage(): Promise<void> {
   await axios.delete(resolveApiUrl('/api/user/profile-image'));
 }
 
+export async function updateProfileVisibility(
+  profilePublic: boolean,
+): Promise<void> {
+  await axios.patch(resolveApiUrl('/api/user/profile/visibility'), {
+    profilePublic,
+  });
+}
+
 export interface PublicUserProfile {
   userId: string;
   nickname: string;

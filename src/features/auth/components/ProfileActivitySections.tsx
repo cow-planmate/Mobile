@@ -1,8 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Heart from 'lucide-react-native/dist/esm/icons/heart';
-import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
 import { Card, EmptyState, SectionHeader } from '../../../components/ui';
 import { ProfilePlan } from '../../../hooks/useUserProfile';
 import {
@@ -12,35 +10,36 @@ import {
 } from '../../community/hooks/queries';
 import { CommunityComment, CommunityPostSummary } from '../../community/types';
 import { normalize } from '../../../utils/normalize';
-import { ProfileSegmentTabs } from './ProfileTabs';
 import { ActivityRowsSkeleton } from './ProfileTabSkeletons';
-export type ActivityTab = 'posts' | 'likes' | 'comments';
+
+export type ActivityTab = 'logs' | 'posts' | 'likes' | 'comments';
 
 const CATEGORY_LABEL: Record<string, string> = {
   free: '자유',
-  qna: 'Q&A',
+  qna: '질문',
   recommend: '추천',
   feed: '여행기',
 };
 
-// 하위 탭 이름은 웹 마이페이지를 그대로 따른다. 웹에 있는 '좋아요한 여행'은
-// 앱에 목록 자체가 없어 여기 넣지 않았다.
-const TRAVEL_LOG_TABS = [
-  { key: 'logs', label: '작성한 여행기' },
-  { key: 'comments', label: '내가 쓴 댓글' },
+/** 내 활동 화면의 탭. 마이페이지 첫 화면의 줄 이름과 같게 쓴다. */
+export const ACTIVITY_TABS: { key: ActivityTab; label: string }[] = [
+  { key: 'logs', label: '여행기' },
+  { key: 'posts', label: '게시글' },
+  { key: 'likes', label: '추천한 글' },
+  { key: 'comments', label: '댓글' },
 ];
 
-const ACTIVITY_TABS = [
-  { key: 'posts', label: '작성글' },
-  { key: 'likes', label: '좋아요한 글' },
-  { key: 'comments', label: '작성 댓글' },
-];
+const PAGE_STEP = 8;
+/** 서버가 한 번에 주는 최대 개수. 이보다 크게 청해도 더 오지 않는다. */
+const MAX_SIZE = 50;
 
 const PostRow = ({
   post,
+  showCategory = true,
   onPress,
 }: {
   post: CommunityPostSummary;
+  showCategory?: boolean;
   onPress: () => void;
 }) => (
   <TouchableOpacity
@@ -50,29 +49,29 @@ const PostRow = ({
     accessibilityRole="button"
     accessibilityLabel={`${post.title} 상세 보기`}
   >
-    <View style={styles.rowMeta}>
+    {showCategory && (
       <Text style={styles.category}>
         {CATEGORY_LABEL[post.category] ?? '커뮤니티'}
       </Text>
-      <Text style={styles.date}>{post.createdAt}</Text>
-    </View>
+    )}
     <Text style={styles.rowTitle} numberOfLines={2}>
       {post.title}
     </Text>
-    <View style={styles.counts}>
-      <Heart size={normalize(12)} color={'#666666'} />
-      <Text style={styles.countText}>{post.likes.toLocaleString()}</Text>
-      <MessageCircle size={normalize(12)} color={'#666666'} />
-      <Text style={styles.countText}>{post.comments.toLocaleString()}</Text>
-    </View>
+    <Text style={styles.date}>
+      {`${
+        post.createdAt
+      } · 추천 ${post.likes.toLocaleString()} · 댓글 ${post.comments.toLocaleString()}`}
+    </Text>
   </TouchableOpacity>
 );
 
 const CommentRow = ({
   comment,
+  category,
   onPress,
 }: {
   comment: CommunityComment;
+  category: string;
   onPress: () => void;
 }) => (
   <TouchableOpacity
@@ -82,9 +81,12 @@ const CommentRow = ({
     accessibilityRole="button"
     accessibilityLabel={`${comment.postTitle ?? '게시글'} 상세 보기`}
   >
-    <Text style={styles.rowTitle} numberOfLines={2}>
-      {comment.postTitle ?? '게시글'}
-    </Text>
+    <View style={styles.rowMeta}>
+      <Text style={styles.category}>{category}</Text>
+      <Text style={styles.commentPost} numberOfLines={1}>
+        {comment.postTitle ?? '게시글'}
+      </Text>
+    </View>
     <Text style={styles.commentText} numberOfLines={2}>
       {comment.content}
     </Text>
@@ -138,319 +140,272 @@ export function ProfileFootprintSection({ plans }: { plans: ProfilePlan[] }) {
   );
 }
 
-// 여행기 댓글은 커뮤니티 댓글과 별개 도메인이라 커뮤니티 활동이 아니라 이 섹션에서 다룬다.
-export function ProfileTravelLogSection({
-  initialTab = 'logs',
+/** 여행기와 게시글은 상세 화면이 다르다. */
+const useOpenPost = () => {
+  const navigation = useNavigation<any>();
+  return (postId: number, isFeed: boolean) =>
+    navigation.navigate('MainTabs', {
+      screen: isFeed ? 'FeedTab' : 'CommunityTab',
+      params: {
+        screen: isFeed ? 'FeedDetail' : 'CommunityDetail',
+        params: { postId: String(postId) },
+      },
+    });
+};
+
+/** 네 탭이 함께 쓰는 틀. 불러오는 중, 실패, 없음, 목록을 가른다. */
+function ActivityList({
+  loading,
+  failed,
+  onRetry,
+  failTitle,
+  emptyTitle,
+  emptyDescription,
+  browse,
+  skeleton,
+  onLoadMore,
+  children,
 }: {
-  initialTab?: 'logs' | 'comments';
+  loading: boolean;
+  failed: boolean;
+  onRetry: () => void;
+  failTitle: string;
+  emptyTitle: string;
+  emptyDescription: string;
+  /** 비어 있을 때 둘러볼 곳. */
+  browse: 'feed' | 'community';
+  skeleton?: 'post' | 'comment';
+  /** 더 있을 때만 준다. */
+  onLoadMore?: () => void;
+  children: React.ReactElement[];
 }) {
   const navigation = useNavigation<any>();
-  const [tab, setTab] = useState<'logs' | 'comments'>(initialTab);
-  const [logSize, setLogSize] = useState(6);
-  const [commentSize, setCommentSize] = useState(6);
-  const { data, isLoading, isError, refetch } = useMyPosts('feed', logSize);
-  const {
-    data: commentData,
-    isLoading: isCommentLoading,
-    isError: isCommentError,
-    refetch: refetchComments,
-  } = useMyComments(commentSize, true);
-  const travelLogs = data?.items ?? [];
-  const comments = commentData?.items ?? [];
-
-  const renderBody = () => {
-    if (tab === 'comments') {
-      if (isCommentLoading) {
-        return <ActivityRowsSkeleton variant="comment" />;
-      }
-      if (isCommentError) {
-        return (
-          <EmptyState
-            title="여행기 댓글을 불러오지 못했어요"
-            description="인터넷 연결을 확인하고 다시 시도해 주세요."
-            actionLabel="다시 시도"
-            onAction={() => void refetchComments()}
-            style={styles.innerEmpty}
-          />
-        );
-      }
-      if (comments.length === 0) {
-        return (
-          <EmptyState
-            title="여행기에 남긴 댓글이 없어요"
-            description="마음에 든 여행기에 한마디 남겨보세요."
-            actionLabel="여행기 둘러보기"
-            onAction={() =>
-              navigation.navigate('MainTabs', { screen: 'FeedTab' })
-            }
-            style={styles.innerEmpty}
-          />
-        );
-      }
-      return (
-        <>
-          {comments.map(comment => (
-            <CommentRow
-              key={comment.id}
-              comment={comment}
-              onPress={() =>
-                navigation.navigate('MainTabs', {
-                  screen: 'FeedTab',
-                  params: {
-                    screen: 'FeedDetail',
-                    params: { postId: String(comment.postId) },
-                  },
-                })
-              }
-            />
-          ))}
-          {(commentData?.totalElements ?? 0) > comments.length && (
-            <LoadMoreButton onPress={() => setCommentSize(size => size + 6)} />
-          )}
-        </>
-      );
-    }
-
-    if (isLoading) {
-      return <ActivityRowsSkeleton />;
-    }
-    if (isError) {
-      return (
-        <EmptyState
-          title="여행기를 불러오지 못했어요"
-          description="인터넷 연결을 확인하고 다시 시도해 주세요."
-          actionLabel="다시 시도"
-          onAction={() => void refetch()}
-          style={styles.innerEmpty}
-        />
-      );
-    }
-    if (travelLogs.length === 0) {
-      return (
-        <EmptyState
-          title="아직 작성한 여행기가 없어요"
-          description="완성한 일정을 여행기로 공유해 보세요."
-          actionLabel="여행기 둘러보기"
-          onAction={() =>
-            navigation.navigate('MainTabs', { screen: 'FeedTab' })
-          }
-          style={styles.innerEmpty}
-        />
-      );
-    }
+  if (loading) return <ActivityRowsSkeleton variant={skeleton} />;
+  if (failed) {
     return (
-      <>
-        {travelLogs.map(post => (
-          <PostRow
-            key={post.id}
-            post={post}
-            onPress={() =>
-              navigation.navigate('MainTabs', {
-                screen: 'FeedTab',
-                params: {
-                  screen: 'FeedDetail',
-                  params: { postId: String(post.id) },
-                },
-              })
-            }
-          />
-        ))}
-        {(data?.totalElements ?? 0) > travelLogs.length && (
-          <LoadMoreButton onPress={() => setLogSize(size => size + 6)} />
-        )}
-      </>
-    );
-  };
-
-  return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle} accessibilityRole="header">
-        나의 여행기
-      </Text>
-      <ProfileSegmentTabs
-        items={TRAVEL_LOG_TABS}
-        selectedKey={tab}
-        onSelect={key => setTab(key as 'logs' | 'comments')}
+      <EmptyState
+        plain
+        title={failTitle}
+        description="인터넷 연결을 확인하고 다시 시도해 주세요."
+        actionLabel="다시 시도"
+        onAction={onRetry}
+        style={styles.state}
       />
-      <View style={styles.cardBody}>{renderBody()}</View>
+    );
+  }
+  if (children.length === 0 && !onLoadMore) {
+    return (
+      <EmptyState
+        plain
+        title={emptyTitle}
+        description={emptyDescription}
+        actionLabel={browse === 'feed' ? '여행기 둘러보기' : '커뮤니티 둘러보기'}
+        onAction={() =>
+          navigation.navigate('MainTabs', {
+            screen: browse === 'feed' ? 'FeedTab' : 'CommunityTab',
+          })
+        }
+        style={styles.state}
+      />
+    );
+  }
+  return (
+    <View>
+      {children.map((row, index) => (
+        <View key={row.key} style={index > 0 && styles.rowLine}>
+          {row}
+        </View>
+      ))}
+      {onLoadMore && <LoadMoreButton onPress={onLoadMore} />}
     </View>
   );
 }
 
-export function ProfileCommunitySection({
-  initialTab = 'posts',
-}: {
-  initialTab?: ActivityTab;
-}) {
-  const navigation = useNavigation<any>();
-  const [activityTab, setActivityTab] = useState<ActivityTab>(initialTab);
-  const [activitySize, setActivitySize] = useState(8);
-  const [commentSize, setCommentSize] = useState(8);
-  const {
-    data: postData,
-    isLoading: isPostLoading,
-    isError: isPostError,
-    refetch: refetchPosts,
-  } = useMyPosts(undefined, activitySize);
-  const {
-    data: likedData,
-    isLoading: isLikedLoading,
-    isError: isLikedError,
-    refetch: refetchLikes,
-  } = useLikedPosts(undefined, activitySize);
-  const {
-    data: commentData,
-    isLoading: isCommentLoading,
-    isError: isCommentError,
-    refetch: refetchComments,
-  } = useMyComments(commentSize);
-
-  const communityPosts = useMemo(
-    () => (postData?.items ?? []).filter(post => post.category !== 'feed'),
-    [postData?.items],
-  );
-  const communityLikes = useMemo(
-    () => (likedData?.items ?? []).filter(post => post.category !== 'feed'),
-    [likedData?.items],
-  );
-
-  const activeItems = activityTab === 'posts' ? communityPosts : communityLikes;
-  const isActivityLoading =
-    activityTab === 'posts' ? isPostLoading : isLikedLoading;
-  const isActivityError = activityTab === 'posts' ? isPostError : isLikedError;
-
-  const renderBody = () => {
-    if (activityTab === 'comments') {
-      if (isCommentLoading) {
-        return <ActivityRowsSkeleton variant="comment" />;
+function MyTravelLogs() {
+  const openPost = useOpenPost();
+  const [size, setSize] = useState(PAGE_STEP);
+  const { data, isLoading, isError, refetch } = useMyPosts('feed', size);
+  const items = data?.items ?? [];
+  return (
+    <ActivityList
+      loading={isLoading}
+      failed={isError}
+      onRetry={() => void refetch()}
+      failTitle="여행기를 불러오지 못했어요"
+      emptyTitle="아직 작성한 여행기가 없어요"
+      emptyDescription="완성한 일정을 여행기로 공유해 보세요."
+      browse="feed"
+      onLoadMore={
+        (data?.totalElements ?? 0) > items.length && size < MAX_SIZE
+          ? () => setSize(size + PAGE_STEP)
+          : undefined
       }
-      if (isCommentError) {
-        return (
-          <EmptyState
-            title="댓글 활동을 불러오지 못했어요"
-            description="인터넷 연결을 확인하고 다시 시도해 주세요."
-            actionLabel="다시 시도"
-            onAction={() => void refetchComments()}
-            style={styles.innerEmpty}
-          />
-        );
-      }
-      const comments = commentData?.items ?? [];
-      if (comments.length === 0) {
-        return (
-          <EmptyState
-            title="작성한 댓글이 없어요"
-            description="글에 댓글을 남기면 여기에 모여요."
-            actionLabel="커뮤니티 둘러보기"
-            onAction={() =>
-              navigation.navigate('MainTabs', { screen: 'CommunityTab' })
-            }
-            style={styles.innerEmpty}
-          />
-        );
-      }
-      return (
-        <>
-          {comments.map(comment => (
-            <CommentRow
-              key={comment.id}
-              comment={comment}
-              onPress={() =>
-                navigation.navigate('MainTabs', {
-                  screen: 'CommunityTab',
-                  params: {
-                    screen: 'CommunityDetail',
-                    params: { postId: String(comment.postId) },
-                  },
-                })
-              }
-            />
-          ))}
-          {(commentData?.totalElements ?? 0) > comments.length && (
-            <LoadMoreButton onPress={() => setCommentSize(size => size + 8)} />
-          )}
-        </>
-      );
-    }
-
-    if (isActivityLoading) {
-      return <ActivityRowsSkeleton />;
-    }
-    if (isActivityError) {
-      return (
-        <EmptyState
-          title="커뮤니티 활동을 불러오지 못했어요"
-          description="인터넷 연결을 확인하고 다시 시도해 주세요."
-          actionLabel="다시 시도"
-          onAction={() =>
-            void (activityTab === 'posts' ? refetchPosts() : refetchLikes())
-          }
-          style={styles.innerEmpty}
+    >
+      {items.map(post => (
+        <PostRow
+          key={post.id}
+          post={post}
+          showCategory={false}
+          onPress={() => openPost(post.id, true)}
         />
-      );
-    }
-    if (activeItems.length === 0) {
-      return (
-        <EmptyState
-          title={
-            activityTab === 'posts'
-              ? '작성한 글이 없어요'
-              : '좋아요한 글이 없어요'
-          }
-          description={
-            activityTab === 'posts'
-              ? '여행 이야기나 궁금한 점을 남겨보세요.'
-              : '마음에 드는 글을 추천하면 여기에 모여요.'
-          }
-          actionLabel="커뮤니티 둘러보기"
-          onAction={() =>
-            navigation.navigate('MainTabs', { screen: 'CommunityTab' })
-          }
-          style={styles.innerEmpty}
-        />
-      );
-    }
-    const totalElements =
-      activityTab === 'posts'
-        ? postData?.totalElements
-        : likedData?.totalElements;
-    return (
-      <>
-        {activeItems.map(post => (
+      ))}
+    </ActivityList>
+  );
+}
+
+function MyPosts() {
+  const openPost = useOpenPost();
+  const [size, setSize] = useState(PAGE_STEP);
+  const { data, isLoading, isError, refetch } = useMyPosts(undefined, size);
+  const received = data?.items ?? [];
+  return (
+    <ActivityList
+      loading={isLoading}
+      failed={isError}
+      onRetry={() => void refetch()}
+      failTitle="게시글을 불러오지 못했어요"
+      emptyTitle="작성한 글이 없어요"
+      emptyDescription="여행 이야기나 궁금한 점을 남겨보세요."
+      browse="community"
+      onLoadMore={
+        (data?.totalElements ?? 0) > received.length && size < MAX_SIZE
+          ? () => setSize(size + PAGE_STEP)
+          : undefined
+      }
+    >
+      {received
+        .filter(post => post.category !== 'feed')
+        .map(post => (
           <PostRow
             key={post.id}
             post={post}
-            onPress={() =>
-              navigation.navigate('MainTabs', {
-                screen: 'CommunityTab',
-                params: {
-                  screen: 'CommunityDetail',
-                  params: { postId: String(post.id) },
-                },
-              })
-            }
+            onPress={() => openPost(post.id, false)}
           />
         ))}
-        {(totalElements ?? 0) > activeItems.length && (
-          <LoadMoreButton onPress={() => setActivitySize(size => size + 8)} />
-        )}
-      </>
-    );
-  };
-
-  return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle} accessibilityRole="header">
-        게시글 활동
-      </Text>
-      <ProfileSegmentTabs
-        items={ACTIVITY_TABS}
-        selectedKey={activityTab}
-        onSelect={key => setActivityTab(key as ActivityTab)}
-      />
-      <View style={styles.cardBody}>{renderBody()}</View>
-    </View>
+    </ActivityList>
   );
+}
+
+/**
+ * 여행기 쪽과 게시글 쪽에서 받은 목록을 최근 순으로 합친다.
+ *
+ * 양쪽에서 size개씩 받아 앞에서 size개만 보이므로 순서가 빠지거나 뒤바뀌지 않는다.
+ */
+const mergeRecent = <T,>(
+  feed: T[],
+  community: T[],
+  timeOf: (item: T) => string,
+  size: number,
+) =>
+  [
+    ...feed.map(item => ({ item, isFeed: true })),
+    ...community.map(item => ({ item, isFeed: false })),
+  ]
+    .sort((a, b) => timeOf(b.item).localeCompare(timeOf(a.item)))
+    .slice(0, size);
+
+function LikedPosts() {
+  const openPost = useOpenPost();
+  const [size, setSize] = useState(PAGE_STEP);
+  const feed = useLikedPosts('feed', size);
+  const community = useLikedPosts(undefined, size);
+  const rows = mergeRecent(
+    feed.data?.items ?? [],
+    (community.data?.items ?? []).filter(post => post.category !== 'feed'),
+    post => post.actedAt ?? post.createdAtIso,
+    size,
+  );
+  const total =
+    (feed.data?.totalElements ?? 0) + (community.data?.totalElements ?? 0);
+  return (
+    <ActivityList
+      loading={feed.isLoading || community.isLoading}
+      failed={feed.isError || community.isError}
+      onRetry={() => {
+        void feed.refetch();
+        void community.refetch();
+      }}
+      failTitle="추천한 글을 불러오지 못했어요"
+      emptyTitle="추천한 글이 없어요"
+      emptyDescription="마음에 드는 글을 추천하면 여기에 모여요."
+      browse="community"
+      onLoadMore={
+        total > size && size < MAX_SIZE
+          ? () => setSize(size + PAGE_STEP)
+          : undefined
+      }
+    >
+      {rows.map(({ item, isFeed }) => (
+        <PostRow
+          key={`${isFeed ? 'feed' : 'post'}-${item.id}`}
+          post={isFeed ? { ...item, category: 'feed' } : item}
+          onPress={() => openPost(item.id, isFeed)}
+        />
+      ))}
+    </ActivityList>
+  );
+}
+
+function MyCommentList() {
+  const openPost = useOpenPost();
+  const [size, setSize] = useState(PAGE_STEP);
+  const feed = useMyComments(size, true);
+  const community = useMyComments(size);
+  const rows = mergeRecent(
+    feed.data?.items ?? [],
+    community.data?.items ?? [],
+    comment => comment.createdAtIso,
+    size,
+  );
+  const total =
+    (feed.data?.totalElements ?? 0) + (community.data?.totalElements ?? 0);
+  return (
+    <ActivityList
+      loading={feed.isLoading || community.isLoading}
+      failed={feed.isError || community.isError}
+      onRetry={() => {
+        void feed.refetch();
+        void community.refetch();
+      }}
+      failTitle="댓글을 불러오지 못했어요"
+      emptyTitle="작성한 댓글이 없어요"
+      emptyDescription="글에 댓글을 남기면 여기에 모여요."
+      browse="community"
+      skeleton="comment"
+      onLoadMore={
+        total > size && size < MAX_SIZE
+          ? () => setSize(size + PAGE_STEP)
+          : undefined
+      }
+    >
+      {rows.map(({ item, isFeed }) => (
+        <CommentRow
+          key={`${isFeed ? 'feed' : 'post'}-${item.id}`}
+          comment={item}
+          category={
+            isFeed
+              ? '여행기'
+              : CATEGORY_LABEL[item.postCategory ?? ''] ?? '커뮤니티'
+          }
+          onPress={() => openPost(item.postId, isFeed)}
+        />
+      ))}
+    </ActivityList>
+  );
+}
+
+/** 내 활동 화면에서 고른 탭의 목록. 연 탭의 것만 불러온다. */
+export function ProfileActivityList({ tab }: { tab: ActivityTab }) {
+  switch (tab) {
+    case 'logs':
+      return <MyTravelLogs />;
+    case 'posts':
+      return <MyPosts />;
+    case 'likes':
+      return <LikedPosts />;
+    case 'comments':
+      return <MyCommentList />;
+  }
 }
 
 const styles = StyleSheet.create({
@@ -460,32 +415,26 @@ const styles = StyleSheet.create({
     borderRadius: normalize(20),
     backgroundColor: '#FFFFFF',
   },
-  cardTitle: {
-    marginBottom: normalize(12),
-    fontSize: normalize(18),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-  },
-  cardBody: {
-    marginTop: normalize(12),
-    gap: normalize(8),
-  },
   innerEmpty: {
     borderWidth: 0,
     paddingVertical: normalize(28),
   },
+  state: {
+    flexGrow: 1,
+    paddingBottom: normalize(48),
+  },
   loadMoreButton: {
-    height: normalize(44),
+    height: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: normalize(2),
+    marginTop: normalize(8),
     borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
   },
   loadMoreText: {
     fontSize: normalize(14),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#4B5563',
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
 
   planBarHidden: {
@@ -525,15 +474,17 @@ const styles = StyleSheet.create({
   },
 
   activityRow: {
-    gap: normalize(5),
-    padding: normalize(14),
-    borderRadius: normalize(14),
-    backgroundColor: '#F8F9FA',
+    gap: normalize(4),
+    paddingVertical: normalize(16),
+  },
+  rowLine: {
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
   },
   rowMeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(8),
+    gap: normalize(6),
   },
   category: {
     fontSize: normalize(12),
@@ -554,22 +505,16 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
     color: '#1A1A1A',
   },
-  counts: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
-  },
-  countText: {
-    marginRight: normalize(6),
-    fontSize: normalize(12),
+  commentPost: {
+    flexShrink: 1,
+    fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
-    fontVariant: ['tabular-nums'],
+    color: '#6B7280',
   },
   commentText: {
-    fontSize: normalize(14),
-    lineHeight: normalize(20),
-    fontFamily: 'Pretendard-Regular',
-    color: '#4B5563',
+    fontSize: normalize(15),
+    lineHeight: normalize(22),
+    fontFamily: 'Pretendard-Medium',
+    color: '#1A1A1A',
   },
 });

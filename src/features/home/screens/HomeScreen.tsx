@@ -121,9 +121,20 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       showAlert({
         title: describeRequestResultTitle(result),
         message: describeRequestResultMessage(result),
+        // 서버가 어느 일정인지 알려 주지 않아 일정 목록을 연다.
+        buttons:
+          result.status === 'ACCEPTED'
+            ? [
+                { text: '닫기', style: 'cancel' },
+                {
+                  text: '내 일정 보기',
+                  onPress: () => navigation.navigate('MySchedule'),
+                },
+              ]
+            : undefined,
       });
     },
-    [showAlert, queryClient],
+    [showAlert, queryClient, navigation],
   );
 
   useInvitationSse({

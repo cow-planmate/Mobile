@@ -136,10 +136,14 @@ export default function SocialScreen() {
   const found = (search.data?.items ?? []).filter(u => u.userId !== myUserId);
   const unread = rooms.reduce((sum, r) => sum + r.unreadCount, 0);
 
-  const fail = (title: string) => (error: unknown) =>
+  const fail = (title: string, onRetry: () => void) => (error: unknown) =>
     showAlert({
       title,
       message: getBackendErrorMessage(error),
+      buttons: [
+        { text: '닫기', style: 'cancel' },
+        { text: '다시 시도', onPress: onRetry },
+      ],
     });
 
   const openChat = (user: SocialUser) =>
@@ -150,7 +154,7 @@ export default function SocialScreen() {
       avatarHash: user.avatarHash,
     });
 
-  const handleRequest = (user: SocialUser) =>
+  const handleRequest = (user: SocialUser): Promise<void> =>
     sendRequest.mutateAsync(user.userId).then(result => {
       const accepted = result.status === 'ACCEPTED';
       Toast.show({
@@ -159,17 +163,27 @@ export default function SocialScreen() {
           ? `${user.nickname}님과 친구가 됐어요`
           : '친구 요청을 보냈어요',
       });
-    }, fail('친구 요청을 보내지 못했어요'));
+    }, fail('친구 요청을 보내지 못했어요', () => handleRequest(user)));
 
-  const handleAccept = (id: number, user: SocialUser) =>
+  const handleAccept = (id: number, user: SocialUser): Promise<void> =>
     respond.mutateAsync({ id, accept: true }).then(
       () =>
         Toast.show({
           type: 'success',
           text1: `${user.nickname}님과 친구가 됐어요`,
         }),
-      fail('요청을 수락하지 못했어요'),
+      fail('요청을 수락하지 못했어요', () => handleAccept(id, user)),
     );
+
+  const handleReject = (id: number): Promise<unknown> =>
+    respond
+      .mutateAsync({ id, accept: false })
+      .catch(fail('요청을 거절하지 못했어요', () => handleReject(id)));
+
+  const removeFriend = (user: SocialUser): Promise<unknown> =>
+    remove
+      .mutateAsync(user.userId)
+      .catch(fail('친구를 삭제하지 못했어요', () => removeFriend(user)));
 
   const handleRemove = (user: SocialUser) =>
     showAlert({
@@ -180,10 +194,7 @@ export default function SocialScreen() {
         {
           text: '삭제',
           style: 'destructive',
-          onPress: () =>
-            remove
-              .mutateAsync(user.userId)
-              .catch(fail('친구를 삭제하지 못했어요')),
+          onPress: () => removeFriend(user),
         },
       ],
     });
@@ -390,10 +401,7 @@ export default function SocialScreen() {
                     <>
                       {chip(
                         '거절',
-                        () =>
-                          respond
-                            .mutateAsync({ id: request.id, accept: false })
-                            .catch(fail('요청을 거절하지 못했어요')),
+                        () => handleReject(request.id),
                         'muted',
                       )}
                       {chip(

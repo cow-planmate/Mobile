@@ -194,6 +194,8 @@ export const useMyPosts = (category?: string, size = PAGE_SIZE) =>
     queryKey: ['community', 'me', 'posts', category ?? 'all', size] as const,
     ...LIST_REFRESH_OPTIONS,
     queryFn: ({ signal }) => fetchMyPosts(0, size, category, signal),
+    // 더 보기로 크기가 바뀌는 동안 이미 보이는 줄을 그대로 둔다.
+    placeholderData: previous => previous,
     staleTime: 30_000,
   });
 
@@ -202,6 +204,8 @@ export const useLikedPosts = (category?: string, size = PAGE_SIZE) =>
     queryKey: ['community', 'me', 'liked', category ?? 'all', size] as const,
     ...LIST_REFRESH_OPTIONS,
     queryFn: ({ signal }) => fetchLikedPosts(0, size, category, signal),
+    // 더 보기로 크기가 바뀌는 동안 이미 보이는 줄을 그대로 둔다.
+    placeholderData: previous => previous,
     staleTime: 30_000,
   });
 
@@ -209,6 +213,8 @@ export const useMyComments = (size = PAGE_SIZE, feed = false) =>
   useQuery({
     queryKey: [feed ? 'feed' : 'community', 'me', 'comments', size] as const,
     queryFn: ({ signal }) => fetchMyComments(0, size, signal, feed),
+    // 더 보기로 크기가 바뀌는 동안 이미 보이는 줄을 그대로 둔다.
+    placeholderData: previous => previous,
     staleTime: 30_000,
   });
 

@@ -1,10 +1,12 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, TouchableOpacity } from 'react-native';
+import { Text, TextInput, TouchableOpacity } from 'react-native';
 import ChatScreen from '../ChatScreen';
 import { openChatRoom } from '../../api';
 
 const mockUseMessages = jest.fn();
+const mockShowAlert = jest.fn();
+const mockSend = jest.fn();
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: jest.fn() }),
@@ -14,7 +16,7 @@ jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: jest.fn() }),
 }));
 jest.mock('../../../../contexts/AlertContext', () => ({
-  useAlert: () => ({ showAlert: jest.fn() }),
+  useAlert: () => ({ showAlert: mockShowAlert }),
 }));
 jest.mock('../../../../hooks/useScreenInsets', () => ({
   useScreenInsets: () => ({}),
@@ -30,7 +32,7 @@ jest.mock('../../api', () => ({
 }));
 jest.mock('../../hooks', () => ({
   useMessages: (roomId?: number) => mockUseMessages(roomId),
-  useSendMessage: () => ({ isPending: false, mutateAsync: jest.fn() }),
+  useSendMessage: () => ({ isPending: false, mutateAsync: mockSend }),
 }));
 
 const mockOpenChatRoom = openChatRoom as jest.Mock;
@@ -97,6 +99,32 @@ describe('ChatScreen 상태 화면', () => {
 
     expect(textsOf(tree)).toContain('아직 주고받은 쪽지가 없어요');
     expect(textsOf(tree)).toContain('민지님에게 첫 쪽지를 보내 보세요.');
+    act(() => tree.unmount());
+  });
+
+  it('쪽지를 못 보내면 같은 내용을 다시 보낼 수 있다', async () => {
+    mockOpenChatRoom.mockResolvedValue({ roomId: 7 });
+    mockUseMessages.mockReturnValue({ data: { messages: [] }, error: null });
+    mockSend
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({});
+    const tree = await render();
+    act(() => tree.root.findByType(TextInput).props.onChangeText('고마워요'));
+    await act(async () =>
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(node => node.props.accessibilityLabel === '보내기')!
+        .props.onPress(),
+    );
+
+    const { buttons } = mockShowAlert.mock.calls[0][0];
+    expect(buttons.map((button: any) => button.text)).toEqual([
+      '닫기',
+      '다시 시도',
+    ]);
+    await act(async () => buttons[1].onPress());
+    expect(mockSend).toHaveBeenNthCalledWith(2, '고마워요');
+    expect(tree.root.findByType(TextInput).props.value).toBe('');
     act(() => tree.unmount());
   });
 

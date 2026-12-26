@@ -189,6 +189,29 @@ export default function ThemeSelector({
   const isBlocked = isLoading || loadFailed;
   const isLastStep = currentStep === categories.length - 1;
 
+  // 마이페이지에서 한 갈래만 고칠 때, 바꾼 것이 있으면 닫기 전에 묻는다.
+  const handleClose = () => {
+    if (saving) return;
+    const saved = (
+      initialSelections?.[categories[currentStep]?.id ?? -1] ?? []
+    ).map(theme => theme.preferredThemeId);
+    const changed =
+      saved.length !== currentSelected.size ||
+      saved.some(id => !currentSelected.has(id));
+    if (!single || isBlocked || !changed) {
+      onClose();
+      return;
+    }
+    showAlert({
+      title: '저장하지 않고 닫을까요?',
+      message: '바꾼 취향은 저장되지 않아요.',
+      buttons: [
+        { text: '계속 고르기', style: 'cancel' },
+        { text: '닫기', style: 'destructive', onPress: onClose },
+      ],
+    });
+  };
+
   const nextLabel = single
     ? '선호 테마 저장'
     : isLastStep
@@ -211,7 +234,7 @@ export default function ThemeSelector({
           </Text>
         )
       }
-      onClose={onClose}
+      onClose={handleClose}
       footerDivider
       footer={
         <View style={styles.footer}>

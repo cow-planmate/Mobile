@@ -8,6 +8,7 @@ import {
   Pressable,
   TextInput,
   BackHandler,
+  Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -44,7 +45,6 @@ import User from 'lucide-react-native/dist/esm/icons/user';
 import Camera from 'lucide-react-native/dist/esm/icons/camera';
 import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import Lock from 'lucide-react-native/dist/esm/icons/lock';
-import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import Settings from 'lucide-react-native/dist/esm/icons/settings';
@@ -66,13 +66,14 @@ import { useChecklist } from '../../itinerary/hooks/useChecklistQueries';
 import gravatarUrl from '../../../utils/gravatarUrl';
 import { resolveAvatarUrl } from '../../community/utils/avatar';
 import FallbackImage from '../../../components/common/FallbackImage';
-import { EmptyState } from '../../../components/ui';
+import { EmptyState, UnderlineTabs } from '../../../components/ui';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 import { normalize } from '../../../utils/normalize';
 import {
   ProfileMenuCard,
   ProfileMenuRow,
+  ProfileSwitchRow,
 } from '../components/ProfileMenu';
-import { ProfileLineTabs } from '../components/ProfileTabs';
 import ProfileScheduleCard from '../components/ProfileScheduleCard';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
 import FeedbackModal from '../components/FeedbackModal';
@@ -97,13 +98,14 @@ import {
   parseBirthdate,
 } from '../../../utils/birthdate';
 import {
+  ACTIVITY_TABS,
   ActivityTab,
-  ProfileCommunitySection,
-  ProfileTravelLogSection,
+  ProfileActivityList,
 } from '../components/ProfileActivitySections';
 import { verifyNicknameAvailable } from '../../../api/auth';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
+import { useNotificationPermission } from '../../../hooks/useNotificationPermission';
 import {
   NICKNAME_MAX_LENGTH,
   getNicknameLengthError,
@@ -129,7 +131,6 @@ const TASTE_ICONS: Record<string, typeof Landmark> = {
  */
 type ProfilePage = 'home' | 'trips' | 'activity' | 'settings';
 type TripTab = 'upcoming' | 'past';
-type ActivityFocus = 'logs' | 'logComments' | ActivityTab;
 
 interface PlanItem {
   planId: string;
@@ -172,16 +173,23 @@ export const SHARED_PLAN_MENU_OPTIONS = [
   },
 ];
 
-/** 일정 선택 칸. 고른 칸은 색을 채우고 체크 표시를 한다. */
+/** 고른 것은 검정 동그라미에 흰 체크로 표시한다. */
+const CheckCircle = ({ checked }: { checked: boolean }) => (
+  <View style={[styles.checkCircle, checked && styles.checkCircleOn]}>
+    {checked && (
+      <Check size={normalize(14)} color={'#FFFFFF'} strokeWidth={3} />
+    )}
+  </View>
+);
+
+/** 일정 선택 칸. */
 function PlanCheckbox({
   planName,
   isSelected,
-  selectedColor,
   onToggle,
 }: {
   planName: string;
   isSelected: boolean;
-  selectedColor: string;
   onToggle: () => void;
 }) {
   return (
@@ -193,19 +201,7 @@ function PlanCheckbox({
       accessibilityState={{ checked: isSelected }}
       accessibilityLabel={`${planName} 선택`}
     >
-      <View
-        style={[
-          styles.cardCheckboxSquare,
-          isSelected && {
-            backgroundColor: selectedColor,
-            borderColor: selectedColor,
-          },
-        ]}
-      >
-        {isSelected && (
-          <Check size={normalize(14)} color={'#FFFFFF'} strokeWidth={3} />
-        )}
-      </View>
+      <CheckCircle checked={isSelected} />
     </TouchableOpacity>
   );
 }
@@ -276,7 +272,6 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
         <PlanCheckbox
           planName={plan.planName}
           isSelected={isSelected}
-          selectedColor={'#1344FF'}
           onToggle={handleSelectToggle}
         />
       )}
@@ -324,20 +319,29 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           hitSlop={{ top: 6, bottom: 10, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityState={{ disabled: isEditMode }}
-          accessibilityLabel={`체크리스트 ${checklistItems.length}개 중 ${completedCount}개 완료, 눌러서 열기`}
+          accessibilityLabel={
+            checklistItems.length > 0
+              ? `체크리스트 ${checklistItems.length}개 중 ${completedCount}개 완료, 눌러서 열기`
+              : '체크리스트 열기'
+          }
         >
           <Text style={styles.planChecklistLabel}>체크리스트</Text>
-          <View style={styles.planChecklistTrack}>
-            <View
-              style={[
-                styles.planChecklistFill,
-                { width: `${progressPercent}%` },
-              ]}
-            />
-          </View>
-          <Text style={styles.planChecklistCount}>
-            {`${completedCount}/${checklistItems.length}`}
-          </Text>
+          {/* 이 화면은 체크리스트를 새로 부르지 않는다. 받아 둔 항목이 없으면 개수를 말하지 않는다. */}
+          {checklistItems.length > 0 && (
+            <>
+              <View style={styles.planChecklistTrack}>
+                <View
+                  style={[
+                    styles.planChecklistFill,
+                    { width: `${progressPercent}%` },
+                  ]}
+                />
+              </View>
+              <Text style={styles.planChecklistCount}>
+                {`${completedCount}/${checklistItems.length}`}
+              </Text>
+            </>
+          )}
           <ChevronRight
             size={normalize(13)}
             color={'#1344FF'}
@@ -409,7 +413,6 @@ const PastPlanRow = React.memo(function PastPlanRow({
         <PlanCheckbox
           planName={plan.planName}
           isSelected={isSelected}
-          selectedColor={'#666666'}
           onToggle={handleSelectToggle}
         />
       )}
@@ -477,6 +480,8 @@ interface ProfileScreenViewProps {
   handleUpdateNickname: (val: string) => Promise<void>;
   handleUpdateBirthdate: (val: string) => Promise<void>;
   handleUpdateGender: (val: string) => Promise<void>;
+  onToggleProfilePublic?: () => void;
+  isProfilePublicUpdating?: boolean;
   handleUpdateTheme: () => void;
   handleUpdatePassword: (cur: string, n: string) => void;
   handleResign: () => void;
@@ -505,6 +510,8 @@ export default function ProfileScreenView({
   handleUpdateNickname,
   handleUpdateBirthdate,
   handleUpdateGender,
+  onToggleProfilePublic,
+  isProfilePublicUpdating = false,
   handleUpdateTheme,
   handleUpdatePassword,
   handleResign,
@@ -518,6 +525,7 @@ export default function ProfileScreenView({
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
   const { showAlert } = useAlert();
+  const isNotificationOn = useNotificationPermission();
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [isPrivacyPolicyVisible, setPrivacyPolicyVisible] = useState(false);
   const [isFeedbackVisible, setFeedbackVisible] = useState(false);
@@ -563,7 +571,7 @@ export default function ProfileScreenView({
   const [page, setPage] = useState<ProfilePage>(
     scrollToItinerary ? 'trips' : 'home',
   );
-  const [activityFocus, setActivityFocus] = useState<ActivityFocus>('logs');
+  const [activityTab, setActivityTab] = useState<ActivityTab>('logs');
   // 여행 일정은 예정/지난을 탭으로 나눈다 (웹 TripSection과 동일)
   const [tripTab, setTripTab] = useState<TripTab>('upcoming');
 
@@ -571,18 +579,28 @@ export default function ProfileScreenView({
     if (scrollToItinerary) setPage('trips');
   }, [scrollToItinerary]);
 
+  const handleCancelEditMode = useCallback(() => {
+    setSelectedPlanIds([]);
+    setIsEditMode(false);
+  }, []);
+
+  const goHome = useCallback(() => {
+    handleCancelEditMode();
+    setPage('home');
+  }, [handleCancelEditMode]);
+
   // 하위 페이지에서는 하드웨어 뒤로 가기도 먼저 home으로 돌아온다.
   React.useEffect(() => {
     if (page === 'home') return undefined;
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {
-        setPage('home');
+        goHome();
         return true;
       },
     );
     return () => subscription.remove();
-  }, [page]);
+  }, [page, goHome]);
 
   React.useEffect(() => {
     if (user && user.myPlans) {
@@ -745,16 +763,25 @@ export default function ProfileScreenView({
     [plans],
   );
 
-  const allPlanIds = useMemo(() => plans.map(p => p.planId), [plans]);
+  // 전체 선택은 보고 있는 탭의 일정만 고른다. 안 보이는 일정까지 지우지 않는다.
+  const visiblePlanIds: string[] = (
+    tripTab === 'upcoming' ? upcomingPlans : pastPlans
+  ).map(p => p.planId);
   const isAllSelected =
-    allPlanIds.length > 0 &&
-    allPlanIds.every(id => selectedPlanIds.includes(id));
+    visiblePlanIds.length > 0 &&
+    visiblePlanIds.every(id => selectedPlanIds.includes(id));
+
+  const handleTripTabSelect = (key: string) => {
+    if (key === tripTab) return;
+    setSelectedPlanIds([]);
+    setTripTab(key as TripTab);
+  };
 
   const handleSelectAll = () => {
     if (isAllSelected) {
       setSelectedPlanIds([]);
     } else {
-      setSelectedPlanIds(allPlanIds);
+      setSelectedPlanIds(visiblePlanIds);
     }
   };
 
@@ -849,11 +876,6 @@ export default function ProfileScreenView({
     });
   };
 
-  const handleCancelEditMode = () => {
-    setSelectedPlanIds([]);
-    setIsEditMode(false);
-  };
-
   const handleBackPress = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -862,8 +884,8 @@ export default function ProfileScreenView({
     }
   };
 
-  const openActivity = (focus: ActivityFocus) => {
-    setActivityFocus(focus);
+  const openActivity = (tab: ActivityTab) => {
+    setActivityTab(tab);
     setPage('activity');
   };
 
@@ -884,7 +906,7 @@ export default function ProfileScreenView({
     <>
       <TouchableOpacity
         style={styles.backButton}
-        onPress={page === 'home' ? handleBackPress : () => setPage('home')}
+        onPress={page === 'home' ? handleBackPress : goHome}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="뒤로 가기"
@@ -917,8 +939,31 @@ export default function ProfileScreenView({
       ) : (
         <BackTopBar
           title={page === 'trips' ? '일정' : '내 활동'}
-          onBack={() => setPage('home')}
+          onBack={goHome}
           safeTop
+          showDivider={false}
+          right={
+            page === 'trips' && !loading && !offline && !loadError ? (
+              <TouchableOpacity
+                style={styles.manageButton}
+                onPress={
+                  isEditMode ? handleCancelEditMode : () => setIsEditMode(true)
+                }
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={isEditMode ? '일정 관리 취소' : '일정 관리'}
+              >
+                <Text
+                  style={[
+                    styles.manageButtonText,
+                    isEditMode && styles.manageButtonTextCancel,
+                  ]}
+                >
+                  {isEditMode ? '취소' : '일정 관리'}
+                </Text>
+              </TouchableOpacity>
+            ) : undefined
+          }
         />
       )}
     </>
@@ -1000,14 +1045,15 @@ export default function ProfileScreenView({
     setEditModalVisible(true);
   };
 
+  const isProfileChanged =
+    tempNickname.trim() !== savedProfile.current.nickname ||
+    tempBirthdate !== savedProfile.current.birthdate ||
+    tempGender !== savedProfile.current.gender;
+  const canSaveProfile = isProfileChanged && !profileSaveLock.isSubmitting;
+
   const handleCloseEditModal = () => {
     if (profileSaveLock.isSubmitting) return;
-    const saved = savedProfile.current;
-    const changed =
-      tempNickname.trim() !== saved.nickname ||
-      tempBirthdate !== saved.birthdate ||
-      tempGender !== saved.gender;
-    if (!changed) {
+    if (!isProfileChanged) {
       setEditModalVisible(false);
       return;
     }
@@ -1143,10 +1189,66 @@ export default function ProfileScreenView({
       {/* 첫 화면과 설정은 제목 줄이 없어, 스크롤한 내용이 상태 표시줄과 겹치지 않게 바탕색으로 비워 둔다. */}
       {isFloatingPage && <View style={{ height: insets.top }} />}
 
+      {page === 'activity' && (
+        <UnderlineTabs
+          items={ACTIVITY_TABS}
+          variant="mono"
+          scrollable={false}
+          compact
+          selectedKey={activityTab}
+          onSelect={key => setActivityTab(key as ActivityTab)}
+        />
+      )}
+
+      {page === 'trips' && (
+        <UnderlineTabs
+          items={[
+            {
+              key: 'upcoming',
+              label: '예정된 일정',
+              count: upcomingPlans.length,
+            },
+            { key: 'past', label: '지난 일정', count: pastPlans.length },
+          ]}
+          variant="mono"
+          scrollable={false}
+          selectedKey={tripTab}
+          onSelect={handleTripTabSelect}
+        />
+      )}
+
+      {page === 'trips' && isEditMode && (
+        <View style={styles.editSubToolbar}>
+          <TouchableOpacity
+            accessibilityRole="checkbox"
+            accessibilityState={{
+              checked: isAllSelected,
+              disabled: visiblePlanIds.length === 0,
+            }}
+            style={styles.editActionSelectAll}
+            onPress={handleSelectAll}
+            disabled={visiblePlanIds.length === 0}
+            activeOpacity={0.8}
+          >
+            <CheckCircle checked={isAllSelected} />
+            <Text style={styles.editActionSelectAllText}>전체 선택</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* 페이지나 탭을 바꾸면 맨 위부터 보이도록 새로 그린다. */}
       <ScrollView
-        style={styles.scrollGround}
+        key={
+          page === 'trips'
+            ? `trips-${tripTab}`
+            : page === 'activity'
+            ? `activity-${activityTab}`
+            : page
+        }
+        style={isFloatingPage ? styles.scrollGround : styles.flatGround}
         contentContainerStyle={[
           styles.scrollContainer,
+          !isFloatingPage && styles.flatContent,
           page === 'home' && styles.homeScrollContainer,
           page === 'settings' && {
             paddingTop: homeTopInset - insets.top + normalize(10),
@@ -1209,22 +1311,22 @@ export default function ProfileScreenView({
             <ProfileMenuCard title="내 활동">
               <ProfileMenuRow
                 icon={BookOpen}
-                label="작성한 여행기"
+                label="여행기"
                 onPress={() => openActivity('logs')}
               />
               <ProfileMenuRow
                 icon={PenLine}
-                label="작성글"
+                label="게시글"
                 onPress={() => openActivity('posts')}
               />
               <ProfileMenuRow
                 icon={Heart}
-                label="좋아요한 글"
+                label="추천한 글"
                 onPress={() => openActivity('likes')}
               />
               <ProfileMenuRow
                 icon={MessageSquare}
-                label="작성 댓글"
+                label="댓글"
                 onPress={() => openActivity('comments')}
               />
             </ProfileMenuCard>
@@ -1253,6 +1355,13 @@ export default function ProfileScreenView({
         {page === 'settings' && (
           <>
             <ProfileMenuCard title="계정">
+              <ProfileSwitchRow
+                label="프로필 공개"
+                description="내 여행 수와 취향을 모두에게 보여줘요"
+                value={!!user.profilePublic}
+                onToggle={() => onToggleProfilePublic?.()}
+                disabled={isProfilePublicUpdating}
+              />
               {!user.socialLogin && (
                 <ProfileMenuRow
                   label="비밀번호 변경"
@@ -1266,6 +1375,33 @@ export default function ProfileScreenView({
               />
             </ProfileMenuCard>
 
+            <ProfileMenuCard title="앱">
+              <ProfileMenuRow
+                label="알림"
+                value={
+                  isNotificationOn === null
+                    ? undefined
+                    : isNotificationOn
+                    ? '켜짐'
+                    : '꺼짐'
+                }
+                valueTone="muted"
+                accessibilityLabel={
+                  isNotificationOn === null
+                    ? '알림, 휴대폰 설정 열기'
+                    : `알림 ${
+                        isNotificationOn ? '켜짐' : '꺼짐'
+                      }, 휴대폰 설정 열기`
+                }
+                onPress={() => void Linking.openSettings()}
+              />
+              <ProfileMenuRow
+                label="앱 버전"
+                value={APP_VERSION}
+                valueTone="muted"
+              />
+            </ProfileMenuCard>
+
             <ProfileMenuCard title="도움">
               <ProfileMenuRow
                 label="의견 보내기"
@@ -1275,7 +1411,6 @@ export default function ProfileScreenView({
                 label="개인정보 처리방침"
                 onPress={() => setPrivacyPolicyVisible(true)}
               />
-              <ProfileMenuRow label="앱 버전" value={APP_VERSION} />
             </ProfileMenuCard>
 
             <TouchableOpacity
@@ -1290,114 +1425,13 @@ export default function ProfileScreenView({
           </>
         )}
 
-        {page === 'activity' && (
-          <>
-            <ProfileTravelLogSection
-              initialTab={activityFocus === 'logComments' ? 'comments' : 'logs'}
-            />
-            <ProfileCommunitySection
-              initialTab={
-                activityFocus === 'likes' || activityFocus === 'comments'
-                  ? activityFocus
-                  : 'posts'
-              }
-            />
-          </>
-        )}
+        {page === 'activity' && <ProfileActivityList tab={activityTab} />}
 
         {page === 'trips' && (
-          <View style={styles.travelBody}>
-            <View style={styles.timelineHeader}>
-              {!isEditMode ? (
-                <TouchableOpacity
-                  style={styles.manageButton}
-                  onPress={() => setIsEditMode(true)}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel="일정 관리"
-                >
-                  <Text style={styles.manageButtonText}>일정 관리</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={styles.manageButton}
-                  onPress={handleCancelEditMode}
-                  activeOpacity={0.8}
-                  accessibilityRole="button"
-                  accessibilityLabel="일정 관리 취소"
-                >
-                  <Text style={styles.manageCancelButtonText}>취소</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-
-            <ProfileLineTabs
-              items={[
-                {
-                  key: 'upcoming',
-                  label: '예정된 일정',
-                  count: upcomingPlans.length,
-                },
-                { key: 'past', label: '지난 일정', count: pastPlans.length },
-              ]}
-              selectedKey={tripTab}
-              onSelect={key => setTripTab(key as TripTab)}
-            />
-
-            {isEditMode && (
-              <View style={styles.editSubToolbar}>
-                <TouchableOpacity
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isAllSelected }}
-                  style={styles.editActionSelectAll}
-                  onPress={handleSelectAll}
-                  activeOpacity={0.8}
-                >
-                  <View
-                    style={[
-                      styles.selectAllCheckSquare,
-                      isAllSelected && styles.selectAllCheckSquareChecked,
-                    ]}
-                  >
-                    {isAllSelected && (
-                      <Check
-                        size={normalize(12)}
-                        color={'#FFFFFF'}
-                        strokeWidth={3}
-                      />
-                    )}
-                  </View>
-                  <Text style={styles.editActionSelectAllText}>전체 선택</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  style={[
-                    styles.editActionDeleteSelected,
-                    selectedPlanIds.length === 0 && styles.disabledOpacity,
-                  ]}
-                  onPress={handleDeleteSelected}
-                  disabled={selectedPlanIds.length === 0}
-                  activeOpacity={0.8}
-                  accessibilityState={{
-                    disabled: selectedPlanIds.length === 0,
-                  }}
-                >
-                  <Trash2
-                    size={normalize(13)}
-                    color={'#DC2626'}
-                    style={styles.iconSpacingSmall}
-                  />
-                  <Text style={styles.editActionDeleteSelectedText}>
-                    선택 삭제 ({selectedPlanIds.length})
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
+          <>
             {tripTab === 'upcoming' ? (
               upcomingPlans.length > 0 ? (
-                <View style={styles.planList}>
+                <View>
                   {upcomingPlans.map((plan: any, index: number) => (
                     <React.Fragment key={plan.planId}>
                       {index > 0 && <View style={styles.planDivider} />}
@@ -1430,7 +1464,7 @@ export default function ProfileScreenView({
                 </View>
               )
             ) : pastPlans.length > 0 ? (
-              <View style={styles.planList}>
+              <View>
                 {pastPlans.map((plan: any, index: number) => (
                   <React.Fragment key={plan.planId}>
                     {index > 0 && <View style={styles.planDivider} />}
@@ -1454,9 +1488,39 @@ export default function ProfileScreenView({
                 />
               </View>
             )}
-          </View>
+          </>
         )}
       </ScrollView>
+
+      {page === 'trips' && isEditMode && (
+        <View style={styles.deleteBar}>
+          {selectedPlanIds.length === 0 && (
+            <Text style={styles.deleteBarHint}>삭제할 일정을 골라 주세요</Text>
+          )}
+          <TouchableOpacity
+            style={[
+              styles.deleteButton,
+              selectedPlanIds.length === 0 && styles.bottomButtonOff,
+            ]}
+            onPress={handleDeleteSelected}
+            disabled={selectedPlanIds.length === 0}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: selectedPlanIds.length === 0 }}
+          >
+            <Text
+              style={[
+                styles.saveButtonText,
+                selectedPlanIds.length === 0 && styles.bottomButtonTextOff,
+              ]}
+            >
+              {selectedPlanIds.length === 0
+                ? '삭제'
+                : `${selectedPlanIds.length}개 삭제`}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <BottomInsetFiller />
 
@@ -1487,15 +1551,31 @@ export default function ProfileScreenView({
         footer={
           <View style={styles.editFooterWrap}>
             <TouchableOpacity
-              style={styles.saveButton}
+              style={[
+                styles.saveButton,
+                !canSaveProfile && styles.bottomButtonOff,
+              ]}
               onPress={handleSaveProfile}
-              disabled={profileSaveLock.isSubmitting}
+              disabled={!canSaveProfile}
               accessibilityRole="button"
               accessibilityLabel="변경사항 저장"
-              accessibilityState={{ disabled: profileSaveLock.isSubmitting }}
+              accessibilityState={{
+                disabled: !canSaveProfile,
+                busy: profileSaveLock.isSubmitting,
+              }}
               activeOpacity={0.85}
             >
-              <Text style={styles.saveButtonText}>저장</Text>
+              {profileSaveLock.isSubmitting && (
+                <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
+              )}
+              <Text
+                style={[
+                  styles.saveButtonText,
+                  !canSaveProfile && styles.bottomButtonTextOff,
+                ]}
+              >
+                저장
+              </Text>
             </TouchableOpacity>
           </View>
         }
@@ -1675,26 +1755,6 @@ export default function ProfileScreenView({
             </View>
           </View>
 
-          {!user.socialLogin && (
-            <View>
-              <View style={styles.inputLabelRow}>
-                <Text style={styles.inputLabel}>비밀번호</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.passwordSettingRow}
-                onPress={() => {
-                  setEditModalVisible(false);
-                  setPasswordModalVisible(true);
-                }}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="비밀번호 변경"
-              >
-                <Text style={styles.passwordSettingText}>비밀번호 변경</Text>
-                <ChevronRight size={normalize(18)} color={'#6B7280'} />
-              </TouchableOpacity>
-            </View>
-          )}
         </EdgeScrollView>
       </PopupModal>
 

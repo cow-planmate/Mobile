@@ -3,12 +3,18 @@ import renderer, { act } from 'react-test-renderer';
 import { TextInput } from 'react-native';
 import Toast from 'react-native-toast-message';
 
+import PopupModal from '../../../../components/common/PopupModal';
 import FeedbackModal from '../FeedbackModal';
 import { submitFeedback } from '../../../../api/feedback';
 
 jest.mock('../../../../api/feedback', () => ({
   FEEDBACK_MAX_LENGTH: 1000,
   submitFeedback: jest.fn(),
+}));
+
+const mockShowAlert = jest.fn();
+jest.mock('../../../../contexts/AlertContext', () => ({
+  useAlert: () => ({ showAlert: mockShowAlert }),
 }));
 
 const mockedSubmit = submitFeedback as jest.Mock;
@@ -54,6 +60,26 @@ describe('FeedbackModal', () => {
 
     type(tree, '좋아요');
     expect(sendButton(tree).props.disabled).toBe(false);
+  });
+
+  it('적은 것이 있으면 닫기 전에 묻는다', () => {
+    const onClose = jest.fn();
+    const tree = mount(onClose);
+    const close = () =>
+      act(() => tree.root.findByType(PopupModal).props.onClose());
+
+    type(tree, '의견');
+    close();
+    expect(onClose).not.toHaveBeenCalled();
+    const { title, buttons } = mockShowAlert.mock.calls[0][0];
+    expect(title).toBe('보내지 않고 닫을까요?');
+    buttons[1].onPress();
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    type(tree, '');
+    close();
+    expect(mockShowAlert).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it('보내기에 성공하면 닫고 안내 토스트를 띄운다', async () => {

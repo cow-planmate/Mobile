@@ -49,6 +49,8 @@ interface ProfileMenuRowProps {
   icon?: RowIcon;
   /** 오른쪽에 진하게 보여 줄 현재 값. */
   value?: string;
+  /** 'muted'는 상태나 정보처럼 고른 값이 아닌 글을 옅게 쓴다. */
+  valueTone?: 'default' | 'muted';
   /** 값이 없을 때 값 자리에 테두리 단추로 보여 줄 행동 문구. */
   emptyValue?: string;
   /** 없으면 누를 수 없는 정보 행이 된다. */
@@ -69,6 +71,7 @@ export function ProfileMenuRow({
   label,
   icon: Icon,
   value,
+  valueTone = 'default',
   emptyValue,
   onPress,
   chevron = true,
@@ -82,7 +85,13 @@ export function ProfileMenuRow({
       ) : null}
       <Text style={styles.rowLabel}>{label}</Text>
       {value ? (
-        <Text style={styles.rowValue} numberOfLines={1}>
+        <Text
+          style={[
+            styles.rowValue,
+            valueTone === 'muted' && styles.rowValueMuted,
+          ]}
+          numberOfLines={1}
+        >
           {value}
         </Text>
       ) : emptyValue ? (
@@ -113,6 +122,46 @@ export function ProfileMenuRow({
       accessibilityLabel={accessibilityLabel ?? label}
     >
       {content}
+    </TouchableOpacity>
+  );
+}
+
+/** 켜고 끄는 줄. 줄 전체가 스위치다. */
+export function ProfileSwitchRow({
+  label,
+  description,
+  value,
+  onToggle,
+  disabled = false,
+  showDivider = false,
+}: {
+  label: string;
+  description: string;
+  value: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
+  /** ProfileMenuCard가 넣어 준다. */
+  showDivider?: boolean;
+}) {
+  return (
+    <TouchableOpacity
+      style={[styles.row, styles.switchRow]}
+      onPress={onToggle}
+      disabled={disabled}
+      activeOpacity={0.7}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={description}
+      accessibilityState={{ checked: value, disabled }}
+    >
+      <View style={styles.switchTexts}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        <Text style={styles.switchDescription}>{description}</Text>
+      </View>
+      <View style={[styles.switchTrack, value && styles.switchTrackOn]}>
+        <View style={styles.switchThumb} />
+      </View>
+      {showDivider ? <View style={styles.divider} /> : null}
     </TouchableOpacity>
   );
 }
@@ -154,6 +203,41 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Medium',
     color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
+  },
+  rowValueMuted: {
+    color: '#6B7280',
+  },
+  switchRow: {
+    minHeight: normalize(72),
+    paddingVertical: normalize(12),
+  },
+  switchTexts: {
+    flex: 1,
+    gap: normalize(2),
+  },
+  switchDescription: {
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
+  },
+  switchTrack: {
+    width: normalize(48),
+    height: normalize(28),
+    padding: normalize(3),
+    alignItems: 'flex-start',
+    borderRadius: normalize(14),
+    backgroundColor: '#8B93A0',
+  },
+  switchTrackOn: {
+    alignItems: 'flex-end',
+    backgroundColor: '#1344FF',
+  },
+  switchThumb: {
+    width: normalize(22),
+    height: normalize(22),
+    borderRadius: normalize(11),
+    backgroundColor: '#FFFFFF',
   },
   addChip: {
     flexDirection: 'row',

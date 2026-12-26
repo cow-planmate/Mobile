@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { TextInput, TouchableOpacity } from 'react-native';
+import { Text, TextInput, TouchableOpacity } from 'react-native';
 import ProfileScreenView from '../ProfileScreen.view';
 import { styles } from '../ProfileScreen.styles';
 import PopupModal from '../../../../components/common/PopupModal';
@@ -8,6 +8,8 @@ import { verifyNicknameAvailable } from '../../../../api/auth';
 
 const mockSetQueryData = jest.fn();
 const mockShowAlert = jest.fn();
+const mockChecklists: Record<string, { isChecked: boolean }[]> = {};
+let mockNotificationOn: boolean | null = null;
 const mockVerifyNicknameAvailable =
   verifyNicknameAvailable as jest.MockedFunction<
     typeof verifyNicknameAvailable
@@ -42,7 +44,8 @@ jest.mock('../../../../components/common', () => ({
 }));
 
 jest.mock('../../../../components/ui', () => ({
-  UnderlineTabs: () => null,
+  UnderlineTabs: jest.requireActual('../../../../components/ui/UnderlineTabs')
+    .default,
   EmptyState: jest.requireActual('../../../../components/ui/EmptyState')
     .default,
 }));
@@ -51,7 +54,7 @@ jest.mock(
   () => () => null,
 );
 jest.mock('../../../itinerary/hooks/useChecklistQueries', () => ({
-  useChecklist: () => ({ data: [] }),
+  useChecklist: (planId: string) => ({ data: mockChecklists[planId] }),
 }));
 jest.mock('../../../../api/trips', () => ({
   PLAN_NAME_MAX_LENGTH: 30,
@@ -62,11 +65,22 @@ jest.mock('../../../../api/auth', () => ({
   verifyNicknameAvailable: jest.fn(),
 }));
 jest.mock('../../../../components/common/FallbackImage', () => () => null);
-jest.mock('../../components/ProfileActivitySections', () => ({
-  ProfileCommunitySection: () => null,
-  ProfileFootprintSection: () => null,
-  ProfileTravelLogSection: () => null,
+jest.mock('../../../../hooks/useNotificationPermission', () => ({
+  useNotificationPermission: () => mockNotificationOn,
 }));
+jest.mock('../../components/ProfileActivitySections', () => {
+  const react = require('react');
+  return {
+    ACTIVITY_TABS: [
+      { key: 'logs', label: '여행기' },
+      { key: 'posts', label: '게시글' },
+      { key: 'likes', label: '추천한 글' },
+      { key: 'comments', label: '댓글' },
+    ],
+    ProfileActivityList: (props: any) =>
+      react.createElement('ProfileActivityList', props),
+  };
+});
 jest.mock('../../components/PrivacyPolicyModal', () => {
   const react = require('react');
   return function MockPrivacyPolicyModal(props: any) {
@@ -113,7 +127,8 @@ function textOf(tree: renderer.ReactTestRenderer): string {
 }
 
 describe('ProfileScreenView 탭', () => {
-  it('새 일정도 체크리스트 0/0과 소유 구분을 바로 표시한다', () => {
+  it('받아 둔 체크리스트가 없으면 0/0이라고 하지 않고 여는 길만 둔다', () => {
+    mockChecklists.invited = [{ isChecked: true }, { isChecked: false }];
     let tree: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(
@@ -143,8 +158,10 @@ describe('ProfileScreenView 탭', () => {
       );
     });
     const body = textOf(tree!);
-    expect(body).toContain('0/0');
-    expect(body).not.toContain('확인하기');
+    delete mockChecklists.invited;
+    expect(body).not.toContain('0/0');
+    expect(body).toContain('2/4');
+    expect(body).toContain('체크리스트 열기');
     expect(body).toContain('나의 일정');
     expect(body).toContain('초대받은 일정');
     act(() => tree!.unmount());
@@ -212,7 +229,7 @@ describe('ProfileScreenView 한 화면', () => {
     expect(body).toContain('강릉 바다 여행');
     expect(body).not.toContain('지난 여행');
     expect(body).toContain('내 활동');
-    expect(body).toContain('작성한 여행기');
+    expect(body).toContain('추천한 글');
     expect(body).not.toContain('커뮤니티 활동');
     act(() => tree!.unmount());
   });
@@ -264,17 +281,99 @@ describe('ProfileScreenView 한 화면', () => {
     act(() => tree!.unmount());
   });
 
-  it('작성글 줄을 누르면 활동 페이지가 열린다', () => {
+  it('추천한 글 줄을 누르면 활동 페이지의 그 탭이 바로 열린다', () => {
     let tree: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(<ProfileScreenView {...(BASE_PROPS as any)} />);
     });
 
-    const row = tree!.root.findByProps({ accessibilityLabel: '작성글' });
+    const row = tree!.root.findByProps({ accessibilityLabel: '추천한 글' });
     act(() => row.props.onPress());
+    expect(
+      tree!.root.findByType('ProfileActivityList' as any).props.tab,
+    ).toBe('likes');
     expect(textOf(tree!)).not.toContain('내 취향');
     expect(textOf(tree!)).toContain('내 활동');
     act(() => tree!.unmount());
+  });
+});
+
+describe('ProfileScreenView 일정 관리', () => {
+  const plan = (planId: string, past = false) => ({
+    planId,
+    planName: planId,
+    isShared: false,
+    startDate: past ? '2000.01.01' : '2099.09.01',
+    endDate: past ? '2000.01.02' : '2099.09.03',
+  });
+  const pressable = (tree: renderer.ReactTestRenderer, text: string) =>
+    tree.root
+      .findAllByType(TouchableOpacity)
+      .find(
+        node =>
+          node.props.accessibilityLabel === text ||
+          node
+            .findAllByType(Text)
+            .some(item => [item.props.children].flat().join('') === text),
+      )!;
+  const press = (tree: renderer.ReactTestRenderer, text: string) =>
+    act(() => pressable(tree, text).props.onPress());
+
+  it('전체 선택은 보고 있는 탭의 일정만 고르고, 탭을 바꾸면 고른 것을 푼다', () => {
+    mockShowAlert.mockClear();
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <ProfileScreenView
+          {...(BASE_PROPS as any)}
+          scrollToItinerary
+          user={{
+            ...BASE_PROPS.user,
+            myPlans: [plan('a'), plan('b'), plan('old', true)],
+          }}
+        />,
+      );
+    });
+    press(tree, '일정 관리');
+    expect(pressable(tree, '삭제').props.disabled).toBe(true);
+
+    press(tree, '전체 선택');
+    press(tree, '2개 삭제');
+    expect(mockShowAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ title: '고른 일정 2개를 삭제할까요?' }),
+    );
+
+    press(tree, '지난 일정');
+    expect(pressable(tree, '삭제').props.disabled).toBe(true);
+    act(() => tree.unmount());
+  });
+});
+
+describe('ProfileScreenView 설정', () => {
+  it('프로필 공개를 켜고 끄며 알림이 켜져 있는지 보여 준다', () => {
+    mockNotificationOn = false;
+    const onToggleProfilePublic = jest.fn();
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <ProfileScreenView
+          {...(BASE_PROPS as any)}
+          onToggleProfilePublic={onToggleProfilePublic}
+        />,
+      );
+    });
+    act(() =>
+      tree.root.findByProps({ accessibilityLabel: '설정' }).props.onPress(),
+    );
+    const toggle = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node => node.props.accessibilityRole === 'switch')!;
+    expect(toggle.props.accessibilityState.checked).toBe(false);
+    act(() => toggle.props.onPress());
+    expect(onToggleProfilePublic).toHaveBeenCalledTimes(1);
+    expect(textOf(tree)).toContain('꺼짐');
+    mockNotificationOn = null;
+    act(() => tree.unmount());
   });
 });
 
@@ -381,6 +480,12 @@ describe('ProfileScreenView profile save', () => {
         .find(node => node.props.style === styles.editButton)!
         .props.onPress(),
     );
+    const saveDisabled = () =>
+      tree!.root
+        .findAllByType(TouchableOpacity)
+        .find(node => node.props.accessibilityLabel === '변경사항 저장')!.props
+        .disabled;
+    expect(saveDisabled()).toBe(true);
     const nickname = () =>
       tree!.root
         .findAllByType(TextInput)
@@ -388,6 +493,7 @@ describe('ProfileScreenView profile save', () => {
     const modal = () =>
       tree!.root.findAllByType(PopupModal).find(node => node.props.visible)!;
     act(() => nickname().props.onChangeText('Trip'));
+    expect(saveDisabled()).toBe(false);
     act(() => modal().props.onClose());
     expect(mockShowAlert).toHaveBeenCalledWith(
       expect.objectContaining({ title: '저장하지 않고 닫을까요?' }),
@@ -439,7 +545,7 @@ describe('ProfileScreenView profile save', () => {
     const save = () =>
       tree!.root
         .findAllByType(TouchableOpacity)
-        .find(node => node.props.style === styles.saveButton)!
+        .find(node => node.props.accessibilityLabel === '변경사항 저장')!
         .props.onPress();
     await act(async () => {
       await save();
@@ -511,7 +617,7 @@ describe('ProfileScreenView profile save', () => {
     act(() => nicknameInput.props.onChangeText('Trip'));
     const saveButton = tree!.root
       .findAllByType(TouchableOpacity)
-      .find(node => node.props.style === styles.saveButton)!;
+      .find(node => node.props.accessibilityLabel === '변경사항 저장')!;
 
     let first: Promise<unknown>;
     let second: Promise<unknown>;

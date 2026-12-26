@@ -14,6 +14,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Send from 'lucide-react-native/dist/esm/icons/send';
 import BackTopBar from '../../../components/common/BackTopBar';
 import { Bone, EmptyState, Skeleton } from '../../../components/ui';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { useAuthStore } from '../../../store/useAuthStore';
@@ -119,6 +120,10 @@ export default function ChatScreen() {
       showAlert({
         title: '쪽지를 보내지 못했어요',
         message: getBackendErrorMessage(error),
+        buttons: [
+          { text: '닫기', style: 'cancel' },
+          { text: '다시 시도', onPress: () => void handleSend() },
+        ],
       });
     }
   };
@@ -225,11 +230,19 @@ export default function ChatScreen() {
           disabled={!text.trim() || send.isPending}
           accessibilityRole="button"
           accessibilityLabel="보내기"
+          accessibilityState={{
+            disabled: !text.trim() || send.isPending,
+            busy: send.isPending,
+          }}
         >
-          <Send
-            size={normalize(18)}
-            color={!text.trim() || send.isPending ? '#6B7280' : '#FFFFFF'}
-          />
+          {send.isPending ? (
+            <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
+          ) : (
+            <Send
+              size={normalize(18)}
+              color={!text.trim() ? '#6B7280' : '#FFFFFF'}
+            />
+          )}
         </TouchableOpacity>
       </View>
 

@@ -4,32 +4,20 @@ import { Bone, Skeleton } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
 
 const PLAN_ROWS = 3;
-const ACTIVITY_ROWS = 3;
+const ACTIVITY_ROWS = 5;
 
-/** 활동 줄 하나. 글은 분류·날짜, 제목, 반응 수 순이고 댓글은 글 제목, 내용, 날짜 순이다. */
+/** 활동 줄 하나. 글은 분류, 제목, 날짜 순이고 댓글은 글 제목, 내용, 날짜 순이다. */
 function ActivityRow({ variant }: { variant: 'post' | 'comment' }) {
-  if (variant === 'comment') {
-    return (
-      <View style={styles.activityRow}>
-        <Bone width="70%" height={14} />
-        <Bone width="92%" height={11} />
-        <Bone width={60} height={10} />
-      </View>
-    );
-  }
   return (
     <View style={styles.activityRow}>
-      <View style={styles.activityMeta}>
-        <Bone width={28} height={10} />
-        <Bone width={52} height={10} />
-      </View>
-      <Bone width="82%" height={14} />
-      <Bone width={64} height={10} />
+      <Bone width={variant === 'comment' ? '64%' : 36} height={12} />
+      <Bone width="82%" height={16} />
+      <Bone width={variant === 'comment' ? 60 : '50%'} height={12} />
     </View>
   );
 }
 
-/** 작성한 글·댓글 목록이 뜨는 자리(카드 안쪽)에 넣는 줄 뼈대. */
+/** 작성한 글·댓글 목록이 뜨는 자리에 넣는 줄 뼈대. */
 export function ActivityRowsSkeleton({
   variant = 'post',
   count = ACTIVITY_ROWS,
@@ -38,23 +26,21 @@ export function ActivityRowsSkeleton({
   count?: number;
 }) {
   return (
-    <Skeleton label="활동을 불러오는 중" contentStyle={styles.rows}>
+    <Skeleton label="활동을 불러오는 중">
       {Array.from({ length: count }, (_, index) => (
-        <ActivityRow key={index} variant={variant} />
+        <View key={index} style={index > 0 && styles.planDivider}>
+          <ActivityRow variant={variant} />
+        </View>
       ))}
     </Skeleton>
   );
 }
 
-/** 마이페이지 일정 페이지의 뼈대. 관리 단추, 예정/지난 탭, 한 장의 흰 목록 순이다. */
+/** 마이페이지 일정 페이지의 뼈대. 예정/지난 탭과 목록 순이다. */
 export function ProfileTravelSkeleton() {
   return (
     <Skeleton label="여행 일정을 불러오는 중" style={styles.tab}>
-      <View style={styles.travelBody}>
-        <View style={styles.manageRow}>
-          <Bone width={86} height={36} radius={18} />
-        </View>
-
+      <View>
         <View style={styles.lineTabs}>
           <Bone width={86} height={16} />
           <Bone width={76} height={16} />
@@ -80,28 +66,22 @@ export function ProfileTravelSkeleton() {
   );
 }
 
-/** 마이페이지 내 활동 페이지의 뼈대. 나의 여행기 카드와 게시글 활동 카드 두 덩어리다. */
+/** 마이페이지 내 활동 페이지의 뼈대. 탭 네 개와 목록 순이다. */
 export function ProfileStoriesSkeleton() {
-  const block = (titleWidth: number, key: string) => (
-    <View key={key} style={styles.card}>
-      <Bone width={titleWidth} height={18} />
-      <Bone width="100%" height={41} radius={13} style={styles.segment} />
-      <View style={styles.cardBody}>
-        {Array.from({ length: ACTIVITY_ROWS - 1 }, (_, index) => (
-          <ActivityRow key={index} variant="post" />
+  return (
+    <Skeleton label="커뮤니티 활동을 불러오는 중" style={styles.tab}>
+      <View style={styles.lineTabs}>
+        {[40, 40, 56, 28].map((width, index) => (
+          <Bone key={index} width={width} height={16} />
         ))}
       </View>
-    </View>
-  );
-
-  return (
-    <Skeleton
-      label="커뮤니티 활동을 불러오는 중"
-      style={styles.stories}
-      contentStyle={styles.storiesContent}
-    >
-      {block(84, 'logs')}
-      {block(100, 'community')}
+      <View style={styles.planList}>
+        {Array.from({ length: ACTIVITY_ROWS }, (_, index) => (
+          <View key={index} style={index > 0 && styles.planDivider}>
+            <ActivityRow variant="post" />
+          </View>
+        ))}
+      </View>
     </Skeleton>
   );
 }
@@ -109,39 +89,18 @@ export function ProfileStoriesSkeleton() {
 const styles = StyleSheet.create({
   tab: {
     flex: 1,
-    paddingHorizontal: normalize(12),
-    backgroundColor: '#F1F3F5',
-  },
-  stories: {
-    flex: 1,
-    backgroundColor: '#F1F3F5',
-  },
-  storiesContent: {
-    gap: normalize(10),
-    paddingHorizontal: normalize(12),
-    paddingTop: normalize(10),
-  },
-  travelBody: {
-    paddingHorizontal: normalize(4),
-  },
-  manageRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingHorizontal: normalize(4),
-    paddingVertical: normalize(8),
+    backgroundColor: '#FFFFFF',
   },
   lineTabs: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(18),
-    height: normalize(44),
-    paddingHorizontal: normalize(8),
+    justifyContent: 'space-around',
+    height: normalize(49),
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
   },
   planList: {
-    marginTop: normalize(12),
     paddingHorizontal: normalize(16),
-    borderRadius: normalize(16),
-    backgroundColor: '#FFFFFF',
   },
   planRow: {
     flexDirection: 'row',
@@ -151,38 +110,14 @@ const styles = StyleSheet.create({
   },
   planDivider: {
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: '#E5E7EB',
   },
   planBody: {
     flex: 1,
     gap: normalize(6),
   },
-  // 실제 활동 카드와 같은 여백.
-  card: {
-    padding: normalize(18),
-    borderRadius: normalize(20),
-    backgroundColor: '#FFFFFF',
-  },
-  segment: {
-    marginTop: normalize(12),
-  },
-  cardBody: {
-    gap: normalize(8),
-    marginTop: normalize(12),
-  },
-  rows: {
-    gap: normalize(8),
-  },
-  // 실제 활동 줄은 옅은 회색 상자다.
   activityRow: {
-    gap: normalize(6),
-    padding: normalize(14),
-    borderRadius: normalize(14),
-    backgroundColor: '#F8F9FA',
-  },
-  activityMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: normalize(8),
+    paddingVertical: normalize(18),
   },
 });

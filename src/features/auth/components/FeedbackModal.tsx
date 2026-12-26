@@ -13,6 +13,7 @@ import PopupModal from '../../../components/common/PopupModal';
 import { FEEDBACK_MAX_LENGTH, submitFeedback } from '../../../api/feedback';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
 import { normalize } from '../../../utils/normalize';
+import { useAlert } from '../../../contexts/AlertContext';
 
 type FeedbackModalProps = {
   visible: boolean;
@@ -23,6 +24,7 @@ export default function FeedbackModal({
   visible,
   onClose,
 }: FeedbackModalProps) {
+  const { showAlert } = useAlert();
   const [content, setContent] = useState('');
   const [isSending, setIsSending] = useState(false);
 
@@ -61,11 +63,30 @@ export default function FeedbackModal({
     }
   };
 
+  const handleClose = () => {
+    if (isSending) return;
+    if (!content.trim()) {
+      onClose();
+      return;
+    }
+    showAlert({
+      title: '보내지 않고 닫을까요?',
+      message: '적은 내용은 사라져요.',
+      buttons: [
+        { text: '계속 쓰기', style: 'cancel' },
+        { text: '닫기', style: 'destructive', onPress: onClose },
+      ],
+    });
+  };
+
   return (
     <PopupModal
       visible={visible}
-      title="의견 보내기"
-      onClose={onClose}
+      accessibilityLabel="의견 보내기"
+      compactHeader
+      avoidKeyboard
+      footerDivider
+      onClose={handleClose}
       footer={
         <TouchableOpacity
           style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
@@ -77,7 +98,7 @@ export default function FeedbackModal({
           accessibilityState={{ disabled: !canSend }}
         >
           {isSending ? (
-            <Spinner color={'#FFFFFF'} trackColor="transparent" />
+            <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
           ) : (
             <Text
               style={[
@@ -92,6 +113,7 @@ export default function FeedbackModal({
       }
     >
       <View style={styles.group}>
+        <Text style={styles.label}>의견</Text>
         <TextInput
           style={styles.input}
           value={content}
@@ -112,23 +134,30 @@ export default function FeedbackModal({
 const styles = StyleSheet.create({
   group: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(4),
+    paddingBottom: normalize(18),
+  },
+  label: {
+    marginBottom: normalize(8),
+    fontSize: normalize(14),
+    lineHeight: normalize(20),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   input: {
-    height: normalize(190),
-    borderRadius: normalize(16),
+    height: normalize(160),
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
     paddingHorizontal: normalize(16),
     paddingTop: normalize(14),
     paddingBottom: normalize(14),
-    fontSize: normalize(15),
-    lineHeight: normalize(23),
+    fontSize: normalize(16),
+    lineHeight: normalize(24),
     fontFamily: 'Pretendard-Regular',
     color: '#1A1A1A',
   },
   sendButton: {
-    height: normalize(52),
-    borderRadius: normalize(12),
+    height: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -137,11 +166,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   sendButtonText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },
   sendButtonTextDisabled: {
-    color: '#6B7280',
+    color: '#4B5563',
   },
 });

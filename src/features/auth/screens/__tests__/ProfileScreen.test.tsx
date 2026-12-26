@@ -4,6 +4,7 @@ import axios from 'axios';
 import Toast from 'react-native-toast-message';
 import NetInfo from '@react-native-community/netinfo';
 import ProfileScreen from '../ProfileScreen';
+import { updateProfileVisibility } from '../../../../api/user';
 
 const mockNetInfoFetch = NetInfo.fetch as jest.Mock;
 
@@ -98,6 +99,7 @@ jest.mock('../../../community/hooks/queries', () => ({
 
 jest.mock('../../../../api/user', () => ({
   deleteProfileImage: jest.fn(),
+  updateProfileVisibility: jest.fn(),
   uploadProfileImage: jest.fn(),
 }));
 
@@ -122,6 +124,31 @@ describe('ProfileScreen mutations', () => {
     mockClearSession.mockResolvedValue(undefined);
     mockRevokeRefreshToken.mockResolvedValue(undefined);
     mockAxiosDelete.mockResolvedValue({ status: 204 } as any);
+  });
+
+  it('프로필 공개를 저장하지 못하면 원래대로 되돌리고 알린다', async () => {
+    (updateProfileVisibility as jest.Mock).mockRejectedValueOnce(
+      new Error('offline'),
+    );
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ProfileScreen route={{ params: {} }} />);
+    });
+    await act(async () => {
+      await tree.root
+        .findByType('ProfileScreenView' as any)
+        .props.onToggleProfilePublic();
+    });
+
+    expect(updateProfileVisibility).toHaveBeenCalledWith(true);
+    const states = mockSetQueryData.mock.calls.map(
+      ([, update]) => update({ profilePublic: false }).profilePublic,
+    );
+    expect(states).toEqual([true, false]);
+    expect(Toast.show).toHaveBeenCalledWith(
+      expect.objectContaining({ text1: '프로필 공개를 바꾸지 못했어요' }),
+    );
+    act(() => tree.unmount());
   });
 
   it('clears the local session before the account deletion success alert is confirmed', async () => {

@@ -337,6 +337,29 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
     );
   });
 
+  it('요청이 수락되면 내 일정으로 가는 버튼을 준다', async () => {
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <QueryClientProvider client={new QueryClient()}>
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
+        </QueryClientProvider>,
+      );
+    });
+    const { onRequestResult } = (useInvitationSse as jest.Mock).mock.lastCall[0];
+    mockShowAlert.mockClear();
+
+    onRequestResult({ status: 'ACCEPTED', receiverNickname: '현우' });
+    const { buttons } = mockShowAlert.mock.calls[0][0];
+    expect(buttons[1].text).toBe('내 일정 보기');
+    buttons[1].onPress();
+    expect(mockNavigate).toHaveBeenCalledWith('MySchedule');
+
+    onRequestResult({ status: 'REJECTED', receiverNickname: '현우' });
+    expect(mockShowAlert.mock.calls[1][0].buttons).toBeUndefined();
+    await ReactTestRenderer.act(async () => renderer.unmount());
+  });
+
   it('연타해도 일정을 한 번만 생성한다', async () => {
     let resolveCreate: (value: { planId?: string }) => void = () => {};
     mockMutateAsync.mockImplementationOnce(

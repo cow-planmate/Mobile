@@ -2,6 +2,7 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { Text, TouchableOpacity } from 'react-native';
 import ThemeSelector from '../ThemeSelector';
+import PopupModal from '../PopupModal';
 import { getPreferredThemes, PreferredThemeVO } from '../../../api/themes';
 
 jest.mock('../../../api/themes', () => ({
@@ -59,6 +60,51 @@ describe('ThemeSelector', () => {
 
     expect(onComplete).toHaveBeenCalledWith({ 0: [theme] });
     act(() => tree!.unmount());
+  });
+
+  it('한 갈래만 고칠 때 바꾼 것이 있으면 닫기 전에 묻는다', async () => {
+    mockGetPreferredThemes.mockResolvedValue({
+      preferredThemes: [
+        {
+          preferredThemeId: 1,
+          preferredThemeName: '박물관',
+          category: 'ATTRACTION',
+        },
+      ],
+    });
+    const onClose = jest.fn();
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ThemeSelector
+          visible
+          singleCategoryId={0}
+          onClose={onClose}
+          onComplete={jest.fn()}
+        />,
+      );
+    });
+    const close = () =>
+      act(() => tree.root.findByType(PopupModal).props.onClose());
+    const toggle = () =>
+      act(() =>
+        tree.root
+          .findAllByType(TouchableOpacity)
+          .find(node => node.props.accessibilityLabel === '박물관')!
+          .props.onPress(),
+      );
+
+    toggle();
+    close();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(mockShowAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ title: '저장하지 않고 닫을까요?' }),
+    );
+
+    toggle();
+    close();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
   });
 
   it('목록을 못 불러오면 창 안에서 알리고 다시 받는다', async () => {

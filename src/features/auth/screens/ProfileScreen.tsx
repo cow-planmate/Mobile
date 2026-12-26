@@ -17,12 +17,17 @@ import ProfileScreenView from './ProfileScreen.view';
 import { resolveApiUrl } from '../../../utils/apiUrl';
 import { changePassword } from '../../../api/auth';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
-import { deleteProfileImage, uploadProfileImage } from '../../../api/user';
+import {
+  deleteProfileImage,
+  updateProfileVisibility,
+  uploadProfileImage,
+} from '../../../api/user';
 import {
   useUserProfile,
   UserProfile,
   USER_PROFILE_QUERY_KEY,
 } from '../../../hooks/useUserProfile';
+import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import { buildProfileImageUploadFile } from '../utils/profileImage';
 const EMPTY_PROFILE: UserProfile = {
   name: '',
@@ -139,6 +144,27 @@ export default function ProfileScreen({ route }: any) {
     });
     patchProfile({ gender: newGender });
   };
+
+  const profilePublicLock = useSubmitLock();
+
+  // 누르면 바로 바뀌어 보이고, 저장하지 못하면 원래대로 되돌린다.
+  const handleToggleProfilePublic = () =>
+    profilePublicLock.runExclusive(async () => {
+      const next = !user.profilePublic;
+      patchProfile({ profilePublic: next });
+      try {
+        await updateProfileVisibility(next);
+        patchProfile({ profilePublic: next });
+      } catch {
+        patchProfile({ profilePublic: !next });
+        Toast.show({
+          type: 'error',
+          text1: '프로필 공개를 바꾸지 못했어요',
+          text2: '잠시 후 다시 시도해 주세요',
+          position: 'top',
+        });
+      }
+    });
 
   const handleUpdateTheme = async () => {
     await refetchProfile();
@@ -391,6 +417,8 @@ export default function ProfileScreen({ route }: any) {
       handleUpdateNickname={handleUpdateNickname}
       handleUpdateBirthdate={handleUpdateBirthdate}
       handleUpdateGender={handleUpdateGender}
+      onToggleProfilePublic={handleToggleProfilePublic}
+      isProfilePublicUpdating={profilePublicLock.isSubmitting}
       handleUpdateTheme={handleUpdateTheme}
       handleUpdatePassword={handleUpdatePassword}
       handleResign={handleResign}
