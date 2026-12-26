@@ -249,6 +249,18 @@ describe('ItineraryViewScreen - Loading & Weather Logic', () => {
         endDate: '2026-08-02T15:00:00.000Z',
       }),
     );
+
+    // 비어 있는 날에서 장소를 넣으러 가면 그 날짜로 연다.
+    await ReactTestRenderer.act(async () =>
+      viewComponent.props.setSelectedDayIndex(1),
+    );
+    renderer.root
+      .findByType(require('../ItineraryViewScreen.view').default)
+      .props.onAddToEmptyDay();
+    expect(mockNavigate).toHaveBeenLastCalledWith(
+      'ItineraryEditor',
+      expect.objectContaining({ initialDayIndex: 1 }),
+    );
   });
 
   it('does not render the removed "내 일정으로" action button', async () => {

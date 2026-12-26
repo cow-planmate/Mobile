@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { Spinner } from '../../../../components/common/LoadingSpinner';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
-import Bot from 'lucide-react-native/dist/esm/icons/bot';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Clock3 from 'lucide-react-native/dist/esm/icons/clock-3';
@@ -59,7 +58,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   SEARCH: '검색 장소',
 };
 
-type NoticeType = 'success' | 'warning' | 'error' | 'neutral';
+type NoticeType = 'warning' | 'error' | 'neutral';
 
 interface Notice {
   type: NoticeType;
@@ -162,7 +161,6 @@ const NOTICE_TONE: Record<
   NoticeType,
   { bg: string; border: string; fg: string }
 > = {
-  success: { bg: '#F0FDF4', border: '#BBF7D0', fg: '#15803D' },
   warning: { bg: '#FFFBEB', border: '#FDE68A', fg: '#B45309' },
   error: { bg: '#FEF2F2', border: '#FECACA', fg: '#DC2626' },
   neutral: {
@@ -394,9 +392,14 @@ function PlanCard({
         )}
 
         {isPending && (
-          <Text style={styles.previewHint}>
-            내용을 더 바꾸고 싶다면 아래 입력창에서 이어서 요청하세요.
-          </Text>
+          <View>
+            <Text style={styles.previewHint}>
+              내용을 더 바꾸고 싶다면 아래 입력창에서 이어서 요청하세요.
+            </Text>
+            <Text style={styles.previewCaution}>
+              반영하면 되돌리기로 취소할 수 없어요.
+            </Text>
+          </View>
         )}
       </View>
 
@@ -615,17 +618,13 @@ export default function ChatbotWindow({
       const result = await applyChatbotPlan(planId, pendingEntry.plan);
       settlePlan(pendingEntry.id, 'applied');
       setShownPlaces([]);
-      // 반영은 REST로 일정을 통째로 바꿔 편집 방의 되돌리기 기록에 남지 않는다.
-      // 되돌리기를 권하면 눌러도 아무 일이 없어 사용자가 더 헤맨다.
-      appendBot(
-        '제안한 내용을 일정에 반영했어요. 되돌리기로는 취소되지 않으니, 되돌리려면 시간표에서 해당 장소를 지워 주세요.',
-      );
-      setNotice({
-        type: result.conflictDetected ? 'warning' : 'success',
-        text: result.conflictDetected
-          ? '대화하는 사이에 다른 사람도 일정을 고쳤어요. 시간표에서 결과를 확인해 주세요.'
-          : '일정 반영이 완료됐어요.',
-      });
+      // 끝났다는 것은 제안 카드의 '일정에 반영함'으로만 알린다.
+      if (result.conflictDetected) {
+        setNotice({
+          type: 'warning',
+          text: '대화하는 사이에 다른 사람도 일정을 고쳤어요. 시간표에서 결과를 확인해 주세요.',
+        });
+      }
       onApplied?.();
     } catch (error) {
       setNotice({
@@ -636,7 +635,6 @@ export default function ChatbotWindow({
       setApplying(false);
     }
   }, [
-    appendBot,
     canUse,
     isApplying,
     onApplied,
@@ -666,43 +664,23 @@ export default function ChatbotWindow({
   return (
     <View style={[styles.window, { top: WINDOW_TOP, bottom }]}>
       <View style={styles.head}>
-        <View style={styles.identity}>
-          <View style={styles.avatar}>
-            <Bot size={normalize(19)} color={COLORS.primary} />
-            <View style={styles.avatarDot} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.headTitle}>AI 여행 도우미</Text>
-            <View style={styles.headSubtitle}>
-              <Sparkles size={normalize(11)} color={COLORS.primary} />
-              <Text style={styles.headSubtitleText}>
-                일정 추천부터 수정까지
-              </Text>
-            </View>
-          </View>
-        </View>
-        <View style={styles.headActions}>
-          {/* 웹은 진입 단추만으로 여닫지만, 앱은 그 단추가 추천 장소 시트를
-              올리면 가려진다. 닫을 자리가 사라지지 않게 여기에도 둔다. */}
-          <TouchableOpacity
-            style={styles.headClose}
-            onPress={onClose}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="AI 여행 도우미 닫기"
-            hitSlop={6}
-          >
-            <X size={normalize(17)} color={COLORS.textTertiary} />
-          </TouchableOpacity>
-        </View>
+        {/* 웹은 진입 단추만으로 여닫지만, 앱은 그 단추가 추천 장소 시트를
+            올리면 가려진다. 닫을 자리가 사라지지 않게 여기에도 둔다. */}
+        <TouchableOpacity
+          style={styles.headClose}
+          onPress={onClose}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="AI 여행 도우미 닫기"
+          hitSlop={6}
+        >
+          <X size={normalize(22)} color={COLORS.textLabel} />
+        </TouchableOpacity>
       </View>
 
       {!canUse ? (
         <View style={styles.scroll}>
           <View style={styles.empty}>
-            <View style={styles.emptyIcon}>
-              <Bot size={normalize(24)} color={COLORS.primary} />
-            </View>
             <Text style={styles.emptyTitle}>
               저장된 일정에서 사용할 수 있어요
             </Text>
@@ -733,14 +711,10 @@ export default function ChatbotWindow({
               ]}
               accessibilityRole="alert"
             >
-              {notice.type === 'success' ? (
-                <Check size={normalize(14)} color={NOTICE_TONE.success.fg} />
-              ) : (
-                <AlertCircle
-                  size={normalize(14)}
-                  color={NOTICE_TONE[notice.type].fg}
-                />
-              )}
+              <AlertCircle
+                size={normalize(14)}
+                color={NOTICE_TONE[notice.type].fg}
+              />
               <Text
                 style={[
                   styles.noticeText,

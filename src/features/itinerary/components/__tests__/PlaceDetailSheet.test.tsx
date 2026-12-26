@@ -158,18 +158,35 @@ describe('PlaceDetailSheet', () => {
     act(() => tree.unmount());
   });
 
-  it('장소 정보에는 지도와 시간표 동작을 노출하지 않는다', async () => {
+  it('넘겨받은 것이 없으면 지도와 넣기 버튼을 노출하지 않는다', async () => {
     mockFetch.mockResolvedValue(restaurant);
-    const tree = await open({ onAdd: jest.fn(), onOpenMap: jest.fn() });
+    const tree = await open();
     expect(
       tree.root
         .findAllByType(TouchableOpacity)
         .some(node =>
-          ['지도에서 보기', '시간표에 담기'].includes(
+          ['지도에서 보기', '일정에 넣기'].includes(
             node.props.accessibilityLabel,
           ),
         ),
     ).toBe(false);
+    act(() => tree.unmount());
+  });
+
+  it('불러오지 못해도 일정에 넣을 수 있고 누르면 창을 닫고 넣는다', async () => {
+    mockFetch.mockRejectedValue(new Error('network'));
+    const order: string[] = [];
+    const tree = await open({
+      onAdd: () => order.push('add'),
+      onClose: () => order.push('close'),
+    });
+    act(() =>
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(node => node.props.accessibilityLabel === '일정에 넣기')!
+        .props.onPress(),
+    );
+    expect(order).toEqual(['close', 'add']);
     act(() => tree.unmount());
   });
 

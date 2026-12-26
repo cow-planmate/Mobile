@@ -106,6 +106,10 @@ describe('PlanScheduleList', () => {
   it('일정이 없는 날은 안내만 남긴다', () => {
     const text = textOf(<PlanScheduleList places={[]} />);
     expect(text).toContain('이 날에는 아직 일정이 없어요');
-    expect(text).not.toContain('곳');
+    expect(text).not.toMatch(/\d+곳/);
+    expect(text).not.toContain('장소 넣기');
+    expect(
+      textOf(<PlanScheduleList places={[]} onAddPlace={jest.fn()} />),
+    ).toContain('장소 넣기');
   });
 });

@@ -611,6 +611,10 @@ export default function PlaceRecommendationList({
                   contentId: String(item.placeId),
                   name: item.name,
                   address: item.formatted_address,
+                  onAdd: () =>
+                    (onPressPlace ?? onAddPlace)(
+                      placeVOToPlace(item, getCategoryType(item.categoryId)),
+                    ),
                 });
               }}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -637,7 +641,7 @@ export default function PlaceRecommendationList({
         </View>
       </>
     ),
-    [handleOpenNaverMap, onShowDetail],
+    [handleOpenNaverMap, onAddPlace, onPressPlace, onShowDetail],
   );
 
   const renderPlaceItem = useCallback(

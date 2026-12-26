@@ -48,6 +48,18 @@ describe('토스트', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('성공 토스트에도 되돌리기를 달 수 있다', () => {
+    const onPress = jest.fn();
+    const tree = card('success', {
+      text1: '장소를 삭제했어요',
+      props: { actionLabel: '되돌리기' },
+      onPress,
+    });
+    expect(texts(tree)).toEqual(['장소를 삭제했어요', '되돌리기']);
+    tree.root.findByType(TouchableOpacity).props.onPress();
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
   it('창이 열린 동안만 창 안에 토스트 자리를 둔다', () => {
     jest.useFakeTimers();
     const popup = (visible: boolean) => (

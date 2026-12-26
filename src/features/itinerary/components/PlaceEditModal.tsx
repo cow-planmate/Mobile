@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,20 +6,31 @@ import {
   TextInput,
   StyleSheet,
 } from 'react-native';
+import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
+import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
+import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
 import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
-import DatePicker from 'react-native-date-picker';
 import FallbackImage from '../../../components/common/FallbackImage';
 import PopupModal from '../../../components/modals/PopupModal';
 import EdgeScrollView from '../../../components/ui/EdgeScrollView';
 import { openExternalUrl } from '../../../utils/externalLink';
-import {
-  dateToTime,
-  timeToDate,
-  timeToMinutes,
-} from '../../../utils/timeUtils';
+import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
+import { timeToMinutes } from '../../../utils/timeUtils';
 import { useAlert } from '../../../contexts/AlertContext';
 import { CATEGORY_NAMES, resolveCategoryId } from './TimelineItem';
 import { CATEGORY_COLORS } from './TimelineItem.styles';
+import type { Place } from './TimelineItem';
+import TimeWheelModal from './scheduleEdit/TimeWheelModal';
+import { formatMinutes as formatStay } from '../utils/formatDuration';
+import {
+  findShiftedPlaces,
+  fitToDay,
+  getStayMinutes,
+  isOvernight,
+  moveEndWithStart,
+  toClock,
+  toEndMinutes,
+} from '../utils/placeEditTime';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { normalize } from '../../../utils/normalize';
 
@@ -28,6 +39,8 @@ interface PlaceEditModalProps {
   place: any;
   dayStartTime?: string;
   dayEndTime?: string;
+  /** 같은 날의 장소들. 저장하면 함께 밀리는 장소를 미리 알려 준다. */
+  dayPlaces?: Place[];
   /** 다음 일차가 있으면 자정을 넘기는 시간(종료가 시작보다 이름)을 이어 넣을 수 있다. */
   hasNextDay?: boolean;
   onClose: () => void;
@@ -42,6 +55,7 @@ export default function PlaceEditModal({
   place,
   dayStartTime,
   dayEndTime,
+  dayPlaces,
   hasNextDay = false,
   onClose,
   onSave,
@@ -49,28 +63,79 @@ export default function PlaceEditModal({
   onShowDetail,
 }: PlaceEditModalProps) {
   const { showAlert } = useAlert();
-  const [memo, setMemo] = useState('');
+  const [memo, setMemo] = useState<string>(place?.memo || '');
   const [memoFocused, setMemoFocused] = useState(false);
-  const [startTime, setStartTime] = useState(new Date());
-  const [endTime, setEndTime] = useState(new Date());
-  const [openStartPicker, setOpenStartPicker] = useState(false);
-  const [openEndPicker, setOpenEndPicker] = useState(false);
+  // 하루의 시작부터 센 분. 종료는 24:00(1440)까지 온다.
+  const initialStart = timeToMinutes(place?.startTime || '09:00');
+  const initialEnd = toEndMinutes(place?.endTime || '10:00');
+  const [start, setStart] = useState(initialStart);
+  const [end, setEnd] = useState(initialEnd);
+  const [picking, setPicking] = useState<'start' | 'end' | null>(null);
 
+  // 장소 정보를 보고 돌아올 때는 같은 장소라 고치던 내용을 그대로 둔다.
   useEffect(() => {
-    if (visible && place) {
-      setMemo(place.memo || '');
-      setStartTime(timeToDate(place.startTime || '09:00'));
-      setEndTime(timeToDate(place.endTime || '10:00'));
+    if (!place) return;
+    setMemo(place.memo || '');
+    setStart(timeToMinutes(place.startTime || '09:00'));
+    setEnd(toEndMinutes(place.endTime || '10:00'));
+  }, [place]);
+
+  const isTimeChanged = start !== initialStart || end !== initialEnd;
+  const isChanged = isTimeChanged || memo !== (place?.memo || '');
+
+  const dayStart = timeToMinutes(dayStartTime || '00:00');
+  const dayEnd = dayEndTime ? timeToMinutes(dayEndTime) : 24 * 60;
+  const overnight = isOvernight(start, end);
+  const stay = getStayMinutes(start, end);
+  const isOutOfDay =
+    stay !== null && !overnight && (start < dayStart || end > dayEnd);
+  const timeError = isOutOfDay
+    ? `이 날은 ${toClock(dayStart)}–${toClock(dayEnd)} 안에서 정할 수 있어요`
+    : stay !== null
+    ? null
+    : start === end
+    ? '종료 시간은 시작 시간보다 늦어야 해요'
+    : '종료 시간이 시작 시간보다 빨라요';
+
+  // 이어 넣으면 오늘은 24:00까지 늘어나고, 범위를 벗어나면 안으로 당겨 저장한다.
+  const shiftedPlaces = useMemo(() => {
+    if (!isTimeChanged || stay === null || !place || !dayPlaces) return [];
+    const saved = overnight
+      ? { start, end: 24 * 60 }
+      : fitToDay(start, end, dayStart, dayEnd);
+    if (saved.end <= saved.start) return [];
+    return findShiftedPlaces(
+      dayPlaces,
+      place.id,
+      saved.start,
+      saved.end,
+      overnight ? 24 * 60 : dayEnd,
+    );
+  }, [
+    isTimeChanged,
+    stay,
+    place,
+    dayPlaces,
+    overnight,
+    start,
+    end,
+    dayStart,
+    dayEnd,
+  ]);
+
+  const handlePickTime = (time: string) => {
+    if (picking === 'start') {
+      const next = timeToMinutes(time);
+      setEnd(moveEndWithStart(start, end, next, hasNextDay));
+      setStart(next);
+    } else {
+      setEnd(toEndMinutes(time));
     }
-  }, [visible, place]);
+    setPicking(null);
+  };
 
   const handleClose = () => {
-    const changed =
-      memo !== (place?.memo || '') ||
-      dateToTime(startTime) !==
-        dateToTime(timeToDate(place?.startTime || '09:00')) ||
-      dateToTime(endTime) !== dateToTime(timeToDate(place?.endTime || '10:00'));
-    if (!changed) {
+    if (!isChanged) {
       onClose();
       return;
     }
@@ -85,21 +150,9 @@ export default function PlaceEditModal({
   };
 
   const handleSave = () => {
-    const formatMinutes = (minutes: number) =>
-      `${Math.floor(minutes / 60)
-        .toString()
-        .padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}:00`;
-
-    let startMinutes = startTime.getHours() * 60 + startTime.getMinutes();
-    let endMinutes = endTime.getHours() * 60 + endTime.getMinutes();
-    // 마치는 시간의 00:00은 다음 날이 아니라 그날의 끝(24:00)이다.
-    if (endMinutes === 0 && startMinutes > 0) endMinutes = 24 * 60;
-    const requestedStart = startMinutes;
-    const requestedEnd = endMinutes;
-
-    // 종료가 시작보다 이르면 자정을 넘기는 장소다. 오늘은 24:00까지, 나머지는
+    // 종료가 새벽이면 자정을 넘기는 장소다. 오늘은 24:00까지, 나머지는
     // 다음 일차 00:00부터 이어서 넣는다. 하루 범위는 저장하는 쪽에서 넓힌다.
-    if (endMinutes < startMinutes) {
+    if (overnight) {
       if (!hasNextDay) {
         showAlert({
           title: '마지막 일차예요',
@@ -108,11 +161,13 @@ export default function PlaceEditModal({
         });
         return;
       }
-      const tail = formatMinutes(endMinutes).slice(0, 5);
-      const head = formatMinutes(startMinutes).slice(0, 5);
       showAlert({
         title: '다음 일차로 이어서 넣을까요?',
-        message: `오늘은 ${head}–24:00, 다음 일차에는\n00:00–${tail}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
+        message: `오늘은 ${toClock(
+          start,
+        )}–24:00, 다음 일차에는\n00:00–${toClock(
+          end,
+        )}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
         buttons: [
           { text: '다시 설정', style: 'cancel' },
           {
@@ -121,9 +176,9 @@ export default function PlaceEditModal({
               onSave({
                 ...place,
                 memo,
-                startTime: formatMinutes(startMinutes),
+                startTime: `${toClock(start)}:00`,
                 endTime: '24:00:00',
-                overnightEndTime: formatMinutes(endMinutes),
+                overnightEndTime: `${toClock(end)}:00`,
               });
               onClose();
             },
@@ -133,27 +188,13 @@ export default function PlaceEditModal({
       return;
     }
 
-    // 시간대를 하루 범위 밖으로 잡으면 타임라인 그리드 밖으로 밀려나 화면에서
-    // 사라지므로, 저장 전에 그 날의 시작·종료 범위 안으로 당겨온다. 두 조건을
-    // 독립된 if로 순서대로 적용하면 지속시간이 하루 범위보다 긴 경우 한쪽을
-    // 맞추다 반대쪽이 다시 범위를 벗어날 수 있어, 지속시간부터 범위 안으로
-    // 줄인 뒤 시작 시간을 그 안에서만 움직이도록 한 번에 계산한다.
-    if (dayStartTime || dayEndTime) {
-      const minMinutes = timeToMinutes(dayStartTime || '00:00');
-      const maxMinutes = dayEndTime ? timeToMinutes(dayEndTime) : 24 * 60;
-      const windowSize = Math.max(0, maxMinutes - minMinutes);
-      const duration = Math.max(
-        0,
-        Math.min(endMinutes - startMinutes, windowSize),
-      );
-      startMinutes = Math.max(
-        minMinutes,
-        Math.min(startMinutes, maxMinutes - duration),
-      );
-      endMinutes = startMinutes + duration;
-    }
-
-    if (startMinutes >= endMinutes) {
+    // 하루 범위 밖에 두면 시간표에서 사라지므로 저장 전에 안으로 당긴다.
+    // 시간을 건드리지 않고 메모만 고쳤으면 있던 시간을 그대로 둔다.
+    const saved =
+      isTimeChanged && stay !== null
+        ? fitToDay(start, end, dayStart, dayEnd)
+        : { start, end };
+    if (saved.start >= saved.end) {
       showAlert({
         title: '시간을 다시 정해 주세요',
         message: '종료 시간은 시작 시간보다 늦어야 해요.',
@@ -165,18 +206,17 @@ export default function PlaceEditModal({
       onSave({
         ...place,
         memo,
-        startTime: formatMinutes(startMinutes),
-        endTime: formatMinutes(endMinutes),
+        startTime: `${toClock(saved.start)}:00`,
+        endTime: `${toClock(saved.end)}:00`,
       });
       onClose();
     };
-    if (startMinutes !== requestedStart || endMinutes !== requestedEnd) {
+    if (saved.start !== start || saved.end !== end) {
       showAlert({
         title: '시간을 조정해서 저장할까요?',
-        message: `하루 일정 시간에 맞춰 ${formatMinutes(startMinutes).slice(
-          0,
-          5,
-        )}–${formatMinutes(endMinutes).slice(0, 5)}으로 바꿔요.`,
+        message: `하루 일정 시간에 맞춰 ${toClock(saved.start)}–${toClock(
+          saved.end,
+        )}으로 바꿔요.`,
         buttons: [
           { text: '다시 설정', style: 'cancel' },
           { text: '조정해서 저장', onPress: save },
@@ -187,24 +227,10 @@ export default function PlaceEditModal({
     save();
   };
 
+  // 바로 지우고, 알림의 되돌리기로 다시 넣을 수 있다.
   const handleDelete = () => {
-    showAlert({
-      title: '장소를 삭제할까요?',
-      message: `${
-        place.name ? `'${place.name}'` : '이 장소'
-      }의 시간과 메모도 함께 사라져요.`,
-      buttons: [
-        { text: '취소', style: 'cancel' },
-        {
-          text: '삭제',
-          style: 'destructive',
-          onPress: () => {
-            onDelete(place.id || place.placeId);
-            onClose();
-          },
-        },
-      ],
-    });
+    onDelete(place.id || place.placeId);
+    onClose();
   };
 
   const handleOpenMap = () => {
@@ -247,13 +273,17 @@ export default function PlaceEditModal({
             <Text style={styles.deleteText}>삭제</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.saveButton}
+            style={[styles.saveButton, !isChanged && styles.saveButtonOff]}
             onPress={handleSave}
+            disabled={!isChanged}
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="저장"
+            accessibilityState={{ disabled: !isChanged }}
           >
-            <Text style={styles.saveText}>저장</Text>
+            <Text style={[styles.saveText, !isChanged && styles.saveTextOff]}>
+              저장
+            </Text>
           </TouchableOpacity>
         </View>
       }
@@ -300,71 +330,112 @@ export default function PlaceEditModal({
                   {place.address}
                 </Text>
               )}
+              {(!!onShowDetail || canOpenMap) && (
+                <View style={styles.linkRow}>
+                  {!!onShowDetail && (
+                    <TouchableOpacity
+                      style={styles.link}
+                      onPress={onShowDetail}
+                      activeOpacity={0.6}
+                      accessibilityRole="button"
+                      accessibilityLabel="장소 정보 보기"
+                    >
+                      <Text
+                        style={styles.linkText}
+                        maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                      >
+                        장소 정보
+                      </Text>
+                      <ChevronRight
+                        size={normalize(14)}
+                        color="#6B7280"
+                        strokeWidth={2}
+                      />
+                    </TouchableOpacity>
+                  )}
+                  {canOpenMap && (
+                    <TouchableOpacity
+                      style={styles.link}
+                      onPress={handleOpenMap}
+                      activeOpacity={0.6}
+                      accessibilityRole="link"
+                      accessibilityLabel="지도에서 보기"
+                    >
+                      <Text
+                        style={styles.linkText}
+                        maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                      >
+                        지도에서 보기
+                      </Text>
+                      <ExternalLink
+                        size={normalize(14)}
+                        color="#6B7280"
+                        strokeWidth={2}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
             </View>
           </View>
-
-          {(!!onShowDetail || canOpenMap) && (
-            <View style={styles.linkRow}>
-              {!!onShowDetail && (
-                <TouchableOpacity
-                  style={styles.linkPill}
-                  onPress={onShowDetail}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel="장소 정보 보기"
-                >
-                  <Text style={styles.linkPillText}>장소 정보</Text>
-                </TouchableOpacity>
-              )}
-              {canOpenMap && (
-                <TouchableOpacity
-                  style={styles.linkPill}
-                  onPress={handleOpenMap}
-                  activeOpacity={0.7}
-                  accessibilityRole="link"
-                  accessibilityLabel="지도에서 보기"
-                >
-                  <Text style={styles.linkPillText}>지도에서 보기</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
         </View>
 
         <View style={[styles.section, styles.timeSection]}>
-          {(dayStartTime || dayEndTime) && (
-            <Text style={styles.timeRangeHint}>
-              설정 가능한 시간 {dayStartTime?.slice(0, 5) || '00:00'}–
-              {dayEndTime?.slice(0, 5) || '24:00'}
+          <View style={styles.stayRow} accessibilityLiveRegion="polite">
+            {!!timeError && (
+              <AlertCircle
+                size={normalize(14)}
+                color="#DC2626"
+                strokeWidth={2}
+              />
+            )}
+            <Text style={[styles.stayText, !!timeError && styles.stayError]}>
+              {timeError ?? `${formatStay(stay)} 머물러요`}
             </Text>
-          )}
+          </View>
           <View style={styles.timeRow}>
             <View style={styles.timeCell}>
               <Text style={styles.label}>시작</Text>
               <TouchableOpacity
-                onPress={() => setOpenStartPicker(true)}
+                onPress={() => setPicking('start')}
                 style={styles.timeButton}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={`시작 시간 ${dateToTime(startTime)}`}
+                accessibilityLabel={`시작 시간 ${toClock(start)}`}
               >
-                <Text style={styles.timeText}>{dateToTime(startTime)}</Text>
+                <Text style={styles.timeText}>{toClock(start)}</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.timeCell}>
               <Text style={styles.label}>종료</Text>
               <TouchableOpacity
-                onPress={() => setOpenEndPicker(true)}
+                onPress={() => setPicking('end')}
                 style={styles.timeButton}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={`종료 시간 ${dateToTime(endTime)}`}
+                accessibilityLabel={`종료 시간 ${toClock(end)}`}
               >
-                <Text style={styles.timeText}>{dateToTime(endTime)}</Text>
+                <Text style={styles.timeText}>{toClock(end)}</Text>
               </TouchableOpacity>
             </View>
           </View>
+          {shiftedPlaces.length > 0 && (
+            <View style={styles.shiftRow} accessibilityLiveRegion="polite">
+              <AlertCircle
+                size={normalize(15)}
+                color="#4B5563"
+                strokeWidth={2}
+              />
+              <Text style={styles.shiftText}>
+                {shiftedPlaces[0].name}
+                {shiftedPlaces.length > 1
+                  ? ` 외 ${shiftedPlaces.length - 1}곳`
+                  : ''}{' '}
+                시간도 함께 바뀌어요
+              </Text>
+            </View>
+          )}
         </View>
 
         <View>
@@ -376,33 +447,18 @@ export default function PlaceEditModal({
             accessibilityLabel="메모"
             value={memo}
             onChangeText={setMemo}
-            placeholder="일정에 대한 메모를 남겨보세요."
+            placeholder="예: 입장권은 현장에서 사요"
             placeholderTextColor={'#6B7280'}
             multiline
           />
         </View>
 
-        <DatePicker
-          modal
-          open={openStartPicker}
-          date={startTime}
-          mode="time"
-          onConfirm={date => {
-            setOpenStartPicker(false);
-            setStartTime(date);
-          }}
-          onCancel={() => setOpenStartPicker(false)}
-        />
-        <DatePicker
-          modal
-          open={openEndPicker}
-          date={endTime}
-          mode="time"
-          onConfirm={date => {
-            setOpenEndPicker(false);
-            setEndTime(date);
-          }}
-          onCancel={() => setOpenEndPicker(false)}
+        <TimeWheelModal
+          visible={picking !== null}
+          title={picking === 'end' ? '종료 시간' : '시작 시간'}
+          initialTime={toClock((picking === 'end' ? end : start) % (24 * 60))}
+          onCancel={() => setPicking(null)}
+          onConfirm={handlePickTime}
         />
       </EdgeScrollView>
     </PopupModal>
@@ -410,12 +466,34 @@ export default function PlaceEditModal({
 }
 
 const styles = StyleSheet.create({
-  timeRangeHint: {
+  stayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(5),
+  },
+  stayText: {
+    flexShrink: 1,
     fontVariant: ['tabular-nums'],
-    color: '#6B7280',
+    color: '#4B5563',
     fontSize: normalize(13),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
+  },
+  stayError: {
+    color: '#DC2626',
+    fontFamily: 'Pretendard-Medium',
+  },
+  shiftRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+  },
+  shiftText: {
+    flexShrink: 1,
+    color: '#1A1A1A',
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Medium',
   },
   content: {
     paddingHorizontal: normalize(16),
@@ -431,7 +509,7 @@ const styles = StyleSheet.create({
   },
   head: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: normalize(14),
   },
   photo: {
@@ -476,22 +554,19 @@ const styles = StyleSheet.create({
     color: '#6B7280',
   },
 
-  // 장소를 보는 두 길은 같은 모양으로 짝지어 둔다.
+  // 장소를 보는 두 길은 누르는 높이만 넓히고 글자로 둔다.
   linkRow: {
     flexDirection: 'row',
-    gap: normalize(8),
-    marginTop: normalize(12),
+    gap: normalize(16),
+    marginBottom: -normalize(12),
   },
-  linkPill: {
-    flex: 1,
-    minWidth: 0,
+  link: {
     height: normalize(44),
-    borderRadius: normalize(12),
-    backgroundColor: '#F1F3F5',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: normalize(3),
   },
-  linkPillText: {
+  linkText: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
@@ -551,7 +626,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: normalize(8),
   },
-  // 지우기는 되돌릴 수 없어 파란 면이 아닌 회색 면에 빨간 글자로 둔다.
+  // 지우기는 저장과 헷갈리지 않게 회색 면에 빨간 글자로 둔다.
   deleteButton: {
     height: normalize(56),
     paddingHorizontal: normalize(24),
@@ -573,6 +648,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  saveButtonOff: { backgroundColor: '#E5E7EB' },
+  saveTextOff: { color: '#4B5563' },
   saveText: {
     fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',

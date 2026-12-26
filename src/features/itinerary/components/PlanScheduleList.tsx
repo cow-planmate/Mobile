@@ -272,12 +272,20 @@ const ScheduleRow = React.memo(
 export default function PlanScheduleList({
   places,
   onShowDetail,
+  onAddPlace,
 }: {
   places: Place[];
   onPressPlace?: (place: Place) => void;
   onShowDetail?: (place: Place) => void;
+  onAddPlace?: () => void;
 }) {
-  return <DaySchedule places={places} onShowDetail={onShowDetail} />;
+  return (
+    <DaySchedule
+      places={places}
+      onShowDetail={onShowDetail}
+      onAddPlace={onAddPlace}
+    />
+  );
 }
 
 /** 시각·이음줄·장소로 이어지는 목록. 헤더 없이 줄만 그린다. */

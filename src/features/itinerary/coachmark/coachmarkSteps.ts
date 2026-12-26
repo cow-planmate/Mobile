@@ -1,9 +1,8 @@
 /**
  * 일정 편집 화면에 처음 들어온 사람에게 버튼을 하나씩 짚어 주는 순서.
  *
- * 화면을 위에서 아래로 훑지 않고 일정을 실제로 짜는 순서를 따른다 - 정보를 보고,
- * 날짜를 고르고, 장소를 담고, 시간을 맞추고, 사람을 부르고, 맨 끝에 완성한다.
- * 위치 순서로 훑으면 버튼 이름만 나열될 뿐 무엇부터 해야 하는지가 남지 않는다.
+ * 눌러 보면 바로 알 수 있는 버튼은 빼고, 손으로 익혀야 하는 것만 짚는다 -
+ * 장소를 담고, 시간을 맞추고, 고치거나 지우고, 되돌린다.
  *
  * 이 화면에만 넣는다. 홈은 칸마다 '여행지를 선택해 주세요'처럼 안내가 이미 적혀
  * 있고 탭에는 글자 라벨이 붙어 있으며, 여행기의 가져오기는 상세 화면 맨 아래
@@ -11,19 +10,10 @@
  */
 
 export type CoachmarkTargetId =
-  | 'planInfo'
-  | 'dayTabs'
-  | 'dayPeriod'
   | 'placeSheet'
   | 'timelineBlock'
-  | 'complete'
   | 'blockActions'
   | 'undo'
-  | 'redo'
-  | 'checklist'
-  | 'participants'
-  | 'invite'
-  | 'map'
   | 'timeline'
   | 'tutorial';
 
@@ -122,9 +112,8 @@ export interface CoachmarkStep {
    * 안내 중에 이 버튼을 실제로 눌러 볼 수 있는지. 기본은 눌러 볼 수 있다 -
    * 직접 한 번 해보고 다음 단계로 넘어가는 것이 안내의 목적이다.
    *
-   * false로 막는 것은 눌러서 얻을 것이 없는 셋뿐이다. 일정 완성은 저장하고
-   * 화면을 떠나 이어서 볼 안내가 없어지고, 되돌리기는 진짜로 직전 작업을
-   * 무른다. 사용법 단추는 안내 중에는 눌리지 않는다 - 지금 보고 있는 것이 그 안내다.
+   * false로 막는 것은 눌러서 얻을 것이 없는 둘뿐이다. 되돌리기는 진짜로 직전
+   * 작업을 무른다. 사용법 단추는 안내 중에는 눌리지 않는다 - 지금 보고 있는 것이 그 안내다.
    */
   interactive?: boolean;
   /**
@@ -143,30 +132,6 @@ export interface CoachmarkStep {
 }
 
 export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
-  {
-    target: 'planInfo',
-    title: '일정 정보',
-    body: '여행지·기간·인원 같은 기본 정보를 보고 바꿔요.',
-    shape: 'circle',
-    // 작은 (i) 아이콘 둘레의 누르는 자리가 아이콘보다 훨씬 넓다. 그대로 두르면
-    // 원이 옆의 일정 이름을 걸친다 - 아이콘에 맞춰 안으로 줄인다.
-    padding: -8,
-  },
-  {
-    target: 'dayTabs',
-    title: '며칠차 고르기',
-    body: '탭을 옮기면 아래 시간표가 그 날짜로 바뀌어요.',
-    shape: 'rounded',
-  },
-  {
-    target: 'dayPeriod',
-    title: '여행 기간 바꾸기',
-    body: '여행 날짜를 늘리거나 줄여요. 일차가 함께 늘고 줄어듭니다.',
-    shape: 'circle',
-    // 테두리 없는 아이콘이라 누르는 자리가 곧 구멍이다. 도구 줄 맨 왼쪽에 있어
-    // 여백을 더하면 원이 화면 왼쪽 끝에서 잘린다.
-    padding: 0,
-  },
   {
     target: 'placeSheet',
     title: '장소 담기',
@@ -220,55 +185,7 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
     title: '되돌리기',
     body: '방금 한 동작을 한 단계씩 취소해요. 잘못 옮겼을 때 바로 되돌립니다.',
     shape: 'circle',
-    // 되돌리기·다시 실행은 한 알약 안에 있다. 여백을 두면 원이 알약 밖으로 나간다.
-    padding: 0,
-    interactive: false,
-  },
-  {
-    target: 'redo',
-    title: '다시 실행',
-    body: '되돌린 동작을 다시 적용해요. 취소한 내용을 복구할 수 있어요.',
-    shape: 'circle',
-    padding: 0,
-    interactive: false,
-  },
-  // 도구 아이콘 넷은 테두리가 없어 누르는 자리가 곧 구멍이다. 여백을 더하면
-  // 원이 아이콘보다 훨씬 커 보인다.
-  {
-    target: 'checklist',
-    title: '체크리스트',
-    body: '챙길 짐과 할 일을 적어두는 곳이에요. 같이 가는 사람도 함께 봅니다.',
-    shape: 'circle',
-    padding: 0,
-  },
-  {
-    target: 'participants',
-    title: '참여자',
-    body: '함께 편집하는 사람 목록이에요. 파란 숫자는 지금 참여 중인 인원입니다.',
-    shape: 'circle',
-    padding: 0,
-  },
-  {
-    target: 'invite',
-    title: '친구 초대',
-    body: '링크로 친구를 불러요. 초대받은 사람은 같이 고칠 수 있습니다.',
-    shape: 'circle',
-    padding: 0,
-  },
-  {
-    target: 'map',
-    title: '동선 보기',
-    body: '담은 장소를 지도 위에 순서대로 펼쳐요. 동선이 꼬였는지 여기서 확인해요.',
-    shape: 'circle',
-    padding: 0,
-  },
-  {
-    target: 'complete',
-    title: '일정 완성',
-    body: '다 짰으면 눌러서 완성해요. 완성한 뒤에도 다시 열 수 있어요.',
-    note: '누르지 않고 나가도 괜찮아요. 고친 내용은 그때그때 저장됩니다.',
-    // 완료는 양 끝이 둥근 글자 버튼이라 버튼 모양대로 짚는다.
-    shape: 'rounded',
+    // 테두리 없는 아이콘이라 누르는 자리가 곧 구멍이다.
     padding: 0,
     interactive: false,
   },

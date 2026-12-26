@@ -31,6 +31,7 @@ function ItineraryViewHarness({ initial = {} }: { initial?: Initial }) {
     scrollRef,
     goBack: action('뒤로'),
     handleEdit: action('편집'),
+    onAddToEmptyDay: action('장소 넣기'),
     planId: undefined,
     weatherMap: {},
     tripName: '제주 2박 3일',

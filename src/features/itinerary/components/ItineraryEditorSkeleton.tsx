@@ -31,7 +31,7 @@ export default function ItineraryEditorSkeleton() {
         {Array.from({ length: TOOLS }, (_, index) => (
           <React.Fragment key={index}>
             <View style={styles.tool}>
-              <Bone width={24} height={24} />
+              <Bone width={28} height={34} radius={6} />
             </View>
             {index === 0 && <View style={styles.toolDivider} />}
           </React.Fragment>
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     paddingLeft: normalize(4),
   },
   tool: {
-    width: normalize(44),
+    width: normalize(48),
     alignItems: 'center',
   },
   toolDivider: {

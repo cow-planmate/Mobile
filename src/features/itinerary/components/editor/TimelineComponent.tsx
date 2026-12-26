@@ -1,12 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withSequence,
-  Easing,
-} from 'react-native-reanimated';
+import { useSharedValue, withTiming } from 'react-native-reanimated';
 import { Place } from '../TimelineItem';
 import { Day } from '../../contexts/ItineraryContext';
 import {
@@ -22,6 +16,7 @@ import {
 } from '../../../../utils/timeUtils';
 import { keepWords } from '../../../../utils/keepWords';
 import { useTextScale } from '../../../../utils/textScale';
+import { showTimeOverflowToast } from '../../utils/timeOverflowToast';
 import {
   useCoachmarkTarget,
   useCoachmarkTour,
@@ -113,26 +108,6 @@ const TimelineComponent = React.memo(
         },
         [seamDelta],
       );
-      const bannerOpacity = useSharedValue(0);
-      const bannerTranslateY = useSharedValue(20);
-      const bannerAnimStyle = useAnimatedStyle(() => ({
-        opacity: bannerOpacity.value,
-        transform: [{ translateY: bannerTranslateY.value }],
-      }));
-
-      const showOverflowBanner = useCallback(() => {
-        bannerOpacity.value = withSequence(
-          withTiming(1, { duration: 200 }),
-          withTiming(1, { duration: 1800 }),
-          withTiming(0, { duration: 400 }),
-        );
-        bannerTranslateY.value = withSequence(
-          withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) }),
-          withTiming(0, { duration: 1800 }),
-          withTiming(20, { duration: 400 }),
-        );
-      }, [bannerOpacity, bannerTranslateY]);
-
       const {
         gridHours,
         offsetMinutes,
@@ -396,7 +371,7 @@ const TimelineComponent = React.memo(
                     onDragEnd={onUpdatePlaceTimes}
                     onPress={onPressPlace}
                     onShowDetail={onShowBlockDetail}
-                    onOverflow={showOverflowBanner}
+                    onOverflow={showTimeOverflowToast}
                     scrollRef={ref as React.RefObject<ScrollView | null>}
                     requestAutoScroll={requestAutoScroll}
                     getScrollY={getScrollY}
@@ -447,12 +422,6 @@ const TimelineComponent = React.memo(
               </View>
             </Pressable>
           </ScrollView>
-
-          <Animated.View style={[styles.overflowBanner, bannerAnimStyle]}>
-            <Text style={styles.overflowBannerText}>
-              설정된 타임라인 시간을 초과할 수 없어요
-            </Text>
-          </Animated.View>
         </View>
       );
     },

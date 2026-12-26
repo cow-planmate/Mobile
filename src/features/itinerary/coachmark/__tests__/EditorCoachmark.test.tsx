@@ -23,6 +23,50 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
+// 안내가 움직이는 방식만 본다. 실제 순서가 바뀌어도 흔들리지 않게 단계를 따로 둔다.
+jest.mock('../coachmarkSteps', () => {
+  const actual = jest.requireActual('../coachmarkSteps');
+  const real = (target: string) =>
+    actual.EDITOR_COACHMARK_STEPS.find(
+      (step: { target: string }) => step.target === target,
+    );
+  const simple = (target: string, title: string, extra = {}) => ({
+    target,
+    title,
+    body: '본문',
+    shape: 'circle',
+    padding: 0,
+    ...extra,
+  });
+  return {
+    ...actual,
+    EDITOR_COACHMARK_STEPS: [
+      simple('planInfo', '일정 정보', { padding: -8 }),
+      simple('dayTabs', '며칠차 고르기', {
+        shape: 'rounded',
+        padding: undefined,
+      }),
+      simple('dayPeriod', '여행 기간 바꾸기'),
+      real('placeSheet'),
+      real('timelineBlock'),
+      simple('checklist', '체크리스트'),
+      simple('complete', '일정 완성', {
+        shape: 'rounded',
+        interactive: false,
+      }),
+      real('tutorial'),
+    ],
+  };
+});
+
+type TestTargetId =
+  | CoachmarkTargetId
+  | 'planInfo'
+  | 'dayTabs'
+  | 'dayPeriod'
+  | 'checklist'
+  | 'complete';
+
 const storage = AsyncStorage as unknown as {
   getItem: jest.Mock;
   setItem: jest.Mock;
@@ -37,12 +81,12 @@ function FakeTarget({
   top,
   enabled = true,
 }: {
-  id: CoachmarkTargetId;
+  id: TestTargetId;
   top: number;
   /** 같은 이름표를 달고도 스스로 꺼져 있는 대상 - 시간표의 둘째 블록이 그렇다. */
   enabled?: boolean;
 }) {
-  const attach = useCoachmarkTarget(id, enabled);
+  const attach = useCoachmarkTarget(id as CoachmarkTargetId, enabled);
   useEffect(() => {
     attach({
       measureInWindow: (
@@ -178,7 +222,7 @@ const settle = async (tree: renderer.ReactTestRenderer) => {
   return tree;
 };
 
-/** 사용법 단추를 눌러 안내를 연다. 열세 자리를 다 재고 나서야 첫 스텝이 뜬다. */
+/** 사용법 단추를 눌러 안내를 연다. 짚을 자리를 다 재고 나서야 첫 스텝이 뜬다. */
 const openTour = async (tree: renderer.ReactTestRenderer) => {
   await press(tree, '사용법 보기');
   await act(async () => {
@@ -555,7 +599,9 @@ describe('EditorCoachmark', () => {
     // 그만큼 되돌려 놓지 않으면 테두리가 실제 버튼보다 48 위에 그려진다.
     // 구멍은 단계에 적힌 여백만큼 넉넉히(또는 빠듯이) 뚫린다.
     const padding =
-      EDITOR_COACHMARK_STEPS.find(step => step.target === 'planInfo')
+      EDITOR_COACHMARK_STEPS.find(
+        step => (step.target as TestTargetId) === 'planInfo',
+      )
         ?.padding ?? 6;
     expect(ringTop(tree)).toBe(148 - padding);
   });
@@ -762,7 +808,7 @@ describe('EditorCoachmark', () => {
 
   it('안내 도중 화면 밖으로 밀려난 자리는 건너뛰지 않고 다시 끌어온다', async () => {
     // 화면이 끌어올 수 있다고 답하는 자리만 - 시간표 블록이 그런 자리다.
-    const reveal = jest.fn((target: CoachmarkTargetId) => target === 'dayTabs');
+    const reveal = jest.fn((target: TestTargetId) => target === 'dayTabs');
     /** 시간표가 굴러가면 짚으려던 블록이 위로 밀려난다 - top으로 그것을 흉내 낸다. */
     const tree2 = (dayTabsTop: number) => (
       <CoachmarkProvider>
@@ -807,7 +853,7 @@ describe('EditorCoachmark', () => {
 
   it('끌어와도 끝내 안 보이면 그 단계는 건너뛴다', async () => {
     // 화면이 끌어올 수 있다고 답하는 자리만 - 시간표 블록이 그런 자리다.
-    const reveal = jest.fn((target: CoachmarkTargetId) => target === 'dayTabs');
+    const reveal = jest.fn((target: TestTargetId) => target === 'dayTabs');
     const tree3 = (dayTabsTop: number) => (
       <CoachmarkProvider>
         <FakeTarget id="planInfo" top={100} />

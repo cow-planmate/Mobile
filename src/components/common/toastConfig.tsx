@@ -194,11 +194,13 @@ export const toastConfig: ToastConfig = {
       isError
     />
   ),
-  success: ({ text1, text2 }) => (
+  success: ({ text1, text2, onPress, props }) => (
     <ToastCard
       text1={text1}
       text2={text2}
       icon={<StatusMark kind="success" />}
+      actionLabel={props?.actionLabel}
+      onPress={onPress}
     />
   ),
   // 단순 안내는 표식 없이 글만, 누를 수 있는 알림은 종 표식과 함께 보여 준다.

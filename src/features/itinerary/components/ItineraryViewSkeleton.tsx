@@ -17,9 +17,11 @@ export default function ItineraryViewSkeleton() {
       contentStyle={styles.container}
     >
       <View style={styles.tools}>
-        <Bone width={24} height={24} />
-        <Bone width={24} height={24} />
-        <Bone width={24} height={24} />
+        {[0, 1, 2].map(index => (
+          <View key={index} style={styles.tool}>
+            <Bone width={28} height={34} radius={6} />
+          </View>
+        ))}
       </View>
       <View style={styles.dayTabs}>
         {[0, 1, 2, 3].map(index => (
@@ -64,10 +66,13 @@ const styles = StyleSheet.create({
   tools: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(20),
-    height: normalize(38),
-    paddingHorizontal: normalize(16),
-    paddingBottom: normalize(6),
+    height: normalize(44),
+    marginTop: -normalize(6),
+    paddingLeft: normalize(4),
+  },
+  tool: {
+    width: normalize(48),
+    alignItems: 'center',
   },
   dayTabs: {
     flexDirection: 'row',

@@ -31,17 +31,31 @@ const clock = (time: string) => time.slice(0, 5);
 const DaySchedule = React.memo(function DaySchedule({
   places,
   onShowDetail,
+  onAddPlace,
 }: {
   places: Place[];
   onShowDetail?: (place: Place) => void;
+  /** 주면 빈 날에 '장소 넣기' 버튼이 생긴다. */
+  onAddPlace?: () => void;
 }) {
   if (places.length === 0) {
     return (
       <View style={styles.empty}>
         <Text style={styles.emptyTitle}>이 날에는 아직 일정이 없어요</Text>
         <Text style={styles.emptyHint}>
-          오른쪽 위 편집 버튼으로 장소를 담아 보세요
+          가고 싶은 곳을 넣어 하루를 채워 보세요
         </Text>
+        {!!onAddPlace && (
+          <TouchableOpacity
+            style={styles.emptyButton}
+            onPress={onAddPlace}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="장소 넣기"
+          >
+            <Text style={styles.emptyButtonText}>장소 넣기</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   }
@@ -245,6 +259,20 @@ const styles = StyleSheet.create({
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
     color: '#4B5563',
+  },
+  emptyButton: {
+    marginTop: normalize(8),
+    minHeight: normalize(44),
+    paddingHorizontal: normalize(18),
+    borderRadius: normalize(12),
+    backgroundColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyButtonText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   row: {
     flexDirection: 'row',

@@ -43,6 +43,8 @@ export interface ItineraryViewScreenViewProps {
   scrollRef: React.RefObject<ScrollView | null>;
   goBack: () => void;
   handleEdit: () => void;
+  /** 비어 있는 날에서 그 날짜의 편집 화면으로 간다. */
+  onAddToEmptyDay: () => void;
   planId?: string;
   weatherMap: Record<string, SimpleWeatherInfo>;
   tripName: string;
@@ -69,6 +71,7 @@ export default function ItineraryViewScreenView({
   scrollRef,
   goBack,
   handleEdit,
+  onAddToEmptyDay,
   planId,
   weatherMap,
   tripName,
@@ -182,20 +185,23 @@ export default function ItineraryViewScreenView({
           <ToolbarIconButton
             onPress={() => setMapVisible(!isMapVisible)}
             label="여행 동선"
+            caption="동선"
           >
-            <MapOutlineIcon color="#4B5563" size={22} strokeWidth={1.75} />
+            <MapOutlineIcon color="#4B5563" size={20} strokeWidth={1.75} />
           </ToolbarIconButton>
           <ToolbarIconButton
             onPress={() => setChecklistVisible(true)}
             label="체크리스트"
+            caption="준비물"
           >
-            <ListChecks size={22} color="#4B5563" strokeWidth={1.75} />
+            <ListChecks size={20} color="#4B5563" strokeWidth={1.75} />
           </ToolbarIconButton>
           <ToolbarIconButton
             onPress={() => setShareModalVisible(true)}
             label="공유 및 초대"
+            caption="공유"
           >
-            <Share2 color="#4B5563" size={22} strokeWidth={1.75} />
+            <Share2 color="#4B5563" size={20} strokeWidth={1.75} />
           </ToolbarIconButton>
         </View>
       </View>
@@ -311,6 +317,7 @@ export default function ItineraryViewScreenView({
               >
                 <PlanScheduleList
                   places={selectedDay.places}
+                  onAddPlace={onAddToEmptyDay}
                   onShowDetail={place => {
                     if (!place.placeRefId) return;
                     setPlaceDetail({

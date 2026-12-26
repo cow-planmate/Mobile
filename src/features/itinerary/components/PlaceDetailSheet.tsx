@@ -103,6 +103,8 @@ export interface PlaceDetailTarget {
   name?: string | null;
   address?: string | null;
   mapUrl?: string;
+  /** 장소 목록에서 열었을 때만 준다. 일정에 넣는 길이다. */
+  onAdd?: () => void;
 }
 
 interface PlaceDetailSheetProps {
@@ -114,6 +116,8 @@ interface PlaceDetailSheetProps {
   fallbackAddress?: string | null;
   /** 주면 아래에 '지도에서 보기' 버튼이 생긴다. */
   mapUrl?: string;
+  /** 주면 아래에 '일정에 넣기' 버튼이 생긴다. */
+  onAdd?: () => void;
   onClose: () => void;
 }
 
@@ -135,6 +139,7 @@ export default function PlaceDetailSheet({
   fallbackName,
   fallbackAddress,
   mapUrl,
+  onAdd,
   onClose,
 }: PlaceDetailSheetProps) {
   const textScale = useTextScale();
@@ -263,9 +268,22 @@ export default function PlaceDetailSheet({
       onClose={onClose}
       size="fixed"
       overlayClose
-      footerDivider={!!mapUrl}
+      footerDivider={!!mapUrl || !!onAdd}
       footer={
-        mapUrl ? (
+        onAdd ? (
+          <TouchableOpacity
+            style={styles.mapButton}
+            onPress={() => {
+              onClose();
+              onAdd();
+            }}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="일정에 넣기"
+          >
+            <Text style={styles.mapButtonText}>일정에 넣기</Text>
+          </TouchableOpacity>
+        ) : mapUrl ? (
           <TouchableOpacity
             style={styles.mapButton}
             onPress={() => openExternalUrl(mapUrl)}
@@ -571,7 +589,7 @@ export default function PlaceDetailSheet({
               </Text>
             </View>
           </ScrollView>
-          {!mapUrl && (
+          {!mapUrl && !onAdd && (
             <View style={styles.bottomEdge}>
               <View style={styles.edgeLine} />
             </View>

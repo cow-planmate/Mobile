@@ -212,18 +212,9 @@ export default function ItineraryEditorScreenView({
   const screenInsets = useScreenInsets(true);
 
   // 첫 진입 안내가 짚을 자리들. 대상 쪽에서 이름표를 달아 두면 안내가 찾아간다.
-  const planInfoTarget = useCoachmarkTarget('planInfo');
-  const checklistTarget = useCoachmarkTarget('checklist');
-  const participantsTarget = useCoachmarkTarget('participants');
-  const mapTarget = useCoachmarkTarget('map');
-  const inviteTarget = useCoachmarkTarget('invite');
-  const completeTarget = useCoachmarkTarget('complete');
-  const dayTabsTarget = useCoachmarkTarget('dayTabs');
-  const dayPeriodTarget = useCoachmarkTarget('dayPeriod');
   const placeSheetTarget = useCoachmarkTarget('placeSheet');
   const tutorialNudge = useTutorialNudge();
   const undoTarget = useCoachmarkTarget('undo');
-  const redoTarget = useCoachmarkTarget('redo');
 
   const [dayScrollContentWidth, setDayScrollContentWidth] = useState(0);
   const [dayScrollLayoutWidth, setDayScrollLayoutWidth] = useState(0);
@@ -1013,31 +1004,31 @@ export default function ItineraryEditorScreenView({
       <ToolbarIconButton
         onPress={onOpenMap}
         label="여행 동선"
-        targetRef={mapTarget}
+        caption="동선"
       >
-        <MapOutlineIcon color={'#4B5563'} size={22} strokeWidth={1.75} />
+        <MapOutlineIcon color={'#4B5563'} size={20} strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenChecklist}
         label="체크리스트"
-        targetRef={checklistTarget}
+        caption="준비물"
       >
-        <ListChecks color={'#4B5563'} size={22} strokeWidth={1.75} />
+        <ListChecks color={'#4B5563'} size={20} strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenParticipants}
         label="현재 편집자"
+        caption="편집자"
         badgeCount={participantsCount}
-        targetRef={participantsTarget}
       >
-        <UsersIcon color={'#4B5563'} size={22} strokeWidth={1.75} />
+        <UsersIcon color={'#4B5563'} size={20} strokeWidth={1.75} />
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenShare}
         label="공유 및 초대"
-        targetRef={inviteTarget}
+        caption="초대"
       >
-        <UserPlusIcon color={'#4B5563'} size={22} strokeWidth={1.75} />
+        <UserPlusIcon color={'#4B5563'} size={20} strokeWidth={1.75} />
       </ToolbarIconButton>
     </View>
   );
@@ -1046,7 +1037,6 @@ export default function ItineraryEditorScreenView({
   // 이름을 고치는 동안에는 그 자리를 확인 단추가 쓰므로 숨긴다.
   const doneButton = (
     <TouchableOpacity
-      ref={completeTarget}
       style={styles.doneButton}
       onPress={onComplete}
       activeOpacity={0.8}
@@ -1135,7 +1125,6 @@ export default function ItineraryEditorScreenView({
               <ToolbarIconButton
                 onPress={onOpenPlanInfo}
                 label="일정 정보"
-                targetRef={planInfoTarget}
               >
                 <InfoIcon color={COLORS.textMuted} size={16} strokeWidth={2} />
               </ToolbarIconButton>
@@ -1166,9 +1155,9 @@ export default function ItineraryEditorScreenView({
           <ToolbarIconButton
             onPress={() => setScheduleEditVisible(true)}
             label="일정 기간 편집"
-            targetRef={dayPeriodTarget}
+            caption="기간"
           >
-            <CalendarDaysIcon color="#4B5563" size={22} strokeWidth={1.75} />
+            <CalendarDaysIcon color="#4B5563" size={20} strokeWidth={1.75} />
           </ToolbarIconButton>
           <View style={styles.toolbarDivider} />
           {toolbarTools}
@@ -1177,10 +1166,7 @@ export default function ItineraryEditorScreenView({
 
       <View style={styles.dayTabsWrapper}>
         <ScrollView
-          ref={node => {
-            dayTabsScrollRef.current = node;
-            dayTabsTarget(node);
-          }}
+          ref={dayTabsScrollRef}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.dayTabsContainer}
@@ -1400,7 +1386,6 @@ export default function ItineraryEditorScreenView({
               </TouchableOpacity>
               {!!onRedo && (
                 <TouchableOpacity
-                  ref={redoTarget}
                   testID="btn-redo"
                   style={styles.sheetHeaderButton}
                   onPress={onRedo}

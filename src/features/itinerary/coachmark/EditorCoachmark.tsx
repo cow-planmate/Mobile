@@ -86,8 +86,8 @@ const timeMap = (places: readonly CoachmarkPlaceTime[]) =>
  * 일정 편집 화면의 버튼을 하나씩 짚어 준다.
  *
  * 스스로 뜨지 않는다 - 물음표 단추(TutorialLauncher)를 눌러야 시작한다.
- * 시작할 때 열세 자리를 한 번에 재서 짚을 수 있는 것만 추려 둔다. 여기서 추린
- * 목록은 끝까지 그대로 두어 '6 / 13'이 도중에 흔들리지 않게 한다.
+ * 시작할 때 짚을 자리를 한 번에 재서 짚을 수 있는 것만 추려 둔다. 여기서 추린
+ * 목록은 끝까지 그대로 두어 '3 / 5'가 도중에 흔들리지 않게 한다.
  *
  * 좌표는 목록과 달리 매번 다시 잰다. 이제 안내 중에도 화면을 만질 수 있어서
  * 일차를 바꾸거나 장소 패널을 올리면 처음 잰 자리가 엉뚱한 곳을 가리킨다.
@@ -159,7 +159,7 @@ export default function EditorCoachmark({
     if (plan || !enabled) return;
 
     let alive = true;
-    // 판도 함께 잰다. 열세 자리를 모두 이 판 기준으로 옮겨 적어야 한다.
+    // 판도 함께 잰다. 짚을 자리를 모두 이 판 기준으로 옮겨 적어야 한다.
     Promise.all([
       measureTarget(registry?.resolveHost() ?? null),
       ...EDITOR_COACHMARK_STEPS.map(step =>

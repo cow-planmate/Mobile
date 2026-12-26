@@ -359,6 +359,20 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
     }
   }, [selectedDayIndex]);
 
+  const openEditor = (initialDayIndex?: number) =>
+    navigation.navigate('ItineraryEditor', {
+      planId,
+      tripName,
+      destination: destinationCity || routeDestination,
+      departure,
+      travelId,
+      adults,
+      children,
+      startDate: routeStartDate || days[0]?.date.toISOString(),
+      endDate: routeEndDate || days[days.length - 1]?.date.toISOString(),
+      ...(initialDayIndex !== undefined ? { initialDayIndex } : {}),
+    });
+
   return (
     <ItineraryViewScreenView
       days={days}
@@ -373,19 +387,8 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
       isPlanOwner={isPlanOwner}
       scrollRef={scrollRef}
       goBack={handleGoBack}
-      handleEdit={() =>
-        navigation.navigate('ItineraryEditor', {
-          planId,
-          tripName,
-          destination: destinationCity || routeDestination,
-          departure,
-          travelId,
-          adults,
-          children,
-          startDate: routeStartDate || days[0]?.date.toISOString(),
-          endDate: routeEndDate || days[days.length - 1]?.date.toISOString(),
-        })
-      }
+      handleEdit={() => openEditor()}
+      onAddToEmptyDay={() => openEditor(selectedDayIndex)}
       planId={planId}
       weatherMap={weatherMap}
       tripName={tripName}

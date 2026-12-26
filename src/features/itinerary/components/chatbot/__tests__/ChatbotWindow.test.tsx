@@ -132,7 +132,7 @@ describe('AI 여행 도우미', () => {
 
     expect(mockApply).toHaveBeenCalledWith('plan-1', samplePlan);
     expect(onApplied).toHaveBeenCalledTimes(1);
-    expect(texts(tree)).toContain('일정 반영이 완료됐어요.');
+    expect(texts(tree)).toContain('일정에 반영함');
     act(() => tree.unmount());
   });
 
@@ -612,16 +612,31 @@ describe('AI 여행 도우미', () => {
     act(() => tree.unmount());
   });
 
-  it('반영한 뒤에는 되돌리기로 취소되지 않는다고 알린다', async () => {
-    mockAsk.mockResolvedValue({ userMessage: '이렇게요', plan: samplePlan });
+  it('되돌리기로 취소되지 않는다는 것을 반영하기 전에 알린다', async () => {
+    mockAsk.mockResolvedValue({ userMessage: '제안이에요', plan: samplePlan });
     const tree = render();
-
     await pressLabel(tree, '근처 맛집을 몇 곳 추천해 줘');
+    expect(texts(tree)).toContain('반영하면 되돌리기로 취소할 수 없어요.');
+
     await pressLabel(tree, '이 일정에 반영');
 
-    expect(texts(tree)).toContain(
-      '제안한 내용을 일정에 반영했어요. 되돌리기로는 취소되지 않으니, 되돌리려면 시간표에서 해당 장소를 지워 주세요.',
-    );
+    // 끝났다는 것은 제안 카드에만 적고 말을 더 붙이지 않는다.
+    const shown = texts(tree);
+    expect(shown).toContain('일정에 반영함');
+    expect(shown).not.toContain('반영하면 되돌리기로 취소할 수 없어요.');
+    expect(shown.some(text => text.includes('일정에 반영했어요'))).toBe(false);
+    act(() => tree.unmount());
+  });
+
+  it('다른 사람도 고쳤으면 반영한 뒤 확인을 권한다', async () => {
+    mockAsk.mockResolvedValue({ userMessage: '제안이에요', plan: samplePlan });
+    mockApply.mockResolvedValue({ conflictDetected: true });
+    const tree = render();
+    await pressLabel(tree, '근처 맛집을 몇 곳 추천해 줘');
+    await pressLabel(tree, '이 일정에 반영');
+    expect(
+      texts(tree).some(text => text.includes('다른 사람도 일정을 고쳤어요')),
+    ).toBe(true);
     act(() => tree.unmount());
   });
 

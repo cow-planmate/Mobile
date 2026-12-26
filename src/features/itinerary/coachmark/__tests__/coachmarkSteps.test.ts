@@ -16,41 +16,17 @@ describe('일정 편집 코치마크 스텝', () => {
     });
   });
 
-  it('일정을 짜는 순서대로 놓여 있다', () => {
-    // 화면 위에서 아래로가 아니라 정보 → 날짜 → 장소 → 시간 순이다.
-    const order = EDITOR_COACHMARK_STEPS.map(step => step.target);
-    expect(order.indexOf('planInfo')).toBeLessThan(order.indexOf('dayTabs'));
-    expect(order.indexOf('dayTabs')).toBeLessThan(order.indexOf('placeSheet'));
-    expect(order.indexOf('placeSheet')).toBeLessThan(
-      order.indexOf('timelineBlock'),
-    );
-    expect(order.indexOf('undo')).toBeLessThan(order.indexOf('redo'));
-  });
-
-  it('일정 완성 다음에 사용법 단추로 끝맺는다', () => {
-    const order = EDITOR_COACHMARK_STEPS.map(step => step.target);
-
-    // 완성은 누르면 화면을 떠난다 - 뒤에 볼 것이 남으면 안 되므로 맨 끝에 가깝다.
-    // 그 뒤에 다시 보는 길만 일러 주고 끝낸다.
-    expect(order[order.length - 2]).toBe('complete');
-    expect(order[order.length - 1]).toBe('tutorial');
+  it('손으로 익혀야 하는 다섯 가지만 일정을 짜는 순서로 짚는다', () => {
+    expect(EDITOR_COACHMARK_STEPS.map(step => step.target)).toEqual([
+      'placeSheet',
+      'timelineBlock',
+      'blockActions',
+      'undo',
+      'tutorial',
+    ]);
     expect(EDITOR_COACHMARK_STEPS[EDITOR_COACHMARK_STEPS.length - 1].body).toBe(
       '아래 시트 오른쪽 위의 물음표 버튼에서 언제든 다시 볼 수 있어요.',
     );
-  });
-
-  it('이름 고치기는 일정 정보에 맡기고 따로 짚지 않는다', () => {
-    const order = EDITOR_COACHMARK_STEPS.map(step => String(step.target));
-    expect(order).not.toContain('planName');
-  });
-
-  it('나가도 저장된다는 것은 일정 완성에서만 일러둔다', () => {
-    const noted = EDITOR_COACHMARK_STEPS.filter(step => step.note);
-    expect(noted.map(step => step.target)).toEqual(['complete']);
-    // 한마디도 두 줄을 넘기지 않는다.
-    noted.forEach(step => {
-      expect((step.note ?? '').length).toBeLessThanOrEqual(50);
-    });
   });
 
   it('손짓은 끌어야 하는 두 곳에만 붙인다', () => {
@@ -62,15 +38,15 @@ describe('일정 편집 코치마크 스텝', () => {
     expect(demoed).toEqual(['placeSheet', 'timelineBlock']);
   });
 
-  it('눌러서 얻을 것이 없는 셋만 막는다', () => {
+  it('눌러서 얻을 것이 없는 둘만 막는다', () => {
     const blocked = EDITOR_COACHMARK_STEPS.filter(
       step => step.interactive === false,
     ).map(step => step.target);
 
-    // 완성은 화면을 떠나고, 되돌리기는 진짜로 직전 작업을 무른다.
+    // 되돌리기는 진짜로 직전 작업을 무른다.
     // 사용법 단추는 지금 보고 있는 것을 다시 여는 것뿐이다.
     // 수정·삭제는 삭제 버튼이 비활성화되어 시간·장소 정보를 눌러볼 수 있다.
-    expect(blocked).toEqual(['undo', 'redo', 'complete', 'tutorial']);
+    expect(blocked).toEqual(['undo', 'tutorial']);
   });
 
   it('해보기를 권하는 단계는 담기와 시간 조절 둘뿐이다', () => {
@@ -125,35 +101,11 @@ describe('일정 편집 코치마크 스텝', () => {
     expect(carry?.lightAlso).toBe('timeline');
   });
 
-  it('테두리 없는 아이콘은 누르는 자리 그대로 짚는다', () => {
-    const byTarget = (id: string) =>
-      EDITOR_COACHMARK_STEPS.find(step => step.target === id);
+  it('테두리 없는 아이콘은 누르는 자리 그대로 동그랗게 짚는다', () => {
+    const undo = EDITOR_COACHMARK_STEPS.find(step => step.target === 'undo');
 
     // 아이콘보다 넓은 누르는 자리에 여백을 더하면 원이 아이콘보다 훨씬 커진다.
-    ['dayPeriod', 'undo', 'redo', 'checklist', 'participants', 'invite', 'map']
-      .map(byTarget)
-      .forEach(step => expect(step?.padding).toBe(0));
-    // 작은 (i)는 옆의 일정 이름을 걸치지 않게 안으로 줄인다.
-    expect(byTarget('planInfo')?.padding).toBeLessThan(0);
-  });
-
-  it('동그란 버튼은 테두리가 원을 따라가도록 표시해 둔다', () => {
-    const circles = EDITOR_COACHMARK_STEPS.filter(
-      step => step.shape === 'circle',
-    ).map(step => step.target);
-
-    // 툴바 아이콘 다섯과 기간 편집·되돌리기가 동그란 버튼이다.
-    expect(circles).toEqual(
-      expect.arrayContaining([
-        'planInfo',
-        'dayPeriod',
-        'undo',
-        'redo',
-        'checklist',
-        'participants',
-        'invite',
-        'map',
-      ]),
-    );
+    expect(undo?.padding).toBe(0);
+    expect(undo?.shape).toBe('circle');
   });
 });

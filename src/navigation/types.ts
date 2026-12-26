@@ -45,6 +45,8 @@ export type ScheduleStackParamList = {
     children?: number;
     pendingPlace?: any;
     createdFromHome?: boolean;
+    /** 처음 보여 줄 날. 없으면 첫날을 연다. */
+    initialDayIndex?: number;
     /** 로그인하지 않은 사람이 기기에서 짜는 임시 일정. 서버 일정 번호가 없다. */
     isDraft?: boolean;
   };

@@ -30,6 +30,7 @@ import { mergeItinerarySnapshot } from '../utils/mergeItinerarySnapshot';
 import { dropPlanComplete } from '../../../hooks/planCompleteCache';
 import { MINUTE_HEIGHT } from '../screens/ItineraryEditorScreen.styles';
 import { showToastAfterClose } from '../../../utils/toast';
+import { isTimeOverflowJustShown } from '../utils/timeOverflowToast';
 
 const parseDestinationName = (destination?: string) => {
   const normalized = destination?.trim() || '';
@@ -87,7 +88,9 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
     lastAddedPlaceId,
     setLastAddedPlaceId,
   } = useItinerary();
-  const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(
+    route.params?.initialDayIndex ?? 0,
+  );
   const [tripName, setTripName] = useState(
     route.params?.tripName || parseDestinationName(route.params?.destination) || '',
   );
@@ -372,6 +375,7 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
       const newStartTime = toTime(newStartMinutes, place?.startTime);
       const newEndTime = toTime(newEndMinutes, place?.endTime);
       updatePlaceTimes(selectedDayIndex, placeId, newStartTime, newEndTime);
+      if (isTimeOverflowJustShown()) return;
       showToastAfterClose({
         type: 'success',
         text1: '시간을 수정했어요',
@@ -383,13 +387,17 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
   );
 
   const handleDeletePlace = useCallback(
-    (placeId: string) => {
+    (placeId: string, onUndo?: () => void) => {
       deletePlaceFromDay(selectedDayIndex, placeId);
       showToastAfterClose({
         type: 'success',
         text1: '장소를 삭제했어요',
         position: 'top',
-        visibilityTime: 2000,
+        // 되돌리기를 누를 틈을 주려고 다른 알림보다 오래 둔다.
+        visibilityTime: onUndo ? 4000 : 2000,
+        ...(onUndo
+          ? { onPress: onUndo, props: { actionLabel: '되돌리기' } }
+          : {}),
       });
     },
     [selectedDayIndex, deletePlaceFromDay],

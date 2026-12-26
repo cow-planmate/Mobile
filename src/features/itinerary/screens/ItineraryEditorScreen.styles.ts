@@ -194,6 +194,22 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // 도구 줄에서는 그림 아래에 이름을 적는다. 줄 높이는 그대로 둔다.
+  toolbarToolButton: {
+    width: normalize(48),
+    gap: normalize(1),
+  },
+  toolbarToolCaption: {
+    fontSize: normalize(12),
+    lineHeight: normalize(15),
+    fontFamily: FONTS.medium,
+    letterSpacing: -0.3,
+    color: '#4B5563',
+  },
+  toolbarToolBadge: {
+    top: -normalize(1),
+    right: normalize(2),
+  },
   toolbarIconButtonDisabled: {
     opacity: 0.55,
   },
@@ -727,28 +743,6 @@ export const styles = StyleSheet.create({
     color: 'white',
     fontSize: normalize(12),
     fontFamily: FONTS.medium,
-  },
-
-  overflowBanner: {
-    position: 'absolute',
-    bottom: normalize(16),
-    left: normalize(20),
-    right: normalize(20),
-    backgroundColor: COLORS.text,
-    borderRadius: normalize(12),
-    paddingVertical: normalize(12),
-    paddingHorizontal: normalize(16),
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  overflowBannerText: {
-    color: COLORS.white,
-    fontSize: normalize(13),
-    fontFamily: FONTS.semibold,
   },
 
   // 사용법·AI 도우미는 오른쪽에 위아래로 세운다.

@@ -277,6 +277,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     [navigation],
   );
 
+  const saveTripNameOnLeaveRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', e => {
       if (isCompletingRef.current) {
@@ -301,15 +302,41 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         return;
       }
 
+      // 장소를 넣고 옮기고 지우는 것도, 일정 이름도 실시간 동기화로 그때그때
+      // 저장된다. 저장된 일정은 묻지 않고 바로 나간다.
+      if (!isDraft) {
+        // 이름을 고치던 중이면 그 이름까지 저장하고 나간다.
+        saveTripNameOnLeaveRef.current?.();
+        if (!route.params.createdFromHome) return;
+      }
+
       e.preventDefault();
 
-      // 장소를 넣고 옮기고 지우는 것도, 일정 이름도 실시간 동기화로 그때그때
-      // 저장된다. 이미 저장된 일정을 두고 "저장 안 됨"이라 겁줄 이유가 없다.
+      const leave = () => {
+        isBackingRef.current = true;
+        setIsBacking(true);
+        disconnect();
+
+        setTimeout(() => {
+          setIsBacking(false);
+          if (route.params.createdFromHome && !isDraft) {
+            navigation.replace('Profile', { scrollToItinerary: true });
+          } else {
+            navigation.dispatch(e.data.action);
+          }
+          isBackingRef.current = false;
+        }, 100);
+      };
+
+      if (!isDraft) {
+        leave();
+        return;
+      }
+
       showAlert({
         title: '편집을 마칠까요?',
-        message: isDraft
-          ? '작성하던 일정은 이 기기에 저장돼요.\n다음에 앱을 열면 이어서 할 수 있어요.'
-          : '바꾼 내용은 그때그때 저장되고 있어요.',
+        message:
+          '작성하던 일정은 이 기기에 저장돼요.\n다음에 앱을 열면 이어서 할 수 있어요.',
         buttons: [
           {
             text: '계속 편집',
@@ -319,21 +346,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
           {
             text: '나가기',
             style: 'default',
-            onPress: () => {
-              isBackingRef.current = true;
-              setIsBacking(true);
-              disconnect();
-
-              setTimeout(() => {
-                setIsBacking(false);
-                if (route.params.createdFromHome && !isDraft) {
-                  navigation.replace('Profile', { scrollToItinerary: true });
-                } else {
-                  navigation.dispatch(e.data.action);
-                }
-                isBackingRef.current = false;
-              }, 100);
-            },
+            onPress: leave,
           },
         ],
       });
@@ -777,6 +790,10 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     tripName,
   ]);
 
+  saveTripNameOnLeaveRef.current = isEditingTripName
+    ? () => void handleSaveTripName()
+    : null;
+
   const handleOpenParticipants = useCallback(() => {
     guestGate('share', () => setParticipantsVisible(true));
   }, [guestGate]);
@@ -808,17 +825,36 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     setDays,
   );
 
+  /** 되돌리기가 달린 삭제 알림을 띄운 시각. 이미 되돌렸거나 화면을 떠나면 알림을 치운다. */
+  const deleteToastAtRef = useRef(0);
+  const hideDeleteToast = useCallback(() => {
+    if (Date.now() - deleteToastAtRef.current > 4500) return;
+    deleteToastAtRef.current = 0;
+    Toast.hide();
+  }, []);
+  useEffect(() => hideDeleteToast, [hideDeleteToast]);
+
   const handleUndo = useCallback(() => {
+    hideDeleteToast();
     if (isDraft) undoDraft();
     if (!planId) return;
     sendMessage('undo', 'history', null);
-  }, [isDraft, undoDraft, planId, sendMessage]);
+  }, [hideDeleteToast, isDraft, undoDraft, planId, sendMessage]);
+
+  const handleDeletePlaceWithUndo = useCallback(
+    (placeId: string) => {
+      deleteToastAtRef.current = Date.now();
+      handleDeletePlace(placeId, handleUndo);
+    },
+    [handleDeletePlace, handleUndo],
+  );
 
   const handleRedo = useCallback(() => {
+    hideDeleteToast();
     if (isDraft) redoDraft();
     if (!planId) return;
     sendMessage('redo', 'history', null);
-  }, [isDraft, redoDraft, planId, sendMessage]);
+  }, [hideDeleteToast, isDraft, redoDraft, planId, sendMessage]);
 
   const onConfirmScheduleEdit = (updatedDays: any[]) => {
     if (updatedDays.length === 0) return;
@@ -1083,7 +1119,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         timelineScrollRef={timelineScrollRef}
         formatDate={formatDate}
         handleUpdatePlaceTimes={handleUpdatePlaceTimesWithSplit}
-        handleDeletePlace={handleDeletePlace}
+        handleDeletePlace={handleDeletePlaceWithUndo}
         handleAddPlace={handleAddPlaceOverride}
         onShowPlaceDetail={setPlaceDetail}
         onPlaceAt={handlePlacePlaceAt}
@@ -1195,17 +1231,18 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
           place={editingPlace}
           dayStartTime={selectedDay?.startTime || DEFAULT_DAY_START}
           dayEndTime={selectedDay?.endTime || DEFAULT_DAY_END}
+          dayPlaces={selectedDay?.places}
           hasNextDay={selectedDayIndex < days.length - 1}
           onClose={() => {
             setPlaceEditModalVisible(false);
             setEditingPlace(null);
           }}
           onSave={handlePlaceSave}
-          onDelete={handleDeletePlace}
+          onDelete={handleDeletePlaceWithUndo}
           onShowDetail={
             editingPlace?.placeRefId
               ? () => {
-                  // 창을 겹쳐 띄우지 않는다. 연필은 다시 눌러 열 수 있다.
+                  // 창을 겹쳐 띄우지 않는다. 장소 정보를 닫으면 고치던 내용 그대로 돌아온다.
                   setPlaceEditModalVisible(false);
                   setPlaceDetail({
                     contentId: String(editingPlace.placeRefId),
@@ -1289,7 +1326,11 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         contentId={placeDetail?.contentId ?? null}
         fallbackName={placeDetail?.name}
         fallbackAddress={placeDetail?.address}
-        onClose={() => setPlaceDetail(null)}
+        onAdd={placeDetail?.onAdd}
+        onClose={() => {
+          setPlaceDetail(null);
+          if (editingPlace) setPlaceEditModalVisible(true);
+        }}
       />
       <EditorCoachmark
         enabled={isCoachmarkReady}

@@ -4,6 +4,7 @@ import { View, Text, Button } from 'react-native';
 import axios from 'axios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+jest.mock('../../components/PlaceDetailSheet', () => () => null);
 jest.mock('@react-navigation/material-top-tabs', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -249,6 +250,7 @@ function ItineraryEditorScreen(
 }
 import EditAccessGate from '../../components/EditAccessGate';
 import PlaceEditModal from '../../components/PlaceEditModal';
+import PlaceDetailSheet from '../../components/PlaceDetailSheet';
 import { Day } from '../../contexts/ItineraryContext';
 
 const mockShowAlert = jest.fn();
@@ -870,7 +872,7 @@ describe('ItineraryEditorScreen Component', () => {
     });
   });
 
-  it('registers beforeRemove listener and shows warning alert on exit', async () => {
+  it('로그인 전 작성하던 일정은 확인한 뒤에 나간다', async () => {
     mockItineraryEditor.days = mockDays;
     mockItineraryEditor.selectedDay = mockDays[0];
 
@@ -889,13 +891,14 @@ describe('ItineraryEditorScreen Component', () => {
 
     const mockRoute = {
       params: {
-        planId: 'plan-123',
+        isDraft: true,
         destination: '제주도',
       },
     } as any;
 
+    let tree!: renderer.ReactTestRenderer;
     await act(async () => {
-      renderer.create(
+      tree = renderer.create(
         <ItineraryEditorScreen route={mockRoute} navigation={mockNavigation} />,
       );
     });
@@ -952,6 +955,9 @@ describe('ItineraryEditorScreen Component', () => {
     });
 
     expect(mockDispatch).toHaveBeenCalledWith(mockAction);
+    await act(async () => {
+      tree.unmount();
+    });
   });
 
   it('생성 직후 편집 화면에서 나가면 마이페이지 일정 영역으로 이동한다', async () => {
@@ -995,11 +1001,8 @@ describe('ItineraryEditorScreen Component', () => {
         data: { action: { type: 'GO_BACK' } },
       });
     });
-    const leaveButton = mockShowAlert.mock.calls[0][0].buttons.find(
-      (button: any) => button.text === '나가기',
-    );
+    expect(mockShowAlert).not.toHaveBeenCalled();
     await act(async () => {
-      leaveButton.onPress();
       jest.advanceTimersByTime(1200);
     });
 
@@ -1007,6 +1010,108 @@ describe('ItineraryEditorScreen Component', () => {
       scrollToItinerary: true,
     });
     expect(mockDispatch).not.toHaveBeenCalled();
+  });
+
+  it('저장된 일정은 묻지 않고 바로 나간다', async () => {
+    mockItineraryEditor.days = mockDays;
+    mockItineraryEditor.selectedDay = mockDays[0];
+    const addListener = jest.fn<
+      () => jest.Mock,
+      [string, (...args: any[]) => void]
+    >(() => jest.fn());
+    const navigation = {
+      addListener,
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+      dispatch: jest.fn(),
+      setParams: jest.fn(),
+    } as any;
+    const route = { params: { planId: 'plan-123' } } as any;
+    await act(async () => {
+      renderer.create(
+        <ItineraryEditorScreen route={route} navigation={navigation} />,
+      );
+    });
+    const preventDefault = jest.fn();
+    await act(async () => {
+      addListener.mock.calls.find(call => call[0] === 'beforeRemove')![1]({
+        preventDefault,
+        data: { action: { type: 'GO_BACK' } },
+      });
+    });
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(mockShowAlert).not.toHaveBeenCalled();
+  });
+
+  it('삭제 알림의 되돌리기는 실행 취소와 같은 길로 보낸다', async () => {
+    mockItineraryEditor.days = mockDays;
+    mockItineraryEditor.selectedDay = mockDays[0];
+    const navigation = {
+      addListener: jest.fn(() => jest.fn()),
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+      setParams: jest.fn(),
+    } as any;
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ItineraryEditorScreen
+          route={{ params: { planId: 'plan-123' } } as any}
+          navigation={navigation}
+        />,
+      );
+    });
+    await act(async () =>
+      tree.root
+        .findByType(ItineraryEditorScreenView)
+        .props.handleDeletePlace('p1'),
+    );
+    const [placeId, onUndo] =
+      mockItineraryEditor.handleDeletePlace.mock.calls.at(-1)!;
+    expect(placeId).toBe('p1');
+    await act(async () => onUndo());
+    expect(mockWebSocket.sendMessage).toHaveBeenCalledWith('undo', 'history', null);
+    await act(async () => {
+      tree.unmount();
+    });
+  });
+
+  it('장소 정보를 닫으면 시간·메모 수정 창으로 돌아온다', async () => {
+    const place = { ...mockDays[0].places[0], placeRefId: '100' };
+    mockItineraryEditor.days = [{ ...mockDays[0], places: [place] }];
+    mockItineraryEditor.selectedDay = mockItineraryEditor.days[0];
+    const navigation = {
+      addListener: jest.fn(() => jest.fn()),
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+      setParams: jest.fn(),
+    } as any;
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ItineraryEditorScreen
+          route={{ params: { planId: 'plan-123' } } as any}
+          navigation={navigation}
+        />,
+      );
+    });
+    const modal = () => tree.root.findByType(PlaceEditModal).props;
+    await act(async () => {
+      tree.root
+        .findByType(ItineraryEditorScreenView)
+        .props.onOpenDetail(place);
+    });
+    await act(async () => modal().onShowDetail());
+    expect(modal().visible).toBe(false);
+    const detail = tree.root.findByType(PlaceDetailSheet).props;
+    expect(detail.visible).toBe(true);
+    // 이미 넣은 장소라 넣기 버튼은 없다.
+    expect(detail.onAdd).toBeUndefined();
+    await act(async () => detail.onClose());
+    expect(modal().visible).toBe(true);
+    await act(async () => {
+      tree.unmount();
+    });
   });
 
   it('일정 ID 없이 열리면 새로 만들지 않고 안내한 뒤 돌아간다', async () => {
