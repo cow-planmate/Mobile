@@ -108,6 +108,18 @@ describe('community mutation cache invalidation', () => {
   );
 });
 
+it('검색어·정렬을 바꿀 때만 이전 목록을 두고 게시판을 바꾸면 두지 않는다', () => {
+  usePosts('qna');
+  const { placeholderData } = (useInfiniteQuery as jest.Mock).mock.calls.at(-1)[0];
+  const previous = { pages: [], pageParams: [] };
+  const from = (category: string) => ({
+    queryKey: ['community', 'posts', category, 'latest', ''],
+  });
+  expect(placeholderData(previous, from('qna'))).toBe(previous);
+  expect(placeholderData(previous, from('free'))).toBeUndefined();
+  expect(placeholderData(undefined, undefined)).toBeUndefined();
+});
+
 // 여행기·커뮤니티 목록은 주기적으로 받지 않는다. 화면이 돌아올 때 직접 새로 받는다.
 describe.each([
   ['커뮤니티', () => usePosts('free'), fetchPosts],

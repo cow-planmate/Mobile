@@ -116,10 +116,18 @@ export default function CommunityScreen() {
   }, [postsQuery.data, holdSkeleton, answerFilter]);
 
   // 거르고 나면 한 화면을 못 채울 수 있어, 조건이 있으면 다음 쪽을 이어 받아 채운다.
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = postsQuery;
+  // 화면을 떠나 목록을 비워 둔 동안이나 다음 쪽을 못 받은 뒤에는 이어 받지 않는다.
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = postsQuery;
   useEffect(() => {
     if (
       answerFilter !== 'all' &&
+      !holdSkeleton &&
+      !isFetchNextPageError &&
       posts.length < FILTERED_MIN_ITEMS &&
       hasNextPage &&
       !isFetchingNextPage
@@ -128,6 +136,8 @@ export default function CommunityScreen() {
     }
   }, [
     answerFilter,
+    holdSkeleton,
+    isFetchNextPageError,
     posts.length,
     hasNextPage,
     isFetchingNextPage,

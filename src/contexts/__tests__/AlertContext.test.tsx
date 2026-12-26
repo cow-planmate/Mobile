@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text } from 'react-native';
+import { Modal, Text } from 'react-native';
 import { AlertProvider, useAlert } from '../AlertContext';
 
 const BLUE = '#1344FF';
@@ -138,5 +138,38 @@ describe('대화상자', () => {
     expect(close.background).toBe(GRAY);
     expect(retry.label).toBe('다시 시도');
     expect(retry.background).toBe(BLUE);
+  });
+
+  it('뒤로 가기는 잃는 동작을 대신 누르지 않는다', async () => {
+    const discard = jest.fn();
+    const cancel = jest.fn();
+    const back = (tree: renderer.ReactTestRenderer) =>
+      act(async () => {
+        tree.root.findByType(Modal).props.onRequestClose();
+        await new Promise<void>(resolve => setTimeout(resolve, 400));
+      });
+
+    await back(
+      open({
+        title: '작성하던 일정이 있어요',
+        buttons: [
+          { text: '버리기', style: 'destructive', onPress: discard },
+          { text: '이어서 만들기' },
+        ],
+      }),
+    );
+    expect(discard).not.toHaveBeenCalled();
+
+    await back(
+      open({
+        title: '지울까요?',
+        buttons: [
+          { text: '취소', style: 'cancel', onPress: cancel },
+          { text: '삭제', style: 'destructive', onPress: discard },
+        ],
+      }),
+    );
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(discard).not.toHaveBeenCalled();
   });
 });

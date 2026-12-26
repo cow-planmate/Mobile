@@ -252,6 +252,14 @@ describe('SearchLocationModal 상태', () => {
     );
   });
 
+  it("'경기 광주'처럼 시·도 이름이 들어간 지역도 그 지역이 선택된다", async () => {
+    mockedGet.mockResolvedValue({ data: TREE });
+    const tree = await mount({ currentValue: '경기 광주' });
+    expect(findButton(tree, '경기 광주').props.accessibilityState.selected).toBe(
+      true,
+    );
+  });
+
   it('서버가 실패하면 안내와 다시 시도 단추를 보여주고, 누르면 다시 받는다', async () => {
     mockedGet.mockRejectedValueOnce(new Error('network'));
     (axios.isCancel as unknown as jest.Mock) = jest.fn(() => false);

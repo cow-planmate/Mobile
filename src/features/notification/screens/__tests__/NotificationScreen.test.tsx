@@ -242,6 +242,23 @@ describe('NotificationScreen', () => {
     expect(dialogOpen()).toBe(false);
   });
 
+  it('처리하는 사이 다른 요청을 열었으면 그 창은 닫지 않는다', async () => {
+    let finish!: () => void;
+    (rejectInvitation as jest.Mock).mockReturnValue(
+      new Promise<void>(resolve => {
+        finish = resolve;
+      }),
+    );
+    await render();
+    await press('일정 초대');
+    await press('거절');
+    await press('친구 요청');
+    finish();
+    await flush();
+    expect(dialogOpen()).toBe(true);
+    expect(texts()).toContain('친구 요청을 수락할까요?');
+  });
+
   it('인터넷 문제로 실패하면 다시 시도할 수 있다', async () => {
     (acceptInvitation as jest.Mock).mockRejectedValueOnce(new Error('offline'));
     await render();

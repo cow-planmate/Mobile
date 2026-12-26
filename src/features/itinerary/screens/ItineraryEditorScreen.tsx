@@ -22,6 +22,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePlanOwnership } from '../../../hooks/usePlanOwnership';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import type { LoginPromptReason } from '../../../store/useLoginPromptStore';
+import { useDraftHistory } from '../hooks/useDraftHistory';
 import { useGuestDraftAutosave } from '../hooks/useGuestDraftAutosave';
 import { promoteGuestDraft } from '../utils/promoteGuestDraft';
 import { createFullPlan } from '../../../api/trips';
@@ -382,6 +383,13 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   );
 
   const syncedTripNameRef = useRef<string | null>(null);
+  // 임시 일정은 서버에 저장된 이름이 없어, 고치기 전 이름을 따로 기억해 둔다.
+  const nameBeforeEditRef = useRef('');
+  useEffect(() => {
+    if (!isEditingTripName && tripName.trim()) {
+      nameBeforeEditRef.current = tripName;
+    }
+  }, [isEditingTripName, tripName]);
   useEffect(() => {
     if (planMetadata?.planName) {
       syncedTripNameRef.current = planMetadata.planName;
@@ -727,7 +735,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     setIsEditingTripName(false);
     // 이름을 모두 지우고 끝내면 빈 제목이 화면에 남는다. 저장되어 있던 이름으로 되돌린다.
     if (!tripName.trim()) {
-      if (syncedTripNameRef.current) setTripName(syncedTripNameRef.current);
+      const previousName = syncedTripNameRef.current || nameBeforeEditRef.current;
+      if (previousName) setTripName(previousName);
       return;
     }
     if (!planId) return;
@@ -793,15 +802,23 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     setMapPreviewVisible(false);
   }, []);
 
+  const { undo: undoDraft, redo: redoDraft } = useDraftHistory(
+    isDraft && !isInitialPlanLoading,
+    days,
+    setDays,
+  );
+
   const handleUndo = useCallback(() => {
+    if (isDraft) undoDraft();
     if (!planId) return;
     sendMessage('undo', 'history', null);
-  }, [planId, sendMessage]);
+  }, [isDraft, undoDraft, planId, sendMessage]);
 
   const handleRedo = useCallback(() => {
+    if (isDraft) redoDraft();
     if (!planId) return;
     sendMessage('redo', 'history', null);
-  }, [planId, sendMessage]);
+  }, [isDraft, redoDraft, planId, sendMessage]);
 
   const onConfirmScheduleEdit = (updatedDays: any[]) => {
     if (updatedDays.length === 0) return;
@@ -879,13 +896,21 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     } catch (error) {
       console.error('임시 일정 저장 실패:', error);
       resumeGuestDraft();
+      const wasCompleting = completeAfterSaveRef.current;
       completeAfterSaveRef.current = false;
       showAlert({
         title: '일정을 저장하지 못했어요',
         message: '작성한 내용은 이 기기에 그대로 있어요.\n잠시 후 다시 시도해 주세요.',
         buttons: [
           { text: '닫기', style: 'cancel' },
-          { text: '다시 시도', onPress: () => void promoteDraftRef.current() },
+          {
+            text: '다시 시도',
+            onPress: () => {
+              // 완료를 눌러 저장하던 중이었으면 이번에도 일정 보기로 보낸다.
+              completeAfterSaveRef.current = wasCompleting;
+              void promoteDraftRef.current();
+            },
+          },
         ],
       });
     } finally {

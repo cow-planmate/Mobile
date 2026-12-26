@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  type InfiniteData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -69,8 +70,11 @@ export const usePosts = (category: string, sort = 'latest', q = '') =>
     refetchInterval: false,
     refetchOnWindowFocus: false,
     // 검색어·정렬이 바뀌어도 새 결과가 올 때까지 이전 목록을 둔다. 글자를 칠 때마다
-    // 뼈대와 빈 결과가 번갈아 나오는 것을 막는다.
-    placeholderData: keepPreviousData,
+    // 뼈대와 빈 결과가 번갈아 나오는 것을 막는다. 게시판을 바꾸면 다른 글이므로 두지 않는다.
+    placeholderData: (
+      previous: InfiniteData<Awaited<ReturnType<typeof fetchPosts>>> | undefined,
+      previousQuery: { queryKey: readonly unknown[] } | undefined,
+    ) => (previousQuery?.queryKey[2] === category ? previous : undefined),
     queryFn: ({ pageParam, signal }) =>
       fetchPosts(category, pageParam as number, PAGE_SIZE, sort, q, signal),
     initialPageParam: 0,

@@ -47,6 +47,7 @@ export default function NotificationScreen({ navigation }: Props) {
     accept: boolean;
   } | null>(null);
   const processingRef = useRef(false);
+  const openedKeyRef = useRef<string | null>(null);
   // 처리하는 사이 화면을 떠났으면 편집 화면으로 끌고 가지 않는다.
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -120,16 +121,22 @@ export default function NotificationScreen({ navigation }: Props) {
     );
   };
 
+  /** 처리하는 사이 다른 요청을 열었으면 그 창은 그대로 둔다. */
+  const closeDialogOf = (item: NotificationItem) => {
+    if (openedKeyRef.current === item.key) setDialogVisible(false);
+  };
+
   const respond = async (item: NotificationItem, accept: boolean) => {
     if (processingRef.current) return;
     processingRef.current = true;
     setProcessing({ key: item.key, accept });
     try {
       await send(item, accept);
-      setDialogVisible(false);
+      closeDialogOf(item);
       // 초대는 그 일정이 목적지라 바로 데려간다. 권한 요청은 내 일정에 편집자를 들이는 일이라 그대로 둔다.
       if (accept && item.kind === 'invite' && item.planId) {
         if (mountedRef.current) {
+          setDialogVisible(false);
           navigation.navigate('ItineraryEditor', {
             planId: String(item.planId),
           });
@@ -142,7 +149,7 @@ export default function NotificationScreen({ navigation }: Props) {
       });
     } catch (error) {
       const alreadyProcessed = await removeIfProcessed(item, error);
-      setDialogVisible(false);
+      closeDialogOf(item);
       if (alreadyProcessed) {
         Toast.show({ type: 'info', text1: '이미 처리된 요청이에요' });
         return;
@@ -168,6 +175,7 @@ export default function NotificationScreen({ navigation }: Props) {
   };
 
   const openDialog = (item: NotificationItem) => {
+    openedKeyRef.current = item.key;
     setDialogItem(item);
     setDialogVisible(true);
   };

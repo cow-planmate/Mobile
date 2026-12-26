@@ -387,6 +387,8 @@ export default function PlaceRecommendationList({
   const [hasSearchError, setHasSearchError] = useState(false);
   // 실제로 찾아본 말. 입력하는 도중에 '없어요'가 먼저 뜨지 않게 한다.
   const [searchedQuery, setSearchedQuery] = useState('');
+  // 지우거나 다시 찾으면 올라간다. 늦게 온 예전 결과를 가려내는 데 쓴다.
+  const searchSeqRef = useRef(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
@@ -430,23 +432,31 @@ export default function PlaceRecommendationList({
     const query = searchQuery.trim();
     if (query.length < 2 || isSearchLoading) return;
 
+    const seq = ++searchSeqRef.current;
+    const isStale = () => seq !== searchSeqRef.current;
     onSearch?.();
     setSearchResults([]);
     setSearchLoading(true);
     setHasSearchError(false);
     try {
       const response = await searchPlacesByKeyword(query);
+      if (isStale()) return;
       setSearchResults(response.places);
     } catch {
+      if (isStale()) return;
       setSearchResults([]);
       setHasSearchError(true);
     } finally {
-      setSearchedQuery(query);
-      setSearchLoading(false);
+      if (!isStale()) {
+        setSearchedQuery(query);
+        setSearchLoading(false);
+      }
     }
   }, [isSearchLoading, searchQuery, onSearch]);
 
   const handleClearSearch = useCallback(() => {
+    searchSeqRef.current += 1;
+    setSearchLoading(false);
     setSearchQuery('');
     setSearchedQuery('');
     setSearchResults([]);

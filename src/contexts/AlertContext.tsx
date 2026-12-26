@@ -170,7 +170,11 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
         animationType="none"
         statusBarTranslucent
         onRequestClose={() =>
-          handlePress(buttons.find(b => b.style === 'cancel') ?? buttons[0])
+          // 그만두는 버튼이 없으면 잃는 동작을 대신 누르지 않고 닫기만 한다.
+          handlePress(
+            buttons.find(b => b.style === 'cancel') ??
+              buttons.slice(0, 1).find(b => b.style !== 'destructive'),
+          )
         }
       >
         <View style={s.overlay}>

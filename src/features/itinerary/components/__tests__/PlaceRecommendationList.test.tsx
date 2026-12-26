@@ -180,6 +180,30 @@ describe('PlaceRecommendationList pagination', () => {
     act(() => tree.unmount());
   });
 
+  it('불러오는 중에 지우면 늦게 온 결과를 보이지 않는다', async () => {
+    let finish!: (value: unknown) => void;
+    mockSearchPlacesByKeyword.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+    );
+    const tree = openSearch();
+    type(tree, '성산');
+    await search(tree);
+    act(() => {
+      tree.root
+        .findAll(
+          node =>
+            node.props.accessibilityLabel === '입력 지우기' &&
+            !!node.props.onPress,
+        )[0]
+        .props.onPress();
+    });
+    await act(async () => finish({ places: [{ placeId: 'x', name: '성산일출봉' }] }));
+    expect(shown(tree)).not.toContain('성산일출봉');
+    act(() => tree.unmount());
+  });
+
   it('검색에 실패하면 다시 시도를 보여 준다', async () => {
     mockSearchPlacesByKeyword.mockRejectedValue(new Error('network'));
     const tree = openSearch();

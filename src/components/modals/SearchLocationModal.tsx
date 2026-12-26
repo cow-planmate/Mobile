@@ -153,22 +153,19 @@ export default function SearchLocationModal({
   // 이미 고른 여행지가 있으면 그 시·도와 지역을 미리 선택해 둔다.
   useEffect(() => {
     if (!visible || !currentValue || sidos.length === 0) return;
-    for (const sido of sidos) {
-      if (
-        sido.name === currentValue ||
-        isRegionMatch(sido.name, currentValue)
-      ) {
-        setSelectedSido(sido);
-        setSelected(sido);
-        return;
-      }
-      const child = sido.children.find(
-        c => c.name === currentValue || isRegionMatch(c.name, currentValue),
-      );
-      if (child) {
-        setSelectedSido(sido);
-        setSelected(child);
-        return;
+    // 이름이 똑같은 곳을 먼저 찾는다. '경기 광주'는 비슷한 이름으로 찾으면 '경기'가 먼저 걸린다.
+    const matchers = [
+      (name: string) => name === currentValue,
+      (name: string) => isRegionMatch(name, currentValue),
+    ];
+    for (const matches of matchers) {
+      for (const sido of sidos) {
+        const node = [sido, ...sido.children].find(({ name }) => matches(name));
+        if (node) {
+          setSelectedSido(sido);
+          setSelected(node);
+          return;
+        }
       }
     }
   }, [visible, currentValue, sidos]);

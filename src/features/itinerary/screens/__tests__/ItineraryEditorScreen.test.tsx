@@ -1493,6 +1493,37 @@ describe('ItineraryEditorScreen - 비회원 임시 일정 완료', () => {
     );
     expect(nav.navigate).not.toHaveBeenCalledWith('ItineraryView', expect.anything());
     await expect(loadGuestDraft()).resolves.not.toBeNull();
+
+    // 완료를 눌러 저장하던 중이었으므로 다시 시도해 성공하면 일정 보기로 간다.
+    (axios.post as jest.Mock).mockResolvedValue({ data: { planId: 'srv-1' } });
+    const alert = mockShowAlert.mock.calls.at(-1)[0];
+    await act(async () => {
+      alert.buttons[1].onPress();
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
+    expect(nav.navigate).toHaveBeenCalledWith(
+      'ItineraryView',
+      expect.objectContaining({ planId: 'srv-1' }),
+    );
+    await act(async () => tree.unmount());
+  });
+
+  it('이름을 모두 지우고 끝내면 고치기 전 이름으로 되돌린다', async () => {
+    const original = { ...mockItineraryEditor };
+    const nav = navigation();
+    const tree = await mount(nav);
+    const rerender = () =>
+      act(async () => {
+        tree.update(<ItineraryEditorScreen route={draftRoute} navigation={nav} />);
+      });
+    mockItineraryEditor.isEditingTripName = true;
+    mockItineraryEditor.tripName = '';
+    await rerender();
+    await act(async () => {
+      await view(tree).props.onSaveTripName();
+    });
+    expect(mockItineraryEditor.setTripName).toHaveBeenLastCalledWith('제주도 여행');
+    Object.assign(mockItineraryEditor, original);
     await act(async () => tree.unmount());
   });
 
