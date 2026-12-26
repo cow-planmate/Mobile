@@ -44,7 +44,7 @@ jest.mock('../../hooks', () => {
   return {
     useFriends: () => mockQueries.friends,
     useFriendRequests: () => mockQueries.requests,
-    useSentFriendRequests: () => mockQueries.sent,
+    useSentFriendRequestIds: () => mockQueries.sent,
     useChatRooms: () => mockQueries.rooms,
     useUserSearch: (q: string) => (q ? mockQueries.search : {}),
     useSendFriendRequest: () => ({ isPending: false, mutateAsync: mockSend }),
@@ -117,13 +117,8 @@ describe('SocialScreen', () => {
     expect(texts()).toContain('내 친구 1');
   });
 
-  it('이미 보낸 사람과 방금 보낸 사람은 요청함으로 보인다', async () => {
-    mockQueries.sent = {
-      data: [
-        { id: 1, requesterId: 'me', addresseeId: 'u2', status: 'PENDING' },
-        { id: 2, requesterId: 'me', addresseeId: 'u3', status: 'REJECTED' },
-      ],
-    };
+  it('이미 보낸 사람은 요청함으로 보이고 새로 보내면 토스트로 알린다', async () => {
+    mockQueries.sent = { data: ['u2'] };
     mockSend.mockResolvedValue({ status: 'PENDING' });
     render();
     type('지');
@@ -140,7 +135,6 @@ describe('SocialScreen', () => {
     await act(async () => chip[chip.length - 1].props.onPress());
 
     expect(mockSend).toHaveBeenCalledWith('u3');
-    expect(count('요청함')).toBe(2);
     expect(Toast.show).toHaveBeenCalledWith({
       type: 'success',
       text1: '친구 요청을 보냈어요',

@@ -10,6 +10,7 @@ import {
   searchUsers,
   sendFriendRequest,
   sendMessage,
+  type SentFriendRequest,
 } from './api';
 
 const KEYS = {
@@ -40,10 +41,36 @@ export const useUnreadMessageCount = (enabled = true) =>
     select: rooms => rooms.items.reduce((sum, room) => sum + room.unreadCount, 0),
   });
 
-export const useFriends = () => useQuery({ queryKey: KEYS.friends, queryFn: fetchFriends });
-export const useFriendRequests = () => useQuery({ queryKey: KEYS.requests, queryFn: fetchFriendRequests });
-export const useSentFriendRequests = () =>
-  useQuery({ queryKey: KEYS.sentRequests, queryFn: fetchSentFriendRequests });
+export const useFriends = (enabled = true) =>
+  useQuery({ queryKey: KEYS.friends, queryFn: fetchFriends, enabled });
+export const useFriendRequests = (enabled = true) =>
+  useQuery({ queryKey: KEYS.requests, queryFn: fetchFriendRequests, enabled });
+/** 내가 친구 요청을 보내고 답을 기다리는 사람들의 id */
+export const useSentFriendRequestIds = (enabled = true) =>
+  useQuery({
+    queryKey: KEYS.sentRequests,
+    queryFn: fetchSentFriendRequests,
+    enabled,
+    select: requests =>
+      requests.filter(request => request.status === 'PENDING').map(request => request.addresseeId),
+  });
+
+export type FriendRelation = 'none' | 'friend' | 'sent' | 'received';
+
+/** 상대와 나의 관계. 받은 요청이면 답할 때 쓸 requestId 도 준다. 목록을 못 받으면 'none'으로 본다. */
+export const useFriendRelation = (userId: string | null, enabled = true) => {
+  const friends = useFriends(enabled);
+  const received = useFriendRequests(enabled);
+  const sent = useSentFriendRequestIds(enabled);
+  const requestId = received.data?.items.find(request => request.requester.userId === userId)?.id;
+
+  let relation: FriendRelation = 'none';
+  if (friends.data?.items.some(friend => friend.userId === userId)) relation = 'friend';
+  else if (requestId != null) relation = 'received';
+  else if (userId && sent.data?.includes(userId)) relation = 'sent';
+
+  return { relation, requestId, isLoading: friends.isLoading || received.isLoading || sent.isLoading };
+};
 export const useChatRooms = () =>
   useQuery({ queryKey: KEYS.rooms, queryFn: fetchChatRooms, refetchInterval: pollOnceLoaded });
 export const useUserSearch = (q: string) =>
@@ -58,7 +85,21 @@ export const useMessages = (roomId?: number) =>
 
 export const useSendFriendRequest = () => {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: sendFriendRequest, onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.all }) });
+  return useMutation({
+    mutationFn: sendFriendRequest,
+    onSuccess: ({ id, status }, addresseeId) => {
+      const accepted = status === 'ACCEPTED';
+      // 목록을 다시 받기 전에도 바로 '요청함'으로 보이게 먼저 적어 둔다.
+      if (!accepted) {
+        qc.setQueryData<SentFriendRequest[]>(KEYS.sentRequests, (sent = []) => [
+          ...sent,
+          { id, requesterId: '', addresseeId, status: 'PENDING' },
+        ]);
+      }
+      const refreshed = qc.invalidateQueries({ queryKey: KEYS.all });
+      return accepted ? refreshed : undefined;
+    },
+  });
 };
 
 export const useRespondFriendRequest = () => {

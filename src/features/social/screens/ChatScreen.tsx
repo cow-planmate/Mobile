@@ -238,6 +238,9 @@ export default function ChatScreen() {
         onClose={() => setProfileVisible(false)}
         userId={params.userId}
         fallbackName={params.nickname}
+        fallbackImageUrl={params.profileImageUrl}
+        avatarHash={params.avatarHash}
+        fromChat
       />
     </KeyboardAvoidingView>
   );

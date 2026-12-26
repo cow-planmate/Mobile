@@ -47,7 +47,7 @@ import {
   useRemoveFriend,
   useRespondFriendRequest,
   useSendFriendRequest,
-  useSentFriendRequests,
+  useSentFriendRequestIds,
   useUserSearch,
 } from '../hooks';
 import { roomTime } from '../utils/chatTime';
@@ -104,8 +104,6 @@ export default function SocialScreen() {
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  // 서버의 보낸 요청 목록을 다시 받기 전에도 바로 '요청함'으로 보인다.
-  const [justSentIds, setJustSentIds] = useState<string[]>([]);
   const [profileUser, setProfileUser] = useState<SocialUser | null>(null);
   // 닫히는 동안에도 닉네임이 남아 있도록 대상과 열림 여부를 따로 둔다.
   const [menuUser, setMenuUser] = useState<SocialUser | null>(null);
@@ -114,7 +112,7 @@ export default function SocialScreen() {
   const friendsQuery = useFriends();
   const requestsQuery = useFriendRequests();
   const roomsQuery = useChatRooms();
-  const { data: sentRequests } = useSentFriendRequests();
+  const { data: sentIds = [] } = useSentFriendRequestIds();
   const friends = friendsQuery.data?.items ?? [];
   const requests = requestsQuery.data?.items ?? [];
   const rooms = roomsQuery.data?.items ?? [];
@@ -134,12 +132,6 @@ export default function SocialScreen() {
     setQuery('');
   };
 
-  const sentIds = new Set([
-    ...justSentIds,
-    ...(sentRequests ?? [])
-      .filter(request => request.status === 'PENDING')
-      .map(request => request.addresseeId),
-  ]);
   const friendIds = new Set(friends.map(f => f.userId));
   const found = (search.data?.items ?? []).filter(u => u.userId !== myUserId);
   const unread = rooms.reduce((sum, r) => sum + r.unreadCount, 0);
@@ -161,7 +153,6 @@ export default function SocialScreen() {
   const handleRequest = (user: SocialUser) =>
     sendRequest.mutateAsync(user.userId).then(result => {
       const accepted = result.status === 'ACCEPTED';
-      if (!accepted) setJustSentIds(ids => [...ids, user.userId]);
       Toast.show({
         type: 'success',
         text1: accepted
@@ -216,7 +207,7 @@ export default function SocialScreen() {
   const renderSearchAction = (user: SocialUser) => {
     if (friendIds.has(user.userId))
       return <Text style={styles.muted}>친구</Text>;
-    if (sentIds.has(user.userId))
+    if (sentIds.includes(user.userId))
       return (
         <View style={styles.sent}>
           <Check size={normalize(14)} color="#6B7280" strokeWidth={2.4} />
@@ -604,6 +595,8 @@ export default function SocialScreen() {
         onClose={() => setProfileUser(null)}
         userId={profileUser?.userId ?? null}
         fallbackName={profileUser?.nickname}
+        fallbackImageUrl={profileUser?.profileImageUrl}
+        avatarHash={profileUser?.avatarHash}
       />
     </View>
   );

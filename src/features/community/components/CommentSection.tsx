@@ -466,6 +466,8 @@ export default function CommentSection({
         onClose={() => setProfileTarget(null)}
         userId={profileTarget?.userId ?? null}
         fallbackName={profileTarget?.author}
+        fallbackImageUrl={profileTarget?.authorImage}
+        avatarHash={profileTarget?.authorAvatarHash}
       />
     </View>
   );

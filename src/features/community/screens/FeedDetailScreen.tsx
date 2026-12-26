@@ -680,6 +680,8 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         onClose={() => setAuthorProfileVisible(false)}
         userId={post.userId ?? null}
         fallbackName={post.author}
+        fallbackImageUrl={post.authorImage}
+        avatarHash={post.authorAvatarHash}
       />
 
       <PlaceDetailSheet

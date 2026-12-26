@@ -55,7 +55,7 @@ export const searchUsers = (q: string) => get<Items<SocialUser>>(`/users/search?
 export const fetchFriendRequests = () => get<Items<FriendRequestItem>>('/friend-requests');
 export const fetchSentFriendRequests = () => get<SentFriendRequest[]>('/friend-requests/sent');
 /** 상대가 먼저 보낸 요청이 있으면 서버가 바로 수락하고 ACCEPTED 를 준다 */
-export const sendFriendRequest = (addresseeId: string) => post<{ status: string }>('/friend-requests', { addresseeId });
+export const sendFriendRequest = (addresseeId: string) => post<{ id: number; status: string }>('/friend-requests', { addresseeId });
 export const respondFriendRequest = (id: number, accept: boolean) =>
   post(`/friend-requests/${id}/${accept ? 'accept' : 'reject'}`);
 export const removeFriend = async (userId: string) => {
