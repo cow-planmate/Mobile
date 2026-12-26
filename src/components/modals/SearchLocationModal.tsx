@@ -15,7 +15,7 @@ import Search from 'lucide-react-native/dist/esm/icons/search';
 
 import PopupModal from './PopupModal';
 import { styles, COLORS } from './SearchLocationModal.styles';
-import { isRegionMatch } from '../../utils/regionMatcher';
+import { getRegionBase, isRegionMatch } from '../../utils/regionMatcher';
 import { resolveApiUrl } from '../../utils/apiUrl';
 import { normalize } from '../../utils/normalize';
 import { keepWords } from '../../utils/keepWords';
@@ -35,6 +35,8 @@ type Props = {
   onSelect: (location: string, id?: number, sido?: string) => void;
   currentValue?: string;
   onDone?: () => void;
+  /** 'next'는 다음 창이 이어질 때 "다음", 'last'는 여기서 끝날 때 "완료". */
+  doneAction?: 'next' | 'last';
 };
 
 /** 자리 표시로 깔 시·도 칸 수(4열 × 4줄) */
@@ -112,6 +114,7 @@ export default function SearchLocationModal({
   onSelect,
   currentValue,
   onDone,
+  doneAction = 'next',
 }: Props) {
   const [selectedSido, setSelectedSido] = useState<DestinationNode | null>(
     null,
@@ -129,17 +132,23 @@ export default function SearchLocationModal({
   // 검색은 시·도와 시·군 모두에서 이름을 본다. 이름이 겹치는 곳은 소속 시·도를 함께 보인다.
   const results = useMemo(() => {
     if (!keyword) return [];
-    const hits: { node: DestinationNode; parent?: DestinationNode }[] = [];
-    sidos.forEach(sido => {
-      if (sido.name.includes(keyword)) hits.push({ node: sido });
-    });
-    sidos.forEach(sido => {
-      sido.children.forEach(child => {
-        if (child.name.includes(keyword))
-          hits.push({ node: child, parent: sido });
+    const find = (matches: (name: string) => boolean) => {
+      const hits: { node: DestinationNode; parent?: DestinationNode }[] = [];
+      sidos.forEach(sido => {
+        if (matches(sido.name)) hits.push({ node: sido });
       });
-    });
-    return hits;
+      sidos.forEach(sido => {
+        sido.children.forEach(child => {
+          if (matches(child.name)) hits.push({ node: child, parent: sido });
+        });
+      });
+      return hits;
+    };
+    const exact = find(name => name.includes(keyword));
+    if (exact.length > 0) return exact;
+    // 목록에는 '수원'처럼 짧은 이름만 있다. '수원시', '부산광역시'로 적어도 찾는다.
+    const base = getRegionBase(keyword);
+    return find(name => name.replace(/\s+/g, '').includes(base));
   }, [keyword, sidos]);
 
   useEffect(() => {
@@ -375,7 +384,7 @@ export default function SearchLocationModal({
       accessibilityLabel="여행지 선택"
       onClose={onClose}
       onDone={handleDone}
-      doneAction="next"
+      doneAction={doneAction}
       doneDisabled={!selected}
       footerDivider
       size="fixed"

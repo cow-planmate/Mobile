@@ -196,7 +196,7 @@ const AirplaneLoading = () => {
     <View
       style={styles.container}
       accessibilityRole="progressbar"
-      accessibilityLabel="일정 정보를 불러오는 중"
+      accessibilityLabel="일정을 만들고 있어요"
     >
       {/* 상태바 뒤까지 하늘이 이어지므로 글자는 어두운 색으로 둔다. */}
       <StatusBar barStyle="dark-content" backgroundColor="transparent" />
@@ -269,10 +269,8 @@ const AirplaneLoading = () => {
       </Animated.View>
 
       <View style={styles.copy}>
-        <Text style={styles.title}>일정 정보를 불러오는 중...</Text>
-        <Text style={styles.subtitle}>
-          PlanMate가 당신의 완벽한 여행을 그리고 있어요
-        </Text>
+        <Text style={styles.title}>일정을 만들고 있어요</Text>
+        <Text style={styles.subtitle}>잠시만 기다려 주세요</Text>
       </View>
 
       <View style={styles.track} onLayout={handleTrackLayout}>

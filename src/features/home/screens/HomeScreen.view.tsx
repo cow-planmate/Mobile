@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 import CalendarIcon from 'lucide-react-native/dist/esm/icons/calendar';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
+import CloseIcon from 'lucide-react-native/dist/esm/icons/x';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import UsersIcon from 'lucide-react-native/dist/esm/icons/users';
 import {
@@ -29,6 +30,8 @@ import {
 } from '../../../components/common';
 import PaxModal from '../components/PaxModal';
 import { normalize } from '../../../utils/normalize';
+import { useTextScale } from '../../../utils/textScale';
+import type { ResumableDraft } from '../hooks/useResumableDraft';
 import { buildSubmitHint } from '../utils/submitHint';
 import { styles } from './HomeScreen.styles';
 import {
@@ -107,6 +110,46 @@ const InputRow = ({
   );
 };
 
+/** 작성하던 임시 일정으로 돌아가는 줄. 글자를 키우면 버튼을 아랫줄로 내린다. */
+const DraftRow = ({ draft }: { draft: ResumableDraft }) => {
+  const isLargeText = useTextScale() > 1;
+  const resumeButton = (
+    <TouchableOpacity
+      style={[styles.pickButton, isLargeText && styles.draftResumeLargeText]}
+      onPress={draft.onResume}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={`작성하던 ${draft.destination} 일정 이어서 만들기`}
+    >
+      <Text style={styles.pickButtonText}>이어서 만들기</Text>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.draftCard}>
+      <View style={styles.draftRow}>
+        <View style={styles.draftText}>
+          <Text style={styles.draftTitle} numberOfLines={1}>
+            {`작성하던 ${draft.destination} 일정`}
+          </Text>
+          <Text style={styles.draftCount}>{`${draft.placeCount}곳 담음`}</Text>
+        </View>
+        {!isLargeText && resumeButton}
+        <TouchableOpacity
+          style={styles.draftDiscard}
+          onPress={draft.onDiscard}
+          activeOpacity={0.6}
+          accessibilityRole="button"
+          accessibilityLabel="작성하던 일정 버리기"
+        >
+          <CloseIcon size={normalize(20)} color="#4B5563" strokeWidth={2} />
+        </TouchableOpacity>
+      </View>
+      {isLargeText && resumeButton}
+    </View>
+  );
+};
+
 export interface HomeScreenViewProps {
   nickname?: string;
   email?: string;
@@ -140,6 +183,8 @@ export interface HomeScreenViewProps {
   onCreateItinerary: () => void;
   onSelectSpot?: (spot: RegionSpot) => void;
   isCreating?: boolean;
+  /** 기기에 남아 있는 임시 일정. 있으면 고르는 칸 위에 이어 하는 줄을 보여 준다. */
+  resumableDraft?: ResumableDraft | null;
   variant?: 'option1' | 'option2' | 'option3' | 'option4';
 }
 
@@ -175,6 +220,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   onCreateItinerary,
   onSelectSpot,
   isCreating = false,
+  resumableDraft,
 }: HomeScreenViewProps) => {
   const flatListRef = useRef<FlatList>(null);
   const heroIndexRef = useRef(0);
@@ -286,7 +332,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
     prevDestinationRef.current = destination;
     const from = shownSpotRef.current;
     goToSpot(0, false);
-    // 사진이 없는 지역은 카드가 문구만 보여 주므로 움직일 대상이 없다.
+    // 사진이 없는 지역은 카드를 두지 않으므로 움직일 대상이 없다.
     if (reduceMotion || spots.length === 0) return;
     labelAnim.setValue(0);
     Animated.timing(labelAnim, {
@@ -415,147 +461,138 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         }}
       >
         {/* 명소 사진 카드: 사진 아래 흰 줄에 이름과 '여기로 정하기'를 둔다. 사진 위에 글자를 얹지 않는다. */}
-        <View style={styles.heroCard}>
-          {spotCount === 0 ? (
-            <View style={styles.heroEmpty}>
-              <Text style={styles.heroEmptyTitle}>
-                {destination
-                  ? `${destination}의 명소 사진을 준비하고 있어요`
-                  : '여행지를 고르면'}
-              </Text>
-              {!destination && (
-                <Text style={styles.heroEmptyDesc}>
-                  그 지역의 대표 명소를 사진으로 보여드려요
-                </Text>
-              )}
-            </View>
-          ) : (
-            <>
-              <View style={[styles.heroPhotoArea, { height: photoHeight }]}>
-                <FlatList
-                  ref={flatListRef}
-                  data={spots}
-                  keyExtractor={item => `${item.region ?? ''}-${item.place}`}
-                  horizontal
-                  pagingEnabled
-                  showsHorizontalScrollIndicator={false}
-                  getItemLayout={(_, index) => ({
-                    length: step,
-                    offset: step * index,
-                    index,
-                  })}
-                  onScrollBeginDrag={pauseHeroRotation}
-                  onScrollEndDrag={pauseHeroRotation}
-                  onMomentumScrollEnd={event => {
-                    const index = Math.round(
-                      event.nativeEvent.contentOffset.x / step,
-                    );
-                    heroIndexRef.current = index;
-                    setHeroIndex(index);
-                  }}
-                  extraData={heroIndex}
-                  renderItem={({ item }) => (
-                    <TouchableOpacity
-                      activeOpacity={spotCount > 1 ? 0.9 : 1}
-                      onPress={showNextSpot}
-                      disabled={spotCount < 2}
-                      accessibilityRole={spotCount > 1 ? 'button' : undefined}
-                      accessibilityLabel={
-                        spotCount > 1
-                          ? `${item.place} 사진, 다음 명소 보기`
-                          : `${item.place} 사진`
-                      }
-                      style={[styles.heroSlide, { width: cardWidth }]}
-                    >
-                      <FastImage
-                        source={item.image}
-                        style={styles.heroImage}
-                        resizeMode={FastImage.resizeMode.cover}
-                        accessible={false}
-                      />
-                    </TouchableOpacity>
-                  )}
-                />
-                {overlaySpot && (
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[styles.heroFadeOut, { opacity: fade }]}
+        {spotCount > 0 && (
+          <View style={styles.heroCard}>
+            <View style={[styles.heroPhotoArea, { height: photoHeight }]}>
+              <FlatList
+                ref={flatListRef}
+                data={spots}
+                keyExtractor={item => `${item.region ?? ''}-${item.place}`}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                getItemLayout={(_, index) => ({
+                  length: step,
+                  offset: step * index,
+                  index,
+                })}
+                onScrollBeginDrag={pauseHeroRotation}
+                onScrollEndDrag={pauseHeroRotation}
+                onMomentumScrollEnd={event => {
+                  const index = Math.round(
+                    event.nativeEvent.contentOffset.x / step,
+                  );
+                  heroIndexRef.current = index;
+                  setHeroIndex(index);
+                }}
+                extraData={heroIndex}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    activeOpacity={spotCount > 1 ? 0.9 : 1}
+                    onPress={showNextSpot}
+                    disabled={spotCount < 2}
+                    accessibilityRole={spotCount > 1 ? 'button' : undefined}
+                    accessibilityLabel={
+                      spotCount > 1
+                        ? `${item.place} 사진, 다음 명소 보기`
+                        : `${item.place} 사진`
+                    }
+                    style={[styles.heroSlide, { width: cardWidth }]}
                   >
                     <FastImage
-                      source={
-                        overlaySpot.image as React.ComponentProps<
-                          typeof FastImage
-                        >['source']
-                      }
+                      source={item.image}
                       style={styles.heroImage}
                       resizeMode={FastImage.resizeMode.cover}
                       accessible={false}
                     />
-                  </Animated.View>
-                )}
-                {spotCount > 1 && (
-                  <Animated.View
-                    style={[styles.heroCounter, { opacity: labelAnim }]}
-                    pointerEvents="none"
-                  >
-                    <Text style={styles.heroCounterText}>
-                      {`${heroIndex + 1} / ${spotCount}`}
-                    </Text>
-                  </Animated.View>
-                )}
-              </View>
-
-              <View style={styles.heroInfoRow}>
-                <View style={styles.heroInfoText}>
-                  <Animated.Text
-                    style={[styles.placeAsk, { opacity: labelAnim }]}
-                    numberOfLines={1}
-                  >
-                    {destination
-                      ? `${
-                          hasRegionSpots(destination)
-                            ? destination
-                            : destinationSido || destination
-                        }의 대표 명소`
-                      : '이런 곳은 어떠세요?'}
-                  </Animated.Text>
-                  <Animated.Text
-                    style={[
-                      styles.placeTitle,
-                      {
-                        opacity: nameAnim,
-                        transform: [
-                          {
-                            translateY: nameAnim.interpolate({
-                              inputRange: [0, 1],
-                              outputRange: [normalize(6), 0],
-                            }),
-                          },
-                        ],
-                      },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {currentSpot?.place}
-                  </Animated.Text>
-                </View>
-                {!destination && currentSpot && (
-                  <TouchableOpacity
-                    style={styles.pickButton}
-                    onPress={handlePickSpot}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`여기로 정하기, ${
-                      currentSpot.region ?? ''
-                    } ${currentSpot.place}`}
-                  >
-                    <Text style={styles.pickButtonText}>여기로 정하기</Text>
                   </TouchableOpacity>
                 )}
+              />
+              {overlaySpot && (
+                <Animated.View
+                  pointerEvents="none"
+                  style={[styles.heroFadeOut, { opacity: fade }]}
+                >
+                  <FastImage
+                    source={
+                      overlaySpot.image as React.ComponentProps<
+                        typeof FastImage
+                      >['source']
+                    }
+                    style={styles.heroImage}
+                    resizeMode={FastImage.resizeMode.cover}
+                    accessible={false}
+                  />
+                </Animated.View>
+              )}
+              {spotCount > 1 && (
+                <Animated.View
+                  style={[styles.heroCounter, { opacity: labelAnim }]}
+                  pointerEvents="none"
+                >
+                  <Text style={styles.heroCounterText}>
+                    {`${heroIndex + 1} / ${spotCount}`}
+                  </Text>
+                </Animated.View>
+              )}
+            </View>
+
+            <View style={styles.heroInfoRow}>
+              <View style={styles.heroInfoText}>
+                <Animated.Text
+                  style={[
+                    styles.placeAsk,
+                    // 고르기 전에는 명소마다 지역이 달라 이름과 함께 바뀐다.
+                    { opacity: destination ? labelAnim : nameAnim },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {destination
+                    ? `${
+                        hasRegionSpots(destination)
+                          ? destination
+                          : destinationSido || destination
+                      }의 대표 명소`
+                    : `${currentSpot?.region ?? ''} 여행은 어떠세요?`}
+                </Animated.Text>
+                <Animated.Text
+                  style={[
+                    styles.placeTitle,
+                    {
+                      opacity: nameAnim,
+                      transform: [
+                        {
+                          translateY: nameAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [normalize(6), 0],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {currentSpot?.place}
+                </Animated.Text>
               </View>
-            </>
-          )}
-        </View>
+              {!destination && currentSpot && (
+                <TouchableOpacity
+                  style={styles.pickButton}
+                  onPress={handlePickSpot}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`여기로 정하기, ${
+                    currentSpot.region ?? ''
+                  } ${currentSpot.place}`}
+                >
+                  <Text style={styles.pickButtonText}>여기로 정하기</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        )}
+
+        {resumableDraft && <DraftRow draft={resumableDraft} />}
 
         <View style={styles.formCard}>
           <View>
@@ -588,7 +625,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
           </View>
         </View>
 
-        {/* 다 채우기 전에는 회색으로 보인다. 눌러도 빈 칸의 창이 열린다. */}
+        {/* 다 채우기 전에는 회색으로 보인다. 눌러도 아무 일도 하지 않는다. */}
         <TouchableOpacity
           style={[styles.submitButton, !isReady && styles.submitButtonMuted]}
           onPress={onCreateItinerary}
@@ -618,6 +655,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         currentValue={destination}
         onSelect={onSelectLocation}
         onDone={onDoneSearchModal}
+        doneAction={startDate && endDate ? 'last' : 'next'}
       />
       <CalendarModal
         visible={isCalendarVisible}
@@ -626,7 +664,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         initialStartDate={startDate ?? undefined}
         initialEndDate={endDate ?? undefined}
         onDone={onDoneCalendar}
-        applyOn="select"
+        doneAction={adults == null ? 'next' : 'last'}
       />
       <PaxModal
         visible={isPaxModalVisible}

@@ -91,17 +91,10 @@ export default function PaxModal({
     }
   }, [visible, initialAdults, initialChildren]);
 
-  const applyPax = (nextAdults: number, nextChildren: number) => {
-    setAdults(nextAdults);
-    setChildren(nextChildren);
-    onConfirm({ adults: nextAdults, children: nextChildren });
-  };
-
-  // 화면에 보이는 값을 그대로 확정하며 닫는다. 아무것도 건드리지 않고 닫아도
-  // 기본값 성인 1명이 비어 있는 채로 남지 않는다.
-  const handleClose = () => {
+  // 완료를 눌렀을 때만 정해진다. 닫기·배경·뒤로 가기는 바꾸던 것을 버린다.
+  const handleDone = () => {
     onConfirm({ adults, children });
-    onClose();
+    onDone?.();
   };
 
   return (
@@ -109,16 +102,16 @@ export default function PaxModal({
       visible={visible}
       accessibilityLabel="인원 선택"
       footerDivider
-      onClose={handleClose}
-      onDone={onDone}
+      onClose={onClose}
+      onDone={handleDone}
     >
       <View style={styles.counterSection}>
         <PaxCounter
           label="성인"
           subtitle="만 18세 이상"
           count={adults}
-          onIncrease={() => applyPax(adults + 1, children)}
-          onDecrease={() => applyPax(Math.max(1, adults - 1), children)}
+          onIncrease={() => setAdults(adults + 1)}
+          onDecrease={() => setAdults(Math.max(1, adults - 1))}
           minValue={1}
         />
         <View style={styles.divider} />
@@ -126,8 +119,8 @@ export default function PaxModal({
           label="어린이"
           subtitle="만 17세 이하"
           count={children}
-          onIncrease={() => applyPax(adults, children + 1)}
-          onDecrease={() => applyPax(adults, Math.max(0, children - 1))}
+          onIncrease={() => setChildren(children + 1)}
+          onDecrease={() => setChildren(Math.max(0, children - 1))}
           minValue={0}
         />
       </View>

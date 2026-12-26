@@ -44,7 +44,7 @@ import {
 } from '../../itinerary';
 import { NotificationGuide, useNotificationCount } from '../../notification';
 import { FRIEND_REQUESTS_QUERY_KEY } from '../../social';
-import { useGuestDraftPrompt } from '../hooks/useGuestDraftPrompt';
+import { useResumableDraft } from '../hooks/useResumableDraft';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
 // 시트가 닫히고 다음 시트가 올라오기까지의 간격.
@@ -56,8 +56,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   const queryClient = useQueryClient();
   const createFullPlanMutation = useCreateFullPlan();
 
-  // 비회원이 기기에 두고 간 임시 일정이 있으면 앱을 켠 뒤 한 번 이어 할지 묻는다.
-  useGuestDraftPrompt(navigation);
+  // 비회원이 기기에 두고 간 임시 일정. 남아 있는 동안 첫 화면에서 이어 할 수 있다.
+  const resumableDraft = useResumableDraft(navigation);
 
   const { isSubmitting: isCreating, runExclusive: runCreateExclusive } =
     useSubmitLock();
@@ -480,6 +480,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         }}
         onCreateItinerary={handleCreateItinerary}
         isCreating={isCreating}
+        resumableDraft={resumableDraft}
       />
       <NotificationGuide enabled={!!user && IS_FCM_RUNTIME_ENABLED} />
       <Modal

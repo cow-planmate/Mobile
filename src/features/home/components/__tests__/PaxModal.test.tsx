@@ -58,34 +58,34 @@ describe('PaxModal', () => {
     act(() => tree!.unmount());
   });
 
-  it('확인 버튼 없이 +를 누른 즉시 반영한다', () => {
+  it('완료를 눌러야 정해지고, 닫으면 바꾸던 값을 버린다', () => {
     const onConfirm = jest.fn();
+    const onClose = jest.fn();
     let tree: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(
         <PaxModal
           visible
-          onClose={jest.fn()}
+          onClose={onClose}
           onConfirm={onConfirm}
           initialAdults={1}
           initialChildren={0}
         />,
       );
     });
+    const press = (label: string) =>
+      act(() => {
+        tree!.root.findByProps({ accessibilityLabel: label }).props.onPress();
+      });
 
-    act(() => {
-      tree!.root
-        .findByProps({ accessibilityLabel: '성인 늘리기' })
-        .props.onPress();
-    });
-    expect(onConfirm).toHaveBeenCalledWith({ adults: 2, children: 0 });
+    press('성인 늘리기');
+    press('어린이 늘리기');
+    press('닫기');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
 
-    act(() => {
-      tree!.root
-        .findByProps({ accessibilityLabel: '어린이 늘리기' })
-        .props.onPress();
-    });
-    expect(onConfirm).toHaveBeenLastCalledWith({ adults: 2, children: 1 });
+    press('선택 완료');
+    expect(onConfirm).toHaveBeenCalledWith({ adults: 2, children: 1 });
 
     act(() => tree!.unmount());
   });

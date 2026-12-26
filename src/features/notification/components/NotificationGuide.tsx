@@ -19,7 +19,6 @@ import {
 } from '../../../hooks/useNotificationPermission';
 import { normalize } from '../../../utils/normalize';
 import { showToastAfterClose } from '../../../utils/toast';
-import { countDraftPlaces, loadGuestDraft } from '../../itinerary';
 
 const TITLE = '일정 소식을 알림으로 받을까요?';
 
@@ -58,9 +57,7 @@ export default function NotificationGuide({ enabled }: { enabled: boolean }) {
       let cancelled = false;
       const open = async () => {
         if (await AsyncStorage.getItem(FCM_PERMISSION_NOTICE_KEY)) return;
-        // 작성하던 일정을 이어 할지 묻는 창과 겹치지 않게 다음으로 미룬다.
-        const draft = await loadGuestDraft();
-        if (cancelled || (draft && countDraftPlaces(draft) > 0)) return;
+        if (cancelled) return;
         await AsyncStorage.setItem(FCM_PERMISSION_NOTICE_KEY, '1');
         if (!cancelled) setVisible(true);
       };

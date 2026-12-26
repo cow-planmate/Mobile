@@ -121,11 +121,21 @@ const isValidDraft = (value: unknown): value is GuestDraft => {
   );
 };
 
+type GuestDraftListener = (draft: GuestDraft | null) => void;
+const listeners = new Set<GuestDraftListener>();
+
+/** 임시 일정이 저장되거나 지워질 때마다 알려 준다. 돌려준 함수를 부르면 그만 받는다. */
+export function subscribeGuestDraft(listener: GuestDraftListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export async function saveGuestDraft(draft: GuestDraft): Promise<void> {
-  await AsyncStorage.setItem(
-    GUEST_DRAFT_KEY,
-    JSON.stringify({ ...draft, updatedAt: Date.now() }),
-  );
+  const saved = { ...draft, updatedAt: Date.now() };
+  await AsyncStorage.setItem(GUEST_DRAFT_KEY, JSON.stringify(saved));
+  listeners.forEach(listener => listener(saved));
 }
 
 /** 저장된 것이 없거나 깨졌거나 버전이 다르면 null. 읽지 못해도 앱이 죽지 않게 한다. */
@@ -142,6 +152,7 @@ export async function loadGuestDraft(): Promise<GuestDraft | null> {
 
 export async function clearGuestDraft(): Promise<void> {
   await AsyncStorage.removeItem(GUEST_DRAFT_KEY);
+  listeners.forEach(listener => listener(null));
 }
 
 export const countDraftPlaces = (draft: GuestDraft): number =>

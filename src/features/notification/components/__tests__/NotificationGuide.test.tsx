@@ -23,11 +23,6 @@ jest.mock('@react-native-firebase/messaging', () => ({
   __esModule: true,
   default: () => ({ hasPermission: mockHasPermission }),
 }));
-const mockLoadGuestDraft = jest.fn();
-jest.mock('../../../itinerary', () => ({
-  loadGuestDraft: () => mockLoadGuestDraft(),
-  countDraftPlaces: (draft: { places: number }) => draft.places,
-}));
 jest.mock('../../../../components/modals/PopupModal', () => {
   const { View } = require('react-native');
   return ({ visible, leading, children, footer }: any) =>
@@ -86,7 +81,6 @@ beforeEach(async () => {
   resetNotificationPermission();
   setPlatform('android', 34);
   mockHasPermission.mockResolvedValue(0);
-  mockLoadGuestDraft.mockResolvedValue(null);
   request = jest
     .spyOn(PermissionsAndroid, 'request')
     .mockResolvedValue('denied');
@@ -125,13 +119,6 @@ describe('NotificationGuide', () => {
     mockHasPermission.mockRejectedValue(new Error('no module'));
     await render();
     expect(isOpen()).toBe(false);
-  });
-
-  it('작성하던 일정을 묻는 창이 뜰 때는 다음으로 미룬다', async () => {
-    mockLoadGuestDraft.mockResolvedValue({ places: 2 });
-    await render();
-    expect(isOpen()).toBe(false);
-    expect(await AsyncStorage.getItem(FCM_PERMISSION_NOTICE_KEY)).toBeNull();
   });
 
   it('나중에를 누르면 묻지 않고 닫기만 한다', async () => {

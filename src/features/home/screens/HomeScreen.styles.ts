@@ -127,25 +127,44 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
   },
-  heroEmpty: {
-    aspectRatio: 16 / 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: normalize(24),
+  draftCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: normalize(24),
+    paddingVertical: normalize(10),
+    paddingHorizontal: normalize(16),
   },
-  heroEmptyTitle: {
-    fontSize: normalize(14),
+  draftRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(4),
+    // 닫기 표시는 누르는 자리(44) 가운데에 있어, 눈에 보이는 오른쪽 여백을 맞추려고 당긴다.
+    marginRight: normalize(-12),
+  },
+  draftText: {
+    flex: 1,
+    minWidth: 0,
+    gap: normalize(2),
+  },
+  draftTitle: {
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
-    textAlign: 'center',
   },
-  heroEmptyDesc: {
-    fontSize: normalize(12),
+  draftCount: {
+    fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#4B5563',
-    textAlign: 'center',
-    lineHeight: normalize(18),
-    marginTop: normalize(5),
+    color: '#6B7280',
+  },
+  draftResumeLargeText: {
+    marginTop: normalize(8),
+    marginBottom: normalize(4),
+    alignItems: 'center',
+  },
+  draftDiscard: {
+    width: normalize(44),
+    height: normalize(44),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   formCard: {

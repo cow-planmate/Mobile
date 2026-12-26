@@ -230,6 +230,43 @@ describe('HomeScreen - 비회원 일정 만들기', () => {
     expect(mockSaveGuestDraft).toHaveBeenCalledTimes(1);
   });
 
+  const shownTexts = () =>
+    tree.root
+      .findAll(node => (node.type as unknown) === 'Text')
+      .map(node => [node.props.children].flat().join(''));
+
+  it('명소를 권할 때 지역 이름을 보이고, 사진이 없는 여행지는 사진 카드를 뺀다', async () => {
+    expect(shownTexts().some(t => /^\S.* 여행은 어떠세요\?$/.test(t))).toBe(true);
+
+    await ReactTestRenderer.act(async () => {
+      view().props.onSelectLocation('세종', 17, '세종');
+    });
+    expect(shownTexts().some(t => t.includes('명소'))).toBe(false);
+  });
+
+  it('임시 일정을 저장하면 첫 화면에 이어 하는 줄이 나온다', async () => {
+    const { saveGuestDraft } = jest.requireActual(
+      '../../../itinerary/utils/guestDraft',
+    );
+    expect(shownTexts()).not.toContain('이어서 만들기');
+    await ReactTestRenderer.act(async () => {
+      await saveGuestDraft({
+        version: 1,
+        planName: '부산',
+        destination: '부산',
+        destinationId: 2,
+        adults: 1,
+        children: 0,
+        days: [
+          { date: '2026-11-20', places: [{ id: 'temp_1', name: '해운대' }] },
+        ],
+      });
+    });
+    expect(shownTexts()).toEqual(
+      expect.arrayContaining(['작성하던 부산 일정', '1곳 담음', '이어서 만들기']),
+    );
+  });
+
   describe('빈 칸이 있을 때', () => {
     const press = async () => {
       await ReactTestRenderer.act(async () => {

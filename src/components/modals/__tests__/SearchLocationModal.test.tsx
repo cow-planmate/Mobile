@@ -198,6 +198,23 @@ describe('SearchLocationModal 검색', () => {
     expect(all).toContain('경기');
   });
 
+  it.each([
+    ['수원시', '수원'],
+    ['서울특별시', '서울'],
+    ['경기 광주시', '경기 광주'],
+    ['목포시', '목포'],
+  ])('%s처럼 행정 이름을 붙여 검색해도 찾는다', async (query, name) => {
+    const tree = await mount();
+    type(tree, query);
+    expect(texts(tree)).toContain(name);
+  });
+
+  it('이어서 열 창이 없으면 버튼이 완료다', async () => {
+    const tree = await mount({ doneAction: 'last' });
+    expect(texts(tree)).toContain('완료');
+    expect(texts(tree)).not.toContain('다음');
+  });
+
   it('앞뒤 공백은 무시한다', async () => {
     const tree = await mount();
     type(tree, '  가평 ');

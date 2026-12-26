@@ -294,7 +294,9 @@ export default function PopupModal({
                   disabled={doneDisabled}
                   activeOpacity={0.85}
                   accessibilityRole="button"
-                  accessibilityLabel={isNext ? '다음 단계로' : '선택 완료'}
+                  accessibilityLabel={
+                    doneLabel ?? (isNext ? '다음 단계로' : '선택 완료')
+                  }
                   accessibilityState={{ disabled: doneDisabled }}
                 >
                   <Text

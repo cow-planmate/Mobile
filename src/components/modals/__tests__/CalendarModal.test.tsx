@@ -19,7 +19,7 @@ const press = (tree: renderer.ReactTestRenderer, label: string) =>
 const mount = (
   onConfirm: jest.Mock,
   onClose = jest.fn(),
-  applyOn: 'select' | 'done' = 'select',
+  doneAction: 'next' | 'last' = 'next',
 ) => {
   let tree!: renderer.ReactTestRenderer;
   act(() => {
@@ -28,7 +28,7 @@ const mount = (
         visible
         onClose={onClose}
         onConfirm={onConfirm}
-        applyOn={applyOn}
+        doneAction={doneAction}
       />,
     );
   });
@@ -65,7 +65,7 @@ describe('CalendarModal', () => {
   });
 
   it('고른 기간을 박·일 수로 알려 준다', () => {
-    const tree = mount(jest.fn(), jest.fn(), 'done');
+    const tree = mount(jest.fn(), jest.fn(), 'last');
 
     press(tree, dayLabel(2026, 8, 12));
     press(tree, dayLabel(2026, 8, 13));
@@ -79,19 +79,35 @@ describe('CalendarModal', () => {
     act(() => tree.unmount());
   });
 
-  it('끝 날짜를 고른 순간 확인 버튼 없이 반영한다', () => {
+  it('출발일만 고르면 다음에 할 일을 알리고, 닫으면 정하지 않는다', () => {
     const onConfirm = jest.fn();
-    const tree = mount(onConfirm);
+    const onClose = jest.fn();
+    const tree = mount(onConfirm, onClose);
 
     press(tree, dayLabel(2026, 8, 12));
+    const texts = tree.root
+      .findAll(n => (n.type as unknown) === 'Text')
+      .map(n => [n.props.children].flat().join(''));
+    expect(texts.some(t => t.includes('돌아오는 날을 골라 주세요'))).toBe(true);
+
+    press(tree, '닫기');
     expect(onConfirm).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+    act(() => tree.unmount());
+  });
 
-    press(tree, dayLabel(2026, 8, 14));
-    expect(onConfirm).toHaveBeenCalledTimes(1);
-    const { startDate, endDate } = onConfirm.mock.calls[0][0];
-    expect(startDate.getDate()).toBe(12);
-    expect(endDate.getDate()).toBe(14);
-
+  it('지난 날짜는 누를 수 있는 앞뒤 달 날짜보다 흐리다', () => {
+    jest.setSystemTime(new Date(2026, 8, 10, 9, 0, 0));
+    const tree = mount(jest.fn());
+    const colorOf = (label: string) =>
+      StyleSheet.flatten(
+        tree.root
+          .findByProps({ accessibilityLabel: label })
+          .findAll(n => (n.type as unknown) === 'Text')[0].props.style,
+      ).color;
+    expect(colorOf(dayLabel(2026, 8, 9))).toBe('#D1D5DB');
+    expect(colorOf(dayLabel(2026, 7, 31))).toBe('#D1D5DB');
+    expect(colorOf(dayLabel(2026, 9, 1))).toBe('#6B7280');
     act(() => tree.unmount());
   });
 
@@ -101,8 +117,7 @@ describe('CalendarModal', () => {
     const tree = mount(onConfirm, onClose);
 
     press(tree, dayLabel(2026, 8, 12));
-    // 생성 흐름에서는 다음 팝업으로 이어지므로 버튼이 "다음"이다.
-    press(tree, '다음 단계로');
+    press(tree, '당일치기로 정하기');
 
     expect(onConfirm).toHaveBeenCalledTimes(1);
     const { startDate, endDate } = onConfirm.mock.calls[0][0];
@@ -131,7 +146,7 @@ describe('CalendarModal', () => {
     act(() => tree.unmount());
   });
 
-  describe("applyOn='done' (기본값)", () => {
+  describe('버튼을 눌러야 정해진다', () => {
     it('끝 날짜를 골라도 완료를 누르기 전에는 반영하지 않는다', () => {
       const onConfirm = jest.fn();
       let tree!: renderer.ReactTestRenderer;
@@ -161,7 +176,7 @@ describe('CalendarModal', () => {
     it('배경을 눌러 닫으면 아무것도 반영하지 않는다', () => {
       const onConfirm = jest.fn();
       const onClose = jest.fn();
-      const tree = mount(onConfirm, onClose, 'done');
+      const tree = mount(onConfirm, onClose, 'last');
 
       press(tree, dayLabel(2026, 8, 12));
       press(tree, '닫기');
@@ -174,7 +189,7 @@ describe('CalendarModal', () => {
   });
 
   it('생성 흐름이면 다음, 가져오기면 완료로 문구가 갈린다', () => {
-    const inFlow = mount(jest.fn(), jest.fn(), 'select');
+    const inFlow = mount(jest.fn(), jest.fn(), 'next');
     expect(
       inFlow.root.findAllByProps({ accessibilityLabel: '다음 단계로' }).length,
     ).toBeGreaterThan(0);
@@ -183,7 +198,7 @@ describe('CalendarModal', () => {
     ).toHaveLength(0);
     act(() => inFlow.unmount());
 
-    const standalone = mount(jest.fn(), jest.fn(), 'done');
+    const standalone = mount(jest.fn(), jest.fn(), 'last');
     expect(
       standalone.root.findAllByProps({ accessibilityLabel: '선택 완료' }).length,
     ).toBeGreaterThan(0);
@@ -193,7 +208,7 @@ describe('CalendarModal', () => {
   it('닫기 버튼으로도 닫을 수 있다', () => {
     const onConfirm = jest.fn();
     const onClose = jest.fn();
-    const tree = mount(onConfirm, onClose, 'done');
+    const tree = mount(onConfirm, onClose, 'last');
 
     press(tree, '닫기');
 

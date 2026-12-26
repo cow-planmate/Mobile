@@ -14,14 +14,8 @@ type CalendarModalProps = {
   initialStartDate?: Date;
   initialEndDate?: Date;
   onDone?: () => void;
-  /**
-   * 고른 즉시 반영할지, 완료를 눌렀을 때만 반영할지.
-   *
-   * 일정 생성처럼 입력 칸을 채우기만 하는 곳은 'select'가 맞다. 다만 확정이
-   * 곧 되돌리기 어려운 동작인 곳(피드 일정 가져오기)에서 즉시 반영하면
-   * 사용자가 날짜만 고르다가 일정을 복사해 버린다. 그래서 기본은 'done'이다.
-   */
-  applyOn?: 'select' | 'done';
+  /** 'next'는 다음 창이 이어질 때 "다음", 'last'는 여기서 끝날 때 "완료". */
+  doneAction?: 'next' | 'last';
 };
 
 interface CalendarDay {
@@ -47,7 +41,7 @@ export default function CalendarModal({
   initialStartDate,
   initialEndDate,
   onDone,
-  applyOn = 'done',
+  doneAction = 'last',
 }: CalendarModalProps) {
   const isLargeText = useTextScale() > 1;
   const [startDate, setStartDate] = useState<Date | null>(null);
@@ -161,50 +155,39 @@ export default function CalendarModal({
       }
 
       setEndDate(targetDate);
-      if (applyOn === 'select') {
-        onConfirm({ startDate, endDate: targetDate });
-      }
     },
-    [startDate, endDate, onConfirm, applyOn],
+    [startDate, endDate],
   );
 
-  // 완료를 눌러도 PopupModal이 이어서 onClose를 부르므로 확정은 한 쪽에서만 한다.
+  // 날짜는 아래 버튼을 눌렀을 때만 정해진다. 닫기·배경·뒤로 가기는 고르던 것을 버린다.
   const handleDone = () => {
-    // 날짜를 하나도 고르지 않았으면 아무 일도 하지 않는다.
     if (!startDate) return;
-    if (applyOn === 'done') {
-      onConfirm({ startDate, endDate: endDate ?? startDate });
-    }
+    onConfirm({ startDate, endDate: endDate ?? startDate });
     onDone?.();
   };
 
-  // 즉시 반영일 때만, 시작일만 고른 채로 닫으면 당일치기로 확정한다.
-  const handleClose = () => {
-    if (applyOn === 'select' && startDate && !endDate) {
-      onConfirm({ startDate, endDate: startDate });
-    }
-    onClose();
-  };
-
   // 고른 기간을 "12월 23일(수) ~ 28일(월)"과 "5박 6일"로 나눠 만든다.
+  // 출발일만 골랐으면 뒤쪽에 다음에 할 일을 적는다.
   const formatSelectedRange = () => {
     if (!startDate) return null;
     const fmt = (d: Date, withMonth: boolean) =>
       `${withMonth ? `${d.getMonth() + 1}월 ` : ''}${d.getDate()}일(${
         WEEK_DAYS[d.getDay()]
       })`;
-    if (!endDate) return { range: fmt(startDate, true), duration: null };
+    if (!endDate) {
+      return { range: fmt(startDate, true), note: '돌아오는 날을 골라 주세요' };
+    }
     // daysBetween은 시작·끝날을 모두 센 날 수라, 박 수는 하나 적다.
     const nights = daysBetween(startDate, endDate) - 1;
     if (nights === 0) {
-      return { range: fmt(startDate, true), duration: '당일치기' };
+      return { range: fmt(startDate, true), note: '당일치기' };
     }
     const sameMonth =
       startDate.getFullYear() === endDate.getFullYear() &&
       startDate.getMonth() === endDate.getMonth();
     return {
       range: `${fmt(startDate, true)} ~ ${fmt(endDate, !sameMonth)}`,
-      duration: `${nights}박 ${nights + 1}일`,
+      note: `${nights}박 ${nights + 1}일`,
     };
   };
 
@@ -224,11 +207,11 @@ export default function CalendarModal({
       visible={visible}
       accessibilityLabel="여행 기간 선택"
       footerDivider
-      onClose={handleClose}
+      onClose={onClose}
       onDone={handleDone}
-      // 일정 생성 흐름(select)에서는 다음 팝업이 이어지고, 피드에서 일정을 가져올
-      // 때(done)는 여기서 끝난다. 버튼 문구도 그에 맞춘다.
-      doneAction={applyOn === 'select' ? 'next' : 'last'}
+      doneAction={doneAction}
+      // 이대로 누르면 하루짜리가 되는 것을 미리 알린다.
+      doneLabel={startDate && !endDate ? '당일치기로 정하기' : undefined}
       doneDisabled={!startDate}
       size="fixed"
       fixedHeightRatio={isLargeText ? 0.79 : 0.67}
@@ -247,13 +230,11 @@ export default function CalendarModal({
           selectedRange && (
             <Text style={styles.rangeLabel}>
               {selectedRange.range}
-              {selectedRange.duration && (
-                <Text style={styles.rangeDuration}>
-                  {/* 글자를 키우면 한 줄에 들어가지 않아 아랫줄에 적는다. */}
-                  {isLargeText ? '\n' : ' · '}
-                  {selectedRange.duration}
-                </Text>
-              )}
+              <Text style={styles.rangeDuration}>
+                {/* 글자를 키우면 한 줄에 들어가지 않아 아랫줄에 적는다. */}
+                {isLargeText ? '\n' : ' · '}
+                {selectedRange.note}
+              </Text>
             </Text>
           )
         )}
@@ -364,9 +345,9 @@ export default function CalendarModal({
                         style={[
                           styles.dayText,
                           isToday(item.date) && !isSelected && styles.dayTextToday,
-                          isPast && styles.dayTextPast,
-                          // 이전·다음 달 날짜는 실제 달력처럼 이어 보이되 흐리게 둔다.
+                          // 앞뒤 달 날짜도 누를 수 있으므로 회색까지만, 누를 수 없는 지난 날짜는 가장 흐리게 둔다.
                           !item.isCurrentMonth && styles.dayTextOutside,
+                          isPast && styles.dayTextPast,
                           isSelected && styles.dayTextSelected,
                         ]}
                       >

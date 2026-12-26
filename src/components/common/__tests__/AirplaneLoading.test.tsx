@@ -11,13 +11,13 @@ describe('AirplaneLoading', () => {
     });
 
     const json = JSON.stringify(tree.toJSON());
-    expect(json).toContain('일정 정보를 불러오는 중...');
-    expect(json).toContain('PlanMate가 당신의 완벽한 여행을 그리고 있어요');
+    expect(json).toContain('일정을 만들고 있어요');
+    expect(json).toContain('잠시만 기다려 주세요');
     expect(
       tree.root.findAll(
         node =>
           node.props.accessibilityRole === 'progressbar' &&
-          node.props.accessibilityLabel === '일정 정보를 불러오는 중',
+          node.props.accessibilityLabel === '일정을 만들고 있어요',
       ).length,
     ).toBeGreaterThan(0);
 

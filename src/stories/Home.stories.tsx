@@ -63,6 +63,7 @@ type HomeInitial = {
   search?: boolean;
   calendar?: boolean;
   pax?: boolean;
+  draft?: boolean;
 };
 
 /**
@@ -100,8 +101,16 @@ function HomeHarness({ initial = {} }: { initial?: HomeInitial }) {
     paxText,
     startDate,
     endDate,
-    adults,
+    adults: paxChosen ? adults : null,
     children,
+    resumableDraft: initial.draft
+      ? {
+          destination: '제주',
+          placeCount: 4,
+          onResume: action('이어서 만들기'),
+          onDiscard: action('버리기'),
+        }
+      : null,
     isFormValid: Boolean(destination && dateText && paxText),
     isSearchModalVisible: searchOpen,
     isCalendarVisible: calendarOpen,
@@ -166,4 +175,9 @@ export const Case04Calendar: Story = {
 export const Case05Pax: Story = {
   name: '05. 인원 고르는 창',
   args: { initial: { filled: true, pax: true } },
+};
+
+export const Case06Draft: Story = {
+  name: '06. 작성하던 일정이 있을 때',
+  args: { initial: { draft: true } },
 };
