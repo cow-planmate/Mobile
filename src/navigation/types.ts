@@ -63,6 +63,7 @@ export type ScheduleStackParamList = {
   Profile: { scrollToItinerary?: boolean } | undefined;
   ChangePassword: undefined;
   Social: undefined;
+  Notification: undefined;
   Chat: {
     userId: string;
     nickname: string;

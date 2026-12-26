@@ -52,8 +52,12 @@ jest.mock('../../../../hooks/usePlanQueries', () => ({
 
 jest.mock('../../../../api/trips', () => ({
   getPendingInvitations: jest.fn(() => Promise.resolve([])),
-  acceptInvitation: jest.fn(() => Promise.resolve()),
-  rejectInvitation: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('../../../social/api', () => ({
+  fetchFriendRequests: jest.fn(() =>
+    Promise.resolve({ items: [], totalElements: 0 }),
+  ),
 }));
 
 jest.mock('../../../../hooks/useFcmNotifications', () => ({

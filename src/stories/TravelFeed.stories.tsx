@@ -121,7 +121,6 @@ type Initial = {
   sortBy?: string;
   sortOrder?: Order;
   filterOpen?: boolean;
-  notiOpen?: boolean;
 };
 
 /**
@@ -130,11 +129,9 @@ type Initial = {
  */
 function TravelFeedHarness({
   initial = {},
-  invitations: initialInvitations = [],
   overrides = {},
 }: {
   initial?: Initial;
-  invitations?: TravelFeedScreenViewProps['pendingRequests'];
   overrides?: Partial<TravelFeedScreenViewProps>;
 }) {
   const [query, setQuery] = useState(initial.query ?? '');
@@ -154,10 +151,6 @@ function TravelFeedHarness({
   const [tempSortOrder, setTempSortOrder] = useState<Order>(sortOrder);
 
   const [filterOpen, setFilterOpen] = useState(initial.filterOpen ?? false);
-  const [invitations, setInvitations] = useState(initialInvitations);
-  const removeInvitation = (id: number) =>
-    setInvitations(list => list.filter(item => item.requestId !== id));
-  const [notiOpen, setNotiOpen] = useState(initial.notiOpen ?? false);
 
   const visible = useMemo(() => {
     const days = (text: string) => {
@@ -221,8 +214,8 @@ function TravelFeedHarness({
   const props: TravelFeedScreenViewProps = {
     nickname: '민영',
     email: 'minyeong@planmate.app',
-    pendingRequests: invitations,
-    onNotificationPress: () => setNotiOpen(true),
+    pendingRequestsCount: 0,
+    onNotificationPress: action('알림 열기'),
     onNavigateProfile: action('마이페이지 이동'),
 
     searchQuery: query,
@@ -283,11 +276,6 @@ function TravelFeedHarness({
     onSelectSortBy: setTempSortBy,
     tempSortOrder,
     onSelectSortOrder: setTempSortOrder,
-
-    isNotificationVisible: notiOpen,
-    onCloseNotification: () => setNotiOpen(false),
-    onAccept: removeInvitation,
-    onReject: removeInvitation,
     ...overrides,
   };
 
@@ -304,11 +292,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // 스토리북은 내보내는 이름의 영문 순서로 정렬하므로 이름 앞에 번호를 붙여 순서를 맞춘다.
-
-const INVITATIONS = [
-  { requestId: 1, senderNickname: '한서준', planName: '제주 2박 3일' },
-  { requestId: 2, senderNickname: '오유진', planName: '부산 먹방 여행' },
-];
 
 export const Case01List: Story = {
   name: '01. 여행기 목록',
@@ -345,12 +328,5 @@ export const Case06Error: Story = {
   name: '06. 불러오기 실패',
   render: () => (
     <TravelFeedHarness overrides={{ feedItems: [], isError: true }} />
-  ),
-};
-
-export const Case07Notification: Story = {
-  name: '07. 알림 (초대 2건)',
-  render: () => (
-    <TravelFeedHarness initial={{ notiOpen: true }} invitations={INVITATIONS} />
   ),
 };

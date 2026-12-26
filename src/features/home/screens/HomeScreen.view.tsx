@@ -25,8 +25,6 @@ import FastImage from 'react-native-fast-image';
 import {
   CalendarModal,
   Header,
-  Invitation,
-  NotificationModal,
   SearchLocationModal,
 } from '../../../components/common';
 import PaxModal from '../components/PaxModal';
@@ -122,11 +120,6 @@ export interface HomeScreenViewProps {
   isSearchModalVisible: boolean;
   isCalendarVisible: boolean;
   isPaxModalVisible: boolean;
-  isNotificationModalVisible: boolean;
-  pendingRequestList: Invitation[];
-  onCloseNotificationModal: () => void;
-  onAcceptNotification: (requestId: number) => void;
-  onRejectNotification: (requestId: number) => void;
   startDate?: Date | null;
   endDate?: Date | null;
   adults?: number | null;
@@ -182,11 +175,6 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   onCreateItinerary,
   onSelectSpot,
   isCreating = false,
-  isNotificationModalVisible,
-  pendingRequestList,
-  onCloseNotificationModal,
-  onAcceptNotification,
-  onRejectNotification,
 }: HomeScreenViewProps) => {
   const flatListRef = useRef<FlatList>(null);
   const heroIndexRef = useRef(0);
@@ -646,13 +634,6 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         onConfirm={onConfirmPax}
         initialAdults={adults ?? 1}
         initialChildren={children ?? 0}
-      />
-      <NotificationModal
-        visible={isNotificationModalVisible}
-        onClose={onCloseNotificationModal}
-        invitations={pendingRequestList}
-        onAccept={onAcceptNotification}
-        onReject={onRejectNotification}
       />
     </View>
   );

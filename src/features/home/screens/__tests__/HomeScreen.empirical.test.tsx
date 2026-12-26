@@ -32,8 +32,6 @@ jest.mock('../../../../components/common', () => {
       React.createElement(View, { testID: 'paxModal', ...props }),
     SearchLocationModal: (props: any) =>
       React.createElement(View, { testID: 'searchModal', ...props }),
-    NotificationModal: (props: any) =>
-      React.createElement(View, { testID: 'notificationModal', ...props }),
     AirplaneLoading: () => null,
   };
 });
@@ -51,11 +49,6 @@ const createBaseProps = (
   isSearchModalVisible: false,
   isCalendarVisible: false,
   isPaxModalVisible: false,
-  isNotificationModalVisible: false,
-  pendingRequestList: [],
-  onCloseNotificationModal: jest.fn(),
-  onAcceptNotification: jest.fn(),
-  onRejectNotification: jest.fn(),
   startDate: null,
   endDate: null,
   adults: 1,

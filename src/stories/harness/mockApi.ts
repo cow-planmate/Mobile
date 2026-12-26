@@ -281,6 +281,28 @@ const respond = (path: string, method: string): unknown | undefined => {
         createdAt: ago(3000),
       }),
     ]);
+  // 일정 요청
+  if (/\/api\/collaboration-requests\/pending$/.test(path))
+    return {
+      requests: [
+        {
+          collaborationRequestId: 1,
+          senderId: 'u5',
+          senderNickname: '한서준',
+          planId: 'p1',
+          planName: '제주 2박 3일',
+          type: 'INVITE',
+        },
+        {
+          collaborationRequestId: 2,
+          senderId: 'u2',
+          senderNickname: '오유진',
+          planId: 'p2',
+          planName: '부산 먹방 여행',
+          type: 'REQUEST',
+        },
+      ],
+    };
   // 소셜·쪽지
   if (/\/api\/social\/friends$/.test(path))
     return {

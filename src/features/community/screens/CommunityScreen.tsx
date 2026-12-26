@@ -5,8 +5,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useAlert } from '../../../contexts/AlertContext';
-import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import {
@@ -16,14 +14,8 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { acceptInvitation, rejectInvitation } from '../../../api/trips';
-import { acceptedInviteTarget } from '../../../utils/collaborationRequest';
 import { useQueryClient } from '@tanstack/react-query';
-import { invalidatePlanCaches } from '../../../hooks/planCache';
-import {
-  usePendingInvitationActions,
-  usePendingInvitations,
-} from '../../../hooks/usePendingInvitations';
+import { useNotificationCount } from '../../notification';
 import { AnswerFilterKey, BOARDS, BoardKey, SortKey } from '../constants/board';
 import { CommunityStackParamList } from '../../../navigation/types';
 import { postsQueryKey, useHotPosts, usePosts } from '../hooks/queries';
@@ -38,7 +30,6 @@ const LEAVE_TRANSITION_MS = 500;
 const FILTERED_MIN_ITEMS = 8;
 
 export default function CommunityScreen() {
-  const { showAlert } = useAlert();
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const route = useRoute<RouteProp<CommunityStackParamList, 'CommunityMain'>>();
   const queryClient = useQueryClient();
@@ -52,10 +43,7 @@ export default function CommunityScreen() {
   const [answerFilter, setAnswerFilter] = useState<AnswerFilterKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [isNotificationModalVisible, setNotificationModalVisible] =
-    useState(false);
-  const { data: pendingRequests = [] } = usePendingInvitations(!!user);
-  const pendingInvitations = usePendingInvitationActions();
+  const notificationCount = useNotificationCount(!!user);
 
   useEffect(() => {
     const timer = setTimeout(
@@ -154,48 +142,6 @@ export default function CommunityScreen() {
     [],
   );
 
-  const fetchPendingRequests = pendingInvitations.invalidate;
-
-  const handleAcceptInvitation = useCallback(
-    async (requestId: number) => {
-      const invitedPlanId = acceptedInviteTarget(
-        pendingRequests.find(r => r.requestId === requestId),
-      );
-      try {
-        await acceptInvitation(requestId);
-
-        void invalidatePlanCaches(queryClient);
-        await fetchPendingRequests();
-        // 초대를 받아들였으면 그 일정이 목적지다. 알림 창을 닫고 바로 넘긴다.
-        if (invitedPlanId) {
-          setNotificationModalVisible(false);
-          navigation.navigate('ItineraryEditor', { planId: invitedPlanId });
-        }
-      } catch (error) {
-        showAlert({
-          title: '요청을 수락하지 못했어요',
-          message: getBackendErrorMessage(error),
-        });
-      }
-    },
-    [fetchPendingRequests, navigation, pendingRequests, queryClient, showAlert],
-  );
-
-  const handleRejectInvitation = useCallback(
-    async (requestId: number) => {
-      try {
-        await rejectInvitation(requestId);
-        await fetchPendingRequests();
-      } catch (error) {
-        showAlert({
-          title: '요청을 거절하지 못했어요',
-          message: getBackendErrorMessage(error),
-        });
-      }
-    },
-    [fetchPendingRequests, showAlert],
-  );
-
   const handleWritePost = useCallback(
     () =>
       requireLogin('writePost', () =>
@@ -249,13 +195,9 @@ export default function CommunityScreen() {
       onRefresh={handleRefresh}
       onLoadMore={handleLoadMore}
       user={user}
-      pendingRequests={pendingRequests}
-      isNotificationModalVisible={isNotificationModalVisible}
-      setNotificationModalVisible={setNotificationModalVisible}
-      onNotificationPress={() => setNotificationModalVisible(true)}
+      pendingRequestsCount={notificationCount}
+      onNotificationPress={() => navigation.navigate('Notification')}
       onNavigateProfile={() => navigation.navigate('Profile')}
-      onAcceptInvitation={handleAcceptInvitation}
-      onRejectInvitation={handleRejectInvitation}
     />
   );
 }

@@ -1,4 +1,4 @@
-import React, { ComponentProps } from 'react';
+import React from 'react';
 import {
   View,
   StatusBar,
@@ -10,7 +10,7 @@ import {
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
 import RotateCcw from 'lucide-react-native/dist/esm/icons/rotate-ccw';
-import { Header, NotificationModal } from '../../../components/common';
+import { Header } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
 import CollapsibleWriteButton from '../components/CollapsibleWriteButton';
 import FilterOption from '../components/FilterOption';
@@ -32,7 +32,7 @@ export interface AppliedChip {
 export interface TravelFeedScreenViewProps {
   nickname?: string;
   email?: string;
-  pendingRequests: ComponentProps<typeof NotificationModal>['invitations'];
+  pendingRequestsCount: number;
   onNotificationPress: () => void;
   onNavigateProfile: () => void;
 
@@ -80,17 +80,12 @@ export interface TravelFeedScreenViewProps {
   onSelectSortBy: (sortBy: string) => void;
   tempSortOrder: SortOrder;
   onSelectSortOrder: (order: SortOrder) => void;
-
-  isNotificationVisible: boolean;
-  onCloseNotification: () => void;
-  onAccept: (requestId: number) => void;
-  onReject: (requestId: number) => void;
 }
 
 export default function TravelFeedScreenView({
   nickname,
   email,
-  pendingRequests,
+  pendingRequestsCount,
   onNotificationPress,
   onNavigateProfile,
   searchQuery,
@@ -127,10 +122,6 @@ export default function TravelFeedScreenView({
   onSelectSortBy,
   tempSortOrder,
   onSelectSortOrder,
-  isNotificationVisible,
-  onCloseNotification,
-  onAccept,
-  onReject,
 }: TravelFeedScreenViewProps) {
   return (
     <View style={styles.container}>
@@ -138,7 +129,7 @@ export default function TravelFeedScreenView({
       <Header
         nickname={nickname}
         email={email}
-        pendingRequestsCount={pendingRequests.length}
+        pendingRequestsCount={pendingRequestsCount}
         onNotificationPress={onNotificationPress}
         onNavigateProfile={onNavigateProfile}
         showDivider={false}
@@ -338,14 +329,6 @@ export default function TravelFeedScreenView({
           </View>
         </ScrollView>
       </PopupModal>
-
-      <NotificationModal
-        visible={isNotificationVisible}
-        onClose={onCloseNotification}
-        invitations={pendingRequests}
-        onAccept={onAccept}
-        onReject={onReject}
-      />
     </View>
   );
 }

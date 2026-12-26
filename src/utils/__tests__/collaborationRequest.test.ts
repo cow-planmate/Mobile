@@ -1,8 +1,5 @@
 import {
   collaborationRequestNoun,
-  describeAcceptResult,
-  describeCollaborationRequest,
-  describeRejectResult,
   describeRequestResultMessage,
   describeRequestResultTitle,
   normalizeCollaborationRequestType,
@@ -22,21 +19,7 @@ describe('normalizeCollaborationRequestType', () => {
 });
 
 describe('요청 종류별 문구', () => {
-  it('초대와 편집 권한 요청을 반대로 말하지 않는다', () => {
-    expect(describeCollaborationRequest('INVITE')).toContain('초대');
-    expect(describeCollaborationRequest('REQUEST')).toContain('편집 권한');
-    expect(describeCollaborationRequest('REQUEST')).not.toContain('초대');
-  });
-
-  it('수락 결과는 요청 종류에 따라 주체가 다르다', () => {
-
-    expect(describeAcceptResult('INVITE')).toBe('일정에 참여했어요.');
-    expect(describeAcceptResult('REQUEST')).toBe('편집자로 추가했어요.');
-  });
-
-  it('거절 결과와 실패 제목도 구분한다', () => {
-    expect(describeRejectResult('INVITE')).toContain('초대');
-    expect(describeRejectResult('REQUEST')).toContain('편집 권한 요청');
+  it('초대와 편집 권한 요청을 구분한다', () => {
     expect(collaborationRequestNoun('INVITE')).toBe('초대');
     expect(collaborationRequestNoun('REQUEST')).toBe('편집 권한 요청');
   });

@@ -70,13 +70,9 @@ const baseProps = (
   onRefresh: jest.fn(),
   onLoadMore: jest.fn(),
   user: { nickname: '민영', email: 'minyeong@planmate.app' },
-  pendingRequests: [],
-  isNotificationModalVisible: false,
-  setNotificationModalVisible: jest.fn(),
+  pendingRequestsCount: 0,
   onNotificationPress: jest.fn(),
   onNavigateProfile: jest.fn(),
-  onAcceptInvitation: jest.fn(),
-  onRejectInvitation: jest.fn(),
   ...overrides,
 });
 

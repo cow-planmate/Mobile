@@ -28,11 +28,6 @@ const FILLED = {
   isFormValid: true,
 };
 
-const INVITATIONS = [
-  { requestId: 1, senderNickname: '한서준', planName: '제주 2박 3일' },
-  { requestId: 2, senderNickname: '오유진', planName: '부산 먹방 여행' },
-];
-
 const BASE_ARGS: HomeScreenViewProps = {
   nickname: '민영',
   email: 'minyeong@planmate.app',
@@ -44,8 +39,6 @@ const BASE_ARGS: HomeScreenViewProps = {
   isSearchModalVisible: false,
   isCalendarVisible: false,
   isPaxModalVisible: false,
-  isNotificationModalVisible: false,
-  pendingRequestList: [],
   startDate: null,
   endDate: null,
   adults: 1,
@@ -63,9 +56,6 @@ const BASE_ARGS: HomeScreenViewProps = {
   onConfirmPax: action('인원 확정'),
   onCreateItinerary: action('일정 생성'),
   onSelectSpot: action('명소 선택'),
-  onCloseNotificationModal: noop,
-  onAcceptNotification: action('초대 수락'),
-  onRejectNotification: action('초대 거절'),
 };
 
 type HomeInitial = {
@@ -73,12 +63,11 @@ type HomeInitial = {
   search?: boolean;
   calendar?: boolean;
   pax?: boolean;
-  notification?: boolean;
 };
 
 /**
- * 홈 화면의 창(여행지·기간·인원·알림)을 실제로 열고 닫고 고를 수 있게 하는 틀.
- * 고른 값은 화면 글자에 바로 반영되고, 초대는 수락·거절하면 목록에서 빠진다.
+ * 홈 화면의 창(여행지·기간·인원)을 실제로 열고 닫고 고를 수 있게 하는 틀.
+ * 고른 값은 화면 글자에 바로 반영된다.
  */
 function HomeHarness({ initial = {} }: { initial?: HomeInitial }) {
   const [destination, setDestination] = useState(
@@ -98,17 +87,11 @@ function HomeHarness({ initial = {} }: { initial?: HomeInitial }) {
   const [searchOpen, setSearchOpen] = useState(Boolean(initial.search));
   const [calendarOpen, setCalendarOpen] = useState(Boolean(initial.calendar));
   const [paxOpen, setPaxOpen] = useState(Boolean(initial.pax));
-  const [notiOpen, setNotiOpen] = useState(Boolean(initial.notification));
-  const [invitations, setInvitations] = useState(
-    initial.notification ? INVITATIONS : [],
-  );
 
   const dateText = startDate && endDate ? period(startDate, endDate) : '';
   const paxText = paxChosen
     ? `성인 ${adults}명${children > 0 ? `, 어린이 ${children}명` : ''}`
     : '';
-  const remove = (id: number) =>
-    setInvitations(list => list.filter(item => item.requestId !== id));
 
   const props: HomeScreenViewProps = {
     ...BASE_ARGS,
@@ -123,13 +106,6 @@ function HomeHarness({ initial = {} }: { initial?: HomeInitial }) {
     isSearchModalVisible: searchOpen,
     isCalendarVisible: calendarOpen,
     isPaxModalVisible: paxOpen,
-    isNotificationModalVisible: notiOpen,
-    pendingRequestsCount: invitations.length,
-    pendingRequestList: invitations,
-    onNotificationPress: () => setNotiOpen(true),
-    onCloseNotificationModal: () => setNotiOpen(false),
-    onAcceptNotification: remove,
-    onRejectNotification: remove,
     onOpenSearchModal: () => setSearchOpen(true),
     onCloseSearchModal: () => setSearchOpen(false),
     onSelectLocation: location => {
@@ -190,9 +166,4 @@ export const Case04Calendar: Story = {
 export const Case05Pax: Story = {
   name: '05. 인원 고르는 창',
   args: { initial: { filled: true, pax: true } },
-};
-
-export const Case06Notification: Story = {
-  name: '06. 알림 (초대 2건)',
-  args: { initial: { notification: true } },
 };

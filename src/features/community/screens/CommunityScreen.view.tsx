@@ -19,7 +19,7 @@ import Search from 'lucide-react-native/dist/esm/icons/search';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { styles } from './CommunityScreen.styles';
 import { shouldOpenCreateButton } from '../../itinerary/utils/createButtonCollapse';
-import { Header, NotificationModal } from '../../../components/common';
+import { Header } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
 import { EmptyState } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
@@ -60,13 +60,9 @@ export interface CommunityScreenViewProps {
   onLoadMore: () => void;
 
   user?: any;
-  pendingRequests: any[];
-  isNotificationModalVisible: boolean;
-  setNotificationModalVisible: (visible: boolean) => void;
+  pendingRequestsCount: number;
   onNotificationPress: () => void;
   onNavigateProfile: () => void;
-  onAcceptInvitation: (requestId: number) => void;
-  onRejectInvitation: (requestId: number) => void;
 }
 
 export default function CommunityScreenView({
@@ -89,13 +85,9 @@ export default function CommunityScreenView({
   onRefresh,
   onLoadMore,
   user,
-  pendingRequests,
-  isNotificationModalVisible,
-  setNotificationModalVisible,
+  pendingRequestsCount,
   onNotificationPress,
   onNavigateProfile,
-  onAcceptInvitation,
-  onRejectInvitation,
 }: CommunityScreenViewProps) {
   const selectedLabel =
     boards.find(board => board.key === selectedCategory)?.label ?? '';
@@ -270,7 +262,7 @@ export default function CommunityScreenView({
       <Header
         nickname={user?.nickname}
         email={user?.email}
-        pendingRequestsCount={pendingRequests.length}
+        pendingRequestsCount={pendingRequestsCount}
         onNotificationPress={onNotificationPress}
         onNavigateProfile={onNavigateProfile}
         showDivider={false}
@@ -486,14 +478,6 @@ export default function CommunityScreenView({
           </View>
         </ScrollView>
       </PopupModal>
-
-      <NotificationModal
-        visible={isNotificationModalVisible}
-        onClose={() => setNotificationModalVisible(false)}
-        invitations={pendingRequests}
-        onAccept={onAcceptInvitation}
-        onReject={onRejectInvitation}
-      />
     </View>
   );
 }

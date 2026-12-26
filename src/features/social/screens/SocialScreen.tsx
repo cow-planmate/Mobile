@@ -389,17 +389,17 @@ export default function SocialScreen() {
                     request.requester,
                     <>
                       {chip(
-                        '수락',
-                        () => handleAccept(request.id, request.requester),
-                        'primary',
-                      )}
-                      {chip(
                         '거절',
                         () =>
                           respond
                             .mutateAsync({ id: request.id, accept: false })
                             .catch(fail('요청을 거절하지 못했어요')),
                         'muted',
+                      )}
+                      {chip(
+                        '수락',
+                        () => handleAccept(request.id, request.requester),
+                        'primary',
                       )}
                     </>,
                   ),

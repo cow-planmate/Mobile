@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import SocialScreen from '../features/social/screens/SocialScreen';
+import NotificationScreen from '../features/notification/screens/NotificationScreen';
 import ChatScreen from '../features/social/screens/ChatScreen';
 import RouteHarness from './harness/RouteHarness';
 
@@ -28,5 +29,12 @@ export const Case02Chat: Story = {
       component={ChatScreen}
       params={{ userId: 'u2', nickname: '오유진' }}
     />
+  ),
+};
+
+export const Case03Notification: Story = {
+  name: '03. 알림',
+  render: () => (
+    <RouteHarness name="Notification" component={NotificationScreen} />
   ),
 };

@@ -1,7 +1,5 @@
 export { default as CalendarModal } from './CalendarModal';
 export * from './CalendarModal';
-export { default as NotificationModal } from './NotificationModal';
-export * from './NotificationModal';
 export { default as PopupModal } from './PopupModal';
 export * from './PopupModal';
 export { default as SearchLocationModal } from './SearchLocationModal';

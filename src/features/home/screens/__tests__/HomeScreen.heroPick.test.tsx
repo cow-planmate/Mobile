@@ -20,7 +20,6 @@ jest.mock('../../../../components/common', () => {
     Header: stub('header'),
     CalendarModal: stub('calendarModal'),
     SearchLocationModal: stub('searchModal'),
-    NotificationModal: stub('notificationModal'),
   };
 });
 
@@ -52,11 +51,6 @@ const baseProps = (
   isSearchModalVisible: false,
   isCalendarVisible: false,
   isPaxModalVisible: false,
-  isNotificationModalVisible: false,
-  pendingRequestList: [],
-  onCloseNotificationModal: jest.fn(),
-  onAcceptNotification: jest.fn(),
-  onRejectNotification: jest.fn(),
   onNotificationPress: jest.fn(),
   onNavigateProfile: jest.fn(),
   onOpenSearchModal: jest.fn(),

@@ -4,7 +4,6 @@ import { AppState, AppStateStatus, Modal, BackHandler } from 'react-native';
 import { AppStackParamList } from '../../../navigation/types';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { HomeScreenView } from './HomeScreen.view';
-import { acceptInvitation, rejectInvitation } from '../../../api/trips';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useInvitationSse } from '../../../hooks/useInvitationSse';
 import Toast from 'react-native-toast-message';
@@ -17,10 +16,7 @@ import {
 import { AirplaneLoading } from '../../../components/common';
 import { useCreateFullPlan } from '../../../hooks/usePlanQueries';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
-import {
-  usePendingInvitationActions,
-  usePendingInvitations,
-} from '../../../hooks/usePendingInvitations';
+import { usePendingInvitationActions } from '../../../hooks/usePendingInvitations';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   formatDateLocal,
@@ -31,10 +27,7 @@ import {
   UserProfile,
 } from '../../../hooks/useUserProfile';
 import {
-  acceptedInviteTarget,
   CollaborationRequestResult,
-  describeAcceptResult,
-  describeRejectResult,
   describeRequestResultMessage,
   describeRequestResultTitle,
 } from '../../../utils/collaborationRequest';
@@ -49,6 +42,8 @@ import {
   loadGuestDraft,
   saveGuestDraft,
 } from '../../itinerary';
+import { useNotificationCount } from '../../notification';
+import { FRIEND_REQUESTS_QUERY_KEY } from '../../social';
 import { useGuestDraftPrompt } from '../hooks/useGuestDraftPrompt';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
@@ -110,10 +105,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     },
     [],
   );
-  const { data: pendingRequests = [] } = usePendingInvitations(!!user);
+  const notificationCount = useNotificationCount(!!user);
   const pendingInvitations = usePendingInvitationActions();
-  const [isNotificationModalVisible, setNotificationModalVisible] =
-    useState(false);
   const [appState, setAppState] = useState<AppStateStatus>(
     AppState.currentState,
   );
@@ -141,7 +134,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
   });
 
   /**
-   * 알림을 눌러 들어왔으면 알림함을 연다.
+   * 알림을 눌러 들어왔으면 알림 화면을 연다.
    *
    * 목록만 새로 받고 끝내면 화면에 아무 변화가 없어 눌린 것조차 알 수 없었다.
    * 앱을 보고 있는 중에 온 알림은 안드로이드가 띄워 주지 않으므로, 대신 눌러서
@@ -161,7 +154,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       await fetchPendingRequests();
 
       if (origin === 'opened') {
-        setNotificationModalVisible(true);
+        navigation.navigate('Notification');
         return;
       }
 
@@ -173,7 +166,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         visibilityTime: 5000,
         onPress: () => {
           Toast.hide();
-          setNotificationModalVisible(true);
+          navigation.navigate('Notification');
         },
       });
     },
@@ -197,6 +190,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
       if (wasBackground && isNowActive && user) {
         void fetchPendingRequests();
+        void queryClient.invalidateQueries({
+          queryKey: FRIEND_REQUESTS_QUERY_KEY,
+        });
         void invalidatePlanCaches(queryClient);
       }
     });
@@ -206,107 +202,11 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     };
   }, [appState, fetchPendingRequests, queryClient, user]);
 
-  const findRequestType = (requestId: number) =>
-    pendingRequests.find(r => r.requestId === requestId)?.type;
-
-  const handleAlreadyProcessed = async (requestId: number, error: unknown) => {
-    if (!(await pendingInvitations.removeIfProcessed(requestId, error)))
-      return false;
-    showAlert({
-      title: '이미 처리된 요청이에요',
-      message: '알림 목록에서 정리했어요.',
-    });
-    return true;
-  };
-
-  const handleAccept = async (requestId: number) => {
-    const request = pendingRequests.find(r => r.requestId === requestId);
-    const type = request?.type;
-    const invitedPlanId = acceptedInviteTarget(request);
-    try {
-      await acceptInvitation(requestId);
-
-      void invalidatePlanCaches(queryClient);
-      await pendingInvitations.remove(requestId);
-      // 초대를 받아들였으면 그 일정이 목적지다. 알림 창을 닫고 바로 넘긴다.
-      if (invitedPlanId) {
-        setNotificationModalVisible(false);
-        navigation.navigate('ItineraryEditor', { planId: invitedPlanId });
-        return;
-      }
-      showAlert({
-        title: '요청을 수락했어요',
-        message: describeAcceptResult(type),
-      });
-      if (pendingRequests.length <= 1) {
-        setNotificationModalVisible(false);
-      }
-    } catch (e) {
-      if (await handleAlreadyProcessed(requestId, e)) return;
-      showAlert({
-        title: '요청을 수락하지 못했어요',
-        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
-        buttons: [
-          { text: '닫기', style: 'cancel' },
-          { text: '다시 시도', onPress: () => void handleAccept(requestId) },
-        ],
-      });
-    }
-  };
-
-  const rejectRequest = async (requestId: number) => {
-    const type = findRequestType(requestId);
-    try {
-      await rejectInvitation(requestId);
-      showAlert({ title: '거절했어요', message: describeRejectResult(type) });
-      await pendingInvitations.remove(requestId);
-      if (pendingRequests.length <= 1) {
-        setNotificationModalVisible(false);
-      }
-    } catch (e) {
-      if (await handleAlreadyProcessed(requestId, e)) return;
-      showAlert({
-        title: '요청을 거절하지 못했어요',
-        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
-        buttons: [
-          { text: '닫기', style: 'cancel' },
-          { text: '다시 시도', onPress: () => void rejectRequest(requestId) },
-        ],
-      });
-    }
-  };
-
-  const handleReject = (requestId: number) => {
-    const request = pendingRequests.find(r => r.requestId === requestId);
-    showAlert({
-      title: '요청을 거절할까요?',
-      message: request
-        ? `거절하면 ${request.senderNickname}님의 요청을 다시 받을 수 없어요.`
-        : '거절하면 다시 받을 수 없어요.',
-      buttons: [
-        { text: '취소', style: 'cancel' },
-        {
-          text: '거절',
-          style: 'destructive',
-          onPress: () => void rejectRequest(requestId),
-        },
-      ],
-    });
-  };
-
   // 한 시트가 닫히는 도중에 다음 시트를 띄우면 iOS에서 표시가 어긋난다.
   // 완료를 누르면 한 박자 두고 다음 단계를 연다.
   const handOff = (open: () => void) => {
     if (sheetHandOffRef.current) clearTimeout(sheetHandOffRef.current);
     sheetHandOffRef.current = setTimeout(open, SHEET_HANDOFF_MS);
-  };
-
-  const handleNotificationPress = () => {
-    if (pendingRequests.length === 0) {
-      showAlert({ title: '새로운 알림이 없어요' });
-      return;
-    }
-    setNotificationModalVisible(true);
   };
 
   const isFormValid =
@@ -538,7 +438,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       <HomeScreenView
         nickname={user?.nickname}
         email={user?.email}
-        pendingRequestsCount={pendingRequests.length}
+        pendingRequestsCount={notificationCount}
         destination={destination}
         destinationSido={destinationSido}
         dateText={getDateText()}
@@ -551,12 +451,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         endDate={endDate}
         adults={adults}
         children={children}
-        onNotificationPress={handleNotificationPress}
-        isNotificationModalVisible={isNotificationModalVisible}
-        pendingRequestList={pendingRequests}
-        onCloseNotificationModal={() => setNotificationModalVisible(false)}
-        onAcceptNotification={handleAccept}
-        onRejectNotification={handleReject}
+        onNotificationPress={() => navigation.navigate('Notification')}
         onNavigateProfile={() => navigation.navigate('Profile')}
         onOpenSearchModal={openSearchModal}
         onCloseSearchModal={() => setSearchModalVisible(false)}

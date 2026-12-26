@@ -1,10 +1,7 @@
-import React, { useState } from 'react';
 import { Image } from 'react-native';
 import type { Meta, StoryObj } from '@storybook/react';
 import { action } from 'storybook/actions';
-import CommunityScreenView, {
-  type CommunityScreenViewProps,
-} from '../features/community/screens/CommunityScreen.view';
+import CommunityScreenView from '../features/community/screens/CommunityScreen.view';
 import {
   BOARDS,
   BoardKey,
@@ -12,8 +9,6 @@ import {
   AnswerFilterKey,
 } from '../features/community/constants/board';
 import { CommunityPostSummary } from '../features/community/types';
-
-const noop = () => {};
 
 // 앱에 들어 있는 지역 사진을 목록 썸네일로 쓴다.
 const PHOTOS: Record<string, number> = {
@@ -159,35 +154,9 @@ const FREE_POSTS = [
   }),
 ];
 
-/**
- * 알림 창을 실제로 열고 닫을 수 있게 하는 틀. 초대는 수락·거절하면 목록에서 빠진다.
- */
-function CommunityHarness({
-  openNotification = false,
-  ...props
-}: CommunityScreenViewProps & { openNotification?: boolean }) {
-  const [notiOpen, setNotiOpen] = useState(openNotification);
-  const [invitations, setInvitations] = useState(props.pendingRequests);
-  const remove = (id: number) =>
-    setInvitations(list => list.filter(item => item.requestId !== id));
-
-  return (
-    <CommunityScreenView
-      {...props}
-      pendingRequests={invitations}
-      isNotificationModalVisible={notiOpen}
-      setNotificationModalVisible={setNotiOpen}
-      onNotificationPress={() => setNotiOpen(true)}
-      onAcceptInvitation={remove}
-      onRejectInvitation={remove}
-    />
-  );
-}
-
 const meta = {
   title: '04. 커뮤니티/01. 게시판',
-  component: CommunityHarness,
-  render: args => <CommunityHarness {...args} />,
+  component: CommunityScreenView,
   // 상단바가 상태바 높이를 직접 얹는다. 스토리북도 위쪽에 같은 여백을 두므로 끈다.
   parameters: { noSafeArea: true },
   args: {
@@ -210,15 +179,11 @@ const meta = {
     onRefresh: action('당겨서 새로고침'),
     onLoadMore: action('다음 페이지 로드'),
     user: { nickname: '민영', email: 'minyeong@planmate.app' },
-    pendingRequests: [],
-    isNotificationModalVisible: false,
-    setNotificationModalVisible: noop,
+    pendingRequestsCount: 0,
     onNotificationPress: action('알림 열기'),
     onNavigateProfile: action('마이페이지 이동'),
-    onAcceptInvitation: action('초대 수락'),
-    onRejectInvitation: action('초대 거절'),
   },
-} satisfies Meta<typeof CommunityHarness>;
+} satisfies Meta<typeof CommunityScreenView>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -258,11 +223,6 @@ const QNA_POSTS = [
   }),
 ];
 
-const INVITATIONS = [
-  { requestId: 1, senderNickname: '한서준', planName: '제주 2박 3일' },
-  { requestId: 2, senderNickname: '오유진', planName: '부산 먹방 여행' },
-];
-
 export const Case01Free: Story = {
   name: '01. 자유게시판 (뜨는 글 + 목록)',
 };
@@ -290,12 +250,4 @@ export const Case05Loading: Story = {
 export const Case06Error: Story = {
   name: '06. 불러오기 실패',
   args: { posts: [], hotPosts: [], isError: true },
-};
-
-export const Case07Notification: Story = {
-  name: '07. 알림 (초대 2건)',
-  args: {
-    pendingRequests: INVITATIONS,
-    openNotification: true,
-  },
 };

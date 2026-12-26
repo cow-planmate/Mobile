@@ -7,7 +7,7 @@ import { useFcmNotifications } from '../../../../hooks/useFcmNotifications';
 import { useInvitationSse } from '../../../../hooks/useInvitationSse';
 import { OWNED_PLAN_IDS_QUERY_KEY } from '../../../../hooks/usePlanOwnership';
 import { PENDING_INVITATIONS_QUERY_KEY } from '../../../../hooks/usePendingInvitations';
-import { acceptInvitation, rejectInvitation } from '../../../../api/trips';
+import { FRIEND_REQUESTS_QUERY_KEY } from '../../../social';
 
 const mockNavigate = jest.fn();
 const mockAddListener = jest.fn((event, callback) => {
@@ -74,8 +74,12 @@ jest.mock('../../../../hooks/usePlanQueries', () => ({
 
 jest.mock('../../../../api/trips', () => ({
   getPendingInvitations: jest.fn(() => Promise.resolve([])),
-  acceptInvitation: jest.fn(() => Promise.resolve()),
-  rejectInvitation: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('../../../social/api', () => ({
+  fetchFriendRequests: jest.fn(() =>
+    Promise.resolve({ items: [], totalElements: 0 }),
+  ),
 }));
 
 jest.mock('../../../../hooks/useFcmNotifications', () => ({
@@ -218,16 +222,14 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
     });
   });
 
-  it('초대를 수락하면 알림을 닫고 그 일정의 편집 화면으로 바로 넘어간다', async () => {
+  it('종 숫자는 일정 요청과 친구 요청을 더하고, 누르면 알림 화면으로 간다', async () => {
     queryClient.setQueryData(PENDING_INVITATIONS_QUERY_KEY, [
-      {
-        requestId: 7,
-        senderNickname: '동료',
-        planId: '31',
-        planName: '부산 여행',
-        type: 'INVITE',
-      },
+      { requestId: 7, senderNickname: '동료', planId: '31', type: 'INVITE' },
     ]);
+    queryClient.setQueryData(FRIEND_REQUESTS_QUERY_KEY, {
+      items: [{ id: 1 }, { id: 2 }],
+      totalElements: 2,
+    });
     let tree: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => {
       tree = ReactTestRenderer.create(
@@ -240,103 +242,28 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
     const view = tree!.root.findByType(
       require('../HomeScreen.view').HomeScreenView,
     );
-    await ReactTestRenderer.act(async () => {
-      await view.props.onAcceptNotification(7);
-    });
+    expect(view.props.pendingRequestsCount).toBe(3);
 
-    expect(mockNavigate).toHaveBeenCalledWith('ItineraryEditor', {
-      planId: '31',
-    });
-    // 곧바로 화면이 바뀌므로 '요청을 수락했어요' 알림으로 한 번 더 막지 않는다.
-    expect(mockShowAlert).not.toHaveBeenCalledWith(
-      expect.objectContaining({ title: '요청을 수락했어요' }),
-    );
+    ReactTestRenderer.act(() => view.props.onNotificationPress());
+    expect(mockNavigate).toHaveBeenCalledWith('Notification');
   });
 
-  it('편집 권한 요청을 수락할 때는 보던 화면에 그대로 둔다', async () => {
-    queryClient.setQueryData(PENDING_INVITATIONS_QUERY_KEY, [
-      {
-        requestId: 8,
-        senderNickname: '동료',
-        planId: '31',
-        planName: '부산 여행',
-        type: 'REQUEST',
-      },
-    ]);
-    let tree: ReactTestRenderer.ReactTestRenderer;
+  it('일정 요청 푸시를 눌러 들어오면 알림 화면을 연다', async () => {
     await ReactTestRenderer.act(async () => {
-      tree = ReactTestRenderer.create(
-        <QueryClientProvider client={queryClient}>
-          <HomeScreen navigation={mockNavigation} route={mockRoute} />
-        </QueryClientProvider>,
-      );
-      mountedRenderers.push(tree);
-    });
-    const view = tree!.root.findByType(
-      require('../HomeScreen.view').HomeScreenView,
-    );
-    await ReactTestRenderer.act(async () => {
-      await view.props.onAcceptNotification(8);
-    });
-
-    expect(mockNavigate).not.toHaveBeenCalledWith(
-      'ItineraryEditor',
-      expect.anything(),
-    );
-    expect(mockShowAlert).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '요청을 수락했어요' }),
-    );
-  });
-
-  it.each(['accept', 'reject'])(
-    '다른 기기에서 처리한 요청의 %s 응답은 재시도 대신 목록과 권한을 갱신한다',
-    async action => {
-      queryClient.setQueryData(PENDING_INVITATIONS_QUERY_KEY, [
-        {
-          requestId: 1,
-          senderNickname: '동료',
-          planName: '여행',
-          type: 'INVITE',
-        },
-      ]);
-      const request = action === 'accept' ? acceptInvitation : rejectInvitation;
-      (request as jest.Mock).mockRejectedValueOnce({
-        response: { data: { code: 'COLLAB_005' } },
-      });
-      const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
-      let tree: ReactTestRenderer.ReactTestRenderer;
-      await ReactTestRenderer.act(async () => {
-        tree = ReactTestRenderer.create(
+      mountedRenderers.push(
+        ReactTestRenderer.create(
           <QueryClientProvider client={queryClient}>
             <HomeScreen navigation={mockNavigation} route={mockRoute} />
           </QueryClientProvider>,
-        );
-        mountedRenderers.push(tree);
-      });
-      const view = tree!.root.findByType(
-        require('../HomeScreen.view').HomeScreenView,
+        ),
       );
-      await ReactTestRenderer.act(async () => {
-        if (action === 'accept') {
-          await view.props.onAcceptNotification(1);
-        } else {
-          view.props.onRejectNotification(1);
-          mockShowAlert.mock.calls[
-            mockShowAlert.mock.calls.length - 1
-          ][0].buttons[1].onPress();
-        }
-      });
-      expect(queryClient.getQueryData(PENDING_INVITATIONS_QUERY_KEY)).toEqual(
-        [],
-      );
-      expect(invalidate).toHaveBeenCalledWith({
-        queryKey: OWNED_PLAN_IDS_QUERY_KEY,
-      });
-      expect(mockShowAlert).toHaveBeenLastCalledWith(
-        expect.objectContaining({ title: '이미 처리된 요청이에요' }),
-      );
-    },
-  );
+    });
+    const calls = (useFcmNotifications as jest.Mock).mock.calls;
+    await ReactTestRenderer.act(async () => {
+      await calls[calls.length - 1][0].onInvitationPush('opened', 'request');
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('Notification');
+  });
 
   it('renders correctly and performs flow for itinerary creation', async () => {
     let renderer: ReactTestRenderer.ReactTestRenderer | undefined;

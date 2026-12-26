@@ -9,15 +9,9 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
-import { useAlert } from '../../../contexts/AlertContext';
 import { TravelFeedItem } from '../components/TravelFeedList';
-import { acceptInvitation, rejectInvitation } from '../../../api/trips';
 import { useQueryClient } from '@tanstack/react-query';
-import { invalidatePlanCaches } from '../../../hooks/planCache';
-import {
-  usePendingInvitationActions,
-  usePendingInvitations,
-} from '../../../hooks/usePendingInvitations';
+import { useNotificationCount } from '../../notification';
 import {
   useFeedPosts,
   useFeedRegionCounts,
@@ -27,11 +21,6 @@ import { formatDuration } from '../services/communityApi';
 import { resolveAvatarUrl } from '../utils/avatar';
 import { buildFeedRegionOptions } from '../utils/feedRegions';
 import { FeedFilterParams } from '../types';
-import {
-  acceptedInviteTarget,
-  describeAcceptResult,
-  describeRejectResult,
-} from '../../../utils/collaborationRequest';
 import { shouldOpenCreateButton } from '../../itinerary/utils/createButtonCollapse';
 import {
   ALL,
@@ -51,7 +40,6 @@ const LEAVE_TRANSITION_MS = 500;
 
 export default function TravelFeedScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
-  const { showAlert } = useAlert();
   const queryClient = useQueryClient();
   const user = useAuthStore(state => state.user);
   const requireLogin = useRequireLogin();
@@ -64,10 +52,7 @@ export default function TravelFeedScreen() {
   const [filterDuration, setFilterDuration] = useState(ALL);
 
   const [isFilterModalVisible, setFilterModalVisible] = useState(false);
-  const [isNotificationModalVisible, setNotificationModalVisible] =
-    useState(false);
-  const { data: pendingRequests = [] } = usePendingInvitations(!!user);
-  const pendingInvitations = usePendingInvitationActions();
+  const notificationCount = useNotificationCount(!!user);
 
   const [tempSortBy, setTempSortBy] = useState(DEFAULT_SORT_BY);
   const [tempSortOrder, setTempSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -249,78 +234,6 @@ export default function TravelFeedScreen() {
     }
   }, [feedQuery]);
 
-  const findRequestType = (requestId: number) =>
-    pendingRequests.find(r => r.requestId === requestId)?.type;
-
-  const handleAccept = async (requestId: number) => {
-    const request = pendingRequests.find(r => r.requestId === requestId);
-    const type = request?.type;
-    const invitedPlanId = acceptedInviteTarget(request);
-    try {
-      await acceptInvitation(requestId);
-
-      void invalidatePlanCaches(queryClient);
-      await pendingInvitations.remove(requestId);
-      // 초대를 받아들였으면 그 일정이 목적지다. 알림 창을 닫고 바로 넘긴다.
-      if (invitedPlanId) {
-        setNotificationModalVisible(false);
-        navigation.navigate('ItineraryEditor', { planId: invitedPlanId });
-        return;
-      }
-      showAlert({
-        title: '요청을 수락했어요',
-        message: describeAcceptResult(type),
-      });
-      if (pendingRequests.length <= 1) {
-        setNotificationModalVisible(false);
-      }
-    } catch (e) {
-      if (await pendingInvitations.removeIfProcessed(requestId, e)) {
-        showAlert({
-          title: '이미 처리된 요청이에요',
-          message: '알림 목록에서 정리했어요.',
-        });
-        return;
-      }
-      showAlert({
-        title: '요청을 수락하지 못했어요',
-        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
-      });
-    }
-  };
-
-  const handleReject = async (requestId: number) => {
-    const type = findRequestType(requestId);
-    try {
-      await rejectInvitation(requestId);
-      showAlert({ title: '거절했어요', message: describeRejectResult(type) });
-      await pendingInvitations.remove(requestId);
-      if (pendingRequests.length <= 1) {
-        setNotificationModalVisible(false);
-      }
-    } catch (e) {
-      if (await pendingInvitations.removeIfProcessed(requestId, e)) {
-        showAlert({
-          title: '이미 처리된 요청이에요',
-          message: '알림 목록에서 정리했어요.',
-        });
-        return;
-      }
-      showAlert({
-        title: '요청을 거절하지 못했어요',
-        message: '인터넷 연결을 확인하고 다시 시도해 주세요.',
-      });
-    }
-  };
-
-  const onNotificationPress = () => {
-    if (pendingRequests.length === 0) {
-      showAlert({ title: '새로운 알림이 없어요' });
-      return;
-    }
-    setNotificationModalVisible(true);
-  };
-
   const onNavigateProfile = () => {
     navigation.navigate('Profile');
   };
@@ -372,8 +285,8 @@ export default function TravelFeedScreen() {
     <TravelFeedScreenView
       nickname={user?.nickname}
       email={user?.email}
-      pendingRequests={pendingRequests}
-      onNotificationPress={onNotificationPress}
+      pendingRequestsCount={notificationCount}
+      onNotificationPress={() => navigation.navigate('Notification')}
       onNavigateProfile={onNavigateProfile}
       searchQuery={searchQuery}
       onChangeSearchQuery={setSearchQuery}
@@ -409,10 +322,6 @@ export default function TravelFeedScreen() {
       onSelectSortBy={setTempSortBy}
       tempSortOrder={tempSortOrder}
       onSelectSortOrder={setTempSortOrder}
-      isNotificationVisible={isNotificationModalVisible}
-      onCloseNotification={() => setNotificationModalVisible(false)}
-      onAccept={handleAccept}
-      onReject={handleReject}
     />
   );
 }
