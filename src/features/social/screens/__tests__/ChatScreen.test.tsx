@@ -23,6 +23,7 @@ jest.mock('../../../../store/useAuthStore', () => ({
   useAuthStore: (selector: any) => selector({ user: { userId: 'me' } }),
 }));
 jest.mock('../../../../components/common/BackTopBar', () => () => null);
+jest.mock('../../../community/components/PublicProfileModal', () => () => null);
 jest.mock('../../api', () => ({
   openChatRoom: jest.fn(),
   markRoomRead: jest.fn(() => Promise.resolve()),
@@ -96,6 +97,36 @@ describe('ChatScreen 상태 화면', () => {
 
     expect(textsOf(tree)).toContain('아직 주고받은 쪽지가 없어요');
     expect(textsOf(tree)).toContain('민지님에게 첫 쪽지를 보내 보세요.');
+    act(() => tree.unmount());
+  });
+
+  it('날이 바뀌는 곳에만 날짜 줄을 넣는다', async () => {
+    const message = (id: number, createdAt: string) => ({
+      id,
+      roomId: 7,
+      senderId: 'me',
+      content: `쪽지 ${id}`,
+      createdAt,
+      deleted: false,
+    });
+    mockOpenChatRoom.mockResolvedValue({ roomId: 7 });
+    mockUseMessages.mockReturnValue({
+      data: {
+        messages: [
+          message(3, '2025-12-19T09:00:00'),
+          message(2, '2025-12-18T10:15:00'),
+          message(1, '2025-12-18T10:12:00'),
+        ],
+      },
+      error: null,
+    });
+    const tree = await render();
+    const days = textsOf(tree).filter(text => /요일$/.test(String(text)));
+
+    expect(days).toEqual([
+      '2025년 12월 19일 금요일',
+      '2025년 12월 18일 목요일',
+    ]);
     act(() => tree.unmount());
   });
 });

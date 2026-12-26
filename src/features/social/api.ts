@@ -18,6 +18,13 @@ export interface FriendRequestItem {
   createdAt: string;
 }
 
+export interface SentFriendRequest {
+  id: number;
+  requesterId: string;
+  addresseeId: string;
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELED';
+}
+
 export interface ChatRoom {
   roomId: number;
   partner: SocialUser;
@@ -46,6 +53,7 @@ const post = async <T>(path: string, body?: unknown) => (await axios.post<T>(url
 export const fetchFriends = () => get<Items<SocialUser>>('/friends');
 export const searchUsers = (q: string) => get<Items<SocialUser>>(`/users/search?q=${encodeURIComponent(q)}`);
 export const fetchFriendRequests = () => get<Items<FriendRequestItem>>('/friend-requests');
+export const fetchSentFriendRequests = () => get<SentFriendRequest[]>('/friend-requests/sent');
 /** 상대가 먼저 보낸 요청이 있으면 서버가 바로 수락하고 ACCEPTED 를 준다 */
 export const sendFriendRequest = (addresseeId: string) => post<{ status: string }>('/friend-requests', { addresseeId });
 export const respondFriendRequest = (id: number, accept: boolean) =>

@@ -14,6 +14,16 @@ export const styles = StyleSheet.create({
   skeletonBubbles: { gap: normalize(10) },
   skeletonMine: { alignSelf: 'flex-end' },
   list: { flexGrow: 1, padding: normalize(16), gap: normalize(10) },
+  day: {
+    marginTop: normalize(8),
+    marginBottom: normalize(16),
+    fontSize: normalize(12),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Medium',
+    color: '#6B7280',
+    textAlign: 'center',
+  },
+  dayFirst: { marginTop: 0 },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: normalize(6) },
   rowMine: { flexDirection: 'row-reverse' },
   bubble: {
@@ -22,14 +32,8 @@ export const styles = StyleSheet.create({
     paddingVertical: normalize(10),
     borderRadius: normalize(16),
   },
-  bubbleMine: {
-    backgroundColor: '#1344FF',
-    borderBottomRightRadius: normalize(4),
-  },
-  bubbleTheirs: {
-    backgroundColor: '#F1F3F5',
-    borderBottomLeftRadius: normalize(4),
-  },
+  bubbleMine: { backgroundColor: '#1344FF' },
+  bubbleTheirs: { backgroundColor: '#F1F3F5' },
   bubbleText: {
     fontSize: normalize(15),
     lineHeight: normalize(22),
@@ -37,7 +41,7 @@ export const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   bubbleTextMine: { color: '#FFFFFF' },
-  deletedText: { fontStyle: 'italic', color: '#6B7280' },
+  deletedText: { fontStyle: 'italic' },
   time: {
     fontSize: normalize(11),
     fontFamily: 'Pretendard-Regular',

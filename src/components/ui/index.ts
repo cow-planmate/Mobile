@@ -6,6 +6,7 @@ export { default as Chip } from './Chip';
 export * from './Chip';
 export { default as Badge } from './Badge';
 export * from './Badge';
+export { default as CountBadge } from './CountBadge';
 export { default as StatRow, StatItem } from './StatRow';
 export * from './StatRow';
 export { default as EmptyState } from './EmptyState';

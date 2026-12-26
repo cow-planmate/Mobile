@@ -9,23 +9,36 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Check from 'lucide-react-native/dist/esm/icons/check';
+import CircleX from 'lucide-react-native/dist/esm/icons/circle-x';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import EllipsisVertical from 'lucide-react-native/dist/esm/icons/ellipsis-vertical';
 import Mail from 'lucide-react-native/dist/esm/icons/mail';
-import UserMinus from 'lucide-react-native/dist/esm/icons/user-minus';
+import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
+import User from 'lucide-react-native/dist/esm/icons/user';
 import UserPlus from 'lucide-react-native/dist/esm/icons/user-plus';
+import Toast from 'react-native-toast-message';
 import BackTopBar from '../../../components/common/BackTopBar';
 import PopupModal from '../../../components/modals/PopupModal';
-import { EmptyState, UnderlineTabs } from '../../../components/ui';
+import {
+  Bone,
+  CountBadge,
+  EmptyState,
+  Skeleton,
+  UnderlineTabs,
+} from '../../../components/ui';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { useAuthStore } from '../../../store/useAuthStore';
-import { getBackendErrorMessage } from '../../../utils/errorHandler';
+import {
+  getBackendErrorMessage,
+  getDisplayErrorMessage,
+  NETWORK_ERROR_MESSAGE,
+} from '../../../utils/errorHandler';
 import { normalize } from '../../../utils/normalize';
 import type { AppStackParamList } from '../../../navigation/types';
 import UserAvatar from '../../community/components/UserAvatar';
 import PublicProfileModal from '../../community/components/PublicProfileModal';
-import { timeAgo } from '../../community/utils/timeAgo';
 import type { SocialUser } from '../api';
 import {
   useChatRooms,
@@ -34,11 +47,51 @@ import {
   useRemoveFriend,
   useRespondFriendRequest,
   useSendFriendRequest,
+  useSentFriendRequests,
   useUserSearch,
 } from '../hooks';
+import { roomTime } from '../utils/chatTime';
 import { styles } from './SocialScreen.styles';
 
 type Tab = 'friends' | 'chats';
+
+const FriendsSkeleton = () => (
+  <Skeleton label="친구 목록을 불러오는 중" delayMs={0}>
+    {[48, 64, 40, 56].map(width => (
+      <View key={width} style={styles.userRow}>
+        <View style={styles.userInfo}>
+          <Bone width={40} height={40} radius={20} />
+          <Bone width={width} height={14} />
+        </View>
+        <Bone width={66} height={40} radius={10} />
+      </View>
+    ))}
+  </Skeleton>
+);
+
+const RoomsSkeleton = () => (
+  <Skeleton
+    label="쪽지함을 불러오는 중"
+    delayMs={0}
+    style={[styles.card, styles.roomCard]}
+  >
+    {[
+      [44, 180],
+      [52, 210],
+      [40, 120],
+      [48, 160],
+    ].map(([name, last], index) => (
+      <View key={name} style={[styles.roomRow, index > 0 && styles.roomLine]}>
+        <Bone width={44} height={44} radius={22} />
+        <View style={styles.roomBones}>
+          <Bone width={name} height={14} />
+          <Bone width={last} height={12} />
+        </View>
+        <Bone width={32} height={12} />
+      </View>
+    ))}
+  </Skeleton>
+);
 
 /** 친구·받은 요청·쪽지함 — 웹 /social 과 같은 기능 */
 export default function SocialScreen() {
@@ -50,14 +103,21 @@ export default function SocialScreen() {
   const [tab, setTab] = useState<Tab>('friends');
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  // 서버의 보낸 요청 목록을 다시 받기 전에도 바로 '요청함'으로 보인다.
+  const [justSentIds, setJustSentIds] = useState<string[]>([]);
   const [profileUser, setProfileUser] = useState<SocialUser | null>(null);
   // 닫히는 동안에도 닉네임이 남아 있도록 대상과 열림 여부를 따로 둔다.
   const [menuUser, setMenuUser] = useState<SocialUser | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
 
-  const friends = useFriends().data?.items ?? [];
-  const requests = useFriendRequests().data?.items ?? [];
-  const rooms = useChatRooms().data?.items ?? [];
+  const friendsQuery = useFriends();
+  const requestsQuery = useFriendRequests();
+  const roomsQuery = useChatRooms();
+  const { data: sentRequests } = useSentFriendRequests();
+  const friends = friendsQuery.data?.items ?? [];
+  const requests = requestsQuery.data?.items ?? [];
+  const rooms = roomsQuery.data?.items ?? [];
   const search = useUserSearch(query);
   const sendRequest = useSendFriendRequest();
   const respond = useRespondFriendRequest();
@@ -68,6 +128,18 @@ export default function SocialScreen() {
     return () => clearTimeout(timer);
   }, [input]);
 
+  const searching = !!input.trim();
+  const clearSearch = () => {
+    setInput('');
+    setQuery('');
+  };
+
+  const sentIds = new Set([
+    ...justSentIds,
+    ...(sentRequests ?? [])
+      .filter(request => request.status === 'PENDING')
+      .map(request => request.addresseeId),
+  ]);
   const friendIds = new Set(friends.map(f => f.userId));
   const found = (search.data?.items ?? []).filter(u => u.userId !== myUserId);
   const unread = rooms.reduce((sum, r) => sum + r.unreadCount, 0);
@@ -87,15 +159,25 @@ export default function SocialScreen() {
     });
 
   const handleRequest = (user: SocialUser) =>
-    sendRequest.mutateAsync(user.userId).then(
-      result =>
-        showAlert({
-          title:
-            result.status === 'ACCEPTED'
-              ? `${user.nickname}님과 친구가 되었어요`
-              : '친구 요청을 보냈어요',
+    sendRequest.mutateAsync(user.userId).then(result => {
+      const accepted = result.status === 'ACCEPTED';
+      if (!accepted) setJustSentIds(ids => [...ids, user.userId]);
+      Toast.show({
+        type: 'success',
+        text1: accepted
+          ? `${user.nickname}님과 친구가 됐어요`
+          : '친구 요청을 보냈어요',
+      });
+    }, fail('친구 요청을 보내지 못했어요'));
+
+  const handleAccept = (id: number, user: SocialUser) =>
+    respond.mutateAsync({ id, accept: true }).then(
+      () =>
+        Toast.show({
+          type: 'success',
+          text1: `${user.nickname}님과 친구가 됐어요`,
         }),
-      fail('친구 요청을 보내지 못했어요'),
+      fail('요청을 수락하지 못했어요'),
     );
 
   const handleRemove = (user: SocialUser) =>
@@ -114,6 +196,40 @@ export default function SocialScreen() {
         },
       ],
     });
+
+  const renderFailure = (
+    title: string,
+    error: unknown,
+    onRetry: () => void,
+  ) => (
+    <View style={[styles.card, styles.failCard]}>
+      <EmptyState
+        plain
+        title={title}
+        description={getDisplayErrorMessage(error, NETWORK_ERROR_MESSAGE)}
+        actionLabel="다시 시도"
+        onAction={onRetry}
+      />
+    </View>
+  );
+
+  const renderSearchAction = (user: SocialUser) => {
+    if (friendIds.has(user.userId))
+      return <Text style={styles.muted}>친구</Text>;
+    if (sentIds.has(user.userId))
+      return (
+        <View style={styles.sent}>
+          <Check size={normalize(14)} color="#6B7280" strokeWidth={2.4} />
+          <Text style={styles.muted}>요청함</Text>
+        </View>
+      );
+    return chip(
+      '친구 요청',
+      () => handleRequest(user),
+      'soft',
+      <UserPlus size={normalize(13)} color={'#1344FF'} />,
+    );
+  };
 
   const renderUser = (
     user: SocialUser,
@@ -151,7 +267,7 @@ export default function SocialScreen() {
   const chip = (
     label: string,
     onPress: () => void,
-    variant: 'primary' | 'soft' | 'muted' = 'soft',
+    variant: 'primary' | 'soft' | 'muted' | 'neutral' = 'soft',
     icon?: React.ReactNode,
   ) => (
     <TouchableOpacity
@@ -168,14 +284,32 @@ export default function SocialScreen() {
   );
 
   return (
-    <View style={[styles.container, screenInsets]}>
+    <View
+      style={[styles.container, { paddingBottom: screenInsets.paddingBottom }]}
+    >
       <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
-      <BackTopBar title="친구·쪽지" onBack={() => navigation.goBack()} />
+      <BackTopBar
+        title="친구·쪽지"
+        onBack={() => navigation.goBack()}
+        safeTop
+        showDivider={false}
+      />
       <UnderlineTabs
         items={[
-          { key: 'friends', label: '친구', count: friends.length },
-          { key: 'chats', label: '쪽지함', count: unread || undefined },
+          {
+            key: 'friends',
+            label: '친구',
+            count: friendsQuery.data && friends.length,
+          },
+          {
+            key: 'chats',
+            label: '쪽지함',
+            badge: unread,
+            accessibilityLabel:
+              unread > 0 ? `쪽지함, 안 읽은 쪽지 ${unread}개` : '쪽지함',
+          },
         ]}
+        variant="mono"
         scrollable={false}
         selectedKey={tab}
         onSelect={key => setTab(key as Tab)}
@@ -187,26 +321,59 @@ export default function SocialScreen() {
       >
         {tab === 'friends' ? (
           <>
-            <View style={styles.searchWrap}>
-              <View style={styles.searchBox}>
-                <Search size={normalize(18)} color="#6B7280" />
-                <TextInput
-                  style={styles.searchInput}
-                  value={input}
-                  onChangeText={setInput}
-                  placeholder="닉네임으로 친구 찾기"
-                  placeholderTextColor="#6B7280"
-                  accessibilityLabel="닉네임 검색"
-                />
-              </View>
+            <View
+              style={[
+                styles.searchBox,
+                searchFocused && styles.searchBoxActive,
+              ]}
+            >
+              <Search size={normalize(18)} color="#6B7280" />
+              <TextInput
+                style={styles.searchInput}
+                value={input}
+                onChangeText={setInput}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
+                placeholder="닉네임으로 친구 찾기"
+                placeholderTextColor="#6B7280"
+                accessibilityLabel="닉네임 검색"
+              />
+              {input.length > 0 && (
+                <TouchableOpacity
+                  style={styles.clearButton}
+                  onPress={clearSearch}
+                  accessibilityRole="button"
+                  accessibilityLabel="검색어 지우기"
+                >
+                  <CircleX
+                    size={normalize(18)}
+                    color="#6B7280"
+                    strokeWidth={2}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
 
-            {!!query && (
-              <View style={styles.section}>
+            {searching && (
+              <View style={styles.card}>
                 <Text style={styles.sectionTitle}>검색 결과</Text>
                 {found.length === 0 ? (
-                  search.isFetching ? (
-                    <Text style={styles.muted}>찾는 중…</Text>
+                  search.isError && !search.isFetching ? (
+                    <EmptyState
+                      plain
+                      title="친구를 찾지 못했어요"
+                      description={getDisplayErrorMessage(
+                        search.error,
+                        NETWORK_ERROR_MESSAGE,
+                      )}
+                      actionLabel="다시 시도"
+                      onAction={() => search.refetch()}
+                      style={styles.sectionEmpty}
+                    />
+                  ) : !search.data ? (
+                    <Text style={[styles.muted, styles.searchingText]}>
+                      찾는 중…
+                    </Text>
                   ) : (
                     <EmptyState
                       plain
@@ -216,27 +383,13 @@ export default function SocialScreen() {
                     />
                   )
                 ) : (
-                  found.map(user =>
-                    renderUser(
-                      user,
-                      friendIds.has(user.userId) ? (
-                        <Text style={styles.muted}>친구</Text>
-                      ) : (
-                        chip(
-                          '친구 요청',
-                          () => handleRequest(user),
-                          'soft',
-                          <UserPlus size={normalize(13)} color={'#1344FF'} />,
-                        )
-                      ),
-                    ),
-                  )
+                  found.map(user => renderUser(user, renderSearchAction(user)))
                 )}
               </View>
             )}
 
-            {requests.length > 0 && (
-              <View style={styles.section}>
+            {!searching && requests.length > 0 && (
+              <View style={styles.card}>
                 <Text style={styles.sectionTitle}>
                   받은 친구 요청 {requests.length}
                 </Text>
@@ -246,10 +399,7 @@ export default function SocialScreen() {
                     <>
                       {chip(
                         '수락',
-                        () =>
-                          respond
-                            .mutateAsync({ id: request.id, accept: true })
-                            .catch(fail('요청을 수락하지 못했어요')),
+                        () => handleAccept(request.id, request.requester),
                         'primary',
                       )}
                       {chip(
@@ -266,66 +416,100 @@ export default function SocialScreen() {
               </View>
             )}
 
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>내 친구 {friends.length}</Text>
-              {friends.length === 0 ? (
-                <EmptyState
-                  plain
-                  title="아직 친구가 없어요"
-                  description="닉네임으로 찾아 친구 요청을 보내보세요."
-                  style={styles.sectionEmpty}
-                />
-              ) : (
-                friends.map(friend =>
-                  renderUser(
-                    friend,
-                    <>
-                      {chip(
-                        '쪽지',
-                        () => openChat(friend),
-                        'soft',
-                        <Mail size={normalize(14)} color={'#1344FF'} />,
-                      )}
-                      <TouchableOpacity
-                        style={styles.menuButton}
-                        onPress={() => {
-                          setMenuUser(friend);
-                          setMenuVisible(true);
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${friend.nickname} 메뉴 열기`}
-                      >
-                        <EllipsisVertical
-                          size={normalize(18)}
-                          color="#4B5563"
-                          strokeWidth={2.4}
-                        />
-                      </TouchableOpacity>
-                    </>,
-                  ),
-                )
+            {/* 친구 목록까지 실패하면 아래 안내 하나로 알리고 함께 다시 받는다. */}
+            {!searching &&
+              requestsQuery.isError &&
+              !requestsQuery.data &&
+              !friendsQuery.isError &&
+              renderFailure(
+                '받은 친구 요청을 불러오지 못했어요',
+                requestsQuery.error,
+                () => requestsQuery.refetch(),
               )}
-            </View>
+
+            {searching ? null : friendsQuery.isError && !friendsQuery.data ? (
+              renderFailure(
+                '친구 목록을 불러오지 못했어요',
+                friendsQuery.error,
+                () => {
+                  friendsQuery.refetch();
+                  if (!requestsQuery.data) requestsQuery.refetch();
+                },
+              )
+            ) : (
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>
+                  {friendsQuery.data ? `내 친구 ${friends.length}` : '내 친구'}
+                </Text>
+                {!friendsQuery.data ? (
+                  <FriendsSkeleton />
+                ) : friends.length === 0 ? (
+                  <EmptyState
+                    plain
+                    title="아직 친구가 없어요"
+                    description="닉네임으로 찾아 친구 요청을 보내보세요."
+                    style={styles.sectionEmpty}
+                  />
+                ) : (
+                  friends.map(friend =>
+                    renderUser(
+                      friend,
+                      <>
+                        {chip(
+                          '쪽지',
+                          () => openChat(friend),
+                          'neutral',
+                          <Mail size={normalize(14)} color={'#4B5563'} />,
+                        )}
+                        <TouchableOpacity
+                          style={styles.menuButton}
+                          onPress={() => {
+                            setMenuUser(friend);
+                            setMenuVisible(true);
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${friend.nickname} 메뉴 열기`}
+                        >
+                          <EllipsisVertical
+                            size={normalize(18)}
+                            color="#4B5563"
+                            strokeWidth={2.4}
+                          />
+                        </TouchableOpacity>
+                      </>,
+                    ),
+                  )
+                )}
+              </View>
+            )}
           </>
+        ) : roomsQuery.isError && !roomsQuery.data ? (
+          renderFailure('쪽지함을 불러오지 못했어요', roomsQuery.error, () =>
+            roomsQuery.refetch(),
+          )
+        ) : !roomsQuery.data ? (
+          <RoomsSkeleton />
         ) : rooms.length === 0 ? (
-          <EmptyState
-            plain
-            title="주고받은 쪽지가 없어요"
-            description="게시글 작성자나 친구에게 쪽지를 보내보세요."
-            style={styles.roomsEmpty}
-          />
+          <View style={[styles.card, styles.failCard]}>
+            <EmptyState
+              plain
+              title="주고받은 쪽지가 없어요"
+              description="게시글 작성자나 친구에게 쪽지를 보내보세요."
+            />
+          </View>
         ) : (
-          <View style={styles.roomGroup}>
-            {rooms.map(room => (
+          <View style={[styles.card, styles.roomCard]}>
+            {rooms.map((room, index) => (
               <TouchableOpacity
                 key={room.roomId}
-                style={[
-                  styles.roomRow,
-                  room.unreadCount > 0 && styles.roomRowUnread,
-                ]}
+                style={[styles.roomRow, index > 0 && styles.roomLine]}
                 onPress={() => openChat(room.partner)}
                 accessibilityRole="button"
-                accessibilityLabel={`${room.partner.nickname}님과의 쪽지`}
+                accessibilityLabel={
+                  room.unreadCount > 0
+                    ? `${room.partner.nickname}님과의 쪽지, 안 읽은 쪽지 ${room.unreadCount}개`
+                    : `${room.partner.nickname}님과의 쪽지`
+                }
               >
                 <UserAvatar
                   name={room.partner.nickname}
@@ -333,11 +517,12 @@ export default function SocialScreen() {
                   avatarHash={room.partner.avatarHash}
                   size={normalize(44)}
                 />
-                <View style={styles.userTexts}>
+                <View style={styles.roomTexts}>
                   <View style={styles.roomTop}>
                     <Text
                       style={[
                         styles.userName,
+                        styles.roomName,
                         room.unreadCount > 0 && styles.userNameUnread,
                       ]}
                       numberOfLines={1}
@@ -346,7 +531,7 @@ export default function SocialScreen() {
                     </Text>
                     {!!room.lastMessageAt && (
                       <Text style={styles.roomTime}>
-                        {timeAgo(room.lastMessageAt)}
+                        {roomTime(room.lastMessageAt)}
                       </Text>
                     )}
                   </View>
@@ -362,16 +547,12 @@ export default function SocialScreen() {
                   >
                     {room.lastMessage ??
                       (room.lastMessageAt
-                        ? '삭제된 메시지입니다'
-                        : '아직 메시지가 없어요')}
+                        ? '삭제된 쪽지예요'
+                        : '아직 쪽지가 없어요')}
                   </Text>
                 </View>
                 {room.unreadCount > 0 && (
-                  <View style={styles.unread}>
-                    <Text style={styles.unreadText}>
-                      {room.unreadCount > 99 ? '99+' : room.unreadCount}
-                    </Text>
-                  </View>
+                  <CountBadge count={room.unreadCount} size={22} />
                 )}
               </TouchableOpacity>
             ))}
@@ -392,13 +573,13 @@ export default function SocialScreen() {
             style={styles.menuRow}
             onPress={() => {
               setMenuVisible(false);
-              if (menuUser) openChat(menuUser);
+              setProfileUser(menuUser);
             }}
             activeOpacity={0.6}
             accessibilityRole="button"
           >
-            <Mail size={normalize(20)} color="#4B5563" strokeWidth={2} />
-            <Text style={styles.menuText}>쪽지 보내기</Text>
+            <User size={normalize(20)} color="#4B5563" strokeWidth={2} />
+            <Text style={styles.menuText}>프로필 보기</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.menuRow}
@@ -410,7 +591,7 @@ export default function SocialScreen() {
             activeOpacity={0.6}
             accessibilityRole="button"
           >
-            <UserMinus size={normalize(20)} color="#DC2626" strokeWidth={1.8} />
+            <Trash2 size={normalize(20)} color="#DC2626" strokeWidth={1.8} />
             <Text style={[styles.menuText, styles.menuTextDanger]}>
               친구 삭제
             </Text>

@@ -25,7 +25,9 @@ import {
 import { normalize } from '../../../utils/normalize';
 import type { AppStackParamList } from '../../../navigation/types';
 import { markRoomRead, openChatRoom } from '../api';
+import PublicProfileModal from '../../community/components/PublicProfileModal';
 import { useMessages, useSendMessage } from '../hooks';
+import { dayLabel, isSameDay } from '../utils/chatTime';
 import { styles } from './ChatScreen.styles';
 
 const formatTime = (iso: string) =>
@@ -64,7 +66,7 @@ const ChatSkeleton = () => (
   </Skeleton>
 );
 
-/** 1:1 쪽지 — 상대와의 방을 열고(없으면 생성) 보이는 마지막 메시지까지 읽음 처리한다 */
+/** 1:1 쪽지 — 상대와의 방을 열고(없으면 생성) 보이는 마지막 쪽지까지 읽음 처리한다 */
 export default function ChatScreen() {
   const navigation = useNavigation();
   const { params } = useRoute<RouteProp<AppStackParamList, 'Chat'>>();
@@ -74,6 +76,7 @@ export default function ChatScreen() {
   const myUserId = useAuthStore(state => state.user?.userId);
   const [roomId, setRoomId] = useState<number>();
   const [text, setText] = useState('');
+  const [profileVisible, setProfileVisible] = useState(false);
   const [openError, setOpenError] = useState<unknown>();
   const messagesQuery = useMessages(roomId);
   const { data } = messagesQuery;
@@ -126,7 +129,13 @@ export default function ChatScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
-      <BackTopBar title={params.nickname} onBack={() => navigation.goBack()} />
+      <BackTopBar
+        title={params.nickname}
+        onBack={() => navigation.goBack()}
+        showDivider={false}
+        onTitlePress={() => setProfileVisible(true)}
+        titleAccessibilityLabel={`${params.nickname} 프로필 보기`}
+      />
 
       {loadError ? (
         <EmptyState
@@ -154,9 +163,13 @@ export default function ChatScreen() {
               style={styles.center}
             />
           }
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const mine = item.senderId === myUserId;
-            return (
+            // 최신순이라 다음 칸이 바로 앞에 주고받은 쪽지다.
+            const previous = messages[index + 1];
+            const startsDay =
+              !previous || !isSameDay(previous.createdAt, item.createdAt);
+            const bubble = (
               <View style={[styles.row, mine && styles.rowMine]}>
                 <View
                   style={[
@@ -171,11 +184,21 @@ export default function ChatScreen() {
                       item.deleted && styles.deletedText,
                     ]}
                   >
-                    {item.deleted ? '삭제된 메시지입니다' : item.content}
+                    {item.deleted ? '삭제된 쪽지예요' : item.content}
                   </Text>
                 </View>
                 <Text style={styles.time}>{formatTime(item.createdAt)}</Text>
               </View>
+            );
+            return startsDay ? (
+              <View>
+                <Text style={[styles.day, !previous && styles.dayFirst]}>
+                  {dayLabel(item.createdAt)}
+                </Text>
+                {bubble}
+              </View>
+            ) : (
+              bubble
             );
           }}
         />
@@ -186,7 +209,7 @@ export default function ChatScreen() {
           style={styles.input}
           value={text}
           onChangeText={setText}
-          placeholder="메시지를 입력하세요"
+          placeholder="쪽지를 입력하세요"
           placeholderTextColor={'#6B7280'}
           maxLength={1000}
           multiline
@@ -209,6 +232,13 @@ export default function ChatScreen() {
           />
         </TouchableOpacity>
       </View>
+
+      <PublicProfileModal
+        visible={profileVisible}
+        onClose={() => setProfileVisible(false)}
+        userId={params.userId}
+        fallbackName={params.nickname}
+      />
     </KeyboardAvoidingView>
   );
 }

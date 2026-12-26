@@ -42,4 +42,27 @@ describe('BackTopBar', () => {
       tree!.root.findByProps({ accessibilityLabel: '뒤로 가기' }).props.disabled,
     ).toBe(true);
   });
+
+  it('제목 누르기를 주면 제목이 이름 붙은 버튼이 된다', () => {
+    const onTitlePress = jest.fn();
+    let tree: renderer.ReactTestRenderer;
+
+    act(() => {
+      tree = renderer.create(
+        <BackTopBar
+          title="지수"
+          onBack={jest.fn()}
+          onTitlePress={onTitlePress}
+          titleAccessibilityLabel="지수 프로필 보기"
+        />,
+      );
+    });
+
+    act(() =>
+      tree!.root
+        .findByProps({ accessibilityLabel: '지수 프로필 보기' })
+        .props.onPress(),
+    );
+    expect(onTitlePress).toHaveBeenCalledTimes(1);
+  });
 });
