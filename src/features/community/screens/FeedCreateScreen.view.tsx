@@ -338,8 +338,8 @@ export function FeedCreateScreenView({
 
         <View style={styles.group}>
           <Text style={styles.section}>상세 일정</Text>
-          {/* 공개할 일정이 있을 때만 메모를 함께 공개할지 묻는다. */}
-          {previewDays.length > 0 && (
+          {/* 공개할 일정이 있을 때만 묻는다. 수정할 때는 일정을 다시 보내지 않아 묻지 않는다. */}
+          {!isEditMode && previewDays.length > 0 && (
             <TouchableOpacity
               style={styles.memoRow}
               onPress={onToggleIncludeMemo}

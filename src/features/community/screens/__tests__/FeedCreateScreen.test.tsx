@@ -379,7 +379,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     act(() => tree.unmount());
   });
 
-  it('일정을 고르면 기간과 메모 공개 선택이 따라 나온다', () => {
+  it('수정할 때는 저장되지 않는 메모 공개를 묻지 않는다', () => {
     mockRouteParams.postId = '42';
     mockExistingPostData = {
       category: 'feed',
@@ -398,7 +398,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     const texts = textsOf(tree);
 
     expect(texts).toContain('1박 2일');
-    expect(texts).toContain('일정의 개인 메모도 함께 공개');
+    expect(texts).not.toContain('일정의 개인 메모도 함께 공개');
 
     act(() => tree.unmount());
   });
@@ -583,17 +583,38 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     act(() => tree.unmount());
   });
 
-  it('개인 메모는 사용자가 직접 켜야 공개된다', () => {
-    mockRouteParams.postId = '42';
-    mockExistingPostData = {
-      category: 'feed',
-      title: '제주 3박 4일',
-      contentText: '내용',
-      image: null,
-      itinerary: { days: [{ day: 1, items: [] }] },
-    };
-
+  it('개인 메모는 사용자가 직접 켜야 공개된다', async () => {
+    mockRouteParams.postId = undefined;
+    const get = jest.spyOn(axios, 'get').mockResolvedValue({
+      data: {
+        planFrame: {
+          planId: 1,
+          planName: '서울 여행',
+          destinationId: 1,
+          destinationName: '서울',
+          adultCount: 1,
+          childCount: 0,
+        },
+        timetables: [{ timeTableId: 1, date: '2026-09-15' }],
+        placeBlocks: [],
+      },
+    });
     const tree = render();
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: '내 일정 가져오기' })
+        .props.onPress(),
+    );
+    const plan = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node =>
+        node
+          .findAllByType(Text)
+          .some(text => text.props.children === '서울 여행'),
+      )!;
+    await act(async () => plan.props.onPress());
+    get.mockRestore();
+
     const box = tree.root.findByProps({
       accessibilityLabel: '일정의 개인 메모도 함께 공개',
     });
