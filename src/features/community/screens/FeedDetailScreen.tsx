@@ -39,6 +39,9 @@ import {
 } from '../hooks/queries';
 import { formatDuration } from '../services/communityApi';
 import { canForkItinerary } from '../utils/itineraryToPlan';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import { useTextScale } from '../../../utils/textScale';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import { resolveAvatarUrl } from '../utils/avatar';
 import PostContentView from '../components/PostContentView';
@@ -72,6 +75,8 @@ export default function FeedDetailScreen() {
   const postId = route.params?.postId;
   const user = useAuthStore(state => state.user);
   const requireLogin = useRequireLogin();
+  const isKeyboardVisible = useKeyboardVisible();
+  const isLargeText = useTextScale() > 1;
 
   const [isAuthorProfileVisible, setAuthorProfileVisible] = useState(false);
   const [selectedDay, setSelectedDay] = useState(0);
@@ -124,6 +129,7 @@ export default function FeedDetailScreen() {
     );
 
   const forkLock = useSubmitLock();
+  const isForking = fork.isPending || forkLock.isSubmitting;
 
   const handleForkPress = () =>
     requireLogin('fork', () => setDateModalVisible(true));
@@ -307,16 +313,19 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         </Text>
       </TouchableOpacity>
 
-      {/* 공유는 셀 수가 없어 숫자가 붙지 않는다. 추천·비추천만 남은 너비를
-        반씩 갖고, 공유는 아이콘 하나 크기의 정사각으로 끝을 막는다. */}
+      {/* 글자를 키우면 셋이 한 줄에 들어가지 않아 공유는 아이콘만 남긴다. */}
       <TouchableOpacity
-        style={styles.shareButton}
+        style={[styles.shareButton, isLargeText && styles.shareButtonCompact]}
         onPress={handleShare}
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="여행기 공유"
       >
-        <Share2 size={normalize(18)} color="#666666" />
+        <Share2
+          size={normalize(isLargeText ? 18 : 14)}
+          color={COLORS.textSecondary}
+        />
+        {!isLargeText && <Text style={styles.reactionText}>공유</Text>}
       </TouchableOpacity>
     </View>
   );
@@ -570,40 +579,8 @@ ${buildWebUrl(`travel/${post.id}`)}`,
 
         <View style={styles.band} />
         <View style={[styles.block, styles.actionCard]}>
-          {/* 추천·비추천·공유와 가져가기를 한 칸에 모은다. 일정을 다 보고 하는 일이라 흩어 두지 않는다. */}
+          {/* 가져가기는 가장 중요한 동작이라 여기 두지 않고 화면 아래에 고정한다. */}
           {renderReactions()}
-          {days.length > 0 && (
-            <TouchableOpacity
-              style={[
-                styles.forkButton,
-                (!isForkable || fork.isPending) && styles.forkButtonDisabled,
-              ]}
-              onPress={handleForkPress}
-              disabled={!isForkable || fork.isPending}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityState={{
-                disabled: !isForkable || fork.isPending,
-              }}
-            >
-              <Copy
-                size={normalize(18)}
-                color={isForkable ? COLORS.white : '#666666'}
-              />
-              <Text
-                style={[
-                  styles.forkButtonText,
-                  !isForkable && styles.forkButtonTextOff,
-                ]}
-              >
-                {!isForkable
-                  ? '가져갈 일정이 없어요'
-                  : fork.isPending
-                  ? '가져오는 중…'
-                  : '내 일정으로 가져가기'}
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
 
         <View style={styles.band} />
@@ -673,6 +650,36 @@ ${buildWebUrl(`travel/${post.id}`)}`,
           </>
         )}
       </ScrollView>
+      {/* 가져갈 일정이 없으면 버튼을 두지 않고, 댓글을 쓰는 동안에는 접는다. */}
+      {isForkable && !isKeyboardVisible && (
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={[
+              styles.forkButton,
+              isForking && styles.forkButtonDisabled,
+            ]}
+            onPress={handleForkPress}
+            disabled={isForking}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isForking, busy: isForking }}
+          >
+            {isForking ? (
+              <Spinner color="#4B5563" />
+            ) : (
+              <Copy size={normalize(18)} color={COLORS.white} />
+            )}
+            <Text
+              style={[
+                styles.forkButtonText,
+                isForking && styles.forkButtonTextOff,
+              ]}
+            >
+              {isForking ? '가져오는 중…' : '내 일정으로 가져가기'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
       <BottomInsetFiller />
 
       <PublicProfileModal
@@ -696,6 +703,8 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         visible={isDateModalVisible}
         onClose={() => setDateModalVisible(false)}
         onConfirm={handleForkConfirm}
+        fixedDays={days.length || undefined}
+        doneLabel="이 날짜로 가져가기"
       />
     </View>
   );

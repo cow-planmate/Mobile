@@ -219,6 +219,38 @@ describe('CalendarModal', () => {
     act(() => tree.unmount());
   });
 
+  it('일수가 정해져 있으면 출발일만 고르고 끝 날은 따라 정해진다', () => {
+    const onConfirm = jest.fn();
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <CalendarModal
+          visible
+          onClose={jest.fn()}
+          onConfirm={onConfirm}
+          fixedDays={3}
+          doneLabel="이 날짜로 가져가기"
+        />,
+      );
+    });
+    const texts = () =>
+      tree.root
+        .findAll(n => (n.type as unknown) === 'Text')
+        .map(n => [n.props.children].flat().join(''));
+
+    expect(texts().some(t => t.includes('출발일을 골라 주세요'))).toBe(true);
+    press(tree, dayLabel(2026, 8, 12));
+    // 다시 누르면 끝 날이 아니라 출발일이 바뀐다. 달을 넘겨도 일수는 그대로다.
+    press(tree, dayLabel(2026, 8, 29));
+    expect(texts().some(t => t.includes('2박 3일'))).toBe(true);
+
+    press(tree, '이 날짜로 가져가기');
+    const { startDate, endDate } = onConfirm.mock.calls[0][0];
+    expect(startDate).toEqual(new Date(2026, 8, 29));
+    expect(endDate).toEqual(new Date(2026, 9, 1));
+    act(() => tree.unmount());
+  });
+
   it('지난 날짜는 누를 수 없다', () => {
     const onConfirm = jest.fn();
     jest.setSystemTime(new Date(2026, 8, 10, 9, 0, 0));

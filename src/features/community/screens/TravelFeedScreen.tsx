@@ -25,7 +25,6 @@ import { shouldOpenCreateButton } from '../../itinerary/utils/createButtonCollap
 import {
   ALL,
   DURATION_RANGES,
-  FEED_FALLBACK_IMAGE,
   FEED_REGIONS,
   SORT_PARAMS,
   DEFAULT_SORT_BY,
@@ -201,7 +200,7 @@ export default function TravelFeedScreen() {
           authorAvatar:
             resolveAvatarUrl(post.authorImage, post.authorAvatarHash, 100) ??
             '',
-          thumbnailUrl: post.image || FEED_FALLBACK_IMAGE,
+          thumbnailUrl: post.image ?? '',
           createdAt: post.createdAt,
           likes: post.likes,
           dislikes: post.dislikes,

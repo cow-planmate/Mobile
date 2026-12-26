@@ -58,11 +58,6 @@ export const styles = StyleSheet.create({
     color: '#1A1A1A',
     letterSpacing: -0.4,
   },
-  sectionTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
-  },
   sectionGap: { marginTop: normalize(18) },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -74,9 +69,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(5),
-    height: normalize(36),
-    paddingHorizontal: normalize(12),
-    borderRadius: normalize(18),
+    minHeight: normalize(44),
+    paddingHorizontal: normalize(14),
+    borderRadius: normalize(12),
     backgroundColor: '#F0F4FF',
   },
   importPlanButtonText: {
@@ -147,6 +142,9 @@ export const styles = StyleSheet.create({
     paddingHorizontal: normalize(20),
     borderRadius: normalize(14),
     backgroundColor: '#F1F3F5',
+  },
+  scheduleEmptyButton: {
+    marginTop: normalize(8),
   },
   scheduleEmptyTitle: {
     fontSize: normalize(15),
@@ -498,6 +496,7 @@ export const styles = StyleSheet.create({
   titleInput: { paddingVertical: normalize(15), textAlignVertical: 'center' },
   contentInput: { minHeight: normalize(120), paddingTop: normalize(12) },
   imageSelectButton: {
+    flex: 1,
     minHeight: normalize(52),
     flexDirection: 'row',
     gap: normalize(8),
@@ -511,20 +510,37 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
-  selectedImageName: {
-    marginTop: normalize(8),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+  photoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(12),
+  },
+  photoPreview: {
+    width: normalize(104),
+    height: normalize(78),
+    borderRadius: normalize(12),
+    backgroundColor: '#E5E7EB',
   },
   footer: {
     paddingTop: normalize(12),
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(24),
-    backgroundColor: '#F1F3F5',
+    paddingBottom: normalize(18),
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
+  },
+  footerHint: {
+    marginBottom: normalize(10),
+    textAlign: 'center',
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
   submitButton: {
     minHeight: normalize(56),
+    flexDirection: 'row',
+    gap: normalize(8),
     borderRadius: normalize(16),
     backgroundColor: '#1344FF',
     alignItems: 'center',
@@ -532,9 +548,9 @@ export const styles = StyleSheet.create({
   },
   submitDisabled: { backgroundColor: '#E5E7EB' },
   submitText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },
-  submitTextOff: { color: '#666666' },
+  submitTextOff: { color: '#4B5563' },
 });

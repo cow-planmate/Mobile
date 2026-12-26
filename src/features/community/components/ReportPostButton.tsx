@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
+import Flag from 'lucide-react-native/dist/esm/icons/flag';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
@@ -121,9 +122,9 @@ export default function ReportPostButton({
         onPress={handleOpen}
         activeOpacity={0.7}
         accessibilityRole="button"
-        accessibilityLabel="게시글 신고"
+        accessibilityLabel={feed ? '여행기 신고' : '게시글 신고'}
       >
-        <Text style={styles.triggerText}>신고</Text>
+        <Flag size={normalize(22)} color={'#1A1A1A'} strokeWidth={2} />
       </TouchableOpacity>
 
       <SheetModal

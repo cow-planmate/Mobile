@@ -173,9 +173,9 @@ function TravelFeedHarness({
       return true;
     });
     const key =
-      sortBy === '인기순'
+      sortBy === '조회순'
         ? 'views'
-        : sortBy === '좋아요순'
+        : sortBy === '추천순'
         ? 'likes'
         : sortBy === '가져가기순'
         ? 'forks'
@@ -304,10 +304,10 @@ export const Case02Filter: Story = {
 };
 
 export const Case03Applied: Story = {
-  name: '03. 조건 적용 (경북 · 인기순)',
+  name: '03. 조건 적용 (경북 · 조회순)',
   render: () => (
     <TravelFeedHarness
-      initial={{ region: '경북', sortBy: '인기순', sortOrder: 'desc' }}
+      initial={{ region: '경북', sortBy: '조회순', sortOrder: 'desc' }}
     />
   ),
 };

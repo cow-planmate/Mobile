@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Mail from 'lucide-react-native/dist/esm/icons/mail';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { normalize } from '../../../utils/normalize';
 import type { AppStackParamList } from '../../../navigation/types';
@@ -54,23 +55,18 @@ export default function SendMessageButton({
       accessibilityRole="button"
       accessibilityLabel="작성자에게 쪽지 보내기"
     >
-      <Text style={styles.triggerText}>쪽지</Text>
+      <Mail size={normalize(22)} color={'#1A1A1A'} strokeWidth={2} />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  // 상단바에서 옆의 신고 단추와 같은 48dp 글자 단추다
+  // 상단바에서 옆의 신고 단추와 같은 48dp 아이콘 단추다
   trigger: {
     width: normalize(48),
     height: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  triggerText: {
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
   },
   compactText: {
     fontSize: normalize(12),

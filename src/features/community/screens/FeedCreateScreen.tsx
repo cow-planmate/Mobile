@@ -226,6 +226,8 @@ export default function FeedCreateScreen() {
       thumbnailUrl !== initialForm.current.thumbnailUrl ||
       thumbnailFile !== null ||
       snapshot !== null ||
+      region !== '' ||
+      dayCount !== 1 ||
       includeMemo,
     title: '여행기 쓰기를 그만둘까요?',
   });
@@ -239,18 +241,7 @@ export default function FeedCreateScreen() {
       // 일정은 붙여도 되고 안 붙여도 된다. 다녀온 이야기만 적고 싶은 사람에게
       // 일정부터 고르라고 하면 쓸 자리가 없다.
       const canEdit = isEditMode && existingPost.data?.category === 'feed';
-      if (!title.trim()) {
-        showAlert({
-          title: '여행기 제목을 입력해 주세요',
-        });
-        return;
-      }
-      if (!isEditMode && !regionToSend) {
-        showAlert({
-          title: '여행지를 선택해 주세요',
-        });
-        return;
-      }
+      if (!title.trim() || (!isEditMode && !regionToSend)) return;
       if (isEditMode && !canEdit) {
         showAlert({
           title: '수정할 수 없는 여행기예요',
@@ -350,6 +341,20 @@ export default function FeedCreateScreen() {
     updatePost.isPending ||
     isSubmitting;
 
+  // 버튼이 왜 눌리지 않는지 바로 위에 적는다.
+  const needsTitle = !title.trim();
+  const needsRegion = !isEditMode && !regionToSend;
+  const missingHint =
+    isEditMode && !existingPost.data
+      ? null
+      : needsTitle && needsRegion
+      ? '제목을 적고 여행지를 골라 주세요'
+      : needsTitle
+      ? '제목을 적어 주세요'
+      : needsRegion
+      ? '여행지를 골라 주세요'
+      : null;
+
   return (
     <FeedCreateScreenView
       isEditMode={isEditMode}
@@ -388,7 +393,10 @@ export default function FeedCreateScreen() {
       onIncreaseDay={() => setDayCount(current => Math.min(30, current + 1))}
       includeMemo={includeMemo}
       onToggleIncludeMemo={() => setIncludeMemo(current => !current)}
-      onRemoveSnapshot={() => setSnapshot(null)}
+      onRemoveSnapshot={() => {
+        setSnapshot(null);
+        setIncludeMemo(false);
+      }}
       durationLabel={durationLabel}
       previewDays={previewDays}
       initialHtml={initialHtml}
@@ -403,6 +411,7 @@ export default function FeedCreateScreen() {
         setIsPlanModalOpen(false);
       }}
       isSubmitBlocked={isSubmitBlocked}
+      missingHint={missingHint}
       onSubmit={handleSubmit}
       isPendingSubmit={createPost.isPending || updatePost.isPending}
     />

@@ -86,26 +86,16 @@ export const styles = StyleSheet.create({
     marginBottom: normalize(10),
   },
   statusTag: {
-    height: normalize(22),
-    paddingHorizontal: normalize(8),
-    borderRadius: normalize(6),
+    minHeight: normalize(26),
+    paddingHorizontal: normalize(10),
+    borderRadius: normalize(8),
     justifyContent: 'center',
-  },
-  statusTagText: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
   },
   statusTagAnswered: {
     backgroundColor: '#F0FDF4',
   },
   statusTagPending: {
-    backgroundColor: '#F3F4F6',
-  },
-  statusTagTextAnswered: {
-    color: '#15803D',
-  },
-  statusTagTextPending: {
-    color: '#6B7280',
+    backgroundColor: '#FFFBEB',
   },
   title: {
     fontSize: normalize(22),

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
+import X from 'lucide-react-native/dist/esm/icons/x';
 import RotateCcw from 'lucide-react-native/dist/esm/icons/rotate-ccw';
 import { Header } from '../../../components/common';
 import PopupModal from '../../../components/common/PopupModal';
@@ -149,6 +150,16 @@ export default function TravelFeedScreenView({
               accessibilityLabel="여행기 검색"
               returnKeyType="search"
             />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                onPress={() => onChangeSearchQuery('')}
+                hitSlop={{ top: 14, bottom: 14, left: 14, right: 12 }}
+                accessibilityRole="button"
+                accessibilityLabel="여행기 검색어 지우기"
+              >
+                <X size={normalize(16)} color={'#4B5563'} strokeWidth={2} />
+              </TouchableOpacity>
+            )}
           </View>
           <TouchableOpacity
             style={styles.filterButton}

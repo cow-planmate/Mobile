@@ -50,13 +50,27 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: COLORS.text,
   },
-  // 파란 면 단추. 아직 쓸 수 없을 때는 같은 파랑을 연하게 해 누를 단추임은
-  // 알리되 못 누르는 상태임을 보인다. 폭은 글자에 맞춰 늘어난다.
-  submitButton: {
-    height: normalize(36),
+  footer: {
+    paddingTop: normalize(12),
     paddingHorizontal: normalize(16),
-    marginRight: normalize(4),
-    borderRadius: normalize(18),
+    paddingBottom: normalize(18),
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
+  },
+  footerHint: {
+    marginBottom: normalize(10),
+    textAlign: 'center',
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
+  },
+  submitButton: {
+    minHeight: normalize(56),
+    flexDirection: 'row',
+    gap: normalize(8),
+    borderRadius: normalize(16),
     backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -65,12 +79,12 @@ export const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   submitButtonText: {
-    fontSize: normalize(15),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
   },
   submitButtonTextDisabled: {
-    color: COLORS.textSecondary,
+    color: COLORS.textLabel,
   },
 
   body: {

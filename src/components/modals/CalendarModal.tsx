@@ -16,6 +16,10 @@ type CalendarModalProps = {
   onDone?: () => void;
   /** 'next'는 다음 창이 이어질 때 "다음", 'last'는 여기서 끝날 때 "완료". */
   doneAction?: 'next' | 'last';
+  /** 여행 일수가 이미 정해져 있을 때 준다. 출발일만 고르면 끝 날은 따라 정해진다. */
+  fixedDays?: number;
+  /** 아래 버튼에 적을 동작. */
+  doneLabel?: string;
 };
 
 interface CalendarDay {
@@ -42,6 +46,8 @@ export default function CalendarModal({
   initialEndDate,
   onDone,
   doneAction = 'last',
+  fixedDays,
+  doneLabel,
 }: CalendarModalProps) {
   const isLargeText = useTextScale() > 1;
   const [startDate, setStartDate] = useState<Date | null>(null);
@@ -137,6 +143,18 @@ export default function CalendarModal({
 
       setNotice(null);
 
+      if (fixedDays) {
+        setStartDate(targetDate);
+        setEndDate(
+          new Date(
+            targetDate.getFullYear(),
+            targetDate.getMonth(),
+            targetDate.getDate() + fixedDays - 1,
+          ),
+        );
+        return;
+      }
+
       if (!startDate || (startDate && endDate)) {
         setStartDate(targetDate);
         setEndDate(null);
@@ -156,7 +174,7 @@ export default function CalendarModal({
 
       setEndDate(targetDate);
     },
-    [startDate, endDate],
+    [startDate, endDate, fixedDays],
   );
 
   // 날짜는 아래 버튼을 눌렀을 때만 정해진다. 닫기·배경·뒤로 가기는 고르던 것을 버린다.
@@ -169,7 +187,16 @@ export default function CalendarModal({
   // 고른 기간을 "12월 23일(수) ~ 28일(월)"과 "5박 6일"로 나눠 만든다.
   // 출발일만 골랐으면 뒤쪽에 다음에 할 일을 적는다.
   const formatSelectedRange = () => {
-    if (!startDate) return null;
+    if (!startDate) {
+      if (!fixedDays) return null;
+      return {
+        range: '출발일을 골라 주세요',
+        note:
+          fixedDays === 1
+            ? '당일치기 일정'
+            : `${fixedDays - 1}박 ${fixedDays}일 일정`,
+      };
+    }
     const fmt = (d: Date, withMonth: boolean) =>
       `${withMonth ? `${d.getMonth() + 1}월 ` : ''}${d.getDate()}일(${
         WEEK_DAYS[d.getDay()]
@@ -205,20 +232,23 @@ export default function CalendarModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="여행 기간 선택"
+      accessibilityLabel={fixedDays ? '출발일 선택' : '여행 기간 선택'}
       footerDivider
       onClose={onClose}
       onDone={handleDone}
       doneAction={doneAction}
       // 이대로 누르면 하루짜리가 되는 것을 미리 알린다.
-      doneLabel={startDate && !endDate ? '당일치기로 정하기' : undefined}
+      doneLabel={
+        doneLabel ?? (startDate && !endDate ? '당일치기로 정하기' : undefined)
+      }
       doneDisabled={!startDate}
       size="fixed"
       fixedHeightRatio={isLargeText ? 0.79 : 0.67}
     >
       <View style={styles.headerDivider} />
       {/* 글자 자리는 처음부터 잡아 둔다. 날짜를 고를 때 달력이 밀리지 않게 하기 위해서다.
-          아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. */}
+          아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. 일수가 정해져 있으면
+          출발일만 고르면 된다는 것을 미리 알린다. */}
       <View
         style={[styles.rangeSlot, isLargeText && styles.rangeSlotLargeText]}
       >

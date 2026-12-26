@@ -161,7 +161,7 @@ describe('FeedCreateScreen thumbnail', () => {
     mockDeleteCommunityImage.mockResolvedValue(undefined);
   });
 
-  it('기기에서 썸네일 이미지를 선택할 수 있다', async () => {
+  it('기기에서 대표 사진을 선택할 수 있다', async () => {
     mockedLaunchImageLibrary.mockResolvedValue({
       assets: [
         {
@@ -179,7 +179,7 @@ describe('FeedCreateScreen thumbnail', () => {
     });
 
     const selectButton = tree!.root.findByProps({
-      accessibilityLabel: '썸네일 이미지 선택',
+      accessibilityLabel: '대표 사진 선택',
     });
     await act(async () => {
       await selectButton.props.onPress();
@@ -190,7 +190,7 @@ describe('FeedCreateScreen thumbnail', () => {
       selectionLimit: 1,
     });
     expect(
-      tree!.root.findAllByProps({ children: 'feed.jpg' }).length,
+      tree!.root.findAllByProps({ accessibilityLabel: '고른 대표 사진' }).length,
     ).toBeGreaterThan(0);
     expect(mockUnsavedChanges).toHaveBeenLastCalledWith(
       expect.objectContaining({ hasUnsavedChanges: true }),
@@ -232,7 +232,7 @@ describe('FeedCreateScreen thumbnail', () => {
     await act(async () => {
       await tree!.root
         .findByProps({
-          accessibilityLabel: '썸네일 이미지 선택',
+          accessibilityLabel: '대표 사진 선택',
         })
         .props.onPress();
     });
@@ -327,7 +327,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
   it('일정 가져오기 버튼이 노출된다', () => {
     const tree = render();
 
-    expect(textsOf(tree)).toContain('내 플랜 가져오기');
+    expect(textsOf(tree)).toContain('내 일정 가져오기');
 
     act(() => tree.unmount());
   });
@@ -354,7 +354,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     expect(texts).toContain('여행 기간');
     expect(texts).toContain('상세 일정');
     expect(texts).toContain('일자만 입력하면 숙박 일수가 자동으로 계산됩니다.');
-    expect(texts).toContain('아직 일정이 없습니다');
+    expect(texts).toContain('아직 일정이 없어요');
     expect(placeholders(tree)).toBeDefined();
 
     act(() => tree.unmount());
@@ -512,6 +512,67 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     act(() => tree.unmount());
   });
 
+  it('등록 단추가 잠긴 이유를 바로 위에 적는다', () => {
+    const tree = render();
+    expect(textsOf(tree)).toContain('제목을 적고 여행지를 골라 주세요');
+
+    pickRegion(tree);
+    expect(textsOf(tree)).toContain('제목을 적어 주세요');
+
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: '여행기 제목' })
+        .props.onChangeText('제목'),
+    );
+    expect(textsOf(tree).some(text => text.endsWith('주세요'))).toBe(false);
+
+    act(() => tree.unmount());
+  });
+
+  it('여행지나 기간만 바꿔도 나갈 때 묻는다', () => {
+    const tree = render();
+    expect(mockUnsavedChanges).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasUnsavedChanges: false }),
+    );
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: '기간 늘리기' })
+        .props.onPress(),
+    );
+    expect(mockUnsavedChanges).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasUnsavedChanges: true }),
+    );
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: '기간 줄이기' })
+        .props.onPress(),
+    );
+    pickRegion(tree);
+    expect(mockUnsavedChanges).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasUnsavedChanges: true }),
+    );
+    act(() => tree.unmount());
+  });
+
+  it('가져온 일정이 없으면 메모 공개를 묻지 않고 빈칸에서 바로 가져온다', () => {
+    const tree = render();
+    expect(textsOf(tree)).not.toContain('일정의 개인 메모도 함께 공개');
+
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: '상세 일정에 내 일정 가져오기' })
+        .props.onPress(),
+    );
+    expect(
+      tree.root.findAll(
+        node =>
+          node.props.accessibilityLabel === '내 일정 선택' &&
+          node.props.visible === true,
+      ).length,
+    ).toBeGreaterThan(0);
+    act(() => tree.unmount());
+  });
+
   it('붙인 일정은 다시 뺄 수 있다', () => {
     mockRouteParams.postId = undefined;
     const tree = render();
@@ -548,19 +609,22 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     act(() => tree.unmount());
   });
 
-  it('내 플랜 가져오기를 누르면 내 플랜 선택 팝업 모달이 열린다', () => {
+  it('내 일정 가져오기를 누르면 내 일정 선택 창이 열린다', () => {
     mockRouteParams.postId = undefined;
     const tree = render();
 
     const importButton = tree.root.findByProps({
-      accessibilityLabel: '내 플랜 가져오기',
+      accessibilityLabel: '내 일정 가져오기',
     });
     act(() => importButton.props.onPress());
 
-    expect(textsOf(tree)).toContain('내 플랜 선택');
     expect(
-      tree.root.findByProps({ title: '내 플랜 선택' }).props.visible,
-    ).toBe(true);
+      tree.root.findAll(
+        node =>
+          node.props.accessibilityLabel === '내 일정 선택' &&
+          node.props.visible === true,
+      ).length,
+    ).toBeGreaterThan(0);
 
     act(() => tree.unmount());
   });
@@ -574,7 +638,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     const tree = render();
     act(() =>
       tree.root
-        .findByProps({ accessibilityLabel: '내 플랜 가져오기' })
+        .findByProps({ accessibilityLabel: '내 일정 가져오기' })
         .props.onPress(),
     );
     const plan = tree.root

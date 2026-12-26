@@ -24,18 +24,12 @@ const COLORS = {
 };
 
 export const styles = StyleSheet.create({
-  // 상단바 오른쪽 자리(48dp)에 들어가는 글자. 신고는 가끔 쓰는 동작이라 상단바에서
-  // 쪽지(파랑)와 색으로 다투지 않게 회색으로 낮춘다. 누르면 신고 창이 뜬다.
+  // 상단바 오른쪽 자리(48dp)에 들어가는 깃발 아이콘. 누르면 신고 창이 뜬다.
   trigger: {
     width: normalize(48),
     height: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  triggerText: {
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
   },
 
   form: {

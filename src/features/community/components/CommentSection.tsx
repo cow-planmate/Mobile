@@ -60,6 +60,9 @@ const CommentComposer = React.memo(function CommentComposer({
   onSubmit,
 }: CommentComposerProps) {
   const [text, setText] = useState('');
+  const canSend = editable && text.trim().length > 0;
+  // 비회원은 눌러서 로그인 안내를 열 수 있으므로 막지 않는다.
+  const isDisabled = submitting || (editable ? !canSend : !onLockedPress);
 
   const handlePress = async () => {
     if (!editable) {
@@ -97,17 +100,15 @@ const CommentComposer = React.memo(function CommentComposer({
         />
       )}
       <TouchableOpacity
-        style={[styles.sendButton, !editable && styles.sendButtonDisabled]}
+        style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
         onPress={handlePress}
-        disabled={(!editable && !onLockedPress) || submitting}
+        disabled={isDisabled}
         accessibilityRole="button"
         accessibilityLabel="댓글 등록"
         hitSlop={8}
-        accessibilityState={{
-          disabled: (!editable && !onLockedPress) || submitting,
-        }}
+        accessibilityState={{ disabled: isDisabled }}
       >
-        <Send size={normalize(15)} color={'#FFFFFF'} />
+        <Send size={normalize(15)} color={canSend ? '#FFFFFF' : '#4B5563'} />
       </TouchableOpacity>
     </View>
   );

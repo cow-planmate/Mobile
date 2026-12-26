@@ -28,6 +28,8 @@ import { buildPostPayload } from '../utils/postPayload';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import { useUnsavedChangesPrompt } from '../../../hooks/useUnsavedChangesPrompt';
 import { styles, COLORS } from './PostCreateScreen.styles';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import BackTopBar from '../../../components/common/BackTopBar';
 import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
@@ -51,6 +53,7 @@ export default function PostCreateScreen() {
   const initialForm = useRef({ title: '', content: '', category });
 
   const screenInsets = useScreenInsets(false);
+  const isKeyboardVisible = useKeyboardVisible();
 
   const createPost = useCreatePost();
   const postId = route.params?.postId;
@@ -127,6 +130,20 @@ export default function PostCreateScreen() {
       }
     });
 
+  const isPending = createPost.isPending || updatePost.isPending;
+  const hasTitle = title.trim().length > 0;
+  const hasContent = content.trim().length > 0;
+  const isLoadingPost = isEditMode && !existingPost.data;
+  // 버튼이 왜 눌리지 않는지 바로 위에 적는다.
+  const missingHint =
+    isLoadingPost || (hasTitle && hasContent)
+      ? null
+      : !hasTitle && !hasContent
+      ? '제목과 내용을 적어 주세요'
+      : !hasTitle
+      ? '제목을 적어 주세요'
+      : '내용을 적어 주세요';
+
   const handleBack = () => navigation.goBack();
 
   return (
@@ -139,36 +156,6 @@ export default function PostCreateScreen() {
       <BackTopBar
         title={isEditMode ? '게시글 수정' : '글쓰기'}
         onBack={handleBack}
-        right={
-          <TouchableOpacity
-            accessibilityRole="button"
-            style={[
-              styles.submitButton,
-              !canSubmit && styles.submitButtonDisabled,
-            ]}
-            onPress={handleSubmit}
-            disabled={!canSubmit}
-            activeOpacity={0.85}
-            accessibilityLabel={isEditMode ? '게시글 수정' : '게시글 등록'}
-            accessibilityState={{ disabled: !canSubmit }}
-          >
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.submitButtonText,
-                !canSubmit && styles.submitButtonTextDisabled,
-              ]}
-            >
-              {createPost.isPending || updatePost.isPending
-                ? isEditMode
-                  ? '수정 중'
-                  : '등록 중'
-                : isEditMode
-                ? '수정'
-                : '등록'}
-            </Text>
-          </TouchableOpacity>
-        }
       />
 
       <ScrollView
@@ -255,6 +242,39 @@ export default function PostCreateScreen() {
           ))}
         </View>
       </ScrollView>
+      {!isKeyboardVisible && (
+        <View style={styles.footer}>
+          {missingHint && <Text style={styles.footerHint}>{missingHint}</Text>}
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={[
+              styles.submitButton,
+              !canSubmit && styles.submitButtonDisabled,
+            ]}
+            onPress={handleSubmit}
+            disabled={!canSubmit}
+            activeOpacity={0.85}
+            accessibilityLabel={isEditMode ? '수정 완료' : '게시글 등록하기'}
+            accessibilityState={{ disabled: !canSubmit, busy: isPending }}
+          >
+            {isPending && <Spinner color="#4B5563" />}
+            <Text
+              style={[
+                styles.submitButtonText,
+                !canSubmit && styles.submitButtonTextDisabled,
+              ]}
+            >
+              {isPending
+                ? isEditMode
+                  ? '수정 중…'
+                  : '등록 중…'
+                : isEditMode
+                ? '수정 완료'
+                : '게시글 등록하기'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
       <BottomInsetFiller />
     </KeyboardAvoidingView>
   );

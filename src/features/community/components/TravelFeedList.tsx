@@ -220,17 +220,25 @@ const FeedCard = ({
       accessibilityRole="button"
       accessibilityLabel={item.title}
     >
-      <View>
-        <FeedThumbnail uri={item.thumbnailUrl} style={styles.cardPhoto} />
-        {kicker ? (
-          <View style={styles.cardKicker}>
-            <Text style={styles.cardKickerText} numberOfLines={1}>
-              {kicker}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+      {item.thumbnailUrl ? (
+        <View>
+          <FeedThumbnail uri={item.thumbnailUrl} style={styles.cardPhoto} />
+          {kicker ? (
+            <View style={styles.cardKicker}>
+              <Text style={styles.cardKickerText} numberOfLines={1}>
+                {kicker}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       <View style={styles.cardBody}>
+        {/* 사진이 없으면 지역과 기간을 제목 위에 글자로 적는다. */}
+        {!item.thumbnailUrl && kicker ? (
+          <Text style={styles.cardKickerPlain} numberOfLines={1}>
+            {kicker}
+          </Text>
+        ) : null}
         <Text style={styles.cardTitle} numberOfLines={2}>
           {item.title}
         </Text>
@@ -316,7 +324,9 @@ const FeedListItem = React.memo(function FeedListItem({
         accessibilityRole="button"
         accessibilityLabel={item.title}
       >
-        <FeedThumbnail uri={item.thumbnailUrl} style={styles.hero} />
+        {item.thumbnailUrl ? (
+          <FeedThumbnail uri={item.thumbnailUrl} style={styles.hero} />
+        ) : null}
         <View style={styles.gridBody}>
           <FeedKicker item={item} />
           <Text style={styles.gridTitle} numberOfLines={2}>
@@ -514,6 +524,13 @@ const styles = StyleSheet.create({
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
+  },
+  cardKickerPlain: {
+    marginBottom: normalize(6),
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
   cardBody: {
     paddingTop: normalize(16),

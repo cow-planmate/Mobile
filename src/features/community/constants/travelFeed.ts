@@ -1,8 +1,5 @@
 import { orderLabelsFor } from '../services/communityApi';
 
-export const FEED_FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=800';
-
 export const DURATION_RANGES: Record<
   string,
   { minDays?: number; maxDays?: number }
@@ -14,8 +11,8 @@ export const DURATION_RANGES: Record<
 
 export const SORT_PARAMS: Record<string, string> = {
   최신순: 'latest',
-  인기순: 'views',
-  좋아요순: 'likes',
+  조회순: 'views',
+  추천순: 'likes',
   가져가기순: 'forks',
 };
 
@@ -50,7 +47,7 @@ export const FEED_REGIONS = [
 
 export const TAGS = ['#뚜벅이최적화', '#극한의J', '#여유로운P', '#동선낭비없는'];
 export const DURATIONS = [ALL, '1일', '2-3일', '4일 이상'];
-export const SORT_OPTIONS = ['최신순', '인기순', '좋아요순', '가져가기순'];
+export const SORT_OPTIONS = ['최신순', '조회순', '추천순', '가져가기순'];
 
 /** 필터 창의 정렬 선택지. 기준과 순서를 한 줄에서 함께 고른다. */
 export const SORT_CHOICES: {
@@ -60,8 +57,8 @@ export const SORT_CHOICES: {
 }[] = [
   { label: '최신순', sortBy: '최신순', order: 'desc' },
   { label: '오래된순', sortBy: '최신순', order: 'asc' },
-  { label: '인기순', sortBy: '인기순', order: 'desc' },
-  { label: '좋아요순', sortBy: '좋아요순', order: 'desc' },
+  { label: '조회순', sortBy: '조회순', order: 'desc' },
+  { label: '추천순', sortBy: '추천순', order: 'desc' },
   { label: '가져간 순', sortBy: '가져가기순', order: 'desc' },
 ];
 

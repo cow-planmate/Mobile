@@ -178,6 +178,29 @@ describe('TravelFeedList Component', () => {
     expect(tree).toContain('가져감 0');
   });
 
+  it('사진이 없으면 사진 칸 없이 지역과 기간을 글자로 적는다', async () => {
+    const photos = async (thumbnailUrl: string) => {
+      let component: any;
+      await act(async () => {
+        component = renderer.create(
+          <TravelFeedList
+            items={[{ ...mockItem, thumbnailUrl }]}
+            viewMode="list"
+          />,
+        );
+      });
+      expect(JSON.stringify(component.toJSON())).toContain('제주 · 3박4일');
+      const count = component.root.findAll(
+        (node: any) => node.props.uri === mockItem.thumbnailUrl,
+      ).length;
+      act(() => component.unmount());
+      return count;
+    };
+
+    expect(await photos(mockItem.thumbnailUrl)).toBeGreaterThan(0);
+    expect(await photos('')).toBe(0);
+  });
+
   it('코스 정보가 없으면 코스 줄을 그리지 않는다', async () => {
     let component: any;
 

@@ -172,13 +172,21 @@ export const styles = StyleSheet.create({
     paddingBottom: normalize(18),
     gap: normalize(10),
   },
+  footer: {
+    paddingTop: normalize(12),
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(18),
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.white,
+  },
   forkButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(6),
-    height: normalize(52),
-    borderRadius: normalize(12),
+    gap: normalize(8),
+    minHeight: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: COLORS.primary,
   },
   forkButtonDisabled: {
@@ -190,7 +198,7 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
   },
   forkButtonTextOff: {
-    color: '#666666',
+    color: '#4B5563',
   },
 
   section: {
@@ -268,12 +276,18 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.pageGround,
   },
   shareButton: {
-    width: normalize(48),
+    flex: 1,
+    flexDirection: 'row',
+    gap: normalize(6),
     height: normalize(48),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: normalize(12),
     backgroundColor: COLORS.pageGround,
+  },
+  shareButtonCompact: {
+    flex: 0,
+    width: normalize(48),
   },
   reactionButtonActive: {
     backgroundColor: '#F0F4FF',
@@ -282,7 +296,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   reactionText: {
-    fontSize: normalize(15),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
     color: '#666666',
     fontVariant: ['tabular-nums'],

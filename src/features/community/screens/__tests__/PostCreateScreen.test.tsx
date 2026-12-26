@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text } from 'react-native';
+import { Text, TextInput } from 'react-native';
 import PostCreateScreen from '../PostCreateScreen';
 import { BOARD_TIPS } from '../../constants/board';
 
@@ -90,5 +90,33 @@ describe('작성 팁', () => {
     expect(all.some(tip => tip.includes('이미지'))).toBe(false);
     expect(all.some(tip => tip.includes('사진을 첨부'))).toBe(false);
     expect(all.some(tip => tip.includes('텍스트 스타일'))).toBe(false);
+  });
+});
+
+describe('등록 버튼', () => {
+  it('빠진 것을 버튼 위에 알리고, 모두 적으면 누를 수 있다', () => {
+    const tree = render('free');
+    const submit = () =>
+      tree.root.findByProps({ accessibilityLabel: '게시글 등록하기' });
+    const type = (label: string, value: string) =>
+      act(() =>
+        tree.root
+          .findAllByType(TextInput)
+          .find(node => node.props.accessibilityLabel === label)!
+          .props.onChangeText(value),
+      );
+
+    expect(submit().props.disabled).toBe(true);
+    expect(textsOf(tree)).toContain('제목과 내용을 적어 주세요');
+
+    type('제목', '제주');
+    expect(textsOf(tree)).toContain('내용을 적어 주세요');
+
+    type('내용', '좋았어요');
+    expect(submit().props.disabled).toBe(false);
+    expect(textsOf(tree).some(text => text.endsWith('적어 주세요'))).toBe(
+      false,
+    );
+    act(() => tree.unmount());
   });
 });

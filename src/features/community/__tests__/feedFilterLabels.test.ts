@@ -9,7 +9,7 @@ describe('피드 필터 라벨', () => {
   });
 
   it('나머지 기준은 높은순과 낮은순을 쓴다', () => {
-    ['인기순', '좋아요순', '가져가기순'].forEach(sort => {
+    ['조회순', '추천순', '가져가기순'].forEach(sort => {
       expect(orderLabelsFor(sort)).toEqual({ desc: '높은순', asc: '낮은순' });
     });
   });

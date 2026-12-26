@@ -12,6 +12,9 @@ const mockReactRequest = jest.fn();
 const mockUpdateAnsweredRequest = jest.fn();
 const mockUsePosts = jest.fn();
 const mockDeleteRequest = jest.fn();
+const mockNavigate = jest.fn();
+const mockForkRequest = jest.fn();
+const mockCalendarProps = jest.fn();
 
 describe.each([FeedDetailScreen, PostDetailScreen])('detail load recovery', Screen => {
   it.each([503, 403, 404])('distinguishes HTTP %s and offers retry only for failures', status => {
@@ -42,7 +45,7 @@ const mutation = (request = jest.fn()) => ({
 });
 
 jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({ goBack: jest.fn(), navigate: jest.fn() }),
+  useNavigation: () => ({ goBack: jest.fn(), navigate: mockNavigate }),
   useRoute: () => ({ params: { postId: '7' } }),
 }));
 
@@ -59,7 +62,7 @@ jest.mock('../../hooks/queries', () => ({
   usePost: (...args: unknown[]) => mockUsePost(...args),
   usePosts: (...args: unknown[]) => mockUsePosts(...args),
   useReactToPost: () => mutation(mockReactRequest),
-  useForkItinerary: () => mutation(),
+  useForkItinerary: () => mutation(mockForkRequest),
   // 댓글 아래 '다른 여행기'. 이 시험들은 그 목록을 보지 않는다.
   useSimilarFeedPosts: () => ({ data: [] }),
   useUpdateAnswered: () => mutation(mockUpdateAnsweredRequest),
@@ -73,7 +76,10 @@ jest.mock('../../components/ReportPostButton', () => () => null);
 jest.mock('../../components/UserAvatar', () => () => null);
 jest.mock('../../../../components/common/FallbackImage', () => () => null);
 jest.mock('../../../../components/common', () => ({
-  CalendarModal: () => null,
+  CalendarModal: (props: unknown) => {
+    mockCalendarProps(props);
+    return null;
+  },
 }));
 
 const basePost = {
@@ -514,5 +520,86 @@ describe('여행기 작성자 · 공유', () => {
     });
     share.mockRestore();
     act(() => tree!.unmount());
+  });
+});
+
+describe('내 일정으로 가져가기', () => {
+  const itinerary = (dayCount: number) => ({
+    plan: { destinationId: 1 },
+    days: Array.from({ length: dayCount }, (_, i) => ({
+      day: i + 1,
+      items: [{ time: '10:00', place: `장소 ${i}` }],
+    })),
+  });
+  const mount = (patch: object) => {
+    mockUsePost.mockReturnValue({
+      data: { ...basePost, category: 'feed', ...patch },
+      isLoading: false,
+      isError: false,
+    });
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<FeedDetailScreen />);
+    });
+    return tree;
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('달력에 여행기의 일수를 넘겨 출발일만 고르게 한다', () => {
+    const tree = mount({ itinerary: itinerary(3) });
+    expect(findButtonByStyle(tree, feedStyles.forkButton)).toBeDefined();
+    expect(mockCalendarProps).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        fixedDays: 3,
+        doneLabel: '이 날짜로 가져가기',
+      }),
+    );
+    act(() => tree.unmount());
+  });
+
+  it('가져갈 일정이 없으면 버튼을 두지 않는다', () => {
+    const tree = mount({ itinerary: itinerary(0) });
+    expect(findButtonByStyle(tree, feedStyles.forkButton)).toBeUndefined();
+    act(() => tree.unmount());
+  });
+});
+
+describe('게시글 수정', () => {
+  const pressEdit = (patch: object) => {
+    mockUsePost.mockReturnValue({
+      data: { ...basePost, userId: 'viewer', ...patch },
+      isLoading: false,
+      isError: false,
+    });
+    mockUsePosts.mockReturnValue({ data: undefined });
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<PostDetailScreen />);
+    });
+    const edit = tree.root
+      .findAllByType(TouchableOpacity)
+      .find(node =>
+        node.findAllByType(Text).some(text => text.props.children === '수정'),
+      )!;
+    act(() => edit.props.onPress());
+    act(() => tree.unmount());
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('글자뿐인 글은 수정 화면을 연다', () => {
+    pressEdit({});
+    expect(mockNavigate).toHaveBeenCalledWith('CommunityCreate', {
+      postId: '7',
+    });
+  });
+
+  it('사진이 든 글은 열지 않고 웹에서 고치라고 알린다', () => {
+    pressEdit({ content: [{ type: 'image', props: { url: 'a.jpg' } }] });
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockShowAlert).toHaveBeenCalledWith(
+      expect.objectContaining({ title: '이 글은 웹에서 수정해 주세요' }),
+    );
   });
 });

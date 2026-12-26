@@ -31,6 +31,7 @@ import {
 } from '../hooks/queries';
 import PostContentView from '../components/PostContentView';
 import PostListItem, { PostListDivider } from '../components/PostListItem';
+import PostTypeBadges from '../components/PostTypeBadges';
 import DetailLoadFailure from '../components/DetailLoadFailure';
 import { DetailSkeleton } from '../components/CommunitySkeletons';
 import CommentSection from '../components/CommentSection';
@@ -38,6 +39,7 @@ import UserAvatar from '../components/UserAvatar';
 import PublicProfileModal from '../components/PublicProfileModal';
 import ReportPostButton from '../components/ReportPostButton';
 import SendMessageButton from '../../social/components/SendMessageButton';
+import { hasWebOnlyContent } from '../utils/webOnlyContent';
 import { ReactionType } from '../types';
 import { BoardKey, boardLabel } from '../constants/board';
 import { styles, COLORS } from './PostDetailScreen.styles';
@@ -110,6 +112,19 @@ export default function PostDetailScreen() {
         }
       }),
     );
+
+  const handleEdit = () => {
+    if (!post) return;
+    // 앱은 글자만 다시 저장하므로, 그대로 열면 사진과 서식이 사라진다.
+    if (hasWebOnlyContent(post)) {
+      showAlert({
+        title: '이 글은 웹에서 수정해 주세요',
+        message: '앱에서 수정하면 글에 넣은 사진과 글자 서식이 사라져요.',
+      });
+      return;
+    }
+    navigation.navigate('CommunityCreate', { postId: String(post.id) });
+  };
 
   const handleDelete = () => {
     if (!post) return;
@@ -208,16 +223,7 @@ export default function PostDetailScreen() {
                       : styles.statusTagPending,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.statusTagText,
-                      post.isAnswered
-                        ? styles.statusTagTextAnswered
-                        : styles.statusTagTextPending,
-                    ]}
-                  >
-                    {post.isAnswered ? '답변완료' : '답변대기'}
-                  </Text>
+                  <PostTypeBadges post={post} category={post.category} />
                 </View>
               </View>
             )}
@@ -289,11 +295,7 @@ export default function PostDetailScreen() {
                 <TouchableOpacity
                   accessibilityRole="button"
                   style={styles.authorActionButton}
-                  onPress={() =>
-                    navigation.navigate('CommunityCreate', {
-                      postId: String(post.id),
-                    })
-                  }
+                  onPress={handleEdit}
                   activeOpacity={0.8}
                 >
                   <Text style={styles.authorActionText}>수정</Text>
