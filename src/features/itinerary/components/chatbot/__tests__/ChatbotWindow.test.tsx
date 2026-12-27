@@ -139,6 +139,22 @@ describe('AI 여행 도우미', () => {
     spy.mockRestore();
   });
 
+  it('말을 적는 동안에는 권하는 말을 숨기고 지우면 다시 보인다', () => {
+    const tree = render();
+    const type = (text: string) =>
+      act(() =>
+        tree.root
+          .findByProps({ accessibilityLabel: 'AI 도우미에게 보낼 말' })
+          .props.onChangeText(text),
+      );
+
+    type('점심은');
+    expect(texts(tree)).not.toContain('근처 맛집을 몇 곳 추천해 줘');
+    type('');
+    expect(texts(tree)).toContain('근처 맛집을 몇 곳 추천해 줘');
+    act(() => tree.unmount());
+  });
+
   it('권하는 말을 누르면 그대로 보내고 답을 붙인다', async () => {
     const tree = render();
 

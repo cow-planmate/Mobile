@@ -977,7 +977,9 @@ export default function ChatbotWindow({
             );
           })}
 
+          {/* 말을 적기 시작하면 치운다. 지우면 다시 나온다. */}
           {messages.length === 1 &&
+            !input.trim() &&
             quickPrompts(dayNumber).map(prompt => (
               <TouchableOpacity
                 key={prompt}
