@@ -315,6 +315,16 @@ describe('classifyInvitationPush', () => {
     ).toBe('request');
   });
 
+  it.each([
+    ['NOTIFICATION_TYPE_PLAN_INVITED', 'request'],
+    ['NOTIFICATION_TYPE_PLAN_EDIT_ACCESS_REQUESTED', 'request'],
+    ['NOTIFICATION_TYPE_PLAN_REQUEST_ACCEPTED', 'result'],
+    ['NOTIFICATION_TYPE_PLAN_REQUEST_REJECTED', 'result'],
+    ['NOTIFICATION_TYPE_CHAT_MESSAGE_RECEIVED', null],
+  ])('알림 서버가 보내는 %s를 가려낸다', (type, kind) => {
+    expect(classifyInvitationPush({ data: { type } })).toBe(kind);
+  });
+
   it('서버가 타입을 실어 보내면 문구보다 그것을 믿는다', () => {
     expect(classifyInvitationPush({ data: { type: 'REQUEST_RESULT' } })).toBe(
       'result',

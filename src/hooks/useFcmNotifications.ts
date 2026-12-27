@@ -62,12 +62,17 @@ const REQUEST_TYPES = new Set([
   'collaboration',
   'collaboration_request',
   'collaboration-request',
+  // 알림 서버(Notification)가 보내는 이름
+  'notification_type_plan_invited',
+  'notification_type_plan_edit_access_requested',
 ]);
 
 const RESULT_TYPES = new Set([
   'requestresult',
   'request_result',
   'collaboration_result',
+  'notification_type_plan_request_accepted',
+  'notification_type_plan_request_rejected',
 ]);
 
 const REQUEST_HINTS = [
