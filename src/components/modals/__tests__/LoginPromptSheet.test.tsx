@@ -31,7 +31,7 @@ jest.mock('../../../features/auth', () => ({
   ).default,
 }));
 
-jest.mock('../SheetModal', () => ({
+jest.mock('../PopupModal', () => ({
   __esModule: true,
   default: ({ visible, title, children, footer, onClose }: any) =>
     visible ? (

@@ -7,7 +7,7 @@ import {
 } from '../../store/useLoginPromptStore';
 
 /**
- * 비회원이 로그인이 필요한 행동을 눌렀을 때 뜨는 시트. 상단 로그인 시트와 같은 모양에
+ * 비회원이 로그인이 필요한 행동을 눌렀을 때 뜨는 창. 상단 로그인 창과 같은 모양에
  * 제목만 하려던 행동에 맞춘다. 앱 전체에서 하나만 두고 useLoginPromptStore의 reason으로 연다.
  */
 export default function LoginPromptSheet() {

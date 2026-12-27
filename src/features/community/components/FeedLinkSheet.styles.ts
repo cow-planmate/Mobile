@@ -26,43 +26,57 @@ const COLORS = {
 export const styles = StyleSheet.create({
   form: {
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(8),
+    paddingBottom: normalize(18),
   },
   intro: {
-    fontSize: normalize(13),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Regular',
-    color: COLORS.textMuted,
-    lineHeight: normalize(19),
+    color: COLORS.textLabel,
+    lineHeight: normalize(21),
     marginBottom: normalize(12),
   },
+  // 테두리는 늘 두고 색만 바꿔, 누를 때 글자가 밀리지 않게 한다.
   input: {
-    minHeight: normalize(48),
-    paddingHorizontal: normalize(12),
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    fontSize: normalize(14),
+    minHeight: normalize(52),
+    paddingHorizontal: normalize(14.5),
+    borderRadius: normalize(12),
+    borderWidth: 1.5,
+    borderColor: COLORS.pageGround,
+    backgroundColor: COLORS.pageGround,
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Regular',
     color: COLORS.text,
   },
+  inputFocused: {
+    borderColor: COLORS.primary,
+  },
   inputError: {
-    borderColor: '#DC2626',
+    borderColor: COLORS.danger,
+  },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(4),
+    marginTop: normalize(6),
   },
   error: {
-    marginTop: normalize(8),
+    flexShrink: 1,
     fontSize: normalize(13),
-    fontFamily: 'Pretendard-Medium',
-    color: '#DC2626',
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Regular',
+    color: COLORS.danger,
   },
   removeButton: {
     alignSelf: 'flex-start',
-    marginTop: normalize(12),
-    paddingVertical: normalize(4),
+    justifyContent: 'center',
+    minHeight: normalize(44),
+    marginTop: normalize(6),
+    marginBottom: normalize(-10),
   },
   removeText: {
-    fontSize: normalize(13),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#DC2626',
+    color: COLORS.danger,
   },
 
   footerRow: {
@@ -70,26 +84,35 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
   },
   footerButton: {
-    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: normalize(13),
-    borderRadius: 12,
+    gap: normalize(8),
+    minHeight: normalize(56),
+    paddingHorizontal: normalize(24),
+    borderRadius: normalize(16),
   },
   footerCancel: {
-    backgroundColor: COLORS.borderLight,
+    backgroundColor: COLORS.pageGround,
   },
   footerCancelText: {
-    fontSize: normalize(14),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
-    color: COLORS.textLabel,
+    color: COLORS.text,
   },
   footerApply: {
+    flexGrow: 1,
     backgroundColor: COLORS.primary,
   },
+  footerApplyDisabled: {
+    backgroundColor: COLORS.disabled,
+  },
   footerApplyText: {
-    fontSize: normalize(14),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.white,
+  },
+  footerApplyTextDisabled: {
+    color: COLORS.textLabel,
   },
 });

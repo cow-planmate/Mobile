@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import SheetModal from '../../../components/modals/SheetModal';
+import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
+import PopupModal from '../../../components/modals/PopupModal';
+import { normalize } from '../../../utils/normalize';
 import { normalizeLinkUrl } from '../utils/linkUrl';
 import { styles } from './FeedLinkSheet.styles';
 
@@ -23,6 +25,8 @@ export default function FeedLinkSheet({
 }: FeedLinkSheetProps) {
   const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState('');
+  const [focused, setFocused] = useState(false);
+  const canApply = url.trim().length > 0;
 
   // 열 때마다 이전에 적던 값이 남지 않게 처음 값으로 되돌린다.
   useEffect(() => {
@@ -42,11 +46,13 @@ export default function FeedLinkSheet({
   };
 
   return (
-    <SheetModal
+    <PopupModal
       visible={visible}
-      title="링크"
+      accessibilityLabel="링크"
+      compactHeader
       onClose={onClose}
       avoidKeyboard
+      footerDivider
       footer={
         <View style={styles.footerRow}>
           <TouchableOpacity
@@ -58,12 +64,25 @@ export default function FeedLinkSheet({
             <Text style={styles.footerCancelText}>취소</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.footerButton, styles.footerApply]}
+            style={[
+              styles.footerButton,
+              styles.footerApply,
+              !canApply && styles.footerApplyDisabled,
+            ]}
             onPress={handleApply}
+            disabled={!canApply}
             activeOpacity={0.8}
             accessibilityRole="button"
+            accessibilityState={{ disabled: !canApply }}
           >
-            <Text style={styles.footerApplyText}>적용</Text>
+            <Text
+              style={[
+                styles.footerApplyText,
+                !canApply && styles.footerApplyTextDisabled,
+              ]}
+            >
+              적용
+            </Text>
           </TouchableOpacity>
         </View>
       }
@@ -71,12 +90,18 @@ export default function FeedLinkSheet({
       <View style={styles.form}>
         <Text style={styles.intro}>선택한 글자에 링크를 겁니다.</Text>
         <TextInput
-          style={[styles.input, !!error && styles.inputError]}
+          style={[
+            styles.input,
+            focused && styles.inputFocused,
+            !!error && styles.inputError,
+          ]}
           value={url}
           onChangeText={text => {
             setUrl(text);
             if (error) setError('');
           }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder="https://"
           placeholderTextColor={'#6B7280'}
           autoCapitalize="none"
@@ -87,9 +112,16 @@ export default function FeedLinkSheet({
           accessibilityLabel="링크 주소"
         />
         {!!error && (
-          <Text style={styles.error} accessibilityRole="alert">
-            {error}
-          </Text>
+          <View style={styles.errorRow}>
+            <AlertCircle
+              size={normalize(14)}
+              color={'#DC2626'}
+              strokeWidth={2}
+            />
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          </View>
         )}
         {!!onRemove && (
           <TouchableOpacity
@@ -102,6 +134,6 @@ export default function FeedLinkSheet({
           </TouchableOpacity>
         )}
       </View>
-    </SheetModal>
+    </PopupModal>
   );
 }

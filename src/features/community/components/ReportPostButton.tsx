@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ScrollView,
   Text,
@@ -12,7 +12,10 @@ import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
-import SheetModal from '../../../components/modals/SheetModal';
+import { Spinner } from '../../../components/common/LoadingSpinner';
+import PopupModal from '../../../components/modals/PopupModal';
+import { EdgeScrollView } from '../../../components/ui';
+import { useAlert } from '../../../contexts/AlertContext';
 import { useReportPost } from '../hooks/queries';
 import { ReportReason } from '../types';
 import {
@@ -35,12 +38,14 @@ export default function ReportPostButton({
   const requireLogin = useRequireLogin();
   const report = useReportPost(postId, feed);
   const submitLock = useSubmitLock();
+  const { showAlert } = useAlert();
+  const scrollRef = useRef<ScrollView>(null);
 
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | ''>('');
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState('');
+  const [detailsFocused, setDetailsFocused] = useState(false);
 
   const canSubmit =
     canSubmitReport(reason, details) && !submitLock.isSubmitting;
@@ -49,7 +54,6 @@ export default function ReportPostButton({
     requireLogin('report', () => {
       setReason('');
       setDetails('');
-      setError('');
       setSubmitted(false);
       setOpen(true);
     });
@@ -59,15 +63,27 @@ export default function ReportPostButton({
     if (!submitLock.isSubmitting) setOpen(false);
   };
 
+  // 상세 내용은 맨 아래에 있어, 키보드로 창이 줄어들면 다시 보이게 끝까지 내린다.
+  const keepDetailsVisible = () => {
+    if (!detailsFocused) return;
+    // 창 높이가 실제로 바뀐 다음에 내려야 끝까지 간다.
+    setTimeout(
+      () => scrollRef.current?.scrollToEnd({ animated: false }),
+      100,
+    );
+  };
+
   const handleSubmit = () => {
     if (!reason || !canSubmitReport(reason, details)) return;
     return submitLock.runExclusive(async () => {
-      setError('');
       try {
         await report.mutateAsync({ reason, details });
         setSubmitted(true);
       } catch (e) {
-        setError(getBackendErrorMessage(e));
+        showAlert({
+          title: '신고를 접수하지 못했어요',
+          message: getBackendErrorMessage(e),
+        });
       }
     });
   };
@@ -100,15 +116,26 @@ export default function ReportPostButton({
         style={[
           styles.footerButton,
           styles.footerSubmit,
-          !canSubmit && styles.footerDisabled,
+          !canSubmit && styles.footerSubmitDisabled,
         ]}
         onPress={handleSubmit}
         disabled={!canSubmit}
         activeOpacity={0.8}
         accessibilityRole="button"
-        accessibilityState={{ disabled: !canSubmit }}
+        accessibilityState={{
+          disabled: !canSubmit,
+          busy: submitLock.isSubmitting,
+        }}
       >
-        <Text style={styles.footerSubmitText}>
+        {submitLock.isSubmitting && (
+          <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
+        )}
+        <Text
+          style={[
+            styles.footerSubmitText,
+            !canSubmit && styles.footerSubmitTextDisabled,
+          ]}
+        >
           {submitLock.isSubmitting ? '접수 중…' : '신고 접수'}
         </Text>
       </TouchableOpacity>
@@ -127,20 +154,23 @@ export default function ReportPostButton({
         <Flag size={normalize(22)} color={'#1A1A1A'} strokeWidth={2} />
       </TouchableOpacity>
 
-      <SheetModal
+      <PopupModal
         visible={open}
-        title="게시글 신고"
+        accessibilityLabel={
+          submitted ? '신고 완료' : feed ? '여행기 신고' : '게시글 신고'
+        }
+        compactHeader
         onClose={handleClose}
-        maxHeightRatio={0.92}
         avoidKeyboard
+        footerDivider
         footer={footer}
       >
         {submitted ? (
           <View style={styles.done}>
             <CheckCircle2
-              size={normalize(44)}
-              color={'#1344FF'}
-              strokeWidth={1.6}
+              size={normalize(40)}
+              color={'#15803D'}
+              strokeWidth={1.8}
             />
             <Text style={styles.doneTitle}>신고가 접수되었습니다</Text>
             <Text style={styles.doneText}>
@@ -148,42 +178,44 @@ export default function ReportPostButton({
             </Text>
           </View>
         ) : (
-          <ScrollView
+          <EdgeScrollView
+            ref={scrollRef}
+            hideBottomEdge
+            onLayout={keepDetailsVisible}
+            onContentSizeChange={keepDetailsVisible}
             contentContainerStyle={styles.form}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
             <Text style={styles.intro}>
-              문제가 되는 내용을 알려주세요. 신고 사유를 선택해 주세요.
+              {'문제가 되는 내용을 알려주세요.\n신고 사유를 선택해 주세요.'}
             </Text>
 
-            <View style={styles.reasonList} accessibilityRole="radiogroup">
+            <View accessibilityRole="radiogroup">
               {REPORT_REASONS.map(item => {
                 const selected = reason === item.value;
                 return (
                   <TouchableOpacity
                     key={item.value}
-                    style={[
-                      styles.reasonItem,
-                      selected && styles.reasonItemSelected,
-                    ]}
+                    style={styles.reasonItem}
                     onPress={() => setReason(item.value)}
                     disabled={submitLock.isSubmitting}
                     activeOpacity={0.8}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected }}
+                    accessibilityState={{ checked: selected }}
+                    accessibilityHint={item.description}
                   >
                     <View
                       style={[styles.radio, selected && styles.radioSelected]}
+                    />
+                    <Text
+                      style={[
+                        styles.reasonLabel,
+                        selected && styles.reasonLabelSelected,
+                      ]}
                     >
-                      {selected && <View style={styles.radioDot} />}
-                    </View>
-                    <View style={styles.reasonTexts}>
-                      <Text style={styles.reasonLabel}>{item.label}</Text>
-                      <Text style={styles.reasonDescription}>
-                        {item.description}
-                      </Text>
-                    </View>
+                      {item.label}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
@@ -192,13 +224,18 @@ export default function ReportPostButton({
             <Text style={styles.detailsLabel}>
               상세 내용{' '}
               <Text style={styles.detailsHint}>
-                {reason === 'OTHER' ? '(필수)' : '(선택)'}
+                {reason === 'OTHER' ? '(기타는 필수)' : '(선택)'}
               </Text>
             </Text>
             <TextInput
-              style={styles.detailsInput}
+              style={[
+                styles.detailsInput,
+                detailsFocused && styles.detailsInputFocused,
+              ]}
               value={details}
               onChangeText={setDetails}
+              onFocus={() => setDetailsFocused(true)}
+              onBlur={() => setDetailsFocused(false)}
               maxLength={REPORT_DETAILS_MAX_LENGTH}
               editable={!submitLock.isSubmitting}
               multiline
@@ -206,19 +243,9 @@ export default function ReportPostButton({
               placeholderTextColor={'#6B7280'}
               accessibilityLabel="신고 상세 내용"
             />
-            <Text style={styles.detailsCounter}>
-              {details.length.toLocaleString()} /{' '}
-              {REPORT_DETAILS_MAX_LENGTH.toLocaleString()}
-            </Text>
-
-            {!!error && (
-              <Text style={styles.error} accessibilityRole="alert">
-                {error}
-              </Text>
-            )}
-          </ScrollView>
+          </EdgeScrollView>
         )}
-      </SheetModal>
+      </PopupModal>
     </>
   );
 }

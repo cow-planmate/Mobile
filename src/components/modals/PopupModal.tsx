@@ -22,6 +22,7 @@ import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { normalize } from '../../utils/normalize';
+import { keepWords } from '../../utils/keepWords';
 import AppToast from '../common/AppToast';
 type Props = {
   visible: boolean;
@@ -29,6 +30,8 @@ type Props = {
   title?: string;
   /** 'small'은 이름만 짧게 보여 주는 메뉴 창에 쓴다. */
   titleSize?: 'default' | 'small';
+  /** 'small' 제목의 줄 수. 문장형 제목은 2를 주면 글자를 키웠을 때 잘리지 않고 다음 줄로 넘어간다. */
+  titleLines?: number;
   /** 제목을 화면에 쓰지 않는 창의 스크린 리더용 이름. */
   accessibilityLabel?: string;
   /** 제목 아래에 작게 붙는 보조 줄. 무엇에 대한 창인지 알릴 때 쓴다. */
@@ -107,6 +110,7 @@ export default function PopupModal({
   visible,
   title,
   titleSize = 'default',
+  titleLines = 1,
   accessibilityLabel,
   subtitle,
   leading,
@@ -261,9 +265,10 @@ export default function PopupModal({
                     styles.title,
                     titleSize === 'small' && styles.titleSmall,
                   ]}
-                  numberOfLines={titleSize === 'small' ? 1 : undefined}
+                  numberOfLines={titleSize === 'small' ? titleLines : undefined}
+                  accessibilityLabel={titleLines > 1 ? title : undefined}
                 >
-                  {title}
+                  {titleLines > 1 ? keepWords(title) : title}
                 </Text>
               ) : null}
               <View

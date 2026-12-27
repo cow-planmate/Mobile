@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import SheetModal from '../../../components/modals/SheetModal';
+import PopupModal from '../../../components/modals/PopupModal';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useGoogleLogin } from '../hooks/useGoogleLogin';
 import type { AppStackParamList } from '../../../navigation/types';
@@ -14,13 +14,13 @@ interface ProfileLoginSheetProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
-  /** 로그인 방법을 고른 순간. 시트도 여기서 닫는다. 없으면 onClose를 부른다. */
+  /** 로그인 방법을 고른 순간. 창도 여기서 닫는다. 없으면 onClose를 부른다. */
   onProceed?: () => void;
   /** 구글 로그인을 취소했거나 실패했을 때. */
   onGoogleAbort?: () => void;
 }
 
-/** 비회원에게 로그인 방법을 고르게 하는 시트. 구글·이메일 로그인과 가입이 한곳에 모인다. */
+/** 비회원에게 로그인 방법을 고르게 하는 가운데 창. 구글·이메일 로그인과 가입이 한곳에 모인다. */
 export default function ProfileLoginSheet({
   visible,
   onClose,
@@ -57,22 +57,14 @@ export default function ProfileLoginSheet({
 
   return (
     <>
-      <SheetModal
+      <PopupModal
         visible={visible}
         title={title}
+        titleSize="small"
         titleLines={2}
+        compactHeader
         onClose={onClose}
-        footer={
-          <TouchableOpacity
-            style={styles.signupButton}
-            onPress={() => goTo('Signup')}
-            activeOpacity={0.6}
-            accessibilityRole="button"
-            accessibilityLabel="이메일로 가입"
-          >
-            <Text style={styles.signupText}>이메일로 가입</Text>
-          </TouchableOpacity>
-        }
+        footer={null}
       >
         <View style={styles.body}>
           <TouchableOpacity
@@ -96,8 +88,17 @@ export default function ProfileLoginSheet({
           >
             <Text style={styles.emailText}>이메일로 로그인</Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.signupButton}
+            onPress={() => goTo('Signup')}
+            activeOpacity={0.6}
+            accessibilityRole="button"
+            accessibilityLabel="이메일로 가입"
+          >
+            <Text style={styles.signupText}>이메일로 가입</Text>
+          </TouchableOpacity>
         </View>
-      </SheetModal>
+      </PopupModal>
       <SnsLoginModal
         url={snsAuthUrl}
         onClose={closeSns}
@@ -111,13 +112,13 @@ export default function ProfileLoginSheet({
 const styles = StyleSheet.create({
   body: {
     paddingHorizontal: normalize(16),
-    paddingTop: normalize(4),
-    paddingBottom: normalize(8),
+    paddingTop: normalize(8),
+    paddingBottom: normalize(14),
     gap: normalize(10),
   },
   googleButton: {
-    height: normalize(52),
-    borderRadius: normalize(14),
+    height: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
@@ -139,8 +140,8 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   emailButton: {
-    height: normalize(52),
-    borderRadius: normalize(14),
+    height: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',

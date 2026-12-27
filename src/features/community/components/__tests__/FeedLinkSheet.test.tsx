@@ -3,7 +3,7 @@ import renderer, { act } from 'react-test-renderer';
 import { TextInput } from 'react-native';
 import FeedLinkSheet from '../FeedLinkSheet';
 
-jest.mock('../../../../components/modals/SheetModal', () => ({
+jest.mock('../../../../components/modals/PopupModal', () => ({
   __esModule: true,
   default: ({ visible, children, footer }: any) =>
     visible ? (
@@ -34,6 +34,14 @@ const render = (props: Partial<React.ComponentProps<typeof FeedLinkSheet>> = {})
 };
 
 describe('FeedLinkSheet', () => {
+  it('주소를 적기 전에는 적용할 수 없다', () => {
+    const { tree } = render();
+    expect(findButton(tree, '적용').props.disabled).toBe(true);
+
+    act(() => tree.root.findByType(TextInput).props.onChangeText('a.com'));
+    expect(findButton(tree, '적용').props.disabled).toBe(false);
+  });
+
   it('주소를 다듬어서 적용한다', () => {
     const { tree, onApply } = render();
 

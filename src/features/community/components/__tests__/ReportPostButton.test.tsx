@@ -17,7 +17,7 @@ jest.mock('../../../../store/useAuthStore', () => ({
 jest.mock('../../hooks/queries', () => ({
   useReportPost: () => ({ mutateAsync: mockMutateAsync }),
 }));
-jest.mock('../../../../components/modals/SheetModal', () => ({
+jest.mock('../../../../components/modals/PopupModal', () => ({
   __esModule: true,
   default: ({ visible, children, footer }: any) =>
     visible ? (
@@ -101,7 +101,7 @@ describe('ReportPostButton', () => {
     expect(findButton(tree, '신고 접수').props.disabled).toBe(false);
   });
 
-  it('접수에 실패하면 오류 문구를 보여 주고 입력은 그대로 둔다', async () => {
+  it('접수에 실패하면 알림으로 알리고 입력은 그대로 둔다', async () => {
     mockMutateAsync.mockRejectedValueOnce({
       response: { status: 500, data: { message: '잠시 후 다시 시도해 주세요.' } },
     });
@@ -114,6 +114,10 @@ describe('ReportPostButton', () => {
     });
 
     expect(JSON.stringify(tree.toJSON())).not.toContain('신고가 접수되었습니다');
+    expect(mockShowAlert).toHaveBeenCalledWith({
+      title: '신고를 접수하지 못했어요',
+      message: '잠시 후 다시 시도해 주세요.',
+    });
     expect(tree.root.findAllByType(TextInput)).toHaveLength(1);
     expect(findButton(tree, '신고 접수').props.disabled).toBe(false);
   });
