@@ -344,6 +344,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  /** 같은 색이 이어져도 갈아타는 자리가 보이게 카드 바탕색으로 띄운다 */
+  barSegmentDivided: {
+    borderLeftWidth: normalize(2),
+    borderLeftColor: '#F8F9FA',
+  },
   barText: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',

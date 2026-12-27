@@ -3,6 +3,10 @@ export const TRAFFIC_TYPE = {
   SUBWAY: 1,
   BUS: 2,
   WALK: 3,
+  TRAIN: 4,
+  EXPRESS_BUS: 5,
+  INTERCITY_BUS: 6,
+  FLIGHT: 7,
 } as const;
 
 export const PATH_TYPE = {
@@ -42,6 +46,25 @@ export const BUS_COLOR = '#4D7C0F';
 
 export const WALK_COLOR = '#D1D5DB';
 
+/** 도시를 오가는 교통수단. group은 경로를 종류별로 거를 때 쓰는 이름이다. */
+export const INTERCITY_TRAFFIC: Record<
+  number,
+  { label: string; group: string; color: string }
+> = {
+  [TRAFFIC_TYPE.TRAIN]: { label: '기차', group: '기차', color: '#6D28D9' },
+  [TRAFFIC_TYPE.EXPRESS_BUS]: {
+    label: '고속버스',
+    group: '버스',
+    color: BUS_COLOR,
+  },
+  [TRAFFIC_TYPE.INTERCITY_BUS]: {
+    label: '시외버스',
+    group: '버스',
+    color: BUS_COLOR,
+  },
+  [TRAFFIC_TYPE.FLIGHT]: { label: '비행기', group: '비행기', color: '#0E7490' },
+};
+
 export const stepColor = (step: {
   trafficType: number | null;
   subwayCode: number | null;
@@ -57,6 +80,9 @@ export const stepColor = (step: {
       (step.subwayCode != null && SUBWAY_COLORS[step.subwayCode]) ||
       DEFAULT_SUBWAY_COLOR
     );
+  }
+  if (step.trafficType != null && INTERCITY_TRAFFIC[step.trafficType]) {
+    return INTERCITY_TRAFFIC[step.trafficType].color;
   }
   return WALK_COLOR;
 };

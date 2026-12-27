@@ -2,6 +2,7 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { Text, TouchableOpacity } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
+import { Chip } from '../../../../components/ui';
 import RouteSegmentSheet, {
   RouteSegmentSheetProps,
 } from '../RouteSegmentSheet';
@@ -89,7 +90,12 @@ const render = (props: Partial<RouteSegmentSheetProps> = {}) => {
 const texts = (tree: renderer.ReactTestRenderer) =>
   tree.root
     .findAllByType(Text)
-    .map(node => [node.props.children].flat().join(''));
+    .map(node =>
+      [node.props.children]
+        .flat()
+        .filter(child => child !== false)
+        .join(''),
+    );
 
 const button = (tree: renderer.ReactTestRenderer, label: string) =>
   tree.root
@@ -216,6 +222,105 @@ describe('RouteSegmentSheet', () => {
     act(() => button(tree, '대안 경로 1').props.onPress());
     expect(onSelectAlternative).toHaveBeenCalledWith(0, 0);
     act(() => tree.unmount());
+  });
+
+  describe('도시를 오가는 구간', () => {
+    const step = (
+      trafficType: number,
+      sectionTime: number,
+      startName: string,
+      endName: string,
+      intervalTime: number,
+    ) => ({
+      trafficType,
+      sectionTime,
+      startName,
+      endName,
+      intervalTime,
+      distance: null,
+      stationCount: null,
+      laneName: null,
+      busType: null,
+      subwayCode: null,
+      wayName: null,
+      startExitNo: null,
+      endExitNo: null,
+      startArsID: null,
+      endArsID: null,
+      passStops: [],
+    });
+    const route = (pathType: number, steps: ReturnType<typeof step>[]) => ({
+      ...DATA.transit![1]!.routes[0],
+      pathType,
+      totalTime: steps.reduce((sum, item) => sum + item.sectionTime, 0),
+      payment: 0,
+      totalWalk: 0,
+      busTransitCount: 0,
+      subwayTransitCount: 0,
+      mapObj: null,
+      steps,
+    });
+    const renderRoutes = (routes: ReturnType<typeof route>[]) =>
+      render({
+        placeNames: ['출발', '도착'],
+        data: { ...DATA, transit: [{ ...DATA.transit![1]!, routes }] },
+      });
+
+    it('무엇을 타는지와 빠진 시간이 있다는 것을 알린다', () => {
+      const tree = renderRoutes([
+        route(11, [step(4, 18, '진부(오대산)', '강릉', 121)]),
+        route(12, [step(6, 40, '횡계정류장', '강릉터미널', 82)]),
+      ]);
+      expect(texts(tree)).toEqual(
+        expect.arrayContaining(['총 18분 이상', '기차 · 타는 곳까지 이동 별도']),
+      );
+      act(() => button(tree, '1구간 경로 자세히').props.onPress());
+      expect(texts(tree)).toEqual(
+        expect.arrayContaining([
+          '기차',
+          '진부(오대산)역 승차 ~ 강릉역 하차',
+          '배차 2시간 1분',
+          '시외버스',
+          '횡계정류장 승차 ~ 강릉터미널 하차',
+        ]),
+      );
+      expect(button(tree, '지도에서 보기')).toBeUndefined();
+      act(() => tree.unmount());
+    });
+
+    it('갈아타는 경로는 종류를 묶어 거른다', () => {
+      const tree = renderRoutes([
+        route(20, [
+          step(5, 215, '광주터미널', '문막정류소', 60),
+          step(4, 40, '만종', '강릉', 57),
+        ]),
+        route(11, [
+          step(4, 100, '광주송정', '용산', 33),
+          step(4, 200, '청량리', '강릉', 57),
+        ]),
+      ]);
+      expect(texts(tree)).toContain(
+        '고속버스+기차 · 환승 1회 · 타는 곳까지 이동 별도',
+      );
+      act(() => button(tree, '1구간 경로 자세히').props.onPress());
+      const chip = tree.root
+        .findAllByType(Chip)
+        .find(node => node.props.label === '기차+버스')!;
+      expect(chip.props.count).toBe(1);
+      act(() => chip.props.onPress());
+      expect(texts(tree)).toContain('만종역 승차 ~ 강릉역 하차');
+      expect(texts(tree)).not.toContain('광주송정역 승차 ~ 용산역 하차');
+      act(() => tree.unmount());
+    });
+
+    it('비행기는 출발과 도착으로 적는다', () => {
+      const tree = renderRoutes([
+        route(13, [step(7, 75, '김포국제공항', '제주국제공항', 9)]),
+      ]);
+      act(() => button(tree, '1구간 경로 자세히').props.onPress());
+      expect(texts(tree)).toContain('김포국제공항 출발 ~ 제주국제공항 도착');
+      act(() => tree.unmount());
+    });
   });
 
   it('대중교통 경로를 지도에서 보도록 알린다', () => {

@@ -30,6 +30,7 @@ import {
 import { SegmentInfo } from '../hooks/useRouteQueries';
 import {
   BUS_TYPE_LABELS,
+  INTERCITY_TRAFFIC,
   PATH_TYPE,
   TRAFFIC_TYPE,
   TRANSIT_API_LIMIT_SUMMARY,
@@ -73,10 +74,44 @@ const formatPayment = (payment?: number | null): string | null => {
   return `${grouped}원`;
 };
 
+const intercityTraffic = (step: TransitStep) =>
+  step.trafficType == null ? undefined : INTERCITY_TRAFFIC[step.trafficType];
+
+/** 경로에서 타는 기차·고속/시외버스·비행기. 도시 안 경로면 비어 있다. */
+const intercityLegs = (route?: TransitRouteOption) =>
+  (route?.steps ?? []).flatMap(step => intercityTraffic(step) ?? []);
+
+const uniqueJoin = (names: string[]): string =>
+  Array.from(new Set(names)).join('+');
+
+/** 경로를 거르는 칩에 적는 종류 이름 */
+const routeKind = (route: TransitRouteOption): string | null => {
+  const legs = intercityLegs(route);
+  if (legs.length > 0) {
+    const kind = uniqueJoin(legs.map(leg => leg.group).sort());
+    return kind === '버스' ? '고속·시외버스' : kind;
+  }
+  switch (route.pathType) {
+    case PATH_TYPE.BUS:
+      return '버스';
+    case PATH_TYPE.SUBWAY:
+      return '지하철';
+    case PATH_TYPE.SUBWAY_BUS:
+      return '버스+지하철';
+    default:
+      return null;
+  }
+};
+
 /** 갈아탄 횟수. 버스 한 번만 타면 환승이 아니므로 탄 횟수에서 하나를 뺀다. */
 const formatTransfers = (route: TransitRouteOption): string | null => {
-  const count =
-    (route.busTransitCount ?? 0) + (route.subwayTransitCount ?? 0) - 1;
+  // 도시를 오가는 경로는 서버가 탄 횟수를 0으로 주므로 타는 단계를 센다.
+  const rides =
+    intercityLegs(route).length > 0
+      ? route.steps.filter(step => step.trafficType !== TRAFFIC_TYPE.WALK)
+          .length
+      : (route.busTransitCount ?? 0) + (route.subwayTransitCount ?? 0);
+  const count = rides - 1;
   return count > 0 ? `환승 ${count}회` : null;
 };
 
@@ -229,6 +264,7 @@ const RouteBar = ({ steps }: { steps: TransitStep[] }) => (
         style={[
           styles.barSegment,
           { flexGrow: step.sectionTime || 1, backgroundColor: stepColor(step) },
+          i > 0 && !!intercityTraffic(step) && styles.barSegmentDivided,
         ]}
       >
         {step.sectionTime != null && (
@@ -250,30 +286,44 @@ const RouteBar = ({ steps }: { steps: TransitStep[] }) => (
 const StepRow = ({ step }: { step: TransitStep }) => {
   const [open, setOpen] = useState(false);
   const isBus = step.trafficType === TRAFFIC_TYPE.BUS;
-  if (!isBus && step.trafficType !== TRAFFIC_TYPE.SUBWAY) return null;
+  const isSubway = step.trafficType === TRAFFIC_TYPE.SUBWAY;
+  const intercity = intercityTraffic(step);
+  if (!isBus && !isSubway && !intercity) return null;
 
   const stops = step.passStops ?? [];
   const meta = joinParts(
-    step.intervalTime != null ? `배차 ${step.intervalTime}분` : null,
-    !isBus && step.startExitNo ? `${step.startExitNo}번 출구` : null,
+    step.intervalTime != null
+      ? `배차 ${formatMinutes(step.intervalTime)}`
+      : null,
+    isSubway && step.startExitNo ? `${step.startExitNo}번 출구` : null,
     stops.length > 0 ? `경유 정류장 ${stops.length}개` : null,
   );
   const StopsIcon = open ? ChevronUp : ChevronDown;
 
+  let tag: string;
+  let rideText: string | null;
+  if (isBus) {
+    tag = (step.busType != null && BUS_TYPE_LABELS[step.busType]) || '버스';
+    rideText = step.startName;
+  } else if (step.trafficType === TRAFFIC_TYPE.FLIGHT) {
+    tag = intercity!.label;
+    rideText = `${step.startName} 출발 ~ ${step.endName} 도착`;
+  } else if (intercity && step.trafficType !== TRAFFIC_TYPE.TRAIN) {
+    tag = intercity.label;
+    rideText = `${step.startName} 승차 ~ ${step.endName} 하차`;
+  } else {
+    tag = intercity?.label ?? (step.laneName || '지하철');
+    rideText = `${step.startName}역 승차 ~ ${step.endName}역 하차`;
+  }
+
   return (
     <View style={styles.step}>
       <View style={[styles.stepTag, { backgroundColor: stepColor(step) }]}>
-        <Text style={styles.stepTagText}>
-          {isBus
-            ? (step.busType != null && BUS_TYPE_LABELS[step.busType]) || '버스'
-            : step.laneName || '지하철'}
-        </Text>
+        <Text style={styles.stepTagText}>{tag}</Text>
       </View>
       <View style={styles.stepBody}>
         <Text style={styles.stepText}>
-          {isBus
-            ? step.startName
-            : `${step.startName}역 승차 ~ ${step.endName}역 하차`}
+          {rideText}
           {isBus && !!step.laneName && (
             <Text style={styles.stepLane}> {step.laneName}</Text>
           )}
@@ -372,6 +422,20 @@ const TransitRouteCard = ({
   );
 };
 
+/** 칩을 늘어놓는 순서 */
+const KIND_ORDER = [
+  '버스',
+  '지하철',
+  '버스+지하철',
+  '기차',
+  '고속·시외버스',
+  '비행기',
+  '기차+버스',
+  '기차+비행기',
+  '버스+비행기',
+  '기차+버스+비행기',
+];
+
 const TransitRoutes = ({
   routes,
   segmentIndex,
@@ -385,17 +449,11 @@ const TransitRoutes = ({
   activeLaneStatus: LaneStatus;
   onToggleLane: (mapObj: string, key: string) => void;
 }) => {
-  const [filter, setFilter] = useState<number | null>(null);
-  const kinds = [
-    { type: PATH_TYPE.BUS, label: '버스' },
-    { type: PATH_TYPE.SUBWAY, label: '지하철' },
-    { type: PATH_TYPE.SUBWAY_BUS, label: '버스+지하철' },
-  ]
-    .map(kind => ({
-      ...kind,
-      count: routes.filter(route => route.pathType === kind.type).length,
-    }))
-    .filter(kind => kind.count > 0);
+  const [filter, setFilter] = useState<string | null>(null);
+  const kinds = KIND_ORDER.map(label => ({
+    label,
+    count: routes.filter(route => routeKind(route) === label).length,
+  })).filter(kind => kind.count > 0);
 
   return (
     <View>
@@ -410,18 +468,18 @@ const TransitRoutes = ({
           />
           {kinds.map(kind => (
             <Chip
-              key={kind.type}
+              key={kind.label}
               size="s"
               label={kind.label}
               count={kind.count}
-              selected={filter === kind.type}
-              onPress={() => setFilter(kind.type)}
+              selected={filter === kind.label}
+              onPress={() => setFilter(kind.label)}
             />
           ))}
         </View>
       )}
       {routes.map((route, index) => {
-        if (filter !== null && route.pathType !== filter) return null;
+        if (filter !== null && routeKind(route) !== filter) return null;
         const laneKey = `${segmentIndex}-${index}`;
         return (
           <TransitRouteCard
@@ -484,9 +542,13 @@ const SegmentDetail = ({
   } else if (minutes == null) {
     text = '다른 이동 방법으로 확인해 보세요';
   } else if (mode === 'transit') {
+    const legs = intercityLegs(routes[0]);
     text = joinParts(
+      uniqueJoin(legs.map(leg => leg.label)),
       formatPayment(routes[0].payment),
       formatTransfers(routes[0]),
+      // 서버가 주는 시간은 타는 시간뿐이라 역·터미널까지 가는 시간이 빠져 있다.
+      legs.length > 0 ? '타는 곳까지 이동 별도' : null,
     );
   } else {
     text = formatMeters(meters) ?? '';
@@ -673,18 +735,24 @@ export default function RouteSegmentSheet({
     if (showLoading) return '불러오는 중…';
     let sum = 0;
     let unknown = 0;
+    let atLeast = false;
     for (let i = 0; i < segmentCount; i += 1) {
-      const { minutes } = segmentRoute(
-        data,
-        i,
-        modes[i] ?? DEFAULT_SEGMENT_MODE,
-        alternativeIndexes[i],
-      );
+      const mode = modes[i] ?? DEFAULT_SEGMENT_MODE;
+      const { minutes } = segmentRoute(data, i, mode, alternativeIndexes[i]);
       if (minutes == null) unknown += 1;
       else sum += minutes;
+      if (
+        mode === 'transit' &&
+        minutes != null &&
+        intercityLegs(data?.transit?.[i]?.routes?.[0]).length > 0
+      ) {
+        atLeast = true;
+      }
     }
     if (unknown === segmentCount) return '';
-    return `총 ${formatMinutes(sum)}${unknown > 0 ? ' 이상' : ''}`;
+    return `총 ${formatMinutes(sum)}${
+      unknown > 0 || atLeast ? ' 이상' : ''
+    }`;
   }, [
     alternativeIndexes,
     data,
