@@ -8,6 +8,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  InvitationPushKind,
   useFcmNotifications,
   isInvitationMessage,
   classifyInvitationPush,
@@ -60,7 +61,7 @@ function TestComponent({
   enabled: boolean;
   onInvitationPush?: (
     origin: 'arrived' | 'opened',
-    kind: 'request' | 'result',
+    kind: InvitationPushKind,
   ) => void;
 }) {
   useFcmNotifications({ enabled, onInvitationPush });
@@ -320,7 +321,10 @@ describe('classifyInvitationPush', () => {
     ['NOTIFICATION_TYPE_PLAN_EDIT_ACCESS_REQUESTED', 'request'],
     ['NOTIFICATION_TYPE_PLAN_REQUEST_ACCEPTED', 'result'],
     ['NOTIFICATION_TYPE_PLAN_REQUEST_REJECTED', 'result'],
-    ['NOTIFICATION_TYPE_CHAT_MESSAGE_RECEIVED', null],
+    ['NOTIFICATION_TYPE_FRIEND_REQUESTED', 'friendRequest'],
+    ['NOTIFICATION_TYPE_FRIEND_REQUEST_ACCEPTED', 'friendAccepted'],
+    ['NOTIFICATION_TYPE_CHAT_MESSAGE_RECEIVED', 'message'],
+    ['NOTIFICATION_TYPE_COMMUNITY_POST_LIKED', null],
   ])('알림 서버가 보내는 %s를 가려낸다', (type, kind) => {
     expect(classifyInvitationPush({ data: { type } })).toBe(kind);
   });

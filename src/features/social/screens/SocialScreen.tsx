@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import CircleX from 'lucide-react-native/dist/esm/icons/circle-x';
@@ -100,7 +100,12 @@ export default function SocialScreen() {
   const { showAlert } = useAlert();
   const screenInsets = useScreenInsets();
   const myUserId = useAuthStore(state => state.user?.userId);
-  const [tab, setTab] = useState<Tab>('friends');
+  const { params } = useRoute<RouteProp<AppStackParamList, 'Social'>>();
+  const [tab, setTab] = useState<Tab>(params?.tab ?? 'friends');
+  // 이 화면을 보던 중에 푸시를 눌러 다시 들어와도 그 탭을 연다.
+  useEffect(() => {
+    if (params?.tab) setTab(params.tab);
+  }, [params]);
   const [input, setInput] = useState('');
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);

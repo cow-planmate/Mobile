@@ -48,8 +48,16 @@ const getMessaging = () => {
  * 'request'는 아직 내가 답해야 하는 것(초대·편집 권한 요청)이라 알림함으로 간다.
  * 'result'는 내가 보낸 요청에 상대가 답한 것이라 알림함에는 아무것도 없다 —
  * 바뀐 것은 내 일정 쪽이다. 둘을 뭉뚱그리면 눌렀을 때 빈 알림함이 열린다.
+ *
+ * 'friendRequest'는 답할 친구 요청, 'friendAccepted'는 상대가 받아 준 친구 요청,
+ * 'message'는 새 쪽지다. 문구로는 짐작하지 않고 서버가 보낸 타입으로만 가린다.
  */
-export type InvitationPushKind = 'request' | 'result';
+export type InvitationPushKind =
+  | 'request'
+  | 'result'
+  | 'friendRequest'
+  | 'friendAccepted'
+  | 'message';
 
 // 서버가 타입을 실어 보내면 그것을 우선 신뢰한다. 문구 매칭은 타입이 없는
 // 메시지에 대한 폴백일 뿐이라, 범용 단어까지 넣으면 오탐이 늘어난다.
@@ -73,6 +81,12 @@ const RESULT_TYPES = new Set([
   'collaboration_result',
   'notification_type_plan_request_accepted',
   'notification_type_plan_request_rejected',
+]);
+
+const SOCIAL_KINDS = new Map<string, InvitationPushKind>([
+  ['notification_type_friend_requested', 'friendRequest'],
+  ['notification_type_friend_request_accepted', 'friendAccepted'],
+  ['notification_type_chat_message_received', 'message'],
 ]);
 
 const REQUEST_HINTS = [
@@ -118,7 +132,8 @@ export const classifyInvitationPush = (
   const declaredType = resolveDeclaredType(data);
   if (declaredType) {
     if (RESULT_TYPES.has(declaredType)) return 'result';
-    return REQUEST_TYPES.has(declaredType) ? 'request' : null;
+    if (REQUEST_TYPES.has(declaredType)) return 'request';
+    return SOCIAL_KINDS.get(declaredType) ?? null;
   }
 
   const notificationText = [

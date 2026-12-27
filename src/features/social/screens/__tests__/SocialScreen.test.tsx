@@ -23,7 +23,9 @@ const user = (userId: string, nickname: string) => ({
 let mockQueries: Record<string, any>;
 const mockSend = jest.fn();
 
+let mockParams: { tab?: 'friends' | 'chats' } | undefined;
 jest.mock('@react-navigation/native', () => ({
+  useRoute: () => ({ params: mockParams }),
   useNavigation: () => ({ goBack: jest.fn(), navigate: jest.fn() }),
 }));
 jest.mock('../../../../contexts/AlertContext', () => ({
@@ -77,6 +79,7 @@ const type = (value: string) => {
 describe('SocialScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockParams = undefined;
     mockQueries = {
       friends: ok([user('u1', '지수')]),
       requests: ok([]),
@@ -121,6 +124,16 @@ describe('SocialScreen', () => {
     expect(texts()).toContain('쪽지함을 불러오지 못했어요');
     act(() => pressable('다시 시도').props.onPress());
     expect(refetch).toHaveBeenCalled();
+  });
+
+  it('쪽지 푸시로 들어오면 쪽지함을 열고, 보던 중이어도 옮겨 준다', () => {
+    mockParams = { tab: 'chats' };
+    render();
+    expect(texts()).toContain('주고받은 쪽지가 없어요');
+
+    mockParams = { tab: 'friends' };
+    act(() => tree.update(<SocialScreen />));
+    expect(texts()).toContain('내 친구 1');
   });
 
   it('찾는 동안 내 친구를 숨기고 지우면 되돌린다', () => {

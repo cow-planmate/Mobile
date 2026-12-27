@@ -43,7 +43,7 @@ import {
   saveGuestDraft,
 } from '../../itinerary';
 import { NotificationGuide, useNotificationCount } from '../../notification';
-import { FRIEND_REQUESTS_QUERY_KEY } from '../../social';
+import { FRIEND_REQUESTS_QUERY_KEY, SOCIAL_QUERY_KEY } from '../../social';
 import { useResumableDraft } from '../hooks/useResumableDraft';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
@@ -153,6 +153,25 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
    */
   const handleInvitationPush = useCallback(
     async (origin: InvitationPushOrigin, kind: InvitationPushKind) => {
+      // 친구·쪽지는 목록과 상단바 숫자를 새로 받고, 눌러 들어왔을 때만 화면을 연다.
+      if (
+        kind === 'friendRequest' ||
+        kind === 'friendAccepted' ||
+        kind === 'message'
+      ) {
+        void queryClient.invalidateQueries({ queryKey: SOCIAL_QUERY_KEY });
+        if (origin !== 'opened') return;
+        if (kind === 'friendRequest') {
+          navigation.navigate('Notification');
+          return;
+        }
+        // 푸시에 상대가 누구인지 실려 오지 않아 대화 대신 쪽지함을 연다.
+        navigation.navigate('Social', {
+          tab: kind === 'message' ? 'chats' : 'friends',
+        });
+        return;
+      }
+
       // 내가 보낸 요청에 상대가 답한 것. 알림함에는 답할 것이 없고 바뀐 것은
       // 내 일정 쪽이라 권한 목록을 갱신한다. 화면 이동은 알림을 눌렀을 때만 한다.
       if (kind === 'result') {

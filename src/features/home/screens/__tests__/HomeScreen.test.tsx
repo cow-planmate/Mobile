@@ -265,6 +265,29 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
     expect(mockNavigate).toHaveBeenCalledWith('Notification');
   });
 
+  it.each([
+    ['friendRequest', ['Notification']],
+    ['friendAccepted', ['Social', { tab: 'friends' }]],
+    ['message', ['Social', { tab: 'chats' }]],
+  ])('%s 푸시는 눌렀을 때만 알맞은 화면을 연다', async (kind, target) => {
+    await ReactTestRenderer.act(async () => {
+      mountedRenderers.push(
+        ReactTestRenderer.create(
+          <QueryClientProvider client={queryClient}>
+            <HomeScreen navigation={mockNavigation} route={mockRoute} />
+          </QueryClientProvider>,
+        ),
+      );
+    });
+    const calls = (useFcmNotifications as jest.Mock).mock.calls;
+    const { onInvitationPush } = calls[calls.length - 1][0];
+    mockNavigate.mockClear();
+    await ReactTestRenderer.act(() => onInvitationPush('arrived', kind));
+    expect(mockNavigate).not.toHaveBeenCalled();
+    await ReactTestRenderer.act(() => onInvitationPush('opened', kind));
+    expect(mockNavigate).toHaveBeenCalledWith(...target);
+  });
+
   it('renders correctly and performs flow for itinerary creation', async () => {
     let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
 
