@@ -454,6 +454,21 @@ function KakaoMapView(
           if (places.length > 1) {
             // 이름표가 동그라미 오른쪽으로 뻗어서 오른쪽을 더 비운다.
             map.setBounds(bounds, top, 140, bottom, 40);
+            // 아주 멀리 떨어진 장소는 지도가 여백을 어긋나게 계산해 화면 밖으로 밀린다.
+            // 정해진 배율에서 보이는 자리 가운데로 다시 맞춘다.
+            var projection = map.getProjection();
+            var sw = projection.containerPointFromCoords(bounds.getSouthWest());
+            var ne = projection.containerPointFromCoords(bounds.getNorthEast());
+            var centerX = (sw.x + ne.x) / 2 - (container.clientWidth - 140 + 40) / 2;
+            var centerY = (sw.y + ne.y) / 2 - (container.clientHeight - bottom + top) / 2;
+            // 가장 멀리 봐도 다 안 들어가면 위쪽 막대에 가리지 않게 위부터 맞춘다.
+            if (sw.y - ne.y > container.clientHeight - top - bottom) centerY = ne.y - top;
+            if (Math.abs(centerX) > 8 || Math.abs(centerY) > 8) {
+              map.setCenter(projection.coordsFromContainerPoint(new kakao.maps.Point(
+                container.clientWidth / 2 + centerX,
+                container.clientHeight / 2 + centerY
+              )));
+            }
           } else {
             map.setLevel(3);
             map.setCenter(new kakao.maps.LatLng(places[0].lat, places[0].lng));
