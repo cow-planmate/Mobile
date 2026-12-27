@@ -107,4 +107,32 @@ describe('PlacesContext', () => {
 
     act(() => tree!.unmount());
   });
+
+  it('추천을 받지 못하면 알리고, 다시 받으면 거둔다', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockFetchTourPlaces.mockRejectedValueOnce(new Error('network'));
+    mockFetchTourPlaces.mockResolvedValue(response(1));
+    mockFetchLodgingPlaces.mockResolvedValue(response(1));
+    mockFetchRestaurantPlaces.mockResolvedValue(response(1));
+    let places!: ReturnType<typeof usePlaces>;
+    const Probe = () => {
+      places = usePlaces();
+      return null;
+    };
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PlacesProvider>
+          <Probe />
+        </PlacesProvider>,
+      );
+    });
+    await act(async () => places.fetchAllRecommendations(1));
+    expect(places.hasError).toBe(true);
+    await act(async () => places.fetchAllRecommendations(1, true));
+    expect(places.hasError).toBe(false);
+    expect(places.tour).toHaveLength(1);
+    log.mockRestore();
+    act(() => tree.unmount());
+  });
 });

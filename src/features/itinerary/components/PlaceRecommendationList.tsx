@@ -367,6 +367,7 @@ export default function PlaceRecommendationList({
     lodgingHasNext,
     restaurantHasNext,
     isLoading,
+    hasError,
     loadMorePlaces,
     fetchAllRecommendations,
     isPetFriendly,
@@ -389,6 +390,11 @@ export default function PlaceRecommendationList({
   const [searchedQuery, setSearchedQuery] = useState('');
   // 지우거나 다시 찾으면 올라간다. 늦게 온 예전 결과를 가려내는 데 쓴다.
   const searchSeqRef = useRef(0);
+  const [searchPage, setSearchPage] = useState(1);
+  const [searchHasNext, setSearchHasNext] = useState(false);
+  const [isSearchingMore, setSearchingMore] = useState(false);
+  // 이어 받다 실패하면 스크롤로는 되풀이하지 않고 '더 불러오기'를 기다린다.
+  const searchMoreFailedRef = useRef(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
@@ -437,12 +443,17 @@ export default function PlaceRecommendationList({
     const isStale = () => seq !== searchSeqRef.current;
     onSearch?.();
     setSearchResults([]);
+    setSearchPage(1);
+    setSearchHasNext(false);
+    setSearchingMore(false);
+    searchMoreFailedRef.current = false;
     setSearchLoading(true);
     setHasSearchError(false);
     try {
       const response = await searchPlacesByKeyword(query);
       if (isStale()) return;
       setSearchResults(response.places);
+      setSearchHasNext(!!response.hasNext);
     } catch {
       if (isStale()) return;
       setSearchResults([]);
@@ -455,8 +466,36 @@ export default function PlaceRecommendationList({
     }
   }, [isSearchLoading, searchQuery, onSearch]);
 
+  const handleLoadMoreSearch = useCallback(async () => {
+    if (!searchHasNext || isSearchingMore) return;
+    const seq = searchSeqRef.current;
+    const isStale = () => seq !== searchSeqRef.current;
+    const nextPage = searchPage + 1;
+    searchMoreFailedRef.current = false;
+    setSearchingMore(true);
+    try {
+      const response = await searchPlacesByKeyword(searchedQuery, nextPage);
+      if (isStale()) return;
+      setSearchResults(prev => {
+        const shownIds = new Set(prev.map(item => item.placeId));
+        return [
+          ...prev,
+          ...response.places.filter(item => !shownIds.has(item.placeId)),
+        ];
+      });
+      setSearchPage(nextPage);
+      setSearchHasNext(!!response.hasNext);
+    } catch {
+      if (!isStale()) searchMoreFailedRef.current = true;
+    } finally {
+      if (!isStale()) setSearchingMore(false);
+    }
+  }, [isSearchingMore, searchHasNext, searchPage, searchedQuery]);
+
   const handleClearSearch = useCallback(() => {
     searchSeqRef.current += 1;
+    setSearchHasNext(false);
+    setSearchingMore(false);
     setSearchLoading(false);
     setSearchQuery('');
     setSearchedQuery('');
@@ -519,6 +558,8 @@ export default function PlaceRecommendationList({
         return lodgingHasNext;
       case '식당':
         return restaurantHasNext;
+      case '검색':
+        return searchHasNext;
       default:
         return false;
     }
@@ -526,13 +567,29 @@ export default function PlaceRecommendationList({
 
   const tabData = getTabData();
   const hasMoreData = checkHasMoreData();
+  const isLoadingMore = selectedTab === '검색' ? isSearchingMore : isLoading;
 
   const handleLoadMore = useCallback(() => {
+    if (selectedTab === '검색') {
+      void handleLoadMoreSearch();
+      return;
+    }
     if (!hasMoreData || isLoading) return;
     const field = TAB_TO_PLACES_FIELD[selectedTab];
     if (!field) return;
     loadMorePlaces(field);
-  }, [hasMoreData, isLoading, loadMorePlaces, selectedTab]);
+  }, [
+    handleLoadMoreSearch,
+    hasMoreData,
+    isLoading,
+    loadMorePlaces,
+    selectedTab,
+  ]);
+
+  const handleEndReached = useCallback(() => {
+    if (selectedTab === '검색' && searchMoreFailedRef.current) return;
+    handleLoadMore();
+  }, [handleLoadMore, selectedTab]);
 
   const [mapPlace, setMapPlace] = useState<PlaceVO | null>(null);
   const [isMapVisible, setMapVisible] = useState(false);
@@ -690,7 +747,7 @@ export default function PlaceRecommendationList({
 
   const renderFooter = useCallback(() => {
     // 처음 불러올 때는 목록 자리에 뼈대가 있으므로 이어 불러올 때만 돌린다.
-    if (isLoading && tabData.length > 0) {
+    if (isLoadingMore && tabData.length > 0) {
       return (
         <View style={plStyles.footerLoading}>
           <Spinner color={'#1344FF'} />
@@ -709,7 +766,7 @@ export default function PlaceRecommendationList({
       );
     }
     return null;
-  }, [isLoading, tabData.length, hasMoreData, handleLoadMore]);
+  }, [isLoadingMore, tabData.length, hasMoreData, handleLoadMore]);
 
   const renderEmpty = useCallback(() => {
     if (selectedTab === '검색') {
@@ -757,6 +814,18 @@ export default function PlaceRecommendationList({
 
     if (isLoading) return <PlaceRowsSkeleton />;
 
+    if (hasError && travelId) {
+      return (
+        <EmptyState
+          title="장소를 불러오지 못했어요"
+          description="인터넷 연결을 확인하고 다시 시도해 주세요."
+          actionLabel="다시 시도"
+          onAction={() => void fetchAllRecommendations(travelId, true)}
+          style={plStyles.empty}
+        />
+      );
+    }
+
     const josa = selectedTab === '식당' ? '이' : '가';
     const objectJosa = selectedTab === '식당' ? '을' : '를';
     return (
@@ -769,6 +838,9 @@ export default function PlaceRecommendationList({
       />
     );
   }, [
+    fetchAllRecommendations,
+    hasError,
+    travelId,
     isLoading,
     isSearchLoading,
     hasSearchError,
@@ -930,7 +1002,7 @@ export default function PlaceRecommendationList({
         maxToRenderPerBatch={10}
         windowSize={5}
         removeClippedSubviews={true}
-        onEndReached={handleLoadMore}
+        onEndReached={handleEndReached}
         onEndReachedThreshold={0.4}
         refreshControl={
           <RefreshControl
@@ -1184,8 +1256,8 @@ const plStyles = StyleSheet.create({
   },
   loadMoreText: {
     fontSize: 14,
-    fontFamily: FONTS.semibold,
-    color: '#4B5563',
+    fontFamily: FONTS.bold,
+    color: '#1A1A1A',
   },
   // 위에서부터 채운다. 가운데 정렬이면 시트가 낮을 때 글이 안 보인다.
   empty: {

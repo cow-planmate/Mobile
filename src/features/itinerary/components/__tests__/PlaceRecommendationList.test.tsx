@@ -5,6 +5,8 @@ import PlaceRecommendationList from '../PlaceRecommendationList';
 import { searchPlacesByKeyword } from '../../../../api/trips';
 
 const mockLoadMorePlaces = jest.fn();
+const mockFetchAll = jest.fn();
+let mockHasError = false;
 const mockSearchPlacesByKeyword = searchPlacesByKeyword as jest.Mock;
 
 jest.mock('../../../../api/trips', () => {
@@ -33,8 +35,9 @@ jest.mock('../../contexts/PlacesContext', () => ({
     lodgingHasNext: false,
     restaurantHasNext: false,
     isLoading: false,
+    hasError: mockHasError,
     loadMorePlaces: mockLoadMorePlaces,
-    fetchAllRecommendations: jest.fn(),
+    fetchAllRecommendations: mockFetchAll,
     isPetFriendly: false,
     setPetFriendly: jest.fn(),
   }),
@@ -211,6 +214,78 @@ describe('PlaceRecommendationList pagination', () => {
     await search(tree);
     expect(shown(tree)).toContain('장소를 불러오지 못했어요');
     expect(shown(tree)).toContain('다시 시도');
+    act(() => tree.unmount());
+  });
+
+  it('추천을 받지 못하면 없다고 하지 않고 다시 시도를 보여 준다', () => {
+    mockHasError = true;
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PlaceRecommendationList
+          travelId={3}
+          onAddPlace={jest.fn()}
+          selectedTab="식당"
+          hideTabs
+        />,
+      );
+    });
+    mockHasError = false;
+    expect(shown(tree)).toContain('장소를 불러오지 못했어요');
+    expect(shown(tree)).not.toContain('추천할 식당이 없어요');
+    act(() =>
+      tree.root
+        .findAll(
+          node =>
+            node.props.accessibilityLabel === '다시 시도' &&
+            !!node.props.onPress,
+        )[0]
+        .props.onPress(),
+    );
+    expect(mockFetchAll).toHaveBeenCalledWith(3, true);
+    act(() => tree.unmount());
+  });
+
+  it('검색 결과를 이어 받고, 실패하면 누를 때만 다시 받는다', async () => {
+    const found = (id: string) => ({ placeId: id, name: id, rating: 0 });
+    mockSearchPlacesByKeyword.mockReset();
+    mockSearchPlacesByKeyword.mockResolvedValueOnce({
+      places: [found('가'), found('나')],
+      hasNext: true,
+    });
+    const tree = openSearch();
+    type(tree, '성산');
+    await search(tree);
+    const reachEnd = () =>
+      act(async () => tree.root.findByType(FlatList).props.onEndReached());
+
+    mockSearchPlacesByKeyword.mockRejectedValueOnce(new Error('network'));
+    await reachEnd();
+    await reachEnd();
+    expect(mockSearchPlacesByKeyword).toHaveBeenCalledTimes(2);
+    expect(shown(tree)).toContain('더 불러오기');
+
+    mockSearchPlacesByKeyword.mockResolvedValueOnce({
+      places: [found('나'), found('다')],
+      hasNext: false,
+    });
+    await act(async () =>
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(button =>
+          button
+            .findAllByType(Text)
+            .some(text => text.props.children === '더 불러오기'),
+        )!
+        .props.onPress(),
+    );
+    expect(mockSearchPlacesByKeyword).toHaveBeenLastCalledWith('성산', 2);
+    expect(
+      tree.root
+        .findByType(FlatList)
+        .props.data.map((item: { placeId: string }) => item.placeId),
+    ).toEqual(['가', '나', '다']);
+    expect(shown(tree)).not.toContain('더 불러오기');
     act(() => tree.unmount());
   });
 

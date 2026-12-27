@@ -49,6 +49,8 @@ export interface PlacesState {
   restaurantHasNext: boolean;
 
   isLoading: boolean;
+  /** 추천 목록을 받지 못했으면 true. 추천이 없는 것과 구분한다. */
+  hasError: boolean;
   isPetFriendly: boolean;
 }
 
@@ -81,6 +83,7 @@ export function PlacesProvider({children}: PropsWithChildren) {
   const [restaurantHasNext, setRestaurantHasNext] = useState<boolean>(false);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const [isPetFriendly, setPetFriendly] = useState(false);
 
   const lastFetchedDestRef = useRef<{
@@ -124,6 +127,7 @@ export function PlacesProvider({children}: PropsWithChildren) {
         });
       lastFetchedDestRef.current = { destinationId, isFetching: true };
       setIsLoading(true);
+      setHasError(false);
 
       if (__DEV__ && destinationId === DEMO_DESTINATION_ID) {
         setTour([
@@ -206,6 +210,7 @@ export function PlacesProvider({children}: PropsWithChildren) {
 
         if (recommendationRequestRef.current.id === requestId) {
           lastFetchedDestRef.current.destinationId = null;
+          setHasError(true);
         }
       } finally {
         if (
@@ -310,6 +315,7 @@ export function PlacesProvider({children}: PropsWithChildren) {
       restaurant: loadMoreRequestRef.current.restaurant + 1,
     };
     setIsLoading(false);
+    setHasError(false);
   }, []);
 
   const contextValue = useMemo(() => ({
@@ -323,6 +329,7 @@ export function PlacesProvider({children}: PropsWithChildren) {
     lodgingHasNext,
     restaurantHasNext,
     isLoading,
+    hasError,
     isPetFriendly,
     fetchAllRecommendations,
     loadMorePlaces,
@@ -332,7 +339,7 @@ export function PlacesProvider({children}: PropsWithChildren) {
     tour, lodging, restaurant,
     tourPage, lodgingPage, restaurantPage,
     tourHasNext, lodgingHasNext, restaurantHasNext,
-    isLoading, isPetFriendly,
+    isLoading, hasError, isPetFriendly,
     fetchAllRecommendations,
     loadMorePlaces, resetPlaces, setPetFriendly
   ]);
