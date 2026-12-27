@@ -431,9 +431,10 @@ function KakaoMapView(
 
           var marker = new kakao.maps.Marker({
             position: position,
-            map: map,
-            opacity: 0
+            map: map
           });
+          // 만들 때 준 0은 무시되어 핀이 그대로 보이므로 따로 숨긴다.
+          marker.setOpacity(0);
           clickMarkers.push(marker);
 
           var openPlaceInfo = function() {
