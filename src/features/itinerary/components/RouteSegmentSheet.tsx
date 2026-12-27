@@ -63,8 +63,9 @@ const formatMeters = (meters?: number | null): string | null => {
     : `${(meters / 1000).toFixed(1)}km`;
 };
 
+/** 서버는 요금을 모를 때 0을 준다. 공짜로 읽히지 않게 요금을 비운다. */
 const formatPayment = (payment?: number | null): string | null => {
-  if (payment == null || Number.isNaN(payment)) return null;
+  if (!payment) return null;
   const grouped = String(Math.round(payment)).replace(
     /\B(?=(\d{3})+(?!\d))/g,
     ',',

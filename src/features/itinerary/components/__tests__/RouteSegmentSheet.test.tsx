@@ -120,6 +120,23 @@ describe('RouteSegmentSheet', () => {
     act(() => tree.unmount());
   });
 
+  it('요금을 모르면 0원이라고 적지 않는다', () => {
+    const transit = DATA.transit![1]!;
+    const tree = render({
+      data: {
+        ...DATA,
+        transit: [
+          null,
+          { ...transit, routes: [{ ...transit.routes[0], payment: 0 }] },
+        ],
+      },
+    });
+    act(() => button(tree, '2구간 경로 자세히').props.onPress());
+    expect(texts(tree)).toContain('환승 1회');
+    expect(texts(tree).some(text => text.includes('0원'))).toBe(false);
+    act(() => tree.unmount());
+  });
+
   it('고른 방법으로 합계를 내고, 모르는 구간이 있으면 이상이라고 적는다', () => {
     let tree = render({ modes: { 0: 'driving' } });
     expect(texts(tree)).toContain('총 1시간 6분');
