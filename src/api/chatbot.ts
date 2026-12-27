@@ -49,9 +49,15 @@ export interface ChatbotPlanBlock {
   placeAddress?: string | null;
 }
 
+export interface ChatbotPlanTimetable {
+  date?: string | null;
+  timeTableStartTime?: string | null;
+  timeTableEndTime?: string | null;
+}
+
 export interface ChatbotPlan {
   planFrame?: { planName?: string | null; name?: string | null } | null;
-  timetables?: unknown[] | null;
+  timetables?: ChatbotPlanTimetable[] | null;
   placeBlocks?: ChatbotPlanBlock[] | null;
 }
 
@@ -115,8 +121,10 @@ export async function applyChatbotPlan(
 }
 
 /**
- * 실패를 사람 말로 옮긴다. 문구와 갈래는 웹 getErrorMessage와 같게 둔다 -
- * 같은 서버가 주는 같은 실패를 두 앱이 다르게 설명하면 문의가 갈린다.
+ * 실패를 사람 말로 옮긴다. 갈래는 웹 getErrorMessage와 같다.
+ *
+ * 실시간 편집 연결이 없으면 서버가 반영을 받지 않는다(CHATBOT_003). 제안은
+ * 그대로 남아 있으므로 연결된 뒤 다시 반영하라고 알린다.
  */
 export function getChatbotErrorMessage(
   error: unknown,
@@ -126,7 +134,7 @@ export function getChatbotErrorMessage(
   const status = (error as AxiosError | undefined)?.response?.status;
 
   if (code === 'CHATBOT_003' || status === 409) {
-    return '반영할 수 있는 시간이 지났어요. 새 대화로 다시 물어봐 주세요.';
+    return '연결이 끊겨 반영하지 못했어요. 연결되면 다시 반영해 주세요.';
   }
   if (status === 403) {
     return '이 일정을 고칠 수 있는 사람만 AI 도우미를 쓸 수 있어요.';
@@ -135,7 +143,7 @@ export function getChatbotErrorMessage(
     return 'AI 도우미가 아직 연결되지 않았어요. 잠시 뒤에 다시 시도해 주세요.';
   }
   if (mode === 'apply') {
-    return '제안을 반영하지 못했어요. 일정이 바뀐 것 같으면 화면을 다시 열어 확인해 주세요.';
+    return '제안을 반영하지 못했어요. 잠시 뒤 다시 반영해 주세요.';
   }
-  return 'AI가 잠시 답하지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
+  return 'AI가 잠시 답하지 못했어요.';
 }

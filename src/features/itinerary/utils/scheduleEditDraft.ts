@@ -149,6 +149,41 @@ export const coverPlaces = (times: DayTimes, places: any[]): DayTimes => {
   };
 };
 
+const withSubjectParticle = (word: string) => {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return `${word}${code >= 0 && code <= 11171 && code % 28 ? '이' : '가'}`;
+};
+
+/** 고른 시간이 장소 때문에 넓어졌으면 그 이유를, 그대로면 null을 준다. */
+export const getCoverNotice = (
+  picked: DayTimes,
+  places: any[],
+): string | null => {
+  const covered = coverPlaces(picked, places);
+  const reasons: string[] = [];
+  if (covered.startTime !== picked.startTime) {
+    const first = places.reduce((a, b) =>
+      timeToMinutes(b.startTime) < timeToMinutes(a.startTime) ? b : a,
+    );
+    reasons.push(
+      `${withSubjectParticle(first.name)} ${normalizeTime(
+        first.startTime,
+      )}에 시작해 ${normalizeTime(covered.startTime)}부터로 맞췄어요.`,
+    );
+  }
+  if (covered.endTime !== picked.endTime) {
+    const endOf = (place: any) => timeToMinutes(normalizeTime(place.endTime));
+    const last = places.reduce((a, b) => (endOf(b) > endOf(a) ? b : a));
+    reasons.push(
+      `${withSubjectParticle(last.name)} ${normalizeTime(
+        last.endTime,
+      )}에 끝나 ${normalizeTime(covered.endTime)}까지로 맞췄어요.`,
+    );
+  }
+  if (reasons.length === 0) return null;
+  return [...reasons, '더 줄이려면 장소 시간을 먼저 옮겨 주세요.'].join('\n');
+};
+
 /** 하루 시간이 잘못됐으면 알림에 쓸 제목과 문구를, 괜찮으면 null을 준다. */
 export const getDayTimeError = (dayNumber: number, times: DayTimes) => {
   // 하루 끝은 23:59로 저장되지만 화면에서는 24:00이므로 24:00으로 센다.

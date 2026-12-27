@@ -482,6 +482,8 @@ export default function ItineraryEditorScreenView({
   const sheetTouched = useRef(false);
   const bodyTop = useRef(0);
   const bodyHeight = useRef(0);
+  // AI 창은 화면 맨 바깥에 서므로 본문이 시작하는 높이를 따로 알아야 한다.
+  const [bodyOffset, setBodyOffset] = useState(0);
   const timelineTop = useRef(0);
   const gridTopRef = useRef(0);
   const bodyViewRef = useRef<View>(null);
@@ -588,8 +590,9 @@ export default function ItineraryEditorScreenView({
 
   const onBodyLayout = useCallback(
     (event: any) => {
-      const { height } = event.nativeEvent.layout;
+      const { height, y } = event.nativeEvent.layout;
       bodyHeight.current = height;
+      setBodyOffset(y ?? 0);
       const nextMax = Math.max(0, height - SHEET_HANDLE_HEIGHT - sheetTopGap);
       sheetMaxRef.current = nextMax;
       sheetMax.value = nextMax;
@@ -1318,44 +1321,6 @@ export default function ItineraryEditorScreenView({
             </Animated.View>
           )}
 
-          {/* 창은 제자리에 선다. 단추 묶음처럼 추천 장소 시트를 따라 올리면
-            날짜 탭 밑으로 파고들고, 시트를 끝까지 올렸을 때 같이 투명해져서
-            보이지도 않는 채로 탭을 가로챈다. 시트가 올라오면 그 위로 뜨게
-            두는 편이 창답고 예측도 된다.
-
-            뒤는 잠근다. 창에 무엇을 시켜 놓고 뒤에서 같은 것을 고치면 어느
-            쪽이 맞는지 알 수 없다. 닫기는 창 머릿줄의 X가 맡는다.
-
-            닫아도 창은 그대로 붙여 두고 그리지만 않는다. 떼어 내면 주고받던
-            이야기가 같이 사라져, 다시 열 때마다 처음부터 다시 물어야 한다.
-            닫혀 있는 동안 이 겹은 비어 있어 손가락이 그대로 지나간다. */}
-          <View pointerEvents="box-none" style={styles.chatbotAnchor}>
-            {isChatbotOpen && (
-              <View
-                style={styles.chatbotScrim}
-                onStartShouldSetResponder={claimTouch}
-              />
-            )}
-            <ChatbotWindow
-              onShowPlace={
-                onShowPlaceDetail
-                  ? place =>
-                      place.contentId
-                        ? onShowPlaceDetail({
-                            contentId: String(place.contentId),
-                            name: place.title,
-                            address: place.addr1,
-                          })
-                        : undefined
-                  : undefined
-              }
-              visible={isChatbotOpen}
-              planId={planId ?? null}
-              onClose={onCloseChatbot ?? onOpenChatbot}
-              onApplied={onChatbotApplied}
-            />
-          </View>
-
           <Animated.View
             ref={placeSheetTarget}
             style={[styles.placeSheet, sheetAnimStyle]}
@@ -1428,6 +1393,63 @@ export default function ItineraryEditorScreenView({
           </Animated.View>
         </View>
       </EditorStateContext.Provider>
+
+      {/* 창은 제자리에 선다. 단추 묶음처럼 추천 장소 시트를 따라 올리면
+        날짜 탭 밑으로 파고들고, 시트를 끝까지 올렸을 때 같이 투명해져서
+        보이지도 않는 채로 탭을 가로챈다. 시트가 올라오면 그 위로 뜨게
+        두는 편이 창답고 예측도 된다.
+
+        뒤는 화면 전체를 잠근다. 시간표만 덮으면 위쪽 도구와 날짜 탭이 밝게
+        남아 눌러도 되는 것처럼 보인다. 그래서 막은 화면 맨 바깥에 깔고, 창은
+        본문이 시작하는 높이에 맞춘다. 창에 무엇을 시켜 놓고 뒤에서 같은 것을
+        고치면 어느 쪽이 맞는지 알 수 없다. 닫기는 창 머릿줄의 X가 맡는다.
+
+        닫아도 창은 그대로 붙여 두고 그리지만 않는다. 떼어 내면 주고받던
+        이야기가 같이 사라져, 다시 열 때마다 처음부터 다시 물어야 한다.
+        닫혀 있는 동안 이 겹은 비어 있어 손가락이 그대로 지나간다. */}
+      {isChatbotOpen && (
+        <View
+          testID="chatbot-scrim"
+          style={styles.chatbotScrim}
+          onStartShouldSetResponder={claimTouch}
+        />
+      )}
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.chatbotAnchor,
+          {
+            top: bodyOffset,
+            bottom: SHEET_HANDLE_HEIGHT + screenInsets.paddingBottom,
+          },
+        ]}
+      >
+        <ChatbotWindow
+          onShowPlace={
+            onShowPlaceDetail
+              ? place =>
+                  place.contentId
+                    ? onShowPlaceDetail({
+                        contentId: String(place.contentId),
+                        name: place.title,
+                        address: place.addr1,
+                      })
+                    : undefined
+              : undefined
+          }
+          visible={isChatbotOpen}
+          planId={planId ?? null}
+          onClose={onCloseChatbot ?? onOpenChatbot}
+          days={days}
+          dayNumber={selectedDayIndex + 1}
+          onApplied={onChatbotApplied}
+          onShowDay={dayNumber =>
+            setSelectedDayIndex(
+              Math.max(0, Math.min(dayNumber, days.length) - 1),
+            )
+          }
+        />
+      </View>
 
       {/* 집은 장소가 손끝에 들려 시간표까지 따라간다. 화면 맨 위에 얹어야
           시트와 시간표 어느 쪽 위로도 지나갈 수 있다. */}

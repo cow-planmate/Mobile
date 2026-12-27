@@ -10,30 +10,35 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spinner } from '../../../../components/common/LoadingSpinner';
-import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import Check from 'lucide-react-native/dist/esm/icons/check';
+import ChevronDown from 'lucide-react-native/dist/esm/icons/chevron-down';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
-import Clock3 from 'lucide-react-native/dist/esm/icons/clock-3';
-import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
+import ChevronUp from 'lucide-react-native/dist/esm/icons/chevron-up';
 import Info from 'lucide-react-native/dist/esm/icons/info';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import Send from 'lucide-react-native/dist/esm/icons/send';
-import Sparkles from 'lucide-react-native/dist/esm/icons/sparkles';
 import X from 'lucide-react-native/dist/esm/icons/x';
-import { useTextScale } from '../../../../utils/textScale';
+import { EdgeScrollView } from '../../../../components/ui';
 import { normalize } from '../../../../utils/normalize';
-import { buildNaverMapUrl } from '../../../../utils/naverMapLink';
-import { openExternalUrl } from '../../../../utils/externalLink';
 import {
   applyChatbotPlan,
   askChatbot,
   CHATBOT_MESSAGE_MAX_LENGTH,
   ChatbotPlace,
   ChatbotPlan,
-  ChatbotPlanBlock,
   getChatbotErrorMessage,
 } from '../../../../api/chatbot';
+import type { Day } from '../../contexts/ItineraryContext';
+import {
+  diffChatbotPlan,
+  diffSummary,
+  diffTitle,
+  PlaceChange,
+  PlaceChangeKind,
+  PlanDiff,
+} from '../../utils/chatbotPlanDiff';
 import {
   COLORS,
   styles,
@@ -44,8 +49,8 @@ import {
 const WELCOME =
   '일정을 어떻게 바꿔볼까요? 장소 추천부터 순서 조정까지 편하게 말해 주세요.';
 
-const QUICK_PROMPTS = [
-  '첫째 날 동선을 더 짧게 정리해 줘',
+const quickPrompts = (dayNumber: number) => [
+  `${dayNumber}일차 동선을 더 짧게 정리해 줘`,
   '근처 맛집을 몇 곳 추천해 줘',
   '비 오는 날 가기 좋은 장소를 알려 줘',
 ];
@@ -58,13 +63,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   SEARCH: '검색 장소',
 };
 
-type NoticeType = 'warning' | 'error' | 'neutral';
-
-interface Notice {
-  type: NoticeType;
-  text: string;
-}
-
 /**
  * 받아 둔 제안이 그 뒤로 어떻게 됐는지.
  *
@@ -74,24 +72,30 @@ interface Notice {
  */
 type PlanState = 'pending' | 'applied' | 'discarded' | 'superseded';
 
-const PLAN_BADGE: Record<PlanState, string> = {
-  pending: '아직 미반영',
-  applied: '일정에 반영함',
-  discarded: '취소함',
-  superseded: '다음 제안으로 이어짐',
+const CHANGE_TAG: Record<
+  PlaceChangeKind,
+  { label: string; bg: string; fg: string }
+> = {
+  added: { label: '추가', bg: COLORS.sub, fg: COLORS.primary },
+  retimed: { label: '시간 변경', bg: COLORS.pageGround, fg: COLORS.text },
+  removed: { label: '빠짐', bg: '#FEF2F2', fg: COLORS.danger },
 };
 
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   text: string;
-  /** 말한 시각. 첫 인사에는 붙이지 않는다. */
-  at?: string;
   /** 이 말과 함께 온 추천 장소. 글 대신 카드로 세운다. */
   places?: ChatbotPlace[];
   /** 이 말과 함께 온 제안. 말 바로 아래에 미리보기로 세운다. */
   plan?: ChatbotPlan;
   planState?: PlanState;
+  /** 처지가 정해진 순간의 차이. 그 뒤로 일정이 바뀌어도 기록은 그대로 둔다. */
+  settledDiff?: PlanDiff;
+  /** 반영하는 사이에 다른 사람도 일정을 고쳤는지. */
+  conflict?: boolean;
+  /** 답을 받지 못한 말. 다시 시도하면 이 말을 그대로 보낸다. */
+  retryText?: string;
 }
 
 type Segment =
@@ -157,28 +161,8 @@ const toSegments = (text: string, places?: ChatbotPlace[]): Segment[] => {
   return segments;
 };
 
-const NOTICE_TONE: Record<
-  NoticeType,
-  { bg: string; border: string; fg: string }
-> = {
-  warning: { bg: '#FFFBEB', border: '#FDE68A', fg: '#B45309' },
-  error: { bg: '#FEF2F2', border: '#FECACA', fg: '#DC2626' },
-  neutral: {
-    bg: COLORS.surface,
-    border: COLORS.border,
-    fg: COLORS.textSecondary,
-  },
-};
-
 let messageSeq = 0;
 const nextMessageId = () => `m${(messageSeq += 1)}`;
-
-const stampNow = () => {
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
-};
 
 const welcomeMessage = (): Message => ({
   id: nextMessageId(),
@@ -212,32 +196,6 @@ function PlaceThumb({ uri }: { uri?: string | null }) {
   );
 }
 
-const planName = (plan: ChatbotPlan) =>
-  plan.planFrame?.planName ?? plan.planFrame?.name ?? '일정 변경 제안';
-
-/**
- * 미리보기를 날짜별로 묶는다.
- *
- * 모든 장소를 한 줄로 늘어놓으면 이틀치가 섞여 같은 시각이 두 번 나온다.
- * 며칠차인지 앞에 달아 두면 그대로 읽힌다. 하루짜리면 묶음 이름을 달지 않는다.
- */
-const byDate = (blocks: ChatbotPlanBlock[]) => {
-  const days = new Map<string, ChatbotPlanBlock[]>();
-  blocks.forEach(block => {
-    const date = block.date ?? '';
-    const day = days.get(date);
-    if (day) day.push(block);
-    else days.set(date, [block]);
-  });
-  return [...days].map(([date, dayBlocks]) => ({ date, blocks: dayBlocks }));
-};
-
-/** '1일차 · 09.20'. 날짜를 모르면 며칠차인지만 적는다. */
-const dayLabel = (date: string, index: number) => {
-  const monthDay = date.slice(5, 10).replace('-', '.');
-  return monthDay ? `${index + 1}일차 · ${monthDay}` : `${index + 1}일차`;
-};
-
 /**
  * 서버 말에 섞여 오는 **굵게**를 진짜 굵은 글씨로 바꾼다.
  *
@@ -259,177 +217,250 @@ const withBold = (text: string, key: string, mine: boolean) =>
     ),
   );
 
-const blockTime = (block: ChatbotPlanBlock) => {
-  const start = block.blockStartTime?.slice(0, 5);
-  const end = block.blockEndTime?.slice(0, 5);
-  if (start && end) return `${start} ~ ${end}`;
-  return start ?? '시간 미정';
-};
+/** 바뀌는 장소 한 줄. */
+function ChangeRow({
+  change,
+  onShowPlace,
+}: {
+  change: PlaceChange;
+  onShowPlace?: (place: ChatbotPlace) => void;
+}) {
+  const tag = CHANGE_TAG[change.kind];
+  const isRemoved = change.kind === 'removed';
 
-const openNaverMap = (name?: string | null, address?: string | null) => {
-  const url = buildNaverMapUrl({ name, address });
-  if (url) openExternalUrl(url);
-};
+  return (
+    <View style={styles.change} testID="chatbot-change">
+      <View style={styles.changeBody}>
+        <View style={styles.changeNameRow}>
+          <Text
+            style={[styles.changeName, isRemoved && styles.changeNameRemoved]}
+            numberOfLines={1}
+          >
+            {change.name}
+          </Text>
+          <View style={[styles.changeTag, { backgroundColor: tag.bg }]}>
+            <Text style={[styles.changeTagText, { color: tag.fg }]}>
+              {tag.label}
+            </Text>
+          </View>
+        </View>
+        <Text style={styles.changeOldTime}>
+          {!!change.oldTime && `${change.oldTime} → `}
+          <Text style={!isRemoved && styles.changeTime}>{change.time}</Text>
+        </Text>
+      </View>
+      {!!onShowPlace && !!change.placeId && (
+        <TouchableOpacity
+          style={styles.info}
+          onPress={() =>
+            onShowPlace({
+              contentId: change.placeId,
+              title: change.name,
+              addr1: change.address,
+            })
+          }
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`${change.name} 상세 정보 보기`}
+        >
+          <Info size={normalize(19)} color={COLORS.textLabel} />
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+}
 
-/**
- * 받아 둔 제안 한 장.
- *
- * 반영하거나 취소해도 사라지지 않는다 - 단추 자리만 무엇이 됐는지 적은 띠로
- * 바뀐다. 대화를 거슬러 올라가면 그때 무엇을 받아 무엇을 반영했는지가 그대로
- * 남아 있어야 한다.
- */
-function PlanCard({
-  plan,
-  state,
+/** 날마다 묶은 바뀌는 것들. 제목에 일차가 나오는 하루짜리에는 묶음 이름을 달지 않는다. */
+function ChangeList({
+  diff,
+  onShowPlace,
+}: {
+  diff: PlanDiff;
+  onShowPlace?: (place: ChatbotPlace) => void;
+}) {
+  return (
+    <>
+      {diff.days.map(day => (
+        <View key={day.date} style={styles.changeDay}>
+          {diff.days.length > 1 && (
+            <Text style={styles.changeDayLabel}>
+              {day.dayNumber}일차{' '}
+              <Text style={styles.changeDayDate}>{day.dateLabel}</Text>
+            </Text>
+          )}
+          {!!day.note && <Text style={styles.changeNote}>{day.note}</Text>}
+          {day.places.map((change, index) => (
+            <View
+              key={change.key}
+              style={index > 0 ? styles.changeDivided : undefined}
+            >
+              <ChangeRow change={change} onShowPlace={onShowPlace} />
+            </View>
+          ))}
+        </View>
+      ))}
+      {diff.same > 0 && (
+        <Text style={styles.changeSame}>
+          나머지 {diff.same}곳은 그대로예요.
+        </Text>
+      )}
+    </>
+  );
+}
+
+/** 이어지거나 취소한 제안. 한 줄로 접어 두고, 누르면 무엇이었는지 펼친다. */
+function FoldedPlan({
+  title,
+  diff,
+  onToggle,
+  onShowPlace,
+}: {
+  title: string;
+  diff: PlanDiff;
+  onToggle: () => void;
+  onShowPlace?: (place: ChatbotPlace) => void;
+}) {
+  const [isOpen, setOpen] = useState(false);
+  const Chevron = isOpen ? ChevronUp : ChevronDown;
+
+  return (
+    <View style={styles.folded}>
+      <TouchableOpacity
+        style={styles.foldedHead}
+        onPress={() => {
+          onToggle();
+          setOpen(current => !current);
+        }}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${diffSummary(diff)}`}
+        accessibilityState={{ expanded: isOpen }}
+      >
+        <Text style={styles.foldedTitle}>{title}</Text>
+        <Text style={styles.foldedSummary}>{diffSummary(diff)}</Text>
+        <Chevron size={normalize(16)} color={COLORS.textTertiary} />
+      </TouchableOpacity>
+      {isOpen && (
+        <View style={styles.foldedBody}>
+          <ChangeList diff={diff} onShowPlace={onShowPlace} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** 아직 반영하지 않은 제안. 무엇이 바뀌는지 보여 주고 반영할지 묻는다. */
+function PendingPlan({
+  diff,
   isApplying,
+  error,
   onApply,
   onDiscard,
   onShowPlace,
 }: {
-  plan: ChatbotPlan;
-  state: PlanState;
+  diff: PlanDiff;
   isApplying: boolean;
+  error: string | null;
   onApply: () => void;
   onDiscard: () => void;
   onShowPlace?: (place: ChatbotPlace) => void;
 }) {
-  const textScale = useTextScale();
-  const blocks = plan.placeBlocks ?? [];
-  const previewDays = byDate(blocks);
-  const isPending = state === 'pending';
+  const applyLabel = error ? '다시 반영' : '이 일정에 반영';
 
   return (
-    <View style={[styles.preview, !isPending && styles.previewDone]}>
-      <View style={styles.previewHead}>
-        <View style={styles.previewHeadBody}>
-          <View style={styles.previewCount}>
-            <Sparkles size={normalize(13)} color={COLORS.primary} />
-            <Text style={styles.previewEyebrow}>변경 미리보기</Text>
-          </View>
-          <Text style={styles.previewTitle} numberOfLines={1}>
-            {planName(plan)}
-          </Text>
-        </View>
+    <View style={styles.plan}>
+      <Text style={styles.planTitle}>{diffTitle(diff)}</Text>
+      <ChangeList diff={diff} onShowPlace={onShowPlace} />
+      {!!error && (
         <View
-          style={[
-            styles.previewBadge,
-            state === 'applied' && styles.previewBadgeApplied,
-          ]}
+          style={[styles.alert, styles.alertError]}
+          accessibilityRole="alert"
         >
-          <Text
-            style={[
-              styles.previewBadgeText,
-              state === 'applied' && styles.previewBadgeAppliedText,
-            ]}
-          >
-            {PLAN_BADGE[state]}
-          </Text>
+          <Text style={[styles.alertText, styles.alertErrorText]}>{error}</Text>
         </View>
-      </View>
-
-      <View style={styles.previewBody}>
-        {blocks.length > 0 && (
-          <View style={styles.previewBlocks}>
-            {previewDays.map((day, dayIndex) => (
-              <View key={day.date || dayIndex} style={styles.previewDay}>
-                <Text style={styles.previewDayLabel}>
-                  {dayLabel(day.date, dayIndex)}
-                </Text>
-                {day.blocks.map((block, index) => (
-                  <View
-                    key={`${block.blockId ?? index}-${day.date}`}
-                    style={styles.previewBlockCard}
-                    testID="chatbot-preview-block"
-                  >
-                    <Text style={[styles.previewBlockTime, { width: normalize(84) * textScale }]}>
-                      {blockTime(block)}
-                    </Text>
-                    <Text style={styles.previewBlockName} numberOfLines={1}>
-                      {block.placeName}
-                    </Text>
-                    {!!block.placeName && (
-                      <TouchableOpacity
-                        style={styles.previewBlockMap}
-                        onPress={() =>
-                          openNaverMap(block.placeName, block.placeAddress)
-                        }
-                        hitSlop={6}
-                        activeOpacity={0.7}
-                        accessibilityRole="link"
-                        accessibilityLabel={`${block.placeName} 지도에서 보기`}
-                      >
-                        <ExternalLink
-                          size={normalize(16)}
-                          color={COLORS.textSecondary}
-                        />
-                      </TouchableOpacity>
-                    )}
-                    {!!onShowPlace && !!block.placeId && (
-                      <TouchableOpacity
-                        style={styles.previewBlockInfo}
-                        onPress={() =>
-                          onShowPlace({
-                            contentId: block.placeId,
-                            title: block.placeName,
-                            addr1: block.placeAddress,
-                          })
-                        }
-                        hitSlop={6}
-                        activeOpacity={0.7}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${
-                          block.placeName ?? '장소'
-                        } 상세 정보 보기`}
-                      >
-                        <Info size={normalize(16)} color={COLORS.primary} />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                ))}
-              </View>
-            ))}
-          </View>
-        )}
-
-        {isPending && (
-          <Text style={styles.previewHint}>
-            내용을 더 바꾸고 싶다면 아래 입력창에서 이어서 요청하세요.
+      )}
+      <View style={styles.planFoot}>
+        <TouchableOpacity
+          style={styles.discard}
+          onPress={onDiscard}
+          disabled={isApplying}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="제안 취소"
+          accessibilityState={{ disabled: isApplying }}
+        >
+          <Text style={[styles.discardText, isApplying && styles.discardOff]}>
+            제안 취소
           </Text>
-        )}
-      </View>
-
-      {isPending && (
-        <View style={styles.previewFoot}>
+        </TouchableOpacity>
+        {diff.days.length > 0 && (
           <TouchableOpacity
-            style={styles.previewDiscard}
-            onPress={onDiscard}
-            disabled={isApplying}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="제안 취소"
-          >
-            <Text style={styles.previewDiscardText}>제안 취소</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.previewApply, isApplying && styles.previewBusy]}
+            style={[styles.apply, isApplying && styles.applyBusy]}
             onPress={onApply}
             disabled={isApplying}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel="이 일정에 반영"
-            accessibilityState={{ disabled: isApplying }}
+            accessibilityLabel={applyLabel}
+            accessibilityState={{ disabled: isApplying, busy: isApplying }}
           >
-            {isApplying ? (
-              <Spinner color={COLORS.white} trackColor="transparent" />
-            ) : (
-              <Check size={normalize(14)} color={COLORS.white} />
+            {isApplying && (
+              <Spinner color={COLORS.textLabel} trackColor="transparent" />
             )}
-            <Text style={styles.previewApplyText}>
-              {isApplying ? '반영 중...' : '이 일정에 반영'}
+            <Text
+              style={[styles.applyText, isApplying && styles.applyBusyText]}
+            >
+              {isApplying ? '반영하는 중' : applyLabel}
             </Text>
           </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** 반영을 마친 제안. */
+function AppliedPlan({
+  diff,
+  conflict,
+  isLatest,
+  onShowTimetable,
+}: {
+  diff: PlanDiff;
+  conflict: boolean;
+  /** 되돌리기는 마지막에 한 일부터 취소하므로 가장 최근에 반영한 것에만 안내한다. */
+  isLatest: boolean;
+  onShowTimetable: () => void;
+}) {
+  return (
+    <View style={styles.plan}>
+      <View style={styles.appliedHead}>
+        <Check size={normalize(18)} color={COLORS.success} strokeWidth={2.6} />
+        <Text style={styles.planTitle}>일정에 반영했어요</Text>
+      </View>
+      <Text style={styles.appliedText}>
+        {diffTitle(diff).replace('바뀌어요', '바뀌었어요')}.
+        {isLatest && '\n되돌리기로 취소할 수 있어요.'}
+      </Text>
+      {conflict && (
+        <View
+          style={[styles.alert, styles.alertWarning]}
+          accessibilityRole="alert"
+        >
+          <Text style={[styles.alertText, styles.alertWarningText]}>
+            대화하는 사이에 다른 사람도 일정을 고쳤어요. 시간표에서 결과를
+            확인해 주세요.
+          </Text>
         </View>
       )}
+      <TouchableOpacity
+        style={styles.showTimetable}
+        onPress={onShowTimetable}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="시간표에서 보기"
+      >
+        <Text style={styles.discardText}>시간표에서 보기</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -438,11 +469,19 @@ interface ChatbotWindowProps {
   visible: boolean;
   onClose: () => void;
   planId: string | null;
+  /** 지금 일정. 제안이 무엇을 바꾸는지 여기에 맞대어 본다. */
+  days?: Day[];
+  /** 보고 있는 일차. 권하는 말에 쓴다. */
+  dayNumber?: number;
   /** 반영이 끝나면 시간표를 다시 받아 와야 한다. */
   onApplied?: () => void;
   /** 추천 카드를 누르면 그 장소가 어떤 곳인지 보여 준다. */
   onShowPlace?: (place: ChatbotPlace) => void;
+  /** 반영한 날의 시간표로 옮긴다. */
+  onShowDay?: (dayNumber: number) => void;
 }
+
+const NO_DAYS: Day[] = [];
 
 /**
  * AI 여행 도우미.
@@ -458,8 +497,11 @@ export default function ChatbotWindow({
   visible,
   onClose,
   planId,
+  days = NO_DAYS,
+  dayNumber = 1,
   onApplied,
   onShowPlace,
+  onShowDay,
 }: ChatbotWindowProps) {
   const canUse = !!planId && planId !== '-1' && planId !== '0';
 
@@ -469,9 +511,22 @@ export default function ChatbotWindow({
   const [isApplying, setApplying] = useState(false);
   const [shownPlaces, setShownPlaces] = useState<ChatbotPlace[]>([]);
   const [recentMessages, setRecentMessages] = useState<string[]>([]);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [applyError, setApplyError] = useState<string | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const insets = useSafeAreaInsets();
+  // 안드로이드의 measureInWindow는 상태 표시줄을 뺀 자리에서 잰다. 자판 위치는
+  // 화면 맨 위에서 재므로 그만큼 더해야 같은 기준이 된다.
+  const measureTopRef = useRef(0);
+  measureTopRef.current = Platform.OS === 'android' ? insets.top : 0;
+  const keyboardHeightRef = useRef(0);
+  keyboardHeightRef.current = keyboardHeight;
+  const windowRef = useRef<View>(null);
   const scrollRef = useRef<ScrollView>(null);
+  /** 접힌 제안을 펼칠 때는 읽던 자리를 지킨다. */
+  const keepScrollRef = useRef(false);
+  const requestRef = useRef<AbortController | null>(null);
+  const daysRef = useRef(days);
+  daysRef.current = days;
 
   /** 다른 일정으로 옮겨 갈 때만 비운다. 손으로 비우는 자리는 두지 않는다. */
   const reset = useCallback(() => {
@@ -479,12 +534,18 @@ export default function ChatbotWindow({
     setInput('');
     setShownPlaces([]);
     setRecentMessages([]);
-    setNotice(null);
+    setApplyError(null);
+    setSending(false);
   }, []);
 
   // 다른 일정을 열면 앞의 대화는 그 일정 이야기라 이어 붙이면 안 된다.
   useEffect(() => {
     reset();
+    // 기다리던 답은 앞의 일정 이야기라 새 대화에 붙이지 않는다.
+    return () => {
+      requestRef.current?.abort();
+      requestRef.current = null;
+    };
   }, [planId, reset]);
 
   // 창은 화면을 덮지 않으므로 뒤로가기가 편집 화면까지 닿는다. 열려 있는 동안은
@@ -498,15 +559,23 @@ export default function ChatbotWindow({
     return () => sub.remove();
   }, [visible, onClose]);
 
-  // 안드로이드는 adjustResize로 화면 자체가 줄어 창이 알아서 올라간다.
-  // iOS는 줄지 않으므로 자판 높이만큼 직접 올린다.
+  // 자판이 떠도 화면이 줄지 않는 기기가 있다(안드로이드 15부터, iOS).
+  // 자판에 실제로 덮인 만큼만 창 바닥을 올려, 화면이 줄어든 기기에서는 그대로 둔다.
   useEffect(() => {
-    if (Platform.OS !== 'ios') return;
-    const show = Keyboard.addListener('keyboardWillShow', event =>
-      setKeyboardHeight(event.endCoordinates.height),
+    const isIos = Platform.OS === 'ios';
+    const show = Keyboard.addListener(
+      isIos ? 'keyboardWillShow' : 'keyboardDidShow',
+      event =>
+        windowRef.current?.measureInWindow((_x, y, _width, height) => {
+          const restingBottom =
+            measureTopRef.current + y + height + keyboardHeightRef.current;
+          const covered = restingBottom - event.endCoordinates.screenY;
+          setKeyboardHeight(covered > 0 ? covered + WINDOW_BOTTOM : 0);
+        }),
     );
-    const hide = Keyboard.addListener('keyboardWillHide', () =>
-      setKeyboardHeight(0),
+    const hide = Keyboard.addListener(
+      isIos ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardHeight(0),
     );
     return () => {
       show.remove();
@@ -514,21 +583,30 @@ export default function ChatbotWindow({
     };
   }, []);
 
+  // 창이 짧아지면 마지막 말이 가려지므로 끝으로 내린다.
+  useEffect(() => {
+    if (keyboardHeight > 0) scrollRef.current?.scrollToEnd({ animated: true });
+  }, [keyboardHeight]);
+
   const appendBot = useCallback(
     (text: string, places?: ChatbotPlace[], plan?: ChatbotPlan | null) => {
+      setApplyError(null);
       setMessages(current => [
         // 새 제안이 오면 앞의 제안은 더 이상 누를 것이 아니다. 지우지 않고
         // 무엇에 이어졌는지만 적어 그대로 남긴다.
         ...current.map(message =>
           plan && message.planState === 'pending'
-            ? { ...message, planState: 'superseded' as PlanState }
+            ? {
+                ...message,
+                planState: 'superseded' as PlanState,
+                settledDiff: diffChatbotPlan(daysRef.current, message.plan!),
+              }
             : message,
         ),
         {
           id: nextMessageId(),
           role: 'assistant',
           text,
-          at: stampNow(),
           places: places?.length ? places : undefined,
           plan: plan ?? undefined,
           planState: plan ? ('pending' as PlanState) : undefined,
@@ -545,33 +623,37 @@ export default function ChatbotWindow({
   const pendingPlan = pendingEntry?.plan ?? null;
 
   /** 그 제안의 처지를 바꿔 대화에 남긴다. */
-  const settlePlan = useCallback((id: string, state: PlanState) => {
-    setMessages(current =>
-      current.map(message =>
-        message.id === id ? { ...message, planState: state } : message,
-      ),
-    );
-  }, []);
+  const settlePlan = useCallback(
+    (id: string, state: PlanState, diff: PlanDiff, conflict = false) => {
+      setMessages(current =>
+        current.map(message =>
+          message.id === id
+            ? { ...message, planState: state, settledDiff: diff, conflict }
+            : message,
+        ),
+      );
+    },
+    [],
+  );
 
-  const send = useCallback(
-    async (override?: string) => {
-      const message = (override ?? input).trim();
-      if (!message || isSending || isApplying || !canUse || !planId) return;
-
-      setMessages(current => [
-        ...current,
-        { id: nextMessageId(), role: 'user', text: message, at: stampNow() },
-      ]);
-      setInput('');
-      setNotice(null);
+  const request = useCallback(
+    async (message: string) => {
+      if (!planId) return;
+      const controller = new AbortController();
+      requestRef.current = controller;
       setSending(true);
       try {
-        const reply = await askChatbot(planId, {
-          message,
-          pendingContext: pendingPlan,
-          shownPlaces,
-          recentMessages,
-        });
+        const reply = await askChatbot(
+          planId,
+          {
+            message,
+            pendingContext: pendingPlan,
+            shownPlaces,
+            recentMessages,
+          },
+          controller.signal,
+        );
+        if (controller.signal.aborted) return;
         const places = Array.isArray(reply.shownPlaces)
           ? reply.shownPlaces
           : [];
@@ -586,78 +668,164 @@ export default function ChatbotWindow({
           [...current, message.slice(0, 500)].slice(-3),
         );
       } catch (error) {
-        appendBot(getChatbotErrorMessage(error, 'chat'));
+        if (controller.signal.aborted) return;
+        // 편집 권한이 없으면 다시 보내도 같은 답이 온다.
+        const canRetry =
+          (error as { response?: { status?: number } })?.response?.status !==
+          403;
+        setMessages(current => [
+          ...current,
+          {
+            id: nextMessageId(),
+            role: 'assistant',
+            text: getChatbotErrorMessage(error, 'chat'),
+            retryText: canRetry ? message : undefined,
+          },
+        ]);
       } finally {
-        setSending(false);
+        if (requestRef.current === controller) {
+          requestRef.current = null;
+          setSending(false);
+        }
       }
     },
-    [
-      appendBot,
-      canUse,
-      input,
-      isApplying,
-      isSending,
-      pendingPlan,
-      planId,
-      recentMessages,
-      shownPlaces,
-    ],
+    [appendBot, pendingPlan, planId, recentMessages, shownPlaces],
   );
 
-  const apply = useCallback(async () => {
-    if (!pendingEntry?.plan || isApplying || !canUse || !planId) return;
+  const send = useCallback(
+    async (override?: string) => {
+      const message = (override ?? input).trim();
+      if (!message || isSending || isApplying || !canUse) return;
 
-    setNotice(null);
+      setMessages(current => [
+        ...current,
+        { id: nextMessageId(), role: 'user', text: message },
+      ]);
+      if (override === undefined) setInput('');
+      await request(message);
+    },
+    [canUse, input, isApplying, isSending, request],
+  );
+
+  /** 답을 받지 못한 말을 다시 보낸다. 실패했다는 말은 걷어 낸다. */
+  const retry = async (failed: Message) => {
+    if (!failed.retryText || isSending || isApplying) return;
+    setMessages(current => current.filter(({ id }) => id !== failed.id));
+    await request(failed.retryText);
+  };
+
+  /** 기다리기를 그만두고, 보낸 말은 고쳐 보낼 수 있게 입력칸으로 되돌린다. */
+  const stop = () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setSending(false);
+    const last = messages[messages.length - 1];
+    if (last?.role !== 'user') return;
+    setMessages(messages.slice(0, -1));
+    setInput(current => current || last.text);
+  };
+
+  const setSettledDiff = (id: string, settledDiff?: PlanDiff) =>
+    setMessages(current =>
+      current.map(message =>
+        message.id === id ? { ...message, settledDiff } : message,
+      ),
+    );
+
+  const apply = async () => {
+    if (!pendingEntry?.plan || isApplying || isSending || !canUse || !planId)
+      return;
+
+    const diff = diffChatbotPlan(days, pendingEntry.plan);
+    // 응답보다 바뀐 일정이 먼저 도착할 수 있다. 그 사이 '지금 일정과 같다'고
+    // 보이지 않게 누른 순간의 차이를 붙잡아 둔다.
+    setSettledDiff(pendingEntry.id, diff);
+    setApplyError(null);
     setApplying(true);
     try {
       const result = await applyChatbotPlan(planId, pendingEntry.plan);
-      settlePlan(pendingEntry.id, 'applied');
+      settlePlan(pendingEntry.id, 'applied', diff, !!result.conflictDetected);
       setShownPlaces([]);
-      // 끝났다는 것은 제안 카드의 '일정에 반영함'으로만 알린다.
-      if (result.conflictDetected) {
-        setNotice({
-          type: 'warning',
-          text: '대화하는 사이에 다른 사람도 일정을 고쳤어요. 시간표에서 결과를 확인해 주세요.',
-        });
-      }
       onApplied?.();
     } catch (error) {
-      setNotice({
-        type: 'error',
-        text: getChatbotErrorMessage(error, 'apply'),
-      });
+      setSettledDiff(pendingEntry.id, undefined);
+      setApplyError(getChatbotErrorMessage(error, 'apply'));
     } finally {
       setApplying(false);
     }
-  }, [
-    canUse,
-    isApplying,
-    onApplied,
-    pendingEntry,
-    planId,
-    settlePlan,
-  ]);
+  };
 
-  const discard = useCallback(() => {
-    if (!pendingEntry) return;
-    settlePlan(pendingEntry.id, 'discarded');
+  const discard = () => {
+    if (!pendingEntry?.plan) return;
+    settlePlan(
+      pendingEntry.id,
+      'discarded',
+      diffChatbotPlan(days, pendingEntry.plan),
+    );
+    setApplyError(null);
     setShownPlaces([]);
-    setNotice({
-      type: 'neutral',
-      text: '변경 제안을 취소했어요. 현재 저장된 일정은 그대로예요.',
-    });
-  }, [pendingEntry, settlePlan]);
+  };
+
+  const showTimetable = (diff: PlanDiff) => {
+    if (diff.days.length > 0) onShowDay?.(diff.days[0].dayNumber);
+    onClose();
+  };
+
+  const keepScroll = () => {
+    keepScrollRef.current = true;
+  };
+
+  const renderPlan = (message: Message) => {
+    if (!message.plan) return null;
+    const diff = message.settledDiff ?? diffChatbotPlan(days, message.plan);
+    if (message.planState === 'applied') {
+      return (
+        <AppliedPlan
+          diff={diff}
+          conflict={!!message.conflict}
+          isLatest={message.id === lastAppliedId}
+          onShowTimetable={() => showTimetable(diff)}
+        />
+      );
+    }
+    // 고쳐 달라고 한 동안에는 이 제안을 반영할 수 없으므로 접어 둔다.
+    if (message.planState === 'pending' && !isSending) {
+      return (
+        <PendingPlan
+          diff={diff}
+          isApplying={isApplying}
+          error={applyError}
+          onApply={() => void apply()}
+          onDiscard={discard}
+          onShowPlace={onShowPlace}
+        />
+      );
+    }
+    return (
+      <FoldedPlan
+        title={message.planState === 'discarded' ? '취소한 제안' : '이전 제안'}
+        diff={diff}
+        onToggle={keepScroll}
+        onShowPlace={onShowPlace}
+      />
+    );
+  };
 
   if (!visible) return null;
 
-  const pendingBlocks = pendingPlan?.placeBlocks ?? [];
-  const pendingDayCount = pendingPlan?.timetables?.length ?? 0;
+  const lastAppliedId = [...messages]
+    .reverse()
+    .find(message => message.planState === 'applied')?.id;
   const isBusy = isSending || isApplying;
   const canSend = canUse && !!input.trim() && !isBusy;
   const bottom = WINDOW_BOTTOM + keyboardHeight;
 
   return (
-    <View style={[styles.window, { top: WINDOW_TOP, bottom }]}>
+    <View
+      ref={windowRef}
+      testID="chatbot-window"
+      style={[styles.window, { top: WINDOW_TOP, bottom }]}
+    >
       <View style={styles.head}>
         {/* 웹은 진입 단추만으로 여닫지만, 앱은 그 단추가 추천 장소 시트를
             올리면 가려진다. 닫을 자리가 사라지지 않게 여기에도 둔다. */}
@@ -686,42 +854,21 @@ export default function ChatbotWindow({
           </View>
         </View>
       ) : (
-        <ScrollView
+        <EdgeScrollView
           ref={scrollRef}
-          style={styles.scroll}
+          frameStyle={styles.scroll}
+          hideBottomEdge
           contentContainerStyle={styles.body}
-          onContentSizeChange={() =>
-            scrollRef.current?.scrollToEnd({ animated: true })
-          }
+          onContentSizeChange={() => {
+            if (keepScrollRef.current) {
+              keepScrollRef.current = false;
+              return;
+            }
+            scrollRef.current?.scrollToEnd({ animated: true });
+          }}
           keyboardShouldPersistTaps="handled"
         >
-          {!!notice && (
-            <View
-              style={[
-                styles.notice,
-                {
-                  backgroundColor: NOTICE_TONE[notice.type].bg,
-                  borderColor: NOTICE_TONE[notice.type].border,
-                },
-              ]}
-              accessibilityRole="alert"
-            >
-              <AlertCircle
-                size={normalize(14)}
-                color={NOTICE_TONE[notice.type].fg}
-              />
-              <Text
-                style={[
-                  styles.noticeText,
-                  { color: NOTICE_TONE[notice.type].fg },
-                ]}
-              >
-                {notice.text}
-              </Text>
-            </View>
-          )}
-
-          {messages.map(message => {
+          {messages.map((message, messageIndex) => {
             const mine = message.role === 'user';
             const segments = toSegments(message.text, message.places);
             return (
@@ -731,6 +878,7 @@ export default function ChatbotWindow({
                     style={[
                       styles.bubble,
                       mine ? styles.bubbleMine : styles.bubbleBot,
+                      !!message.places && styles.bubbleWide,
                     ]}
                   >
                     {/* 이름이 나온 줄 바로 아래에 그 카드를 세운다. 이름만
@@ -750,66 +898,19 @@ export default function ChatbotWindow({
                         </Text>
                       ) : (
                         <View key={segment.key} style={styles.placeCard}>
-                          <PlaceThumb uri={segment.place.thumbnailUrl} />
-                          <View style={styles.placeBody}>
-                            <Text style={styles.placeCategory}>
-                              {CATEGORY_LABELS[segment.place.category ?? ''] ??
-                                segment.place.category ??
-                                '여행 장소'}
-                            </Text>
-                            <View style={styles.placeTitleRow}>
+                          <View style={styles.placeRow}>
+                            <PlaceThumb uri={segment.place.thumbnailUrl} />
+                            <View style={styles.placeBody}>
+                              <Text style={styles.placeCategory}>
+                                {CATEGORY_LABELS[
+                                  segment.place.category ?? ''
+                                ] ??
+                                  segment.place.category ??
+                                  '여행 장소'}
+                              </Text>
                               <Text style={styles.placeTitle} numberOfLines={1}>
                                 {segment.place.title}
                               </Text>
-                              <View
-                                style={styles.placeActions}
-                                testID="chatbot-place-actions"
-                              >
-                                {!!segment.place.title && (
-                                  <TouchableOpacity
-                                    style={styles.placeAction}
-                                    onPress={() =>
-                                      openNaverMap(
-                                        segment.place.title,
-                                        segment.place.addr1,
-                                      )
-                                    }
-                                    activeOpacity={0.7}
-                                    hitSlop={6}
-                                    accessibilityRole="link"
-                                    accessibilityLabel={`${segment.place.title} 지도에서 보기`}
-                                  >
-                                    <ExternalLink
-                                      size={normalize(15)}
-                                      color={COLORS.primary}
-                                    />
-                                  </TouchableOpacity>
-                                )}
-                                {!!onShowPlace && !!segment.place.contentId && (
-                                  <TouchableOpacity
-                                    style={styles.placeAction}
-                                    onPress={() => onShowPlace(segment.place)}
-                                    hitSlop={6}
-                                    activeOpacity={0.7}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={`${
-                                      segment.place.title ?? '장소'
-                                    } 상세 정보 보기`}
-                                  >
-                                    <Info
-                                      size={normalize(16)}
-                                      color={COLORS.textSecondary}
-                                    />
-                                  </TouchableOpacity>
-                                )}
-                              </View>
-                            </View>
-                            <View style={styles.placeAddressRow}>
-                              <MapPin
-                                size={normalize(11)}
-                                color={'#6B7280'}
-                                style={styles.placeAddressIcon}
-                              />
                               <Text
                                 style={styles.placeAddressText}
                                 numberOfLines={1}
@@ -818,45 +919,66 @@ export default function ChatbotWindow({
                                   '주소 정보 없음'}
                               </Text>
                             </View>
+                            {!!onShowPlace && !!segment.place.contentId && (
+                              <TouchableOpacity
+                                style={styles.info}
+                                onPress={() => onShowPlace(segment.place)}
+                                activeOpacity={0.7}
+                                accessibilityRole="button"
+                                accessibilityLabel={`${
+                                  segment.place.title ?? '장소'
+                                } 상세 정보 보기`}
+                              >
+                                <Info
+                                  size={normalize(19)}
+                                  color={COLORS.textLabel}
+                                />
+                              </TouchableOpacity>
+                            )}
                           </View>
+                          {!!segment.place.title && (
+                            <TouchableOpacity
+                              style={styles.placeAdd}
+                              onPress={() =>
+                                void send(
+                                  `${segment.place.title} 일정에 넣어 줘`,
+                                )
+                              }
+                              disabled={isBusy}
+                              activeOpacity={0.7}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${segment.place.title} 일정에 넣어 줘`}
+                              accessibilityState={{ disabled: isBusy }}
+                            >
+                              <Text style={styles.placeAddText}>
+                                일정에 넣어 줘
+                              </Text>
+                            </TouchableOpacity>
+                          )}
                         </View>
                       ),
                     )}
-
-                    {!!message.at && (
-                      <View style={styles.stamp}>
-                        <Clock3
-                          size={normalize(9)}
-                          color={mine ? '#C7D2FE' : COLORS.textTertiary}
-                        />
-                        <Text
-                          style={[
-                            styles.stampText,
-                            mine && styles.stampTextMine,
-                          ]}
-                        >
-                          {message.at}
-                        </Text>
-                      </View>
-                    )}
                   </View>
                 </View>
-                {!!message.plan && (
-                  <PlanCard
-                    plan={message.plan}
-                    state={message.planState ?? 'pending'}
-                    isApplying={isApplying}
-                    onApply={() => void apply()}
-                    onDiscard={discard}
-                    onShowPlace={onShowPlace}
-                  />
-                )}
+                {renderPlan(message)}
+                {!!message.retryText &&
+                  messageIndex === messages.length - 1 && (
+                    <TouchableOpacity
+                      style={styles.outline}
+                      onPress={() => void retry(message)}
+                      activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel="다시 시도"
+                    >
+                      <Text style={styles.outlineText}>다시 시도</Text>
+                    </TouchableOpacity>
+                  )}
               </React.Fragment>
             );
           })}
 
           {messages.length === 1 &&
-            QUICK_PROMPTS.map(prompt => (
+            quickPrompts(dayNumber).map(prompt => (
               <TouchableOpacity
                 key={prompt}
                 style={styles.prompt}
@@ -876,65 +998,67 @@ export default function ChatbotWindow({
             ))}
 
           {isSending && (
-            <View style={styles.pending}>
-              <View style={styles.pendingLine}>
-                <Spinner color={COLORS.primary} />
-                <Text style={styles.pendingText}>일정을 살펴보고 있어요</Text>
+            <>
+              <View style={styles.pending}>
+                <View style={styles.pendingLine}>
+                  <Spinner color={COLORS.primary} />
+                  <Text style={styles.pendingText}>일정을 살펴보고 있어요</Text>
+                </View>
+                <Text style={styles.pendingSub}>최대 40초 정도 걸려요.</Text>
               </View>
-              <Text style={styles.pendingSub}>
-                내용에 따라 최대 40초 정도 걸릴 수 있어요.
-              </Text>
-            </View>
+              <TouchableOpacity
+                style={styles.outline}
+                onPress={stop}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="그만두기"
+              >
+                <Text style={styles.outlineText}>그만두기</Text>
+              </TouchableOpacity>
+            </>
           )}
-        </ScrollView>
+        </EdgeScrollView>
       )}
 
-      <View style={styles.foot}>
-        {!!pendingPlan && (
-          <View style={styles.carry}>
-            <Sparkles size={normalize(12)} color={COLORS.primary} />
-            <Text style={styles.carryText}>
-              {pendingDayCount}일 · {pendingBlocks.length}개 장소 제안을 이어서
-              수정 중
-            </Text>
+      {canUse && (
+        <View style={styles.foot}>
+          <View style={styles.footLine} />
+          <View style={styles.composer}>
+            <TextInput
+              style={styles.input}
+              value={input}
+              onChangeText={setInput}
+              placeholder={
+                pendingPlan
+                  ? '더 바꿀 점을 말해 주세요'
+                  : '원하는 일정이나 장소를 말해 주세요'
+              }
+              placeholderTextColor={COLORS.textTertiary}
+              editable={!isBusy}
+              multiline
+              maxLength={CHATBOT_MESSAGE_MAX_LENGTH}
+              accessibilityLabel="AI 도우미에게 보낼 말"
+            />
+            <TouchableOpacity
+              style={[styles.send, !canSend && styles.sendOff]}
+              onPress={() => void send()}
+              disabled={!canSend}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="메시지 보내기"
+              accessibilityState={{ disabled: !canSend }}
+            >
+              <Send
+                size={normalize(19)}
+                color={canSend ? COLORS.white : COLORS.textMuted}
+              />
+            </TouchableOpacity>
           </View>
-        )}
-        <View style={styles.composer}>
-          <TextInput
-            style={styles.input}
-            value={input}
-            onChangeText={setInput}
-            placeholder={
-              canUse
-                ? '원하는 일정이나 장소를 말해 주세요'
-                : '일정을 저장하면 사용할 수 있어요'
-            }
-            placeholderTextColor={COLORS.textTertiary}
-            editable={canUse && !isBusy}
-            multiline
-            maxLength={CHATBOT_MESSAGE_MAX_LENGTH}
-            accessibilityLabel="AI 도우미에게 보낼 말"
-          />
-          <TouchableOpacity
-            style={[styles.send, !canSend && styles.sendOff]}
-            onPress={() => void send()}
-            disabled={!canSend}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="메시지 보내기"
-            accessibilityState={{ disabled: !canSend }}
-          >
-            {isSending ? (
-              <Spinner color={COLORS.white} trackColor="transparent" />
-            ) : (
-              <Send size={normalize(16)} color={COLORS.white} />
-            )}
-          </TouchableOpacity>
+          <Text style={styles.disclaimer}>
+            AI 제안은 반영 전 미리 확인해 주세요.
+          </Text>
         </View>
-        <Text style={styles.disclaimer}>
-          AI 제안은 반영 전 미리 확인해 주세요.
-        </Text>
-      </View>
+      )}
     </View>
   );
 }

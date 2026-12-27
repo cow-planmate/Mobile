@@ -18,6 +18,7 @@ import {
 import {
   coverPlaces,
   DayTimes,
+  getCoverNotice,
   getDayTimeError,
   PeriodDay,
 } from '../../utils/scheduleEditDraft';
@@ -45,11 +46,14 @@ export default function DayTimesSheet({
 }: Props) {
   const { showAlert } = useAlert();
   const [times, setTimes] = useState<Record<number, DayTimes>>({});
+  /** 고른 시간을 장소에 맞춰 넓힌 날과 그 이유. */
+  const [notices, setNotices] = useState<Record<number, string | null>>({});
   const [picking, setPicking] = useState<Picking | null>(null);
 
   useEffect(() => {
     if (!visible) return;
     setTimes({});
+    setNotices({});
     setPicking(null);
   }, [visible]);
 
@@ -72,9 +76,14 @@ export default function DayTimesSheet({
       showAlert(error);
       return;
     }
+    const { places } = days[picking.index];
     setTimes(prev => ({
       ...prev,
-      [picking.index]: coverPlaces(next, days[picking.index].places),
+      [picking.index]: coverPlaces(next, places),
+    }));
+    setNotices(prev => ({
+      ...prev,
+      [picking.index]: getCoverNotice(next, places),
     }));
   };
 
@@ -106,22 +115,29 @@ export default function DayTimesSheet({
             dayEnd,
           )}`;
           return (
-            <View key={index} style={[styles.row, index > 0 && styles.divided]}>
-              <Text style={styles.dayLabel}>
-                {index + 1}일차{' '}
-                <Text style={styles.date}>
-                  {formatShortMonthDayWeekday(day.date)}
+            <View key={index} style={index > 0 && styles.divided}>
+              <View style={styles.row}>
+                <Text style={styles.dayLabel}>
+                  {index + 1}일차{' '}
+                  <Text style={styles.date}>
+                    {formatShortMonthDayWeekday(day.date)}
+                  </Text>
                 </Text>
-              </Text>
-              <TouchableOpacity
-                style={styles.timeButton}
-                onPress={() => setPicking({ index, startTime: null })}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={`${index + 1}일차 시간 바꾸기, ${range}`}
-              >
-                <Text style={styles.timeText}>{range}</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.timeButton}
+                  onPress={() => setPicking({ index, startTime: null })}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${index + 1}일차 시간 바꾸기, ${range}`}
+                >
+                  <Text style={styles.timeText}>{range}</Text>
+                </TouchableOpacity>
+              </View>
+              {!!notices[index] && (
+                <Text style={styles.notice} accessibilityLiveRegion="polite">
+                  {notices[index]}
+                </Text>
+              )}
             </View>
           );
         })}
@@ -154,6 +170,14 @@ const styles = StyleSheet.create({
   divided: {
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',
+  },
+  notice: {
+    marginTop: normalize(-4),
+    marginBottom: normalize(12),
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Medium',
+    color: '#B45309',
   },
   dayLabel: {
     flex: 1,

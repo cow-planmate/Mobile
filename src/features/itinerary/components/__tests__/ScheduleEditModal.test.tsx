@@ -263,7 +263,9 @@ describe('이미 최대 일수를 넘긴 일정', () => {
 describe('장소보다 좁힌 하루 시간', () => {
   it('장소가 시간표 밖으로 밀려나지 않게 모자란 쪽을 넓힌다', () => {
     const { press, turn, texts } = mount([
-      day(6, [{ id: 'a', startTime: '09:30', endTime: '10:30' }]),
+      day(6, [
+        { id: 'a', name: '해녀의집', startTime: '09:30', endTime: '10:30' },
+      ]),
     ]);
     press('하루 시간 바꾸기');
     press('1일차 시간 바꾸기');
@@ -271,5 +273,9 @@ describe('장소보다 좁힌 하루 시간', () => {
     press('시간 선택');
     press('시간 선택');
     expect(texts()).toContain('09:00 ~ 20:00');
+    // 고른 시간과 달라진 까닭을 그 줄에 적는다.
+    expect(texts()).toContain(
+      '해녀의집이 09:30에 시작해 09:00부터로 맞췄어요.\n더 줄이려면 장소 시간을 먼저 옮겨 주세요.',
+    );
   });
 });

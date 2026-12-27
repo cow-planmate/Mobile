@@ -1,6 +1,12 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Image, Text, TouchableOpacity } from 'react-native';
+import {
+  Image,
+  Keyboard,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import ChatbotWindow from '../ChatbotWindow';
 import { applyChatbotPlan, askChatbot } from '../../../../../api/chatbot';
 
@@ -62,10 +68,11 @@ const render = (planId: string | null = 'plan-1') => {
 
 const samplePlan = {
   planFrame: { planName: '제주 2박 3일' },
-  timetables: [{}, {}, {}],
+  timetables: [{ date: '2026-09-20' }],
   placeBlocks: [
     {
       blockId: 1,
+      date: '2026-09-20',
       blockStartTime: '09:00:00',
       blockEndTime: '10:30:00',
       placeName: '성산일출봉',
@@ -89,6 +96,49 @@ describe('AI 여행 도우미', () => {
     act(() => tree.unmount());
   });
 
+  it('자판에 덮인 만큼만 창 바닥을 올리고 자판이 내려가면 되돌린다', () => {
+    const listeners: Record<string, (event?: unknown) => void> = {};
+    const spy = jest
+      .spyOn(Keyboard, 'addListener')
+      .mockImplementation((name, listener) => {
+        listeners[name] = listener as (event?: unknown) => void;
+        return { remove: jest.fn() } as never;
+      });
+    const tree = render();
+    const windowNodes = () =>
+      tree.root.findAll(node => node.props.testID === 'chatbot-window');
+    const bottom = () =>
+      StyleSheet.flatten(windowNodes()[0].props.style).bottom as number;
+    const resting = bottom();
+    const fire = (kind: 'Show' | 'Hide', screenY = 0) => {
+      const name = Object.keys(listeners).find(key => key.endsWith(kind))!;
+      act(() => listeners[name]({ endCoordinates: { screenY } }));
+    };
+    // 창 바닥은 화면 위에서 700에 있고, 올린 만큼 위로 간다. 자판과는 평소
+    // 바닥 여백만큼 띄운다.
+    windowNodes()
+      .filter(node => jest.isMockFunction(node.instance?.measureInWindow))
+      .forEach(node => {
+        node.instance.measureInWindow = jest.fn(
+          (callback: (...values: number[]) => void) =>
+            callback(0, 200, 360, 500 - (bottom() - resting)),
+        );
+      });
+
+    fire('Show', 520);
+    expect(bottom()).toBe(resting + 180 + resting);
+    // 자판 높이만 바뀌어 다시 불려도 겹쳐 올리지 않는다.
+    fire('Show', 480);
+    expect(bottom()).toBe(resting + 220 + resting);
+    // 화면이 함께 줄어 덮인 것이 없으면 그대로 둔다.
+    fire('Hide');
+    fire('Show', 700);
+    expect(bottom()).toBe(resting);
+
+    act(() => tree.unmount());
+    spy.mockRestore();
+  });
+
   it('권하는 말을 누르면 그대로 보내고 답을 붙인다', async () => {
     const tree = render();
 
@@ -97,6 +147,7 @@ describe('AI 여행 도우미', () => {
     expect(mockAsk).toHaveBeenCalledWith(
       'plan-1',
       expect.objectContaining({ message: '근처 맛집을 몇 곳 추천해 줘' }),
+      expect.any(AbortSignal),
     );
     const shown = texts(tree);
     expect(shown).toContain('근처 맛집을 몇 곳 추천해 줘');
@@ -122,17 +173,17 @@ describe('AI 여행 도우미', () => {
       );
     });
 
-    await pressLabel(tree, '첫째 날 동선을 더 짧게 정리해 줘');
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
 
     // 받은 것만으로는 아무것도 바뀌지 않는다.
-    expect(texts(tree)).toContain('아직 미반영');
+    expect(texts(tree)).toContain('1일차에서 1곳이 바뀌어요');
     expect(mockApply).not.toHaveBeenCalled();
 
     await pressLabel(tree, '이 일정에 반영');
 
     expect(mockApply).toHaveBeenCalledWith('plan-1', samplePlan);
     expect(onApplied).toHaveBeenCalledTimes(1);
-    expect(texts(tree)).toContain('일정에 반영함');
+    expect(texts(tree)).toContain('일정에 반영했어요');
     act(() => tree.unmount());
   });
 
@@ -148,7 +199,7 @@ describe('AI 여행 도우미', () => {
       userMessage: '이렇게 바꿔볼까요?',
       plan: {
         planFrame: { planName: '제주 2박 3일' },
-        timetables: [{}, {}],
+        timetables: [{ date: '2026-09-20' }, { date: '2026-09-21' }],
         placeBlocks: [
           block(9, '성산일출봉', '2026-09-20'),
           block(11, '섭지코지', '2026-09-20'),
@@ -160,7 +211,7 @@ describe('AI 여행 도우미', () => {
     });
     const tree = render();
 
-    await pressLabel(tree, '첫째 날 동선을 더 짧게 정리해 줘');
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
 
     const shown = texts(tree);
     // 앞의 셋만 보여 주면 미리보기가 아니다.
@@ -169,19 +220,18 @@ describe('AI 여행 도우미', () => {
     );
     expect(shown.some(text => text.startsWith('외 '))).toBe(false);
     // 이틀치가 섞이면 같은 시각이 두 번 나온다 - 며칠차인지 앞에 단다.
-    expect(shown).toContain('1일차 · 09.20');
-    expect(shown).toContain('2일차 · 09.21');
-    expect(shown).not.toContain('2일');
-    expect(shown).not.toContain('5개 장소');
+    expect(shown).toContain('9.20(일)');
+    expect(shown).toContain('9.21(월)');
+    expect(shown).toContain('2일에 걸쳐 5곳이 바뀌어요');
     act(() => tree.unmount());
   });
 
-  it('단일 일차 미리보기에도 일차를 표시한다', async () => {
+  it('하루만 바뀌면 제목에 일차를 적는다', async () => {
     mockAsk.mockResolvedValue({
       userMessage: '이렇게 바꿔볼까요?',
       plan: {
         planFrame: { planName: '서울 하루 여행' },
-        timetables: [{}],
+        timetables: [{ date: '2026-09-20' }],
         placeBlocks: [
           {
             blockId: 1,
@@ -195,9 +245,9 @@ describe('AI 여행 도우미', () => {
     });
     const tree = render();
 
-    await pressLabel(tree, '첫째 날 동선을 더 짧게 정리해 줘');
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
 
-    expect(texts(tree)).toContain('1일차 · 09.20');
+    expect(texts(tree)).toContain('1일차에서 1곳이 바뀌어요');
     act(() => tree.unmount());
   });
 
@@ -207,10 +257,11 @@ describe('AI 여행 도우미', () => {
       userMessage: '이렇게 바꿔볼까요?',
       plan: {
         planFrame: { planName: '제주 2박 3일' },
-        timetables: [{}],
+        timetables: [{ date: '2026-09-20' }],
         placeBlocks: [
           {
             blockId: 1,
+            date: '2026-09-20',
             placeId: '2932888',
             placeName: '전주콩나물해장국',
             placeAddress: '서울특별시 종로구 자하문로 3',
@@ -232,10 +283,10 @@ describe('AI 여행 도우미', () => {
       );
     });
 
-    await pressLabel(tree, '첫째 날 동선을 더 짧게 정리해 줘');
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
 
     expect(
-      tree.root.findAllByProps({ testID: 'chatbot-preview-block' }),
+      tree.root.findAllByProps({ testID: 'chatbot-change' }),
     ).not.toHaveLength(0);
     await pressLabel(tree, '전주콩나물해장국 상세 정보 보기');
     expect(onShowPlace).toHaveBeenCalledWith({
@@ -286,11 +337,6 @@ describe('AI 여행 도우미', () => {
     // 추천 카드 안에 주소가 항상 표시된다.
     expect(shown).toContain('서울특별시 종로구 자하문로 3');
     expect(shown).toContain('서울특별시 종로구 사직로');
-    expect(
-      tree.root.findAllByProps({
-        accessibilityLabel: '전주콩나물해장국 지도에서 보기',
-      }),
-    ).not.toHaveLength(0);
     expect(shown).not.toContain('06:00~20:30');
     expect(shown).not.toContain('16:00~23:00');
     act(() => tree.unmount());
@@ -347,14 +393,12 @@ describe('AI 여행 도우미', () => {
     });
     const tree = render();
 
-    await pressLabel(tree, '첫째 날 동선을 더 짧게 정리해 줘');
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
     await pressLabel(tree, '이 일정에 반영');
 
     const shown = texts(tree);
-    // 무엇을 반영했는지가 대화에 남아야 나중에 일정이 왜 이렇게 됐는지 읽힌다.
-    expect(shown).toContain('성산일출봉');
-    expect(shown).toContain('일정에 반영함');
-    expect(shown).not.toContain('아직 미반영');
+    expect(shown).toContain('일정에 반영했어요');
+    expect(shown.join('')).toContain('되돌리기로 취소할 수 있어요.');
     // 이미 반영한 것을 또 반영할 수는 없다.
     expect(
       tree.root
@@ -371,7 +415,7 @@ describe('AI 여행 도우미', () => {
     });
     const tree = render();
 
-    await pressLabel(tree, '첫째 날 동선을 더 짧게 정리해 줘');
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
     mockAsk.mockResolvedValue({
       userMessage: '다시 짜봤어요.',
       plan: {
@@ -390,15 +434,18 @@ describe('AI 여행 도우미', () => {
 
     const shown = texts(tree);
     // 앞의 제안을 지우지 않는다 - 무엇을 거쳐 여기까지 왔는지가 기록이다.
-    expect(shown).toContain('성산일출봉');
+    expect(shown).toContain('이전 제안');
+    expect(shown).not.toContain('성산일출봉');
     expect(shown).toContain('우도');
-    expect(shown).toContain('다음 제안으로 이어짐');
     // 누를 수 있는 것은 마지막 제안 하나뿐이다.
     expect(
       tree.root
         .findAllByType(TouchableOpacity)
         .filter(node => node.props.accessibilityLabel === '이 일정에 반영'),
     ).toHaveLength(1);
+    // 접어 둔 것을 누르면 무엇이었는지 펼친다.
+    await pressLabel(tree, '이전 제안, 1일차 1곳');
+    expect(texts(tree)).toContain('성산일출봉');
     act(() => tree.unmount());
   });
 
@@ -429,19 +476,6 @@ describe('AI 여행 도우미', () => {
 
     await pressLabel(tree, '근처 맛집을 몇 곳 추천해 줘');
 
-    const actions = tree.root.findByProps({
-      testID: 'chatbot-place-actions',
-    });
-    expect(
-      actions
-        .findAllByType(TouchableOpacity)
-        .map(node => node.props.accessibilityLabel),
-    ).toEqual(
-      expect.arrayContaining([
-        '전주콩나물해장국 지도에서 보기',
-        '전주콩나물해장국 상세 정보 보기',
-      ]),
-    );
     await pressLabel(tree, '전주콩나물해장국 상세 정보 보기');
 
     expect(onShowPlace).toHaveBeenCalledWith(
@@ -484,17 +518,13 @@ describe('AI 여행 도우미', () => {
     mockAsk.mockResolvedValue({ userMessage: '이렇게요', plan: samplePlan });
     const tree = render();
 
-    await pressLabel(tree, '첫째 날 동선을 더 짧게 정리해 줘');
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
     await pressLabel(tree, '제안 취소');
 
     expect(mockApply).not.toHaveBeenCalled();
-    expect(texts(tree)).not.toContain('아직 미반영');
-    // 걷어 내는 것은 단추뿐이다 - 무엇을 받았다 취소했는지는 남는다.
-    expect(texts(tree)).toContain('취소함');
-    expect(texts(tree)).toContain('성산일출봉');
-    expect(texts(tree)).toContain(
-      '변경 제안을 취소했어요. 현재 저장된 일정은 그대로예요.',
-    );
+    // 걷어 내는 것은 단추뿐이다 - 무엇을 받았다 취소했는지는 접어서 남긴다.
+    expect(texts(tree)).toContain('취소한 제안');
+    expect(texts(tree)).not.toContain('제안 취소');
     act(() => tree.unmount());
   });
 
@@ -612,16 +642,156 @@ describe('AI 여행 도우미', () => {
     act(() => tree.unmount());
   });
 
-  it('반영이 끝난 것은 제안 카드에만 적는다', async () => {
+  it('빠지는 장소와 바뀌는 시간을 보여 주고 그대로인 곳은 세기만 한다', async () => {
+    const place = (id: string, name: string, start: string, end: string) => ({
+      id,
+      name,
+      placeRefId: `p${id}`,
+      startTime: start,
+      endTime: end,
+      type: '관광지' as const,
+      address: '',
+      imageUrl: '',
+      latitude: 0,
+      longitude: 0,
+    });
+    const days = [
+      {
+        date: new Date(2026, 8, 20),
+        dayNumber: 1,
+        places: [
+          place('1', '성산일출봉', '09:00', '10:00'),
+          place('2', '섭지코지', '14:00', '15:00'),
+          place('3', '해녀박물관', '16:00', '17:00'),
+        ],
+      },
+    ];
+    const block = (id: number, name: string, start: string, end: string) => ({
+      blockId: id,
+      date: '2026-09-20',
+      placeId: `p${id}`,
+      placeName: name,
+      blockStartTime: start,
+      blockEndTime: end,
+    });
+    mockAsk.mockResolvedValue({
+      userMessage: '줄였어요',
+      plan: {
+        timetables: [{ date: '2026-09-20' }],
+        placeBlocks: [
+          block(1, '성산일출봉', '09:00:00', '10:00:00'),
+          block(2, '섭지코지', '10:15:00', '11:15:00'),
+        ],
+      },
+    });
+    const onClose = jest.fn();
+    const onShowDay = jest.fn();
+    const element = (nextDays: any) => (
+      <ChatbotWindow
+        visible
+        planId="plan-1"
+        days={nextDays}
+        onClose={onClose}
+        onShowDay={onShowDay}
+      />
+    );
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(element(days));
+    });
+    await pressLabel(tree, '1일차 동선을 더 짧게 정리해 줘');
+
+    const shown = texts(tree);
+    expect(shown).toContain('1일차에서 2곳이 바뀌어요');
+    expect(shown).toContain('시간 변경');
+    expect(shown).toContain('14:00 ~ 15:00 → ');
+    expect(shown).toContain('해녀박물관');
+    expect(shown).toContain('빠짐');
+    expect(shown).not.toContain('성산일출봉');
+    expect(shown.join('')).toContain('나머지 1곳은 그대로예요.');
+
+    // 바뀐 일정이 응답보다 먼저 와도 무엇을 반영하는 중인지 그대로 보인다.
+    let finish!: (value: object) => void;
+    mockApply.mockReturnValue(new Promise(resolve => (finish = resolve)));
+    act(() => {
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(n => n.props.accessibilityLabel === '이 일정에 반영')!
+        .props.onPress();
+    });
+    act(() => tree.update(element([{ ...days[0], places: [] }])));
+    expect(texts(tree)).toContain('1일차에서 2곳이 바뀌어요');
+    await act(async () => finish({}));
+
+    await pressLabel(tree, '시간표에서 보기');
+    expect(onShowDay).toHaveBeenCalledWith(1);
+    expect(onClose).toHaveBeenCalled();
+    act(() => tree.unmount());
+  });
+
+  it('반영에 실패하면 제안 안에서 알리고 다시 반영할 수 있다', async () => {
     mockAsk.mockResolvedValue({ userMessage: '제안이에요', plan: samplePlan });
+    mockApply.mockRejectedValueOnce({
+      response: { status: 409, data: { code: 'CHATBOT_003' } },
+    });
     const tree = render();
     await pressLabel(tree, '근처 맛집을 몇 곳 추천해 줘');
     await pressLabel(tree, '이 일정에 반영');
+    expect(texts(tree)).toContain(
+      '연결이 끊겨 반영하지 못했어요. 연결되면 다시 반영해 주세요.',
+    );
 
-    // 끝났다는 것은 제안 카드에만 적고 말을 더 붙이지 않는다.
+    await pressLabel(tree, '다시 반영');
+    expect(texts(tree)).toContain('일정에 반영했어요');
+    act(() => tree.unmount());
+  });
+
+  it('답을 받지 못하면 같은 말을 다시 보낼 수 있다', async () => {
+    mockAsk.mockRejectedValueOnce(new Error('timeout'));
+    const tree = render();
+    await sendTyped(tree, '점심을 바꿔 줘');
+    await pressLabel(tree, '다시 시도');
+
+    expect(mockAsk).toHaveBeenCalledTimes(2);
+    expect(mockAsk.mock.calls[1][1].message).toBe('점심을 바꿔 줘');
     const shown = texts(tree);
-    expect(shown).toContain('일정에 반영함');
-    expect(shown.some(text => text.includes('일정에 반영했어요'))).toBe(false);
+    expect(shown.filter(text => text === '점심을 바꿔 줘')).toHaveLength(1);
+    expect(shown).not.toContain('AI가 잠시 답하지 못했어요.');
+    expect(shown).toContain('이렇게 바꿔볼까요?');
+    act(() => tree.unmount());
+  });
+
+  it('그만두면 보낸 말을 입력칸으로 되돌리고 늦게 온 답은 버린다', async () => {
+    let answer!: (value: object) => void;
+    mockAsk.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    const tree = render();
+    const input = () =>
+      tree.root.findByProps({ accessibilityLabel: 'AI 도우미에게 보낼 말' });
+    act(() => input().props.onChangeText('점심을 바꿔 줘'));
+    act(() => {
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(n => n.props.accessibilityLabel === '메시지 보내기')!
+        .props.onPress();
+    });
+    await pressLabel(tree, '그만두기');
+
+    expect(mockAsk.mock.calls[0][2].aborted).toBe(true);
+    expect(input().props.value).toBe('점심을 바꿔 줘');
+    await act(async () => answer({ userMessage: '늦은 답' }));
+    expect(texts(tree)).not.toContain('늦은 답');
+    act(() => tree.unmount());
+  });
+
+  it('추천 장소의 버튼으로 일정에 넣어 달라고 한다', async () => {
+    mockAsk.mockResolvedValue({
+      userMessage: '이런 곳은 어때요?',
+      shownPlaces: [{ contentId: '1', title: '자매국수' }],
+    });
+    const tree = render();
+    await pressLabel(tree, '근처 맛집을 몇 곳 추천해 줘');
+    await pressLabel(tree, '자매국수 일정에 넣어 줘');
+    expect(mockAsk.mock.calls[1][1].message).toBe('자매국수 일정에 넣어 줘');
     act(() => tree.unmount());
   });
 
@@ -658,7 +828,7 @@ describe('AI 여행 도우미', () => {
 
     const shown = texts(tree);
     expect(shown).toContain('이렇게요');
-    expect(shown).toContain('아직 미반영');
+    expect(shown).toContain('1일차에서 1곳이 바뀌어요');
     act(() => tree.unmount());
   });
 

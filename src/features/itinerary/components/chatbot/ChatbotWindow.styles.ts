@@ -21,6 +21,7 @@ export const COLORS = {
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
   danger: '#DC2626',
+  success: '#15803D',
 };
 
 /**
@@ -41,9 +42,7 @@ export const styles = StyleSheet.create({
     left: normalize(12),
     right: normalize(12),
     zIndex: 41,
-    borderRadius: normalize(24),
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderRadius: normalize(20),
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
@@ -66,19 +65,20 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  scroll: { flex: 1, backgroundColor: '#F8F9FA' },
+  scroll: { flex: 1 },
   body: {
-    paddingHorizontal: normalize(14),
-    paddingVertical: normalize(14),
+    paddingHorizontal: normalize(16),
+    paddingTop: normalize(4),
+    paddingBottom: normalize(14),
     gap: normalize(10),
   },
 
-  // 말풍선 — 내가 한 말은 오른쪽 파랑, AI가 한 말은 왼쪽 흰 카드.
+  // 말풍선 — 내가 한 말은 오른쪽 파랑, AI가 한 말은 왼쪽 회색.
   row: { flexDirection: 'row' },
   rowMine: { justifyContent: 'flex-end' },
   bubble: {
     maxWidth: '84%',
-    paddingHorizontal: normalize(13),
+    paddingHorizontal: normalize(14),
     paddingVertical: normalize(10),
     borderRadius: normalize(16),
   },
@@ -90,13 +90,15 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F1F3F5',
     borderBottomLeftRadius: normalize(5),
   },
+  /** 추천 카드가 든 말풍선. 글이 짧아도 카드가 좁아지지 않게 폭을 정해 둔다. */
+  bubbleWide: { width: '92%', maxWidth: '92%' },
   /** 카드 다음에 이어지는 글. 카드에 붙어 버리지 않게 한 칸 띄운다. */
   bubbleTextAfterCard: { marginTop: normalize(8) },
   bubbleText: {
-    fontSize: normalize(13),
-    lineHeight: normalize(19),
+    fontSize: normalize(14),
+    lineHeight: normalize(21),
     fontFamily: 'Pretendard-Regular',
-    color: '#4B5563',
+    color: '#1A1A1A',
   },
   bubbleTextMine: {
     color: '#FFFFFF',
@@ -110,21 +112,6 @@ export const styles = StyleSheet.create({
   bubbleStrongMine: {
     fontFamily: 'Pretendard-Bold',
   },
-  // 웹은 모든 말풍선에 "방금"을 붙이지만, 지난 대화에도 방금이라 적히면
-  // 거짓이 된다. 자리는 웹과 같게 두고 값만 실제 시각으로 찍는다.
-  stamp: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
-    marginTop: normalize(4),
-  },
-  stampText: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
-  },
-  stampTextMine: { color: '#C7D2FE' },
-
   // 첫 화면에서 권하는 세 마디. 무엇을 물어도 되는지 예를 보여 준다.
   prompt: {
     flexDirection: 'row',
@@ -132,21 +119,23 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: normalize(8),
     paddingHorizontal: normalize(12),
-    paddingVertical: normalize(11),
+    minHeight: normalize(44),
     borderRadius: 12,
-    backgroundColor: '#F1F3F5',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#FFFFFF',
   },
   promptText: {
     flex: 1,
-    fontSize: normalize(12.5),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#666666',
+    color: '#1A1A1A',
   },
 
   pending: {
     alignSelf: 'flex-start',
     maxWidth: '84%',
-    paddingHorizontal: normalize(13),
+    paddingHorizontal: normalize(14),
     paddingVertical: normalize(11),
     borderRadius: normalize(16),
     borderBottomLeftRadius: normalize(5),
@@ -158,9 +147,9 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
   },
   pendingText: {
-    fontSize: normalize(12.5),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#666666',
+    color: '#1A1A1A',
   },
   pendingSub: {
     marginTop: normalize(3),
@@ -169,19 +158,21 @@ export const styles = StyleSheet.create({
     color: '#6B7280',
   },
 
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: normalize(8),
-    padding: normalize(11),
+  /** 말풍선 아래에 서는 단추. 다시 시도, 그만두기. */
+  outline: {
+    alignSelf: 'flex-start',
+    minHeight: normalize(44),
+    paddingHorizontal: normalize(16),
+    justifyContent: 'center',
     borderRadius: 12,
     borderWidth: 1,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#FFFFFF',
   },
-  noticeText: {
-    flex: 1,
-    fontSize: normalize(12),
-    lineHeight: normalize(17),
-    fontFamily: 'Pretendard-Medium',
+  outlineText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
 
   /**
@@ -191,286 +182,290 @@ export const styles = StyleSheet.create({
    * 몇 곳을 권했는지 세어지지 않고, 이어지는 설명과도 따로 놀았다.
    */
   placeCard: {
-    marginVertical: normalize(5),
+    marginVertical: normalize(8),
+    padding: normalize(10),
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  placeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(10),
-    padding: normalize(10),
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
   },
   placeThumb: {
-    width: normalize(54),
-    height: normalize(54),
-    borderRadius: 8,
+    width: normalize(48),
+    height: normalize(48),
+    borderRadius: 10,
   },
   placeThumbEmpty: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#F1F3F5',
   },
   placeBody: { flex: 1, gap: normalize(2) },
-  placeTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(6),
-  },
-  placeActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
-  },
-  placeAddressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(3),
-    marginTop: normalize(1),
-  },
-  placeAddressIcon: {
-    flexShrink: 0,
-  },
   placeAddressText: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
-    flex: 1,
+    color: '#6B7280',
   },
-  placeAction: {
-    width: normalize(30),
-    height: normalize(30),
+  placeAdd: {
+    minHeight: normalize(44),
+    marginTop: normalize(8),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    backgroundColor: '#F1F3F5',
+  },
+  placeAddText: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+  },
+  /** 장소 상세를 여는 ⓘ. 추천 카드와 제안에서 같은 모양으로 둔다. */
+  info: {
+    width: normalize(44),
+    height: normalize(44),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   placeCategory: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
+    color: '#1E40AF',
   },
   placeTitle: {
-    flex: 1,
-    fontSize: normalize(12.5),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
   },
 
-  // 아직 반영하지 않은 제안
-  preview: {
+  // 제안 카드. 반영하기 전과 반영한 뒤가 같은 틀을 쓴다.
+  plan: {
+    padding: normalize(14),
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E8EDFF',
+    borderColor: '#D1D5DB',
     backgroundColor: '#FFFFFF',
-    overflow: 'hidden',
   },
-  previewHead: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: normalize(10),
-    paddingHorizontal: normalize(13),
-    paddingVertical: normalize(11),
-    backgroundColor: '#F0F4FF',
-  },
-  previewEyebrow: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
-  },
-  previewTitle: {
-    marginTop: normalize(3),
-    fontSize: normalize(13.5),
+  planTitle: {
+    flexShrink: 1,
+    fontSize: normalize(16),
+    lineHeight: normalize(23),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
   },
-  /** 반영하거나 취소한 제안. 기록으로만 남으므로 한 걸음 물러나 보이게 둔다. */
-  previewDone: {
-    opacity: 0.75,
-  },
-  previewHeadBody: {
-    flex: 1,
-  },
-  previewBadge: {
-    paddingHorizontal: normalize(9),
-    paddingVertical: normalize(4),
-    borderRadius: 9999,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E8EDFF',
-  },
-  previewBadgeText: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: '#666666',
-  },
-  /** 반영한 것만 색을 준다 - 되돌릴 수 없는 일이라 눈에 띄어야 한다. */
-  previewBadgeApplied: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#F0FDF4',
-  },
-  previewBadgeAppliedText: {
-    color: '#15803D',
-  },
-  previewBody: {
-    paddingHorizontal: normalize(13),
-    paddingVertical: normalize(11),
-    gap: normalize(9),
-  },
-  previewCount: {
+  planFoot: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(5),
-  },
-  previewBlocks: {
-    gap: normalize(5),
-    paddingTop: normalize(9),
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-  },
-  previewBlockCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: normalize(8),
-    minHeight: normalize(44),
-    paddingLeft: normalize(10),
-    paddingRight: normalize(6),
-    paddingVertical: normalize(6),
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#F3F4F6',
-    backgroundColor: '#F8F9FA',
+    marginTop: normalize(12),
   },
-  previewBlockTime: {
-    width: normalize(92),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: '#6B7280',
-  },
-  previewBlockName: {
-    flex: 1,
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: '#4B5563',
-  },
-  previewBlockInfo: {
-    width: normalize(32),
-    height: normalize(32),
-    alignItems: 'center',
+  discard: {
+    minHeight: normalize(48),
+    paddingHorizontal: normalize(14),
     justifyContent: 'center',
-    borderRadius: 8,
-    backgroundColor: '#EFF6FF',
-  },
-  previewBlockMap: {
-    width: normalize(32),
-    height: normalize(32),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 8,
-    backgroundColor: '#F8F9FA',
-  },
-  previewDay: {
-    gap: normalize(5),
-  },
-  /** 며칠차인지. 이틀 이상일 때만 붙어 같은 시각이 두 번 나오는 것을 가른다. */
-  previewDayLabel: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
-  },
-  previewHint: {
-    paddingHorizontal: normalize(11),
-    paddingVertical: normalize(8),
-    borderRadius: 8,
-    backgroundColor: '#F8F9FA',
-    fontSize: normalize(12),
-    lineHeight: normalize(16),
-    fontFamily: 'Pretendard-Medium',
-    color: '#666666',
-  },
-  previewFoot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(8),
-    padding: normalize(11),
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
-  },
-  previewDiscard: {
-    paddingHorizontal: normalize(12),
-    paddingVertical: normalize(11),
     borderRadius: 12,
+    backgroundColor: '#F1F3F5',
   },
-  previewDiscardText: {
-    fontSize: normalize(12.5),
+  discardText: {
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    color: '#1A1A1A',
   },
-  previewApply: {
+  discardOff: { color: '#9CA3AF' },
+  apply: {
     flex: 1,
+    minHeight: normalize(48),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(6),
-    paddingVertical: normalize(11),
+    gap: normalize(8),
     borderRadius: 12,
     backgroundColor: '#1344FF',
   },
-  previewApplyText: {
-    fontSize: normalize(12.5),
+  applyBusy: { backgroundColor: '#E5E7EB' },
+  applyText: {
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },
-  previewBusy: { opacity: 0.6 },
+  applyBusyText: { color: '#4B5563' },
+  appliedHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+  },
+  appliedText: {
+    marginTop: normalize(4),
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
+  },
+  showTimetable: {
+    minHeight: normalize(48),
+    marginTop: normalize(12),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: '#F1F3F5',
+  },
+  alert: {
+    marginTop: normalize(10),
+    paddingHorizontal: normalize(12),
+    paddingVertical: normalize(10),
+    borderRadius: 10,
+  },
+  alertError: { backgroundColor: '#FEF2F2' },
+  alertWarning: { backgroundColor: '#FFFBEB' },
+  alertText: {
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
+    fontFamily: 'Pretendard-Medium',
+  },
+  alertErrorText: { color: '#DC2626' },
+  alertWarningText: { color: '#B45309' },
 
-  // 일정을 저장하기 전에는 쓸 수 없다
-  empty: {
-    margin: normalize(14),
+  // 바뀌는 장소 목록
+  changeDay: {
+    marginTop: normalize(4),
+  },
+  changeDayLabel: {
+    marginTop: normalize(6),
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+  },
+  changeDayDate: {
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
+  },
+  changeNote: {
+    marginTop: normalize(4),
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
+  },
+  changeDivided: {
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+  },
+  change: {
+    minHeight: normalize(60),
+    flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
-    paddingHorizontal: normalize(24),
-    paddingVertical: normalize(32),
-    borderRadius: 16,
+    paddingVertical: normalize(6),
+  },
+  changeBody: { flex: 1, gap: normalize(2) },
+  changeNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+  },
+  changeName: {
+    flexShrink: 1,
+    fontSize: normalize(15),
+    lineHeight: normalize(21),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+  },
+  changeNameRemoved: {
+    color: '#6B7280',
+    textDecorationLine: 'line-through',
+  },
+  changeTag: {
+    paddingHorizontal: normalize(7),
+    paddingVertical: normalize(2),
+    borderRadius: 6,
+  },
+  changeTagText: {
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Bold',
+  },
+  changeOldTime: {
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Regular',
+    fontVariant: ['tabular-nums'],
+    color: '#6B7280',
+  },
+  changeTime: {
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#1A1A1A',
+  },
+  changeSame: {
+    paddingTop: normalize(10),
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
+  },
+
+  // 이어지거나 취소한 제안
+  folded: {
+    borderRadius: 12,
     borderWidth: 1,
-    borderStyle: 'dashed',
     borderColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
   },
+  foldedHead: {
+    minHeight: normalize(52),
+    paddingHorizontal: normalize(14),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(8),
+  },
+  foldedTitle: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Bold',
+    color: '#4B5563',
+  },
+  foldedSummary: {
+    flex: 1,
+    fontSize: normalize(13),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
+  },
+  foldedBody: {
+    paddingHorizontal: normalize(14),
+    paddingBottom: normalize(12),
+  },
+
+  // 일정을 저장하기 전에는 쓸 수 없다
+  empty: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: normalize(6),
+    paddingHorizontal: normalize(38),
+    paddingBottom: normalize(40),
+  },
   emptyTitle: {
-    marginTop: normalize(4),
-    fontSize: normalize(13.5),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
   },
   emptyBody: {
-    fontSize: normalize(12),
-    lineHeight: normalize(18),
+    fontSize: normalize(14),
+    lineHeight: normalize(21),
     textAlign: 'center',
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#4B5563',
   },
 
   // 밑줄 입력칸
   foot: {
-    padding: normalize(12),
-    borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(12),
     backgroundColor: '#FFFFFF',
   },
-  carry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(5),
-    marginBottom: normalize(8),
-    paddingHorizontal: normalize(4),
-  },
-  carryText: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
+  footLine: {
+    height: 1,
+    marginBottom: normalize(12),
+    backgroundColor: '#E5E7EB',
   },
   composer: {
     flexDirection: 'row',
@@ -479,20 +474,20 @@ export const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: normalize(40),
+    minHeight: normalize(44),
     maxHeight: normalize(110),
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(10),
     borderRadius: 12,
     backgroundColor: '#F1F3F5',
-    fontSize: normalize(13),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Regular',
     color: '#1A1A1A',
-    textAlignVertical: 'top',
+    textAlignVertical: 'center',
   },
   send: {
-    width: normalize(40),
-    height: normalize(40),
+    width: normalize(44),
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,

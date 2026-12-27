@@ -217,6 +217,7 @@ jest.mock('react-native-date-picker', () => {
 });
 
 import ItineraryEditorScreenView from '../ItineraryEditorScreen.view';
+import ChatbotWindow from '../../components/chatbot/ChatbotWindow';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import ItineraryEditorScreenComponent from '../ItineraryEditorScreen';
@@ -561,6 +562,85 @@ describe('날짜 탭 스크롤', () => {
     dayNumber: i + 1,
     date: new Date(Date.UTC(2024, 7, 1 + i)),
   }));
+
+  it('AI 창이 열리면 화면 전체를 막으로 덮고 닫아도 창은 붙여 둔다', async () => {
+    const screen = (isChatbotOpen: boolean) => (
+      <ItineraryEditorScreenView
+        isChatbotOpen={isChatbotOpen}
+        days={manyDays}
+        selectedDayIndex={0}
+        setSelectedDayIndex={() => {}}
+        tripName="제주도 여행"
+        isEditingTripName={false}
+        setIsEditingTripName={() => {}}
+        setTripName={() => {}}
+        onSaveTripName={() => {}}
+        timelineScrollRef={{ current: null } as any}
+        formatDate={d => d.toISOString().split('T')[0]}
+        handleUpdatePlaceTimes={() => {}}
+        handleDeletePlace={() => {}}
+        handleAddPlace={() => {}}
+        selectedDay={manyDays[0]}
+        isScheduleEditVisible={false}
+        setScheduleEditVisible={() => {}}
+        onConfirmScheduleEdit={() => {}}
+        destination="제주도"
+        onComplete={() => {}}
+        onOpenParticipants={() => {}}
+        onOpenMap={() => {}}
+        onOpenShare={() => {}}
+        onOpenChecklist={() => {}}
+        onOpenChatbot={() => {}}
+        onUndo={() => {}}
+        onRedo={() => {}}
+        participantsCount={0}
+        planId={null}
+        onOpenDetail={() => {}}
+        weatherMap={{}}
+        onOpenPlanInfo={() => {}}
+        onGoBack={() => {}}
+        pendingPlace={null}
+        previewStartTime={null}
+        previewEndTime={null}
+        setPreviewStartTime={() => {}}
+        setPreviewEndTime={() => {}}
+        onConfirmPlacement={() => {}}
+        onCancelPlacement={() => {}}
+      />
+    );
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(screen(false));
+    });
+    const scrims = () =>
+      tree.root.findAll(
+        node =>
+          node.props.testID === 'chatbot-scrim' &&
+          typeof node.type === 'string',
+      );
+    const chatbot = tree.root.findByType(ChatbotWindow);
+    expect(scrims()).toHaveLength(0);
+
+    await act(async () => {
+      tree.update(screen(true));
+    });
+    expect(scrims()).toHaveLength(1);
+    // 본문 안이 아니라 화면 맨 바깥에 깔려야 위쪽 도구까지 덮인다.
+    const outermost = tree.toJSON() as renderer.ReactTestRendererJSON;
+    expect(
+      outermost.children?.some(
+        child =>
+          typeof child !== 'string' && child.props.testID === 'chatbot-scrim',
+      ),
+    ).toBe(true);
+
+    await act(async () => {
+      tree.update(screen(false));
+    });
+    expect(scrims()).toHaveLength(0);
+    expect(tree.root.findByType(ChatbotWindow)).toBe(chatbot);
+    await act(async () => tree.unmount());
+  });
 
   it('탭을 미는 동안 편집 화면을 다시 그리지 않고 흐림이 바뀔 때만 그린다', async () => {
     let commits = 0;
