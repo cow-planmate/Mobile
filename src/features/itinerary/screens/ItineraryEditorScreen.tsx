@@ -670,7 +670,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       const tail = minutesToTime(overflowMinutes);
       showAlert({
         title: '다음 일차로 이어서 넣을까요?',
-        message: `오늘은 24:00까지, 다음 일차에는\n00:00–${tail}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
+        message: `오늘은 24:00까지, 다음 일차에는\n00:00 ~ ${tail}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
         buttons: [
           { text: '그대로 두기', style: 'cancel' },
           {

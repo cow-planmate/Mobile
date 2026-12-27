@@ -23,8 +23,25 @@ export const getDaysUntilStart = (startDate?: string): number | undefined => {
   return Math.round(diff / (1000 * 60 * 60 * 24));
 };
 
-/** 예정된 일정 레일 — D-1 / 내일 */
-export const getUpcomingRail = (startDate?: string): PlanRail => {
+/** 여행 중이면 오늘이 며칠째인지. 첫날은 D-Day로 보이므로 둘째 날부터 센다. */
+export const getTravelDay = (
+  startDate?: string,
+  endDate?: string,
+): number | undefined => {
+  const days = getDaysUntilStart(startDate);
+  const daysToEnd = getDaysUntilStart(endDate);
+  if (days === undefined || daysToEnd === undefined) return undefined;
+  return days < 0 && daysToEnd >= 0 ? 1 - days : undefined;
+};
+
+/** 예정된 일정 레일 — D-1 / 내일, 여행 중이면 2일차 / 여행 중 */
+export const getUpcomingRail = (
+  startDate?: string,
+  endDate?: string,
+): PlanRail => {
+  const travelDay = getTravelDay(startDate, endDate);
+  if (travelDay) return { value: `${travelDay}일차`, caption: '여행 중' };
+
   const days = getDaysUntilStart(startDate);
   if (days === undefined) return { value: '미정', caption: '' };
   if (days === 0) return { value: 'D-Day', caption: '오늘' };
@@ -38,13 +55,13 @@ export const getUpcomingRail = (startDate?: string): PlanRail => {
   };
 };
 
-/** 지난 일정 레일 — 8/15 / 2026 */
+/** 지난 일정 레일 — 8.15 / 2026년 */
 export const getPastRail = (startDate?: string): PlanRail => {
   const start = toPlanDate(startDate);
   if (!start) return { value: '—', caption: '날짜 없음' };
   return {
-    value: `${start.getMonth() + 1}/${start.getDate()}`,
-    caption: `${start.getFullYear()}`,
+    value: `${start.getMonth() + 1}.${start.getDate()}`,
+    caption: `${start.getFullYear()}년`,
   };
 };
 
@@ -84,7 +101,7 @@ const toShortDay = (date: Date) =>
   `${date.getMonth() + 1}.${date.getDate()}(${WEEKDAYS[date.getDay()]})`;
 
 /**
- * 12.19(토) – 12.21(월)
+ * 12.19(토) ~ 12.21(월)
  *
  * 일정 카드 안의 기간. 연도는 왼쪽 상자가 이미 말해 주므로 빼고 요일을 붙인다.
  * 당일치기는 날짜 하나만 쓴다.
@@ -97,5 +114,5 @@ export const getPlanPeriodShort = (
   if (!start) return '';
   const end = toPlanDate(endDate) ?? start;
   if (end.getTime() === start.getTime()) return toShortDay(start);
-  return `${toShortDay(start)} – ${toShortDay(end)}`;
+  return `${toShortDay(start)} ~ ${toShortDay(end)}`;
 };

@@ -118,7 +118,7 @@ export default function FeedbackModal({
           style={styles.input}
           value={content}
           onChangeText={setContent}
-          placeholder="불편한 점이나 개선 아이디어를 적어주세요"
+          placeholder={'불편한 점이나\n개선 아이디어를 적어주세요'}
           placeholderTextColor={'#6B7280'}
           multiline
           textAlignVertical="top"

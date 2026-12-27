@@ -402,7 +402,7 @@ export function FeedCreateScreenView({
               {previewDays.map(day => (
                 <View key={day.day} style={styles.previewDay}>
                   <View style={styles.previewDayLabel}>
-                    <Text style={styles.previewDayText}>DAY {day.day}</Text>
+                    <Text style={styles.previewDayText}>{day.day}일차</Text>
                   </View>
                   <View style={styles.previewPlaces}>
                     {day.items.slice(0, 3).map((item: any, idx: number) => (

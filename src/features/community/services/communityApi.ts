@@ -114,7 +114,7 @@ export function orderLabelsFor(sortBy: string): { desc: string; asc: string } {
 
 export function formatDuration(durationDays?: number): string {
   if (!durationDays || durationDays < 1) return '';
-  return durationDays === 1 ? '1일' : `${durationDays - 1}박 ${durationDays}일`;
+  return durationDays === 1 ? '당일치기' : `${durationDays - 1}박 ${durationDays}일`;
 }
 
 export async function fetchHotPosts(

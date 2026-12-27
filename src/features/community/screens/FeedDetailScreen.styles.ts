@@ -172,10 +172,10 @@ export const styles = StyleSheet.create({
     paddingBottom: normalize(18),
     gap: normalize(10),
   },
+  // 바로 아래가 탭 메뉴라 안전 여백은 메뉴가 맡는다.
   footer: {
-    paddingTop: normalize(12),
+    paddingVertical: normalize(12),
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(18),
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
     backgroundColor: COLORS.white,

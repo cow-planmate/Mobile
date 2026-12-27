@@ -56,7 +56,7 @@ const ITEMS: TravelFeedItem[] = [
     views: 1210,
     forks: 18,
     location: '전북',
-    duration: '1일',
+    duration: '당일치기',
     routePlaces: ['전주 한옥마을', '경기전', '오목대'],
     placeCount: 5,
   }),
@@ -166,7 +166,7 @@ function TravelFeedHarness({
         return false;
       }
       if (region !== ALL && item.location !== region) return false;
-      if (duration === '1일' && days(item.duration) !== 1) return false;
+      if (duration === '당일치기' && days(item.duration) !== 1) return false;
       if (duration === '2-3일' && ![2, 3].includes(days(item.duration)))
         return false;
       if (duration === '4일 이상' && days(item.duration) < 4) return false;

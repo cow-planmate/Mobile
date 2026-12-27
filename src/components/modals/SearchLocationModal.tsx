@@ -96,7 +96,7 @@ const Tile = ({
   >
     <View style={[styles.cell, selected && styles.cellSelected]}>
       {selected && (
-        <Check size={normalize(14)} color={COLORS.primary} strokeWidth={3} />
+        <Check size={normalize(14)} color={COLORS.white} strokeWidth={3} />
       )}
       <Text
         style={[styles.cellText, selected && styles.cellTextSelected]}
@@ -322,7 +322,7 @@ export default function SearchLocationModal({
                     {isSelected && (
                       <Check
                         size={normalize(18)}
-                        color={COLORS.primary}
+                        color={COLORS.text}
                         strokeWidth={3}
                       />
                     )}

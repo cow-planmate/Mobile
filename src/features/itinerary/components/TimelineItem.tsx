@@ -134,7 +134,7 @@ const TimelineItem = React.memo(function TimelineItem({
     action?.();
   };
 
-  const timeRange = `${item.startTime.slice(0, 5)} – ${item.endTime.slice(
+  const timeRange = `${item.startTime.slice(0, 5)} ~ ${item.endTime.slice(
     0,
     5,
   )}`;
@@ -230,7 +230,7 @@ const TimelineItem = React.memo(function TimelineItem({
                     </Text>
                   </View>
                   <Text style={styles.metaText} numberOfLines={1}>
-                    {item.startTime.slice(0, 5)} - {item.endTime.slice(0, 5)}
+                    {item.startTime.slice(0, 5)} ~ {item.endTime.slice(0, 5)}
                   </Text>
                 </View>
                 <Text style={styles.nameText} numberOfLines={1}>

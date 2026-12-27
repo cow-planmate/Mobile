@@ -4,7 +4,7 @@ export const DURATION_RANGES: Record<
   string,
   { minDays?: number; maxDays?: number }
 > = {
-  '1일': { minDays: 1, maxDays: 1 },
+  당일치기: { minDays: 1, maxDays: 1 },
   '2-3일': { minDays: 2, maxDays: 3 },
   '4일 이상': { minDays: 4 },
 };
@@ -46,7 +46,7 @@ export const FEED_REGIONS = [
 ];
 
 export const TAGS = ['#뚜벅이최적화', '#극한의J', '#여유로운P', '#동선낭비없는'];
-export const DURATIONS = [ALL, '1일', '2-3일', '4일 이상'];
+export const DURATIONS = [ALL, '당일치기', '2-3일', '4일 이상'];
 export const SORT_OPTIONS = ['최신순', '조회순', '추천순', '가져가기순'];
 
 /** 필터 창의 정렬 선택지. 기준과 순서를 한 줄에서 함께 고른다. */

@@ -57,15 +57,15 @@ const ICONS = {
 const EMPTY: Record<NotificationTab, { title: string; description: string }> = {
   all: {
     title: '새로운 알림이 없어요',
-    description: '일정 초대나 친구 요청이 오면 여기에 보여요',
+    description: '일정 초대나 친구 요청이 오면 여기에 보여요.',
   },
   plan: {
     title: '받은 일정 요청이 없어요',
-    description: '일정 초대나 편집 권한 요청이 오면 여기에 보여요',
+    description: '일정 초대나 편집 권한 요청이 오면 여기에 보여요.',
   },
   friend: {
     title: '받은 친구 요청이 없어요',
-    description: '친구 요청이 오면 여기에 보여요',
+    description: '친구 요청이 오면 여기에 보여요.',
   },
 };
 

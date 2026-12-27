@@ -107,6 +107,22 @@ describe('SocialScreen', () => {
     expect(texts()).not.toContain('주고받은 쪽지가 없어요');
   });
 
+  it('쪽지함이 비었거나 못 받았으면 카드 없이 안내만 보인다', () => {
+    mockQueries.rooms = { data: [] };
+    render();
+    act(() => pressable('쪽지함').props.onPress());
+    expect(texts()).toContain('주고받은 쪽지가 없어요');
+    act(() => tree.unmount());
+
+    const refetch = jest.fn();
+    mockQueries.rooms = { isError: true, error: new Error('x'), refetch };
+    render();
+    act(() => pressable('쪽지함').props.onPress());
+    expect(texts()).toContain('쪽지함을 불러오지 못했어요');
+    act(() => pressable('다시 시도').props.onPress());
+    expect(refetch).toHaveBeenCalled();
+  });
+
   it('찾는 동안 내 친구를 숨기고 지우면 되돌린다', () => {
     render();
     type('지');

@@ -345,7 +345,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F8F9FA',
   },
   previewBlockTime: {
-    width: normalize(84),
+    width: normalize(92),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
     color: '#6B7280',

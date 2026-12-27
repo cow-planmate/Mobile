@@ -17,7 +17,7 @@ const charWidthEm = (ch: string) => {
 export const textWidthEm = (text: string) =>
   Array.from(text).reduce((sum, ch) => sum + charWidthEm(ch), 0);
 
-export const ROUTE_PREFIX = 'DAY 1 ';
+export const ROUTE_PREFIX = '1일차 ';
 const ARROW_EM = textWidthEm(' → ');
 
 // 줄 끝에서 단어가 통째로 다음 줄로 넘어가며 버려지는 폭을 감안해 조금 덜 채운다.

@@ -262,7 +262,7 @@ const withBold = (text: string, key: string, mine: boolean) =>
 const blockTime = (block: ChatbotPlanBlock) => {
   const start = block.blockStartTime?.slice(0, 5);
   const end = block.blockEndTime?.slice(0, 5);
-  if (start && end) return `${start}–${end}`;
+  if (start && end) return `${start} ~ ${end}`;
   return start ?? '시간 미정';
 };
 

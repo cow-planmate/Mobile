@@ -35,7 +35,7 @@ export const itineraryEntries = (
         memo: item.memo ?? undefined,
         photoUrl: item.photoUrl ?? undefined,
         contentId: item.placeId ?? undefined,
-        badge: showAll ? `Day ${day.day ?? dayIndex + 1}` : undefined,
+        badge: showAll ? `${day.day ?? dayIndex + 1}일차` : undefined,
         mapUrl: buildNaverMapUrl({
           name: item.place,
           address: item.placeAddress ?? item.description,

@@ -48,7 +48,7 @@ it('범위 밖 시간은 보정값을 확인한 뒤에만 저장한다', () => {
   press(tree, '저장');
   expect(onSave).not.toHaveBeenCalled();
   const alert = mockShowAlert.mock.calls[0][0];
-  expect(alert.message).toContain('09:00–10:00');
+  expect(alert.message).toContain('09:00 ~ 10:00');
   act(() => alert.buttons[1].onPress());
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startTime: '09:00:00', endTime: '10:00:00' }));
   act(() => tree.unmount());
@@ -70,8 +70,8 @@ it('다음 일차가 있으면 종료가 시작보다 빠를 때 24:00까지와 
   press(tree, '저장');
   expect(onSave).not.toHaveBeenCalled();
   const alert = mockShowAlert.mock.calls[0][0];
-  expect(alert.message).toContain('23:00–24:00');
-  expect(alert.message).toContain('00:00–02:00');
+  expect(alert.message).toContain('23:00 ~ 24:00');
+  expect(alert.message).toContain('00:00 ~ 02:00');
   act(() => alert.buttons[1].onPress());
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({ startTime: '23:00:00', endTime: '24:00:00', overnightEndTime: '02:00:00' }),
@@ -143,7 +143,7 @@ it('종료가 새벽 6시보다 늦으면 이어 넣지 않고 다시 정하게 
 it('하루 시간을 벗어나면 정할 수 있는 시간을 알린다', () => {
   const { tree } = render();
   pick(tree, '시작', '17:30');
-  expect(texts(tree)).toContain('이 날은 09:00–18:00 안에서 정할 수 있어요');
+  expect(texts(tree)).toContain('이 날은 09:00 ~ 18:00 안에서 정할 수 있어요');
   act(() => tree.unmount());
 });
 

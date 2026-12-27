@@ -6,12 +6,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { useChecklist } from '../../itinerary/hooks/useChecklistQueries';
 import { normalize } from '../../../utils/normalize';
-import { getPlanPeriodShort, getUpcomingRail } from '../utils/planRow';
+import {
+  getPlanPeriodShort,
+  getTravelDay,
+  getUpcomingRail,
+} from '../utils/planRow';
 
 export interface ScheduleCardPlan {
   planId: string;
@@ -32,7 +35,8 @@ const PlanTile = React.memo(function PlanTile({
   plan: ScheduleCardPlan;
   onPress: (plan: ScheduleCardPlan) => void;
 }) {
-  const rail = getUpcomingRail(plan.startDate);
+  const rail = getUpcomingRail(plan.startDate, plan.endDate);
+  const isTraveling = getTravelDay(plan.startDate, plan.endDate) !== undefined;
   const period = getPlanPeriodShort(plan.startDate, plan.endDate);
   const { data: shared } = useChecklist(plan.planId, 'shared', false);
   const { data: personal } = useChecklist(plan.planId, 'personal', false);
@@ -49,10 +53,19 @@ const PlanTile = React.memo(function PlanTile({
       onPress={() => onPress(plan)}
       activeOpacity={0.8}
       accessibilityRole="button"
-      accessibilityLabel={`${plan.planName}, ${rail.value}`}
+      accessibilityLabel={`${plan.planName}, ${
+        isTraveling ? `여행 중 ${rail.value}` : rail.value
+      }`}
     >
       <View style={styles.tileTop}>
-        <Text style={styles.dday}>{rail.value}</Text>
+        <Text style={styles.dday}>
+          {isTraveling ? rail.caption : rail.value}
+        </Text>
+        {isTraveling ? (
+          <View style={styles.tag}>
+            <Text style={styles.tagText}>{rail.value}</Text>
+          </View>
+        ) : null}
         <View style={styles.tileTopSpacer} />
         {plan.isShared ? (
           <View style={styles.tag}>
@@ -130,31 +143,15 @@ export default function ProfileScheduleCard({
       </View>
 
       {plans.length > 0 ? (
-        <View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tiles}
-          >
-            {plans.slice(0, MAX_TILES).map(plan => (
-              <PlanTile key={plan.planId} plan={plan} onPress={onOpenPlan} />
-            ))}
-          </ScrollView>
-          {/* 두 장 이상이면 오른쪽 끝을 배경색으로 흐려, 옆에 더 있다는 걸 알린다. */}
-          {plans.length > 1 ? (
-            <View style={styles.fade} pointerEvents="none">
-              <Svg width="100%" height="100%">
-                <Defs>
-                  <LinearGradient id="tileFade" x1="0" y1="0" x2="1" y2="0">
-                    <Stop offset="0" stopColor="#F1F3F5" stopOpacity="0" />
-                    <Stop offset="1" stopColor="#F1F3F5" stopOpacity="1" />
-                  </LinearGradient>
-                </Defs>
-                <Rect width="100%" height="100%" fill="url(#tileFade)" />
-              </Svg>
-            </View>
-          ) : null}
-        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tiles}
+        >
+          {plans.slice(0, MAX_TILES).map(plan => (
+            <PlanTile key={plan.planId} plan={plan} onPress={onOpenPlan} />
+          ))}
+        </ScrollView>
       ) : (
         <View style={styles.empty}>
           <CalendarPlus
@@ -208,13 +205,6 @@ const styles = StyleSheet.create({
   },
   tiles: {
     gap: normalize(8),
-  },
-  fade: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: normalize(72),
   },
   tile: {
     width: normalize(200),

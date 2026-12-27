@@ -215,6 +215,11 @@ export default function SocialScreen() {
     </View>
   );
 
+  // 쪽지함이 비었거나 못 받았으면 카드 없이 흰 바탕 가운데에 글만 둔다.
+  const isRoomsBlank =
+    tab === 'chats' &&
+    (roomsQuery.data ? rooms.length === 0 : roomsQuery.isError);
+
   const renderSearchAction = (user: SocialUser) => {
     if (friendIds.has(user.userId))
       return <Text style={styles.muted}>친구</Text>;
@@ -287,7 +292,11 @@ export default function SocialScreen() {
 
   return (
     <View
-      style={[styles.container, { paddingBottom: screenInsets.paddingBottom }]}
+      style={[
+        styles.container,
+        isRoomsBlank && styles.containerBlank,
+        { paddingBottom: screenInsets.paddingBottom },
+      ]}
     >
       <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
       <BackTopBar
@@ -318,7 +327,10 @@ export default function SocialScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          isRoomsBlank && styles.contentBlank,
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         {tab === 'friends' ? (
@@ -483,19 +495,24 @@ export default function SocialScreen() {
             )}
           </>
         ) : roomsQuery.isError && !roomsQuery.data ? (
-          renderFailure('쪽지함을 불러오지 못했어요', roomsQuery.error, () =>
-            roomsQuery.refetch(),
-          )
+          <EmptyState
+            plain
+            title="쪽지함을 불러오지 못했어요"
+            description={getDisplayErrorMessage(
+              roomsQuery.error,
+              NETWORK_ERROR_MESSAGE,
+            )}
+            actionLabel="다시 시도"
+            onAction={() => roomsQuery.refetch()}
+          />
         ) : !roomsQuery.data ? (
           <RoomsSkeleton />
         ) : rooms.length === 0 ? (
-          <View style={[styles.card, styles.failCard]}>
-            <EmptyState
-              plain
-              title="주고받은 쪽지가 없어요"
-              description="게시글 작성자나 친구에게 쪽지를 보내보세요."
-            />
-          </View>
+          <EmptyState
+            plain
+            title="주고받은 쪽지가 없어요"
+            description="게시글 작성자나 친구에게 쪽지를 보내보세요."
+          />
         ) : (
           <View style={[styles.card, styles.roomCard]}>
             {rooms.map((room, index) => (

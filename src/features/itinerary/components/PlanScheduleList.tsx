@@ -18,9 +18,9 @@ import { openExternalUrl } from '../../../utils/externalLink';
 import { Place, resolveCategoryId } from './TimelineItem';
 import DaySchedule from './DaySchedule';
 
-/** 웹과 같은 이름. 편집 화면의 CATEGORY_NAMES는 그쪽 그대로 둔다. */
+/** 일정 편집·보기 화면의 갈래 이름과 같다. */
 const CATEGORY_LABEL: Record<number, string> = {
-  0: '관광',
+  0: '관광지',
   1: '숙소',
   2: '식당',
   3: '직접 추가',
@@ -145,7 +145,7 @@ const ScheduleRow = React.memo(
         >
           <Text style={styles.startTime}>{entry.startTime.slice(0, 5)}</Text>
           {!!entry.endTime && (
-            <Text style={styles.endTime}>~{entry.endTime.slice(0, 5)}</Text>
+            <Text style={styles.endTime}>~ {entry.endTime.slice(0, 5)}</Text>
           )}
           {!!entry.badge && (
             <View style={styles.badge}>

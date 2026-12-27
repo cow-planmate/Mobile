@@ -732,6 +732,9 @@ export const styles = StyleSheet.create({
     fontSize: normalize(16),
     color: '#4B5563',
   },
+  planRailValueTraveling: {
+    fontSize: normalize(16),
+  },
   planRailValuePast: {
     color: '#6B7280',
   },

@@ -426,7 +426,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     expect(joined).not.toContain('유지돼요');
     // 띠를 걷었다고 일정을 고르는 단추가 대신 나오면 안 된다.
     expect(joined).not.toContain('내 일정 불러오기');
-    expect(textsOf(tree)).toContain('DAY ');
+    expect(textsOf(tree)).toContain('일차');
 
     act(() => tree.unmount());
   });

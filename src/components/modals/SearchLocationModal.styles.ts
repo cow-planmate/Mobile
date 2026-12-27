@@ -102,7 +102,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.cell,
   },
   cellSelected: {
-    backgroundColor: '#F0F4FF',
+    backgroundColor: COLORS.text,
   },
   cellText: {
     fontSize: normalize(14),
@@ -111,7 +111,7 @@ export const styles = StyleSheet.create({
   },
   cellTextSelected: {
     fontFamily: FONTS.bold,
-    color: COLORS.primary,
+    color: COLORS.white,
   },
 
   resultRow: {
@@ -133,7 +133,7 @@ export const styles = StyleSheet.create({
   },
   resultNameSelected: {
     fontFamily: FONTS.bold,
-    color: COLORS.primary,
+    color: COLORS.text,
   },
   resultParent: {
     marginLeft: normalize(6),

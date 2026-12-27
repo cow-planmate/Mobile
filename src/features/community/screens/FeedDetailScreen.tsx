@@ -28,7 +28,6 @@ import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { useAlert } from '../../../contexts/AlertContext';
 import { CalendarModal } from '../../../components/common';
 import BackTopBar from '../../../components/common/BackTopBar';
-import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
 import { FeedStackParamList } from '../../../navigation/types';
 import {
   usePost,
@@ -546,7 +545,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                               isActive && styles.dayTabTextActive,
                             ]}
                           >
-                            Day {day.day ?? index + 1}
+                            {day.day ?? index + 1}일차
                           </Text>
                         </TouchableOpacity>
                       );
@@ -568,7 +567,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                     }}
                     // 전체를 고르면 마지막 줄이 마지막 날의 끝이라 '하루'로 닫을 수 없다.
                     endLabel={
-                      selectedDay === ALL_DAYS ? undefined : '하루 마무리'
+                      selectedDay === ALL_DAYS ? undefined : '하루 끝'
                     }
                   />
                 </>
@@ -680,7 +679,6 @@ ${buildWebUrl(`travel/${post.id}`)}`,
           </TouchableOpacity>
         </View>
       )}
-      <BottomInsetFiller />
 
       <PublicProfileModal
         visible={isAuthorProfileVisible}

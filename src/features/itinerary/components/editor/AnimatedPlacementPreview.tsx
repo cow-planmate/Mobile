@@ -172,7 +172,7 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
               style={styles.previewBannerTime}
               maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
             >
-              {previewStartTime} - {previewEndTime} ({pendingPlace.type})
+              {previewStartTime} ~ {previewEndTime} ({pendingPlace.type})
             </Text>
           </View>
           {!isDragging && (

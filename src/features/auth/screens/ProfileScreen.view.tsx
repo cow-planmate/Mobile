@@ -82,6 +82,7 @@ import { toPlanDate } from '../utils/planDate';
 import {
   getPastRail,
   getPlanPeriodShort,
+  getTravelDay,
   getTripDuration,
   getUpcomingRail,
 } from '../utils/planRow';
@@ -229,7 +230,8 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
   onSelectToggle: (planId: string) => void;
   onOpenChecklist: (plan: PlanItem) => void;
 }) {
-  const rail = getUpcomingRail(plan.startDate);
+  const rail = getUpcomingRail(plan.startDate, plan.endDate);
+  const isTraveling = getTravelDay(plan.startDate, plan.endDate) !== undefined;
   const period = getPlanPeriodShort(plan.startDate, plan.endDate);
 
   const { data: sharedChecklist } = useChecklist(plan.planId, 'shared', false);
@@ -282,6 +284,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           style={[
             styles.planRailValue,
             !plan.startDate && styles.planRailValueUndated,
+            isTraveling && styles.planRailValueTraveling,
           ]}
         >
           {rail.value}

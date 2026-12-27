@@ -2,6 +2,7 @@ import {
   getPastRail,
   getPlanPeriodShort,
   getPlanPeriodText,
+  getTravelDay,
   getTripDuration,
   getUpcomingRail,
 } from '../planRow';
@@ -51,11 +52,31 @@ describe('getUpcomingRail', () => {
   });
 });
 
+describe('여행 중인 일정', () => {
+  it('첫날은 D-Day, 둘째 날부터 마지막 날까지는 며칠째인지 준다', () => {
+    const rail = () => getUpcomingRail('2026.12.26', '2026.12.27');
+    withToday('2026-12-26T09:00:00', () =>
+      expect(rail()).toEqual({ value: 'D-Day', caption: '오늘' }),
+    );
+    withToday('2026-12-27T23:00:00', () => {
+      expect(rail()).toEqual({ value: '2일차', caption: '여행 중' });
+      expect(getTravelDay('2026.12.26', '2026.12.27')).toBe(2);
+    });
+  });
+
+  it('끝난 뒤나 끝 날짜가 없으면 여행 중이 아니다', () => {
+    withToday('2026-12-28T00:00:00', () => {
+      expect(getTravelDay('2026.12.26', '2026.12.27')).toBeUndefined();
+      expect(getTravelDay('2026.12.26')).toBeUndefined();
+    });
+  });
+});
+
 describe('getPastRail', () => {
   it('지난 일정은 D+가 아니라 출발 날짜를 세운다', () => {
     expect(getPastRail('2026-08-15')).toEqual({
-      value: '8/15',
-      caption: '2026',
+      value: '8.15',
+      caption: '2026년',
     });
   });
 
@@ -110,7 +131,7 @@ describe('getPlanPeriodText', () => {
 describe('getPlanPeriodShort', () => {
   it('연도를 빼고 요일을 붙여 시작과 끝을 쓴다', () => {
     expect(getPlanPeriodShort('2026.12.19', '2026.12.21')).toBe(
-      '12.19(토) – 12.21(월)',
+      '12.19(토) ~ 12.21(월)',
     );
   });
 

@@ -21,8 +21,8 @@ describe('피드 필터 라벨', () => {
     });
   });
 
-  it('기간 표기는 1일만 당일이 아니라 1일로 쓴다', () => {
-    expect(formatDuration(1)).toBe('1일');
+  it('기간 표기는 하루면 당일치기, 그보다 길면 박과 일로 쓴다', () => {
+    expect(formatDuration(1)).toBe('당일치기');
     expect(formatDuration(3)).toBe('2박 3일');
     expect(formatDuration(0)).toBe('');
     expect(formatDuration(undefined)).toBe('');

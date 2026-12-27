@@ -3,7 +3,12 @@ import { normalize } from '../../../utils/normalize';
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F1F3F5' },
+  containerBlank: { backgroundColor: '#FFFFFF' },
   content: { paddingBottom: normalize(32), flexGrow: 1 },
+  contentBlank: {
+    justifyContent: 'center',
+    paddingBottom: normalize(40),
+  },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -90,7 +90,7 @@ export default function PlaceEditModal({
   const isOutOfDay =
     stay !== null && !overnight && (start < dayStart || end > dayEnd);
   const timeError = isOutOfDay
-    ? `이 날은 ${toClock(dayStart)}–${toClock(dayEnd)} 안에서 정할 수 있어요`
+    ? `이 날은 ${toClock(dayStart)} ~ ${toClock(dayEnd)} 안에서 정할 수 있어요`
     : stay !== null
     ? null
     : start === end
@@ -165,7 +165,7 @@ export default function PlaceEditModal({
         title: '다음 일차로 이어서 넣을까요?',
         message: `오늘은 ${toClock(
           start,
-        )}–24:00, 다음 일차에는\n00:00–${toClock(
+        )} ~ 24:00, 다음 일차에는\n00:00 ~ ${toClock(
           end,
         )}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
         buttons: [
@@ -214,7 +214,7 @@ export default function PlaceEditModal({
     if (saved.start !== start || saved.end !== end) {
       showAlert({
         title: '시간을 조정해서 저장할까요?',
-        message: `하루 일정 시간에 맞춰 ${toClock(saved.start)}–${toClock(
+        message: `하루 일정 시간에 맞춰 ${toClock(saved.start)} ~ ${toClock(
           saved.end,
         )}으로 바꿔요.`,
         buttons: [
