@@ -391,13 +391,6 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Medium',
     color: '#666666',
   },
-  previewCaution: {
-    marginTop: normalize(4),
-    fontSize: normalize(13),
-    lineHeight: normalize(19),
-    fontFamily: 'Pretendard-Medium',
-    color: '#1A1A1A',
-  },
   previewFoot: {
     flexDirection: 'row',
     alignItems: 'center',

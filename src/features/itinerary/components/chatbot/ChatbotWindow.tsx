@@ -392,14 +392,9 @@ function PlanCard({
         )}
 
         {isPending && (
-          <View>
-            <Text style={styles.previewHint}>
-              내용을 더 바꾸고 싶다면 아래 입력창에서 이어서 요청하세요.
-            </Text>
-            <Text style={styles.previewCaution}>
-              반영하면 되돌리기로 취소할 수 없어요.
-            </Text>
-          </View>
+          <Text style={styles.previewHint}>
+            내용을 더 바꾸고 싶다면 아래 입력창에서 이어서 요청하세요.
+          </Text>
         )}
       </View>
 

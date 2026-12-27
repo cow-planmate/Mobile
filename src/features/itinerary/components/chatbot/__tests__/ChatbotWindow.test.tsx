@@ -612,18 +612,15 @@ describe('AI 여행 도우미', () => {
     act(() => tree.unmount());
   });
 
-  it('되돌리기로 취소되지 않는다는 것을 반영하기 전에 알린다', async () => {
+  it('반영이 끝난 것은 제안 카드에만 적는다', async () => {
     mockAsk.mockResolvedValue({ userMessage: '제안이에요', plan: samplePlan });
     const tree = render();
     await pressLabel(tree, '근처 맛집을 몇 곳 추천해 줘');
-    expect(texts(tree)).toContain('반영하면 되돌리기로 취소할 수 없어요.');
-
     await pressLabel(tree, '이 일정에 반영');
 
     // 끝났다는 것은 제안 카드에만 적고 말을 더 붙이지 않는다.
     const shown = texts(tree);
     expect(shown).toContain('일정에 반영함');
-    expect(shown).not.toContain('반영하면 되돌리기로 취소할 수 없어요.');
     expect(shown.some(text => text.includes('일정에 반영했어요'))).toBe(false);
     act(() => tree.unmount());
   });
