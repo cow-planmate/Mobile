@@ -20,6 +20,7 @@ import Animated, {
 
 import X from 'lucide-react-native/dist/esm/icons/x';
 
+import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { normalize } from '../../utils/normalize';
 import AppToast from '../common/AppToast';
 type Props = {
@@ -128,6 +129,7 @@ export default function PopupModal({
   children,
 }: Props) {
   const [mounted, setMounted] = useState(visible);
+  const isKeyboardVisible = useKeyboardVisible();
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -163,8 +165,11 @@ export default function PopupModal({
   const Root = avoidKeyboard ? KeyboardAvoidingView : View;
   const rootProps = avoidKeyboard
     ? {
-        behavior:
-          Platform.OS === 'ios' ? ('padding' as const) : ('height' as const),
+        // 'height'는 창이 뜨는 도중에 잰 높이로 굳어, 자판이 내려간 뒤 바닥이 빈다.
+        behavior: 'padding' as const,
+        // 안드로이드는 자판이 내려갈 때 시스템 바를 뺀 높이를 알려 준다. 그대로 두면
+        // 그만큼 창이 덜 돌아와 어두운 막이 화면 아래에서 끊긴다.
+        enabled: Platform.OS === 'ios' || isKeyboardVisible,
       }
     : {};
 

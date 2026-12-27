@@ -387,6 +387,7 @@ export default function SearchLocationModal({
       doneAction={doneAction}
       doneDisabled={!selected}
       footerDivider
+      avoidKeyboard
       size="fixed"
     >
       {renderBody()}

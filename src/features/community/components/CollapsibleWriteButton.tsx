@@ -13,6 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Pen from 'lucide-react-native/dist/esm/icons/pen';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { normalize } from '../../../utils/normalize';
 import { CREATE_BUTTON_COLLAPSED } from '../../itinerary/utils/createButtonCollapse';
 
@@ -40,6 +41,7 @@ export default function CollapsibleWriteButton({
   accessibilityLabel?: string;
   onPress: () => void;
 }) {
+  const isKeyboardVisible = useKeyboardVisible();
   const [width, setWidth] = useState<number | null>(null);
   const [labelWidth, setLabelWidth] = useState<number | null>(null);
   // 1이면 펼침, 0이면 접힘. UI 스레드에서 돌려 목록이 스크롤되는 중에도
@@ -101,6 +103,9 @@ export default function CollapsibleWriteButton({
   const handleLabelLayout = (event: LayoutChangeEvent) => {
     if (labelWidth === null) setLabelWidth(event.nativeEvent.layout.width);
   };
+
+  // 자판이 뜨면 화면이 줄어 단추가 자판 위로 올라온다. 검색 결과를 가리지 않게 치운다.
+  if (isKeyboardVisible) return null;
 
   return (
     <AnimatedTouchable

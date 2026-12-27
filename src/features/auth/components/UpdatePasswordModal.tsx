@@ -5,11 +5,11 @@ import {
   TouchableOpacity,
   TextInput,
   StyleSheet,
-  ScrollView,
 } from 'react-native';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
 import PopupModal from '../../../components/common/PopupModal';
+import EdgeScrollView from '../../../components/ui/EdgeScrollView';
 import { normalize } from '../../../utils/normalize';
 import { useAlert } from '../../../contexts/AlertContext';
 import { AUTH_A, FONTS } from '../authTokens';
@@ -142,6 +142,7 @@ export default function UpdatePasswordModal({
     <PopupModal
       visible={visible}
       title="비밀번호 변경"
+      avoidKeyboard
       onClose={handleClose}
       footer={
         <View style={styles.footerActions}>
@@ -172,7 +173,7 @@ export default function UpdatePasswordModal({
         </View>
       }
     >
-      <ScrollView
+      <EdgeScrollView
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
       >
@@ -205,7 +206,7 @@ export default function UpdatePasswordModal({
         {!!confirmPassword && confirmPassword !== newPassword && (
           <Text style={styles.mismatch}>비밀번호가 일치하지 않습니다.</Text>
         )}
-      </ScrollView>
+      </EdgeScrollView>
     </PopupModal>
   );
 }

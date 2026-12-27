@@ -11,6 +11,10 @@ import { useAlert } from '../../../contexts/AlertContext';
 import Toast from 'react-native-toast-message';
 import axios from 'axios';
 import { resolveApiUrl } from '../../../utils/apiUrl';
+import {
+  setAdjustNothing,
+  setAdjustResize,
+} from '../../../utils/softInputMode';
 import { AppStackParamList } from '../../../navigation/types';
 import { Place } from '../components/TimelineItem';
 import { useWebSocket } from '../../../contexts/WebSocketContext';
@@ -276,6 +280,17 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       }),
     [navigation],
   );
+
+  // 장소 시트와 AI 창은 스스로 자판을 피한다. 화면까지 줄면 시트 높이가 흔들린다.
+  useEffect(() => {
+    const offFocus = navigation.addListener('focus', setAdjustNothing);
+    const offBlur = navigation.addListener('blur', setAdjustResize);
+    return () => {
+      offFocus();
+      offBlur();
+      setAdjustResize();
+    };
+  }, [navigation]);
 
   const saveTripNameOnLeaveRef = useRef<(() => void) | null>(null);
   useEffect(() => {

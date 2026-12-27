@@ -1,5 +1,11 @@
 import React from 'react';
-import { KeyboardAvoidingView, StyleSheet, Text } from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import PopupModal from '../PopupModal';
 import { normalize } from '../../../utils/normalize';
@@ -34,6 +40,38 @@ describe('PopupModal', () => {
 
   it('글을 적는 창은 avoidKeyboard로 자판을 피한다', () => {
     expect(render({ avoidKeyboard: true }).root.findAllByType(KeyboardAvoidingView)).toHaveLength(1);
+  });
+
+  it('안드로이드는 자판이 떠 있는 동안에만 비켜 자판이 내려가면 바닥까지 돌아온다', () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    const listeners: Record<string, Array<(event: unknown) => void>> = {};
+    const spy = jest
+      .spyOn(Keyboard, 'addListener')
+      .mockImplementation((name, listener) => {
+        (listeners[name] ??= []).push(listener as (event: unknown) => void);
+        return { remove: jest.fn() } as never;
+      });
+    try {
+      const tree = render({ avoidKeyboard: true });
+      const fire = (name: string) =>
+        act(() =>
+          listeners[name].forEach(listener =>
+            listener({ endCoordinates: { screenY: 500 } }),
+          ),
+        );
+      const enabled = () =>
+        tree.root.findByType(KeyboardAvoidingView).props.enabled;
+      expect(enabled()).toBe(false);
+      fire('keyboardDidShow');
+      expect(enabled()).toBe(true);
+      fire('keyboardDidHide');
+      expect(enabled()).toBe(false);
+      act(() => tree.unmount());
+    } finally {
+      spy.mockRestore();
+      Platform.OS = os;
+    }
   });
 
   it('기본은 자판 회피 없이 그린다', () => {
