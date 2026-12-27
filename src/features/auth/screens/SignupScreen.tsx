@@ -6,7 +6,7 @@ import React, {
   useEffect,
 } from 'react';
 import { BackHandler } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import axios from 'axios';
 import { SignupScreenView, SignupErrors } from './SignupScreen.view';
 import { useAuthStore } from '../../../store/useAuthStore';
@@ -19,10 +19,6 @@ import { isValidBirthdate, toBirthdateString } from '../../../utils/birthdate';
 import { getNicknameLengthError } from '../../../utils/nickname';
 import { getPasswordRequirements } from '../../../utils/passwordPolicy';
 import { verifyNicknameAvailable } from '../../../api/auth';
-import {
-  setAdjustNothing,
-  setAdjustResize,
-} from '../../../utils/softInputMode';
 import { deadlineFromNow, secondsUntil } from '../../../utils/countdown';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 
@@ -130,13 +126,6 @@ export default function SignupScreen() {
     });
     return () => sub.remove();
   }, [step]);
-
-  useFocusEffect(
-    useCallback(() => {
-      setAdjustNothing();
-      return () => setAdjustResize();
-    }, []),
-  );
 
   useEffect(() => {
     if (!isTimerActive) return;

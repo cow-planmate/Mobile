@@ -5,7 +5,6 @@ import {
   TextInput,
   Pressable,
   ScrollView,
-  Dimensions,
 } from 'react-native';
 import Animated, {
   FadeInDown,
@@ -153,8 +152,6 @@ export const SignupScreenView = ({
   );
   const birthdateRef = useRef<TextInput>(null);
 
-  const [screenHeight] = useState(() => Dimensions.get('window').height);
-
   const emailRef = useRef<TextInput>(null);
   const codeRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
@@ -250,7 +247,7 @@ export const SignupScreenView = ({
   };
 
   return (
-    <View style={[styles.container, { height: screenHeight }]}>
+    <View style={styles.container}>
       <Animated.View
         style={[styles.header, { paddingTop: sf(40) + insets.top }]}
         entering={revealStep(0)}
