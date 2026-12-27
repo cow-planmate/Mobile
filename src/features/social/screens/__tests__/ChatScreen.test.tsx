@@ -1,12 +1,14 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, TextInput, TouchableOpacity } from 'react-native';
+import { FlatList, Text, TextInput, TouchableOpacity } from 'react-native';
 import ChatScreen from '../ChatScreen';
 import { openChatRoom } from '../../api';
 
 const mockUseMessages = jest.fn();
 const mockShowAlert = jest.fn();
 const mockSend = jest.fn();
+const mockLoadOlder = jest.fn();
+let mockOlder = { isPending: false, isError: false };
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: jest.fn() }),
@@ -32,6 +34,7 @@ jest.mock('../../api', () => ({
 }));
 jest.mock('../../hooks', () => ({
   useMessages: (roomId?: number) => mockUseMessages(roomId),
+  useLoadOlderMessages: () => ({ ...mockOlder, mutate: mockLoadOlder }),
   useSendMessage: () => ({ isPending: false, mutateAsync: mockSend }),
 }));
 
@@ -57,6 +60,7 @@ const pressRetry = (tree: renderer.ReactTestRenderer) =>
 describe('ChatScreen 상태 화면', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockOlder = { isPending: false, isError: false };
     mockUseMessages.mockReturnValue({ data: undefined, error: null });
   });
 
@@ -156,5 +160,77 @@ describe('ChatScreen 상태 화면', () => {
       '2025년 12월 18일 목요일',
     ]);
     act(() => tree.unmount());
+  });
+
+  describe('지난 쪽지', () => {
+    const page = (hasMore: boolean) => ({
+      data: {
+        messages: [9, 8].map(id => ({
+          id,
+          roomId: 7,
+          senderId: 'me',
+          content: `쪽지 ${id}`,
+          createdAt: '2025-12-18T10:12:00',
+          deleted: false,
+        })),
+        hasMore,
+      },
+      error: null,
+    });
+    const labelled = (tree: renderer.ReactTestRenderer, label: string) =>
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(node => node.props.accessibilityLabel === label);
+    beforeEach(() => mockOpenChatRoom.mockResolvedValue({ roomId: 7 }));
+
+    it('맨 위에 닿으면 가장 오래된 쪽지 앞을 불러온다', async () => {
+      mockUseMessages.mockReturnValue(page(true));
+      const tree = await render();
+      act(() => tree.root.findByType(FlatList).props.onEndReached());
+      expect(mockLoadOlder).toHaveBeenCalledWith(8);
+      act(() => tree.unmount());
+    });
+
+    it('대화의 처음이면 더 부르지 않는다', async () => {
+      mockUseMessages.mockReturnValue(page(false));
+      const tree = await render();
+      act(() => tree.root.findByType(FlatList).props.onEndReached());
+      expect(mockLoadOlder).not.toHaveBeenCalled();
+      act(() => tree.unmount());
+    });
+
+    it('실패하면 스크롤로는 되풀이하지 않고 다시 시도로 부른다', async () => {
+      mockOlder = { isPending: false, isError: true };
+      mockUseMessages.mockReturnValue(page(true));
+      const tree = await render();
+      expect(textsOf(tree)).toContain('이전 쪽지를 불러오지 못했어요');
+      expect(tree.root.findByType(FlatList).props.onEndReached).toBeUndefined();
+      act(() => labelled(tree, '이전 쪽지 다시 시도')!.props.onPress());
+      expect(mockLoadOlder).toHaveBeenCalledWith(8);
+      act(() => tree.unmount());
+    });
+
+    it('위로 올려 보는 동안에만 내려가기 버튼을 보여 준다', async () => {
+      mockUseMessages.mockReturnValue(page(true));
+      const tree = await render();
+      const scrollTo = (y: number) =>
+        act(() =>
+          tree.root
+            .findByType(FlatList)
+            .props.onScroll({
+              nativeEvent: {
+                contentOffset: { y },
+                contentSize: { height: 5000 },
+                layoutMeasurement: { height: 600 },
+              },
+            }),
+        );
+      expect(labelled(tree, '최근 쪽지로 내려가기')).toBeUndefined();
+      scrollTo(2000);
+      expect(labelled(tree, '최근 쪽지로 내려가기')).toBeDefined();
+      scrollTo(0);
+      expect(labelled(tree, '최근 쪽지로 내려가기')).toBeUndefined();
+      act(() => tree.unmount());
+    });
   });
 });

@@ -42,6 +42,12 @@ export interface ChatMessage {
   deleted: boolean;
 }
 
+/** 최신순. hasMore 면 마지막 쪽지보다 오래된 것이 더 있다. */
+export interface MessagePage {
+  messages: ChatMessage[];
+  hasMore: boolean;
+}
+
 interface Items<T> {
   items: T[];
   totalElements: number;
@@ -65,8 +71,11 @@ export const removeFriend = async (userId: string) => {
 export const fetchChatRooms = () => get<Items<ChatRoom>>('/chat/rooms?size=50');
 /** 같은 상대와의 방이 이미 있으면 그 방을 돌려준다 */
 export const openChatRoom = (targetUserId: string) => post<ChatRoom>('/chat/rooms', { targetUserId });
-export const fetchMessages = (roomId: number) =>
-  get<{ messages: ChatMessage[]; hasMore: boolean }>(`/chat/rooms/${roomId}/messages?size=100`);
+/** beforeId 를 주면 그보다 오래된 쪽지를 준다 */
+export const fetchMessages = (roomId: number, beforeId?: number) =>
+  get<MessagePage>(
+    `/chat/rooms/${roomId}/messages?size=100${beforeId == null ? '' : `&beforeId=${beforeId}`}`,
+  );
 export const sendMessage = (roomId: number, content: string) =>
   post<ChatMessage>(`/chat/rooms/${roomId}/messages`, { content });
 export const markRoomRead = (roomId: number, lastReadMessageId: number) =>

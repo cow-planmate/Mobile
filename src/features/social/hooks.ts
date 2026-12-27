@@ -10,6 +10,7 @@ import {
   searchUsers,
   sendFriendRequest,
   sendMessage,
+  type MessagePage,
   type SentFriendRequest,
 } from './api';
 
@@ -77,13 +78,43 @@ export const useChatRooms = () =>
   useQuery({ queryKey: KEYS.rooms, queryFn: fetchChatRooms, refetchInterval: pollOnceLoaded });
 export const useUserSearch = (q: string) =>
   useQuery({ queryKey: ['social', 'search', q], queryFn: () => searchUsers(q), enabled: q.length > 0 });
-export const useMessages = (roomId?: number) =>
-  useQuery({
-    queryKey: KEYS.messages(roomId ?? 0),
-    queryFn: () => fetchMessages(roomId!),
+/** 새로 받은 최근 묶음 뒤에, 위로 올리며 불러 둔 지난 쪽지를 이어 붙인다. */
+const keepOlderMessages = (latest: MessagePage, loaded?: MessagePage): MessagePage => {
+  const oldestId = latest.messages[latest.messages.length - 1]?.id;
+  // 두 묶음이 겹치지 않으면 사이에 못 받은 쪽지가 있을 수 있어, 최근 묶음부터 다시 쌓는다.
+  if (!loaded?.messages.length || !latest.hasMore || loaded.messages[0].id < oldestId) return latest;
+  const older = loaded.messages.filter(message => message.id < oldestId);
+  return older.length ? { messages: [...latest.messages, ...older], hasMore: loaded.hasMore } : latest;
+};
+
+export const useMessages = (roomId?: number) => {
+  const qc = useQueryClient();
+  const queryKey = KEYS.messages(roomId ?? 0);
+  return useQuery({
+    queryKey,
+    queryFn: async () => {
+      const latest = await fetchMessages(roomId!);
+      return keepOlderMessages(latest, qc.getQueryData<MessagePage>(queryKey));
+    },
     enabled: roomId != null,
     refetchInterval: pollOnceLoaded,
   });
+};
+
+/** 지금 보이는 가장 오래된 쪽지의 id 를 주면 그 앞의 쪽지를 불러와 이어 붙인다. */
+export const useLoadOlderMessages = (roomId?: number) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (beforeId: number) => fetchMessages(roomId!, beforeId),
+    onSuccess: (page, beforeId) =>
+      qc.setQueryData<MessagePage>(KEYS.messages(roomId ?? 0), loaded =>
+        // 기다리는 동안 목록이 새로 쌓였으면 이어지지 않으므로 버린다.
+        loaded?.messages[loaded.messages.length - 1]?.id === beforeId
+          ? { messages: [...loaded.messages, ...page.messages], hasMore: page.hasMore }
+          : loaded,
+      ),
+  });
+};
 
 export const useSendFriendRequest = () => {
   const qc = useQueryClient();

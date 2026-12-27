@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
+import ArrowDown from 'lucide-react-native/dist/esm/icons/arrow-down';
 import Send from 'lucide-react-native/dist/esm/icons/send';
 import BackTopBar from '../../../components/common/BackTopBar';
 import { Bone, EmptyState, Skeleton } from '../../../components/ui';
@@ -25,9 +26,9 @@ import {
 } from '../../../utils/errorHandler';
 import { normalize } from '../../../utils/normalize';
 import type { AppStackParamList } from '../../../navigation/types';
-import { markRoomRead, openChatRoom } from '../api';
+import { markRoomRead, openChatRoom, type ChatMessage } from '../api';
 import PublicProfileModal from '../../community/components/PublicProfileModal';
-import { useMessages, useSendMessage } from '../hooks';
+import { useLoadOlderMessages, useMessages, useSendMessage } from '../hooks';
 import { dayLabel, isSameDay } from '../utils/chatTime';
 import { styles } from './ChatScreen.styles';
 
@@ -36,6 +37,12 @@ const formatTime = (iso: string) =>
     hour: 'numeric',
     minute: '2-digit',
   });
+
+/** 이만큼 위로 올리면 최근 쪽지로 내려가는 버튼을 보여 준다. */
+const JUMP_BUTTON_OFFSET = normalize(200);
+
+/** 지난 쪽지를 불러오는 자리의 높이. */
+const OLDER_ROW_HEIGHT = normalize(44);
 
 /** 말풍선 자리. 상대는 왼쪽, 나는 오른쪽이다. */
 const BUBBLES = [
@@ -82,9 +89,19 @@ export default function ChatScreen() {
   const messagesQuery = useMessages(roomId);
   const { data } = messagesQuery;
   const send = useSendMessage(roomId);
+  const older = useLoadOlderMessages(roomId);
+  const listRef = useRef<FlatList<ChatMessage>>(null);
+  const atOldest = useRef(false);
+  const [awayFromLatest, setAwayFromLatest] = useState(false);
   // 서버가 최신순으로 주므로 inverted 목록에 그대로 넣으면 최신이 아래에 온다
   const messages = data?.messages ?? [];
   const latestId = messages[0]?.id;
+  const oldestId = messages[messages.length - 1]?.id;
+
+  const loadOlder = () => {
+    if (!data?.hasMore || oldestId == null || older.isPending) return;
+    older.mutate(oldestId);
+  };
 
   const openRoom = useCallback(() => {
     setOpenError(undefined);
@@ -155,58 +172,126 @@ export default function ChatScreen() {
       ) : !data ? (
         <ChatSkeleton />
       ) : (
-        <FlatList
-          inverted
-          data={messages}
-          keyExtractor={item => String(item.id)}
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={
-            <EmptyState
-              plain
-              title="아직 주고받은 쪽지가 없어요"
-              description={`${params.nickname}님에게 첫 쪽지를 보내 보세요.`}
-              style={styles.center}
-            />
-          }
-          renderItem={({ item, index }) => {
-            const mine = item.senderId === myUserId;
-            // 최신순이라 다음 칸이 바로 앞에 주고받은 쪽지다.
-            const previous = messages[index + 1];
-            const startsDay =
-              !previous || !isSameDay(previous.createdAt, item.createdAt);
-            const bubble = (
-              <View style={[styles.row, mine && styles.rowMine]}>
+        <View style={styles.listArea}>
+          <FlatList
+            ref={listRef}
+            inverted
+            data={messages}
+            keyExtractor={item => String(item.id)}
+            contentContainerStyle={styles.list}
+            onScroll={({ nativeEvent }) => {
+              const { contentOffset, contentSize, layoutMeasurement } =
+                nativeEvent;
+              setAwayFromLatest(contentOffset.y > JUMP_BUTTON_OFFSET);
+              atOldest.current =
+                contentSize.height -
+                  layoutMeasurement.height -
+                  contentOffset.y <
+                OLDER_ROW_HEIGHT;
+            }}
+            // 실패한 뒤에는 스크롤로 되풀이하지 않고 '다시 시도'를 기다린다.
+            onEndReached={older.isError ? undefined : loadOlder}
+            ListFooterComponent={
+              !data.hasMore ? null : older.isError ? (
                 <View
-                  style={[
-                    styles.bubble,
-                    mine ? styles.bubbleMine : styles.bubbleTheirs,
-                  ]}
+                  style={styles.olderError}
+                  // 불러오는 자리보다 높아 위로 넘치므로, 맨 위를 보고 있었으면 마저 올린다.
+                  onLayout={() => {
+                    if (atOldest.current) listRef.current?.scrollToEnd();
+                  }}
                 >
-                  <Text
+                  <Text style={styles.olderErrorText} accessibilityRole="alert">
+                    이전 쪽지를 불러오지 못했어요
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.olderRetry}
+                    onPress={loadOlder}
+                    accessibilityRole="button"
+                    accessibilityLabel="이전 쪽지 다시 시도"
+                  >
+                    <Text style={styles.olderRetryText}>다시 시도</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                // 맨 위에서 불러오기 시작해도 화면 밖에 생기지 않게 자리를 늘 비워 둔다.
+                <View style={styles.olderLoading}>
+                  {older.isPending && (
+                    <View
+                      accessible
+                      accessibilityRole="progressbar"
+                      accessibilityLabel="이전 쪽지를 불러오는 중"
+                    >
+                      <Spinner />
+                    </View>
+                  )}
+                </View>
+              )
+            }
+            ListEmptyComponent={
+              <EmptyState
+                plain
+                title="아직 주고받은 쪽지가 없어요"
+                description={`${params.nickname}님에게 첫 쪽지를 보내 보세요.`}
+                style={styles.center}
+              />
+            }
+            renderItem={({ item, index }) => {
+              const mine = item.senderId === myUserId;
+              // 최신순이라 다음 칸이 바로 앞에 주고받은 쪽지다.
+              const previous = messages[index + 1];
+              const startsDay =
+                !previous || !isSameDay(previous.createdAt, item.createdAt);
+              const bubble = (
+                <View style={[styles.row, mine && styles.rowMine]}>
+                  <View
                     style={[
-                      styles.bubbleText,
-                      mine && styles.bubbleTextMine,
-                      item.deleted && styles.deletedText,
+                      styles.bubble,
+                      mine ? styles.bubbleMine : styles.bubbleTheirs,
                     ]}
                   >
-                    {item.deleted ? '삭제된 쪽지예요' : item.content}
-                  </Text>
+                    <Text
+                      style={[
+                        styles.bubbleText,
+                        mine && styles.bubbleTextMine,
+                        item.deleted && styles.deletedText,
+                      ]}
+                    >
+                      {item.deleted ? '삭제된 쪽지예요' : item.content}
+                    </Text>
+                  </View>
+                  <Text style={styles.time}>{formatTime(item.createdAt)}</Text>
                 </View>
-                <Text style={styles.time}>{formatTime(item.createdAt)}</Text>
-              </View>
-            );
-            return startsDay ? (
-              <View>
-                <Text style={[styles.day, !previous && styles.dayFirst]}>
-                  {dayLabel(item.createdAt)}
-                </Text>
-                {bubble}
-              </View>
-            ) : (
-              bubble
-            );
-          }}
-        />
+              );
+              return startsDay ? (
+                <View>
+                  <Text style={[styles.day, !previous && styles.dayFirst]}>
+                    {dayLabel(item.createdAt)}
+                  </Text>
+                  {bubble}
+                </View>
+              ) : (
+                bubble
+              );
+            }}
+          />
+          {awayFromLatest && (
+            <TouchableOpacity
+              style={styles.jumpButton}
+              onPress={() =>
+                listRef.current?.scrollToOffset({ offset: 0, animated: true })
+              }
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="최근 쪽지로 내려가기"
+            >
+              <ArrowDown
+                size={normalize(20)}
+                color={'#1A1A1A'}
+                strokeWidth={2}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
       )}
 
       <View style={styles.inputBar}>
