@@ -94,7 +94,8 @@ const texts = (tree: renderer.ReactTestRenderer) =>
       [node.props.children]
         .flat()
         .filter(child => child !== false)
-        .join(''),
+        .join('')
+        .replace(/\u2060/g, ''),
     );
 
 const button = (tree: renderer.ReactTestRenderer, label: string) =>
@@ -300,7 +301,7 @@ describe('RouteSegmentSheet', () => {
         ]),
       ]);
       expect(texts(tree)).toContain(
-        '고속버스+기차 · 환승 1회 · 타는 곳까지 이동 별도',
+        '고속버스+기차 · 환승 1회\n타는 곳까지 이동 별도',
       );
       act(() => button(tree, '1구간 경로 자세히').props.onPress());
       const chip = tree.root

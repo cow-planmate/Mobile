@@ -20,6 +20,7 @@ import {
 } from '../../../components/ui';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { NETWORK_ERROR_MESSAGE } from '../../../utils/errorHandler';
+import { keepWords } from '../../../utils/keepWords';
 import { normalize } from '../../../utils/normalize';
 import RequestDialog from '../components/RequestDialog';
 import { NOTIFICATION_LABELS, NotificationItem } from '../utils/notificationItem';
@@ -156,14 +157,18 @@ export default function NotificationScreenView({
           <Text style={styles.label}>{NOTIFICATION_LABELS[item.kind]}</Text>
           <Text style={styles.description}>
             {item.kind === 'friend' ? (
-              `${item.nickname}님이 친구 요청을 보냈어요.`
+              keepWords(`${item.nickname}님이 친구 요청을 보냈어요.`)
             ) : (
               <>
-                {`${item.nickname}님이 `}
-                <Text style={styles.planName}>{item.planName}</Text>
-                {item.kind === 'invite'
-                  ? ' 일정에 초대했어요.'
-                  : ' 일정을 함께 편집하고 싶어 해요.'}
+                {keepWords(`${item.nickname}님이 `)}
+                <Text style={styles.planName}>
+                  {keepWords(item.planName ?? '')}
+                </Text>
+                {keepWords(
+                  item.kind === 'invite'
+                    ? ' 일정에 초대했어요.'
+                    : ' 일정을 함께 편집하고 싶어 해요.',
+                )}
               </>
             )}
           </Text>

@@ -92,7 +92,9 @@ const render = async () => {
   await flush();
 };
 const textOf = (node: any): string =>
-  typeof node === 'string' ? node : node.children.map(textOf).join('');
+  typeof node === 'string'
+    ? node.replace(/\u2060/g, '')
+    : node.children.map(textOf).join('');
 const texts = () => tree.root.findAllByType(Text).map(textOf);
 const buttons = (label: string) =>
   tree.root.findAll(

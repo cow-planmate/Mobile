@@ -44,6 +44,7 @@ import {
   segmentRoute,
 } from '../utils/routeSegments';
 import { formatMinutes } from '../utils/formatDuration';
+import { keepWords } from '../../../utils/keepWords';
 import { normalize } from '../../../utils/normalize';
 import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 import { styles, COLORS } from './RouteSegmentSheet.styles';
@@ -323,7 +324,7 @@ const StepRow = ({ step }: { step: TransitStep }) => {
       </View>
       <View style={styles.stepBody}>
         <Text style={styles.stepText}>
-          {rideText}
+          {rideText && keepWords(rideText)}
           {isBus && !!step.laneName && (
             <Text style={styles.stepLane}> {step.laneName}</Text>
           )}
@@ -543,13 +544,18 @@ const SegmentDetail = ({
     text = '다른 이동 방법으로 확인해 보세요';
   } else if (mode === 'transit') {
     const legs = intercityLegs(routes[0]);
-    text = joinParts(
+    const transfers = formatTransfers(routes[0]);
+    const summary = joinParts(
       uniqueJoin(legs.map(leg => leg.label)),
       formatPayment(routes[0].payment),
-      formatTransfers(routes[0]),
-      // 서버가 주는 시간은 타는 시간뿐이라 역·터미널까지 가는 시간이 빠져 있다.
-      legs.length > 0 ? '타는 곳까지 이동 별도' : null,
+      transfers,
     );
+    // 서버가 주는 시간은 타는 시간뿐이라 역·터미널까지 가는 시간이 빠져 있다.
+    // 환승까지 적으면 한 줄에 안 들어가므로 줄을 나눈다.
+    text =
+      legs.length > 0
+        ? `${summary}${transfers ? '\n' : ' · '}타는 곳까지 이동 별도`
+        : summary;
   } else {
     text = formatMeters(meters) ?? '';
   }
