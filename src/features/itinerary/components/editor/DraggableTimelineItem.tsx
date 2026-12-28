@@ -153,43 +153,6 @@ const DraggableTimelineItem = React.memo(
     const top = useSharedValue(initialTop);
     const height = useSharedValue(initialHeight);
 
-    React.useEffect(() => {
-      const newStartMinutes = timeToMinutes(pushedStartTime ?? place.startTime);
-      const newEndMinutes = timeToMinutes(pushedEndTime ?? place.endTime);
-      const newDurationMinutes = newEndMinutes - newStartMinutes;
-
-      const newTop =
-        (newStartMinutes - offsetMinutes) * MINUTE_HEIGHT + GRID_TOP_OFFSET;
-      const newCalculatedHeight = newDurationMinutes * MINUTE_HEIGHT;
-      const newHeight = Math.max(newCalculatedHeight, MIN_ITEM_HEIGHT);
-
-      if (seamPending?.current.has(place.id)) {
-        // 경계 손잡이로 끌어 이미 그 자리에 보이는 중이다. 다시 움직이면 되튄다.
-        top.value = newTop;
-        height.value = newHeight;
-        onSeamSettled?.(place.id);
-        return;
-      }
-
-      if (top.value !== newTop) {
-        top.value = withSpring(newTop);
-      }
-      if (height.value !== newHeight) {
-        height.value = withSpring(newHeight);
-      }
-    }, [
-      place.id,
-      seamPending,
-      onSeamSettled,
-      place.startTime,
-      place.endTime,
-      pushedStartTime,
-      pushedEndTime,
-      offsetMinutes,
-      top,
-      height,
-    ]);
-
     const startY = useSharedValue(0);
     /** 멈추기 전, 손끝이 가리키는 자리. 자동 스크롤도 여기에 더한다. */
     const wantedTop = useSharedValue(0);
@@ -217,6 +180,8 @@ const DraggableTimelineItem = React.memo(
     const [heldEdge, setHeldEdge] = useState<'top' | 'bottom' | 'move' | null>(
       null,
     );
+    const heldEdgeRef = useRef(heldEdge);
+    heldEdgeRef.current = heldEdge;
 
     /** 블록에 보일 바뀔 시간. 제 손잡이로 늘리거나, 이웃과의 경계를 끌 때 있다. */
     const shownTime = React.useMemo(() => {
@@ -335,6 +300,35 @@ const DraggableTimelineItem = React.memo(
       [moveStops, offsetMinutes],
     );
 
+    /** 아래로 늘린 끝을 눈금에 맞춘 높이. 시작이 10:05여도 끝은 눈금에 온다. */
+    const snapBottomHeight = (blockTop: number, blockHeight: number) => {
+      'worklet';
+      const toLine = (y: number, round: (value: number) => number) =>
+        round((y - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT +
+        GRID_TOP_OFFSET;
+      const bottom = Math.min(
+        toLine(blockTop + blockHeight, Math.round),
+        toLine(RESIZE_MAX_BOTTOM_PX + 0.5, Math.floor),
+      );
+      const snapped = bottom - blockTop;
+      return snapped < MIN_ITEM_HEIGHT - 0.5
+        ? snapped + GRID_SNAP_HEIGHT
+        : snapped;
+    };
+
+    /** 위로 늘린 시작을 눈금에 맞춘 자리. 끝은 움직이지 않는다. */
+    const snapTop = (blockTop: number, bottom: number) => {
+      'worklet';
+      const snapped =
+        Math.round((blockTop - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) *
+          GRID_SNAP_HEIGHT +
+        GRID_TOP_OFFSET;
+      return Math.min(
+        Math.max(RESIZE_MIN_TOP_PX, snapped),
+        bottom - MIN_ITEM_HEIGHT,
+      );
+    };
+
     const reportResize = (blockTop: number, blockHeight: number) => {
       'worklet';
       const start = Math.round(
@@ -346,6 +340,73 @@ const DraggableTimelineItem = React.memo(
       resizeKey.value = key;
       runOnJS(showResizeTime)(start, end);
     };
+
+    // 끄는 동안의 값은 그때그때 읽기만 하므로 다시 실행할 까닭에 넣지 않는다.
+    React.useEffect(() => {
+      const newStartMinutes = timeToMinutes(pushedStartTime ?? place.startTime);
+      const newEndMinutes = timeToMinutes(pushedEndTime ?? place.endTime);
+      const newDurationMinutes = newEndMinutes - newStartMinutes;
+
+      const newTop =
+        (newStartMinutes - offsetMinutes) * MINUTE_HEIGHT + GRID_TOP_OFFSET;
+      const newCalculatedHeight = newDurationMinutes * MINUTE_HEIGHT;
+      const newHeight = Math.max(newCalculatedHeight, MIN_ITEM_HEIGHT);
+
+      if (seamPending?.current.has(place.id)) {
+        // 경계 손잡이로 끌어 이미 그 자리에 보이는 중이다. 다시 움직이면 되튄다.
+        top.value = newTop;
+        height.value = newHeight;
+        onSeamSettled?.(place.id);
+        return;
+      }
+
+      if (heldEdgeRef.current && isDragging.value === 1) {
+        // 잡고 있는 동안 다른 편집자가 이 장소를 바꿨다. 손에 잡은 쪽은 그대로 두고
+        // 나머지만 새 시각으로 맞춘다.
+        if (heldEdgeRef.current === 'move') {
+          height.value = newHeight;
+          reportMove(top.value);
+          return;
+        }
+        if (heldEdgeRef.current === 'bottom') {
+          // 방금 쓴 값은 바로 읽히지 않으므로 계산한 값을 그대로 쓴다.
+          const moved = newTop - top.value;
+          const heldHeight = Math.max(height.value - moved, MIN_ITEM_HEIGHT);
+          startHeight.value -= moved;
+          top.value = newTop;
+          height.value = heldHeight;
+          reportResize(newTop, snapBottomHeight(newTop, heldHeight));
+          return;
+        }
+        const newBottom = newTop + newHeight;
+        const heldTop = Math.min(top.value, newBottom - MIN_ITEM_HEIGHT);
+        startHeight.value = newBottom - startY.value;
+        top.value = heldTop;
+        height.value = newBottom - heldTop;
+        const snappedTop = snapTop(heldTop, newBottom);
+        reportResize(snappedTop, newBottom - snappedTop);
+        return;
+      }
+
+      if (top.value !== newTop) {
+        top.value = withSpring(newTop);
+      }
+      if (height.value !== newHeight) {
+        height.value = withSpring(newHeight);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [
+      place.id,
+      seamPending,
+      onSeamSettled,
+      place.startTime,
+      place.endTime,
+      pushedStartTime,
+      pushedEndTime,
+      offsetMinutes,
+      top,
+      height,
+    ]);
 
     const finishLiveTime = () => {
       'worklet';
@@ -536,42 +597,16 @@ const DraggableTimelineItem = React.memo(
           top.value = newTop;
           height.value = newHeight;
 
-          const snappedTop =
-            Math.round((newTop - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) *
-              GRID_SNAP_HEIGHT +
-            GRID_TOP_OFFSET;
           const bottom = startY.value + startHeight.value;
-          let finalTop = Math.max(RESIZE_MIN_TOP_PX, snappedTop);
-          let finalHeight = bottom - finalTop;
-
-          if (finalHeight < MIN_ITEM_HEIGHT) {
-            finalHeight = MIN_ITEM_HEIGHT;
-            finalTop = bottom - MIN_ITEM_HEIGHT;
-          }
-
-          // 손을 뗄 때 높이를 눈금에 맞추므로 보이는 시간도 같게 맞춘다.
-          reportResize(
-            finalTop,
-            Math.round(finalHeight / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT,
-          );
+          const finalTop = snapTop(newTop, bottom);
+          reportResize(finalTop, bottom - finalTop);
         }
       })
       .onEnd(() => {
         isDragging.value = 0;
-        const snappedTop =
-          Math.round((top.value - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) *
-            GRID_SNAP_HEIGHT +
-          GRID_TOP_OFFSET;
-
         const bottom = startY.value + startHeight.value;
-        let finalTop = Math.max(RESIZE_MIN_TOP_PX, snappedTop);
-        let finalHeight =
-          Math.round((bottom - finalTop) / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
-
-        if (finalHeight < MIN_ITEM_HEIGHT) {
-          finalHeight = MIN_ITEM_HEIGHT;
-          finalTop = Math.max(RESIZE_MIN_TOP_PX, bottom - MIN_ITEM_HEIGHT);
-        }
+        const finalTop = snapTop(top.value, bottom);
+        const finalHeight = bottom - finalTop;
 
         top.value = withSpring(finalTop);
         height.value = withSpring(finalHeight);
@@ -580,7 +615,11 @@ const DraggableTimelineItem = React.memo(
           (finalTop - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;
         const newEndMinutes = newStartMinutes + finalHeight / MINUTE_HEIGHT;
 
-        runOnJS(onDragEnd)(place.id, newStartMinutes, newEndMinutes);
+        runOnJS(onDragEnd)(
+          place.id,
+          Math.round(newStartMinutes),
+          Math.round(newEndMinutes),
+        );
         if (onItemDragEnd) runOnJS(onItemDragEnd)();
       })
       .onFinalize((_event, success) => {
@@ -618,21 +657,12 @@ const DraggableTimelineItem = React.memo(
         if (newHeight >= MIN_ITEM_HEIGHT) {
           height.value = newHeight;
 
-          const snappedHeight =
-            Math.round(newHeight / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
-          let finalHeight = Math.max(snappedHeight, MIN_ITEM_HEIGHT);
-          if (top.value + finalHeight > RESIZE_MAX_BOTTOM_PX) {
-            finalHeight = RESIZE_MAX_BOTTOM_PX - top.value;
-          }
-
-          reportResize(top.value, finalHeight);
+          reportResize(top.value, snapBottomHeight(top.value, newHeight));
         }
       })
       .onEnd(() => {
         isDragging.value = 0;
-        const snappedHeight =
-          Math.round(height.value / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
-        let finalHeight = Math.max(snappedHeight, MIN_ITEM_HEIGHT);
+        let finalHeight = snapBottomHeight(top.value, height.value);
         // 하루 끝이 24:00일 때만 넘긴 만큼을 다음 일차로 이어 넣을 수 있다.
         const overflowMinutes =
           !stopsBeforeDayEnd &&
@@ -644,13 +674,13 @@ const DraggableTimelineItem = React.memo(
             : 0;
         if (overflowMinutes >= 15) {
           finalHeight = Math.max(MAX_BOTTOM_PX - top.value, MIN_ITEM_HEIGHT);
-        } else if (top.value + finalHeight > RESIZE_MAX_BOTTOM_PX) {
-          finalHeight = Math.max(
-            Math.floor((RESIZE_MAX_BOTTOM_PX - top.value) / GRID_SNAP_HEIGHT) *
-              GRID_SNAP_HEIGHT,
-            MIN_ITEM_HEIGHT,
-          );
-          if (onOverflow && !stopsBeforeDayEnd) runOnJS(onOverflow)();
+        } else if (
+          !stopsBeforeDayEnd &&
+          top.value +
+            Math.round(height.value / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT >
+            MAX_BOTTOM_PX + 0.5
+        ) {
+          if (onOverflow) runOnJS(onOverflow)();
         }
 
         height.value = withSpring(finalHeight);
@@ -661,8 +691,8 @@ const DraggableTimelineItem = React.memo(
 
         runOnJS(onDragEnd)(
           place.id,
-          newStartMinutes,
-          newEndMinutes,
+          Math.round(newStartMinutes),
+          Math.round(newEndMinutes),
           overflowMinutes >= 15 ? overflowMinutes : undefined,
         );
         if (onItemDragEnd) runOnJS(onItemDragEnd)();

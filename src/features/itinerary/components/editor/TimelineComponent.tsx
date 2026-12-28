@@ -114,48 +114,35 @@ const TimelineComponent = React.memo(
         lowerId: string;
         time: string;
       } | null>(null);
-      /** 블록을 옮기거나 늘리는 동안, 지금 놓으면 될 모습. 밀리는 이웃을 미리 비켜 보인다. */
+      /** 블록을 옮기거나 늘리는 동안, 지금 놓을 시각. */
       const [timePreview, setTimePreview] = useState<{
         placeId: string;
+        startTime: string;
+        endTime: string;
         isMove: boolean;
-        places: Place[];
       } | null>(null);
-      const handleTimePreview = useCallback(
-        (
-          preview: {
-            placeId: string;
-            startTime: string;
-            endTime: string;
-            isMove: boolean;
-          } | null,
-        ) => {
-          if (!preview || !selectedDay) {
-            setTimePreview(null);
-            return;
-          }
-          const { placeId, startTime, endTime, isMove } = preview;
-          setTimePreview({
-            placeId,
-            isMove,
-            // 실제로 놓을 때와 같은 정리를 거쳐야 보이던 자리와 결과가 같다.
-            places: resolveConflictsAndSort(
-              selectedDay.places.map(p =>
-                p.id === placeId ? { ...p, startTime, endTime } : p,
-              ),
-              placeId,
-              timeToMinutes(selectedDay.endTime || DEFAULT_DAY_END),
-              timeToMinutes(selectedDay.startTime || DEFAULT_DAY_START),
+      /**
+       * 지금 놓으면 될 모습. 밀리는 이웃을 미리 비켜 보인다.
+       * 끄는 동안 다른 편집자가 시간을 바꾸면 그 값으로 다시 정리하고, 끌던 장소를 지우면 버린다.
+       */
+      const activePreview = React.useMemo(() => {
+        if (!timePreview || !selectedDay) return null;
+        const { placeId, startTime, endTime, isMove } = timePreview;
+        if (!selectedDay.places.some(p => p.id === placeId)) return null;
+        return {
+          placeId,
+          isMove,
+          // 실제로 놓을 때와 같은 정리를 거쳐야 보이던 자리와 결과가 같다.
+          places: resolveConflictsAndSort(
+            selectedDay.places.map(p =>
+              p.id === placeId ? { ...p, startTime, endTime } : p,
             ),
-          });
-        },
-        [selectedDay],
-      );
-      // 끌던 장소를 다른 편집자가 지우면 미리 보기도 버린다.
-      const activePreview =
-        timePreview &&
-        selectedDay?.places.some(p => p.id === timePreview.placeId)
-          ? timePreview
-          : null;
+            placeId,
+            timeToMinutes(selectedDay.endTime || DEFAULT_DAY_END),
+            timeToMinutes(selectedDay.startTime || DEFAULT_DAY_START),
+          ),
+        };
+      }, [timePreview, selectedDay]);
       const {
         gridHours,
         offsetMinutes,
@@ -491,7 +478,7 @@ const TimelineComponent = React.memo(
                       pushedEndTime={pushed?.endTime}
                       placedStartTime={placed?.startTime}
                       placedEndTime={placed?.endTime}
-                      onTimePreview={handleTimePreview}
+                      onTimePreview={setTimePreview}
                     />
                   );
                 })}
