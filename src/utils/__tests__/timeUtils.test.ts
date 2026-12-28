@@ -202,6 +202,33 @@ describe('하루 끝에 자리가 모자랄 때', () => {
   });
 });
 
+describe('5분 단위로 고른 시간', () => {
+  const resolve = (startTime: string, endTime: string, id: string) =>
+    resolveConflictsAndSort(
+      [
+        { id: 'a', startTime: '09:30', endTime: '10:30' },
+        { id: 'b', startTime: '10:30', endTime: '11:30' },
+      ].map(p => (p.id === id ? { ...p, startTime, endTime } : p)),
+      id,
+      20 * 60,
+      9 * 60,
+    ).map(p => `${p.id} ${p.startTime}~${p.endTime}`);
+
+  it('뒤 장소는 앞 장소가 끝나는 시각부터 시작한다', () => {
+    expect(resolve('09:30', '10:35', 'a')).toEqual([
+      'a 09:30~10:35',
+      'b 10:35~11:35',
+    ]);
+  });
+
+  it('앞 장소는 뒤 장소가 시작하는 시각에 끝난다', () => {
+    expect(resolve('10:25', '11:25', 'b')).toEqual([
+      'a 09:25~10:25',
+      'b 10:25~11:25',
+    ]);
+  });
+});
+
 describe('minutesToTime', () => {
   it('음수 입력을 00:00으로 클램프한다', () => {
 

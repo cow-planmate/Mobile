@@ -152,6 +152,14 @@ export interface ConflictableItem {
   [key: string]: any;
 }
 
+/** 눈금에 맞추지 않은 시각. 밀린 장소를 반올림하면 10:05에 끝나는 장소와 겹친다. */
+const toExactTime = (totalMinutes: number) => {
+  const minutes = Math.min(Math.max(totalMinutes, 0), MAX_MINUTES_IN_DAY);
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(
+    minutes % 60,
+  ).padStart(2, '0')}`;
+};
+
 const getDuration = (place: ConflictableItem) =>
   timeToMinutes(place.endTime) - timeToMinutes(place.startTime);
 
@@ -232,8 +240,8 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
           timeToMinutes(curr.endTime) - timeToMinutes(curr.startTime);
         const newStart = Math.min(prevEndTime, MAX_END_MINUTES - 15);
         const newEnd = Math.min(newStart + currDuration, MAX_END_MINUTES);
-        curr.startTime = minutesToTime(newStart);
-        curr.endTime = minutesToTime(Math.max(newEnd, newStart + 15));
+        curr.startTime = toExactTime(newStart);
+        curr.endTime = toExactTime(Math.max(newEnd, newStart + 15));
       }
     }
     return preserveUnchanged(sortedPlaces);
@@ -263,8 +271,8 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
       const start = Math.ceil(roomBefore(anchorIndex) / 15) * 15;
       if (start > wantedStart) {
         const end = Math.min(start + getDuration(anchor), MAX_END_MINUTES);
-        anchor.startTime = minutesToTime(start);
-        anchor.endTime = minutesToTime(Math.max(end, start + 15));
+        anchor.startTime = toExactTime(start);
+        anchor.endTime = toExactTime(Math.max(end, start + 15));
       }
     }
   }
@@ -279,9 +287,9 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
   ) {
     const end = Math.max(latestEnd(anchorIndex), 15);
     if (timeToMinutes(anchor.startTime) > end - 15) {
-      anchor.startTime = minutesToTime(end - 15);
+      anchor.startTime = toExactTime(end - 15);
     }
-    anchor.endTime = minutesToTime(end);
+    anchor.endTime = toExactTime(end);
   }
   const anchorStart = timeToMinutes(anchor.startTime);
   const anchorEnd = timeToMinutes(anchor.endTime);
@@ -295,8 +303,8 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
       const currDuration = timeToMinutes(curr.endTime) - currStart;
       const newStart = Math.min(lastEndTime, latestEnd(i) - 15);
       const newEnd = Math.min(newStart + currDuration, latestEnd(i));
-      curr.startTime = minutesToTime(newStart);
-      curr.endTime = minutesToTime(Math.max(newEnd, newStart + 15));
+      curr.startTime = toExactTime(newStart);
+      curr.endTime = toExactTime(Math.max(newEnd, newStart + 15));
       lastEndTime = Math.max(newEnd, newStart + 15);
     } else {
       lastEndTime = timeToMinutes(curr.endTime);
@@ -313,8 +321,8 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
 
       const newStart = Math.max(lastStartTime - currDuration, 0);
       const newEnd = Math.max(lastStartTime, newStart + 15);
-      curr.startTime = minutesToTime(newStart);
-      curr.endTime = minutesToTime(newEnd);
+      curr.startTime = toExactTime(newStart);
+      curr.endTime = toExactTime(newEnd);
       lastStartTime = timeToMinutes(curr.startTime);
     } else {
       lastStartTime = timeToMinutes(curr.startTime);
