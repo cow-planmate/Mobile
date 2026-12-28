@@ -53,6 +53,8 @@ type TimelineItemProps = {
   isTourAnchor?: boolean;
   /** 안내 투어가 실제로 실행 중인지 여부. 안내 중에만 앵커 블록의 삭제가 제한된다. */
   isTourRunning?: boolean;
+  /** 시간을 늘리는 동안 보일 시간. 있으면 파란 테두리와 파란 시간으로 알린다. */
+  resizeTime?: { startTime: string; endTime: string } | null;
 };
 
 /** 카드와 완성 화면이 같은 기준으로 갈래를 정하도록 한곳에 둔다. */
@@ -94,14 +96,15 @@ const TimelineItem = React.memo(function TimelineItem({
   isReadOnly = false,
   isTourAnchor = false,
   isTourRunning = false,
+  resizeTime = null,
 }: TimelineItemProps) {
   const isDeleteDisabled = isTourAnchor && isTourRunning;
   const actionsTarget = useCoachmarkTarget(
     'blockActions',
     isTourAnchor && !isReadOnly,
   );
-  const durationMinutes =
-    timeToMinutes(item.endTime) - timeToMinutes(item.startTime);
+  const { startTime, endTime } = resizeTime ?? item;
+  const durationMinutes = timeToMinutes(endTime) - timeToMinutes(startTime);
   const isCompact = durationMinutes < IS_COMPACT_VIEW_THRESHOLD_MINUTES;
 
   const categoryId = resolveCategoryId(item);
@@ -134,10 +137,7 @@ const TimelineItem = React.memo(function TimelineItem({
     action?.();
   };
 
-  const timeRange = `${item.startTime.slice(0, 5)} ~ ${item.endTime.slice(
-    0,
-    5,
-  )}`;
+  const timeRange = `${startTime.slice(0, 5)} ~ ${endTime.slice(0, 5)}`;
   // 직접 추가한 장소(갈래 3)는 관광 정보가 없어 열어도 보여 줄 것이 없다.
   const isCustomPlace = categoryId === 3;
   const canShowDetail = !!onShowDetail && !isCustomPlace;
@@ -191,10 +191,21 @@ const TimelineItem = React.memo(function TimelineItem({
 
   return (
     <View style={[styles.cardContainer, style]}>
-      <View style={[styles.card, isCompact && styles.cardCompact]}>
+      <View
+        style={[
+          styles.card,
+          isCompact && styles.cardCompact,
+          resizeTime && styles.cardResizing,
+          resizeTime && isCompact && styles.cardResizingCompact,
+        ]}
+      >
         {/* 카드를 누르면 바로 수정 창이 열린다. 길게 누르면 끌어 옮긴다. */}
         <TouchableOpacity
-          style={[styles.head, isCompact && styles.headCompact]}
+          style={[
+            styles.head,
+            resizeTime && styles.headResizing,
+            isCompact && styles.headCompact,
+          ]}
           onPress={isReadOnly ? undefined : onEditPlace}
           disabled={isReadOnly}
           activeOpacity={0.7}
@@ -229,8 +240,14 @@ const TimelineItem = React.memo(function TimelineItem({
                       {categoryName}
                     </Text>
                   </View>
-                  <Text style={styles.metaText} numberOfLines={1}>
-                    {item.startTime.slice(0, 5)} ~ {item.endTime.slice(0, 5)}
+                  <Text
+                    style={[
+                      styles.metaText,
+                      resizeTime && styles.metaTextResizing,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {timeRange}
                   </Text>
                 </View>
                 <Text style={styles.nameText} numberOfLines={1}>
@@ -249,7 +266,11 @@ const TimelineItem = React.memo(function TimelineItem({
         {!isReadOnly && (
           <View
             ref={actionsTarget}
-            style={[styles.actionContainer, isCompact && styles.actionCompact]}
+            style={[
+              styles.actionContainer,
+              resizeTime && styles.actionResizing,
+              isCompact && styles.actionCompact,
+            ]}
             testID="timeline-item-actions"
           >
             <TouchableOpacity

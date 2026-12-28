@@ -23,7 +23,7 @@ import {
   TIMELINE_BLOCK_RIGHT,
   TIMELINE_BLOCK_RADIUS,
 } from '../../screens/ItineraryEditorScreen.styles';
-import { timeToMinutes } from '../../../../utils/timeUtils';
+import { minutesToTime, timeToMinutes } from '../../../../utils/timeUtils';
 import { useCoachmarkTarget } from '../../coachmark/CoachmarkContext';
 import {
   PREVIEW_OUTSET,
@@ -170,9 +170,43 @@ const DraggableTimelineItem = React.memo(
     const exitTranslateY = useSharedValue(0);
 
     const dragOpacity = useSharedValue(1);
-    const dragScale = useSharedValue(1);
 
     const placeId = place.id;
+
+    // ── 시간을 늘리는 동안 블록에 바뀔 시간을 바로 보여 준다 ──
+    const [resizeTime, setResizeTime] = useState<{
+      startTime: string;
+      endTime: string;
+    } | null>(null);
+    /** 마지막으로 알린 시간. 눈금이 바뀔 때만 다시 그린다. -1이면 늘리는 중이 아니다. */
+    const resizeKey = useSharedValue(-1);
+
+    const showResizeTime = useCallback((start: number, end: number) => {
+      // 저장할 때와 같은 방식으로 맞춰, 보이던 시간과 저장된 시간이 달라지지 않게 한다.
+      setResizeTime({
+        startTime: minutesToTime(start),
+        endTime: minutesToTime(end),
+      });
+    }, []);
+
+    const reportResize = (blockTop: number, blockHeight: number) => {
+      'worklet';
+      const start = Math.round(
+        (blockTop - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes,
+      );
+      const end = Math.round(start + blockHeight / MINUTE_HEIGHT);
+      const key = start * 10000 + end;
+      if (resizeKey.value === key) return;
+      resizeKey.value = key;
+      runOnJS(showResizeTime)(start, end);
+    };
+
+    const finishResize = () => {
+      'worklet';
+      if (resizeKey.value === -1) return;
+      resizeKey.value = -1;
+      runOnJS(setResizeTime)(null);
+    };
 
     // ── 끌고 있는 블록이 가장자리에 닿으면 시간표를 굴린다 ──
     /** 끌고 있는 손끝의 화면 좌표. 워클릿에서 건너온다. */
@@ -297,7 +331,6 @@ const DraggableTimelineItem = React.memo(
         runOnJS(stopBlockAutoScroll)();
         isDragging.value = 0;
         dragOpacity.value = withSpring(1);
-        dragScale.value = withSpring(1);
         const snappedTop =
           Math.round((top.value - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) *
             GRID_SNAP_HEIGHT +
@@ -336,7 +369,6 @@ const DraggableTimelineItem = React.memo(
         if (!success) {
           isDragging.value = 0;
           dragOpacity.value = withSpring(1);
-          dragScale.value = withSpring(1);
           indicatorOpacity.value = withTiming(0, { duration: 150 });
           indicatorScale.value = withTiming(0.97, { duration: 150 });
           if (onItemDragEnd) runOnJS(onItemDragEnd)();
@@ -356,11 +388,8 @@ const DraggableTimelineItem = React.memo(
       })
       .onStart(() => {
         isDragging.value = 1;
-        dragOpacity.value = withSpring(0.82, PREVIEW_SPRING_CONFIG);
-        dragScale.value = withSpring(0.96, PREVIEW_SPRING_CONFIG);
+        reportResize(top.value, height.value);
         isResizingTop.value = withSpring(1);
-        indicatorOpacity.value = withTiming(1, { duration: 150 });
-        indicatorScale.value = withSpring(1, PREVIEW_SPRING_CONFIG);
         if (onItemDragStart) runOnJS(onItemDragStart)(placeId);
       })
       .onUpdate(event => {
@@ -386,12 +415,11 @@ const DraggableTimelineItem = React.memo(
 
           previewTop.value = finalTop;
           previewHeight.value = finalHeight;
+          reportResize(finalTop, finalHeight);
         }
       })
       .onEnd(() => {
         isDragging.value = 0;
-        dragOpacity.value = withSpring(1);
-        dragScale.value = withSpring(1);
         const snappedTop =
           Math.round((top.value - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) *
             GRID_SNAP_HEIGHT +
@@ -412,15 +440,6 @@ const DraggableTimelineItem = React.memo(
         previewTop.value = finalTop;
         previewHeight.value = finalHeight;
 
-        indicatorOpacity.value = withDelay(
-          80,
-          withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) }),
-        );
-        indicatorScale.value = withDelay(
-          80,
-          withTiming(0.98, { duration: 220 }),
-        );
-
         const newStartMinutes =
           (finalTop - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;
         const newEndMinutes = newStartMinutes + finalHeight / MINUTE_HEIGHT;
@@ -430,11 +449,9 @@ const DraggableTimelineItem = React.memo(
       })
       .onFinalize((_event, success) => {
         isResizingTop.value = withSpring(0);
+        finishResize();
         if (!success) {
           isDragging.value = 0;
-          dragOpacity.value = withSpring(1);
-          dragScale.value = withSpring(1);
-          indicatorOpacity.value = withTiming(0, { duration: 150 });
           if (onItemDragEnd) runOnJS(onItemDragEnd)();
         }
       });
@@ -451,11 +468,8 @@ const DraggableTimelineItem = React.memo(
       })
       .onStart(() => {
         isDragging.value = 1;
-        dragOpacity.value = withSpring(0.82, PREVIEW_SPRING_CONFIG);
-        dragScale.value = withSpring(0.96, PREVIEW_SPRING_CONFIG);
+        reportResize(top.value, height.value);
         isResizingBottom.value = withSpring(1);
-        indicatorOpacity.value = withTiming(1, { duration: 150 });
-        indicatorScale.value = withSpring(1, PREVIEW_SPRING_CONFIG);
         if (onItemDragStart) runOnJS(onItemDragStart)(placeId);
       })
       .onUpdate(event => {
@@ -474,12 +488,11 @@ const DraggableTimelineItem = React.memo(
           }
 
           previewHeight.value = finalHeight;
+          reportResize(top.value, finalHeight);
         }
       })
       .onEnd(() => {
         isDragging.value = 0;
-        dragOpacity.value = withSpring(1);
-        dragScale.value = withSpring(1);
         const snappedHeight =
           Math.round(height.value / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
         let finalHeight = Math.max(snappedHeight, MIN_ITEM_HEIGHT);
@@ -504,15 +517,6 @@ const DraggableTimelineItem = React.memo(
         height.value = withSpring(finalHeight);
         previewHeight.value = finalHeight;
 
-        indicatorOpacity.value = withDelay(
-          80,
-          withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) }),
-        );
-        indicatorScale.value = withDelay(
-          80,
-          withTiming(0.98, { duration: 220 }),
-        );
-
         const newStartMinutes =
           (top.value - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;
         const newEndMinutes = newStartMinutes + finalHeight / MINUTE_HEIGHT;
@@ -527,11 +531,9 @@ const DraggableTimelineItem = React.memo(
       })
       .onFinalize((_event, success) => {
         isResizingBottom.value = withSpring(0);
+        finishResize();
         if (!success) {
           isDragging.value = 0;
-          dragOpacity.value = withSpring(1);
-          dragScale.value = withSpring(1);
-          indicatorOpacity.value = withTiming(0, { duration: 150 });
           if (onItemDragEnd) runOnJS(onItemDragEnd)();
         }
       });
@@ -542,6 +544,8 @@ const DraggableTimelineItem = React.memo(
       const ids = seamIds ? seamIds.value : null;
       const isUpper = !!ids && ids.upper === placeId;
       const isLower = !!ids && ids.lower === placeId;
+      // 옮길 때만 들린 것처럼 보인다. 늘릴 때는 제자리에서 테두리로 알린다.
+      const isLifted = isDragging.value === 1 && resizeKey.value === -1;
       return {
         position: 'absolute',
         top: top.value + (isLower ? delta : 0),
@@ -550,14 +554,14 @@ const DraggableTimelineItem = React.memo(
         right: TIMELINE_BLOCK_RIGHT,
         opacity: exitOpacity.value * dragOpacity.value,
         transform: [
-          { scale: exitScale.value * dragScale.value },
+          { scale: exitScale.value },
           { translateY: exitTranslateY.value },
         ],
         shadowColor: COLORS.primary,
-        shadowOffset: { width: 0, height: isDragging.value === 1 ? 12 : 0 },
-        shadowOpacity: isDragging.value === 1 ? 0.3 : 0,
-        shadowRadius: isDragging.value === 1 ? 22 : 0,
-        elevation: isDragging.value === 1 ? 14 : 0,
+        shadowOffset: { width: 0, height: isLifted ? 12 : 0 },
+        shadowOpacity: isLifted ? 0.3 : 0,
+        shadowRadius: isLifted ? 22 : 0,
+        elevation: isLifted ? 14 : 0,
         zIndex: isDragging.value === 1 ? 100 : 1,
       };
     });
@@ -631,6 +635,7 @@ const DraggableTimelineItem = React.memo(
                 style={styles.flex1}
                 isTourAnchor={isTourAnchor}
                 isTourRunning={isTourRunning}
+                resizeTime={resizeTime}
               />
             </Animated.View>
           </GestureDetector>
@@ -640,7 +645,12 @@ const DraggableTimelineItem = React.memo(
             <GestureDetector gesture={panGestureResizeTop}>
               <Animated.View style={styles.resizeHandleTop}>
                 <Animated.View style={topHandleStyle}>
-                  <View style={styles.resizeHandleIndicator} />
+                  <View
+                    style={[
+                      styles.resizeHandleIndicator,
+                      resizeTime && styles.resizeHandleIndicatorActive,
+                    ]}
+                  />
                 </Animated.View>
               </Animated.View>
             </GestureDetector>
@@ -655,7 +665,12 @@ const DraggableTimelineItem = React.memo(
                 ]}
               >
                 <Animated.View style={bottomHandleStyle}>
-                  <View style={styles.resizeHandleIndicator} />
+                  <View
+                    style={[
+                      styles.resizeHandleIndicator,
+                      resizeTime && styles.resizeHandleIndicatorActive,
+                    ]}
+                  />
                 </Animated.View>
               </Animated.View>
             </GestureDetector>

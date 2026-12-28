@@ -691,6 +691,9 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(999),
     backgroundColor: '#8B93A0',
   },
+  resizeHandleIndicatorActive: {
+    backgroundColor: COLORS.primary,
+  },
   emptyContainer: {
     padding: normalize(20),
     alignItems: 'center',

@@ -93,6 +93,21 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 2,
   },
+  // 시간을 늘리는 중. 테두리가 굵어진 만큼(1px) 안쪽을 줄여 글자가 밀리지 않게 한다.
+  cardResizing: {
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    paddingLeft: 10,
+    paddingRight: 2,
+    shadowColor: '#1A1A1A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  cardResizingCompact: {
+    paddingVertical: 1,
+  },
   head: {
     flex: 1,
     flexDirection: 'row',
@@ -100,6 +115,9 @@ export const styles = StyleSheet.create({
     minWidth: 0,
     // 위 손잡이(위에서 5~9)와 이름표가 붙지 않도록 띄운다.
     marginTop: 12,
+  },
+  headResizing: {
+    marginTop: 11,
   },
   headCompact: {
     marginTop: 0,
@@ -156,6 +174,10 @@ export const styles = StyleSheet.create({
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
+  metaTextResizing: {
+    color: COLORS.primary,
+    fontFamily: FONTS.bold,
+  },
   memoText: {
     fontSize: 12,
     fontFamily: FONTS.regular,
@@ -167,6 +189,9 @@ export const styles = StyleSheet.create({
   actionContainer: {
     marginLeft: 4,
     marginTop: 9,
+  },
+  actionResizing: {
+    marginTop: 8,
   },
   actionCompact: {
     marginTop: 0,

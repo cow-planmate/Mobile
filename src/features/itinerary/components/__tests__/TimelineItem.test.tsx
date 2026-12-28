@@ -337,3 +337,21 @@ describe('TimelineItem ⋯ 동작 목록', () => {
     expect(openExternalUrl).not.toHaveBeenCalled();
   });
 });
+
+describe('TimelineItem 시간 늘리는 중', () => {
+  it('저장된 시간 대신 바뀔 시간을 보여 준다', () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <TimelineItem
+          item={basePlace}
+          resizeTime={{ startTime: '09:00', endTime: '10:15' }}
+        />,
+      );
+    });
+    const out: string[] = [];
+    collect(tree.toJSON(), out);
+    expect(out.join('')).toContain('09:00 ~ 10:15');
+    act(() => tree.unmount());
+  });
+});
