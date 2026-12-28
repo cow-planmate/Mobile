@@ -239,7 +239,6 @@ const DraggableTimelineItem = React.memo(
       place.startTime,
       place.endTime,
     ]);
-    // 한 줄짜리 블록에서는 잡지 않은 손잡이가 시간 글자에 닿아 끄는 동안 감춘다.
     const pushedTime = React.useMemo(
       () =>
         pushedStartTime && pushedEndTime
@@ -247,10 +246,11 @@ const DraggableTimelineItem = React.memo(
           : null,
       [pushedStartTime, pushedEndTime],
     );
+    // 한 줄짜리 블록에서는 잡지 않은 손잡이가 시간 글자에 닿아 끄는 동안 감춘다.
+    const liveTime = shownTime ?? pushedTime;
     const isShownCompact =
-      !!shownTime &&
-      timeToMinutes(shownTime.endTime) - timeToMinutes(shownTime.startTime) <
-        30;
+      !!liveTime &&
+      timeToMinutes(liveTime.endTime) - timeToMinutes(liveTime.startTime) < 30;
 
     const toShownTime = useCallback(
       (start: number, end: number) => ({
