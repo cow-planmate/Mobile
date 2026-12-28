@@ -10,6 +10,9 @@ const mockNavigation = {
   setParams: jest.fn(),
 } as any;
 
+jest.mock('../../../../navigation/navigationRef', () => ({
+  navigationRef: { isReady: () => false },
+}));
 jest.mock('@react-navigation/native', () => {
   const React = require('react');
   return {

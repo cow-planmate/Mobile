@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
+import Toast from 'react-native-toast-message';
 import HomeScreen from '../HomeScreen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppState } from 'react-native';
@@ -20,6 +21,14 @@ const mockNavigation = {
 } as any;
 
 const mockRoute = {} as any;
+
+let mockCurrentRoute = 'Home';
+jest.mock('../../../../navigation/navigationRef', () => ({
+  navigationRef: {
+    isReady: () => true,
+    getCurrentRoute: () => ({ name: mockCurrentRoute }),
+  },
+}));
 
 jest.mock('@react-navigation/native', () => {
   const React = require('react');
@@ -380,6 +389,35 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
 
     onRequestResult({ status: 'REJECTED', receiverNickname: '현우' });
     expect(mockShowAlert.mock.calls[1][0].buttons).toBeUndefined();
+    await ReactTestRenderer.act(async () => renderer.unmount());
+  });
+
+  it('일정을 편집하는 중이면 요청 결과를 창 대신 토스트로 알린다', async () => {
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <QueryClientProvider client={new QueryClient()}>
+          <HomeScreen navigation={mockNavigation} route={mockRoute} />
+        </QueryClientProvider>,
+      );
+    });
+    const { onRequestResult } = (useInvitationSse as jest.Mock).mock.lastCall[0];
+    mockShowAlert.mockClear();
+    const show = jest.spyOn(Toast, 'show').mockImplementation(() => {});
+    mockCurrentRoute = 'ItineraryEditor';
+
+    onRequestResult({ status: 'ACCEPTED', receiverNickname: '현우' });
+    await jest.advanceTimersByTimeAsync(300);
+    expect(show).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'success',
+        text1: '현우님이 요청을 수락했어요',
+      }),
+    );
+    expect(mockShowAlert).not.toHaveBeenCalled();
+
+    mockCurrentRoute = 'Home';
+    show.mockRestore();
     await ReactTestRenderer.act(async () => renderer.unmount());
   });
 

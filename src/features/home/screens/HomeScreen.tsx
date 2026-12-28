@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { AppState, AppStateStatus, Modal, BackHandler } from 'react-native';
+import {
+  AppState,
+  AppStateStatus,
+  BackHandler,
+  DeviceEventEmitter,
+  Modal,
+} from 'react-native';
 import { AppStackParamList } from '../../../navigation/types';
+import { navigationRef } from '../../../navigation/navigationRef';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { HomeScreenView } from './HomeScreen.view';
 import { useAlert } from '../../../contexts/AlertContext';
@@ -16,7 +23,12 @@ import {
 import { AirplaneLoading } from '../../../components/common';
 import { useCreateFullPlan } from '../../../hooks/usePlanQueries';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
-import { usePendingInvitationActions } from '../../../hooks/usePendingInvitations';
+import {
+  PENDING_INVITATIONS_QUERY_KEY,
+  usePendingInvitationActions,
+} from '../../../hooks/usePendingInvitations';
+import type { PendingInvitation } from '../../../api/trips';
+import { showToastAfterClose } from '../../../utils/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   formatDateLocal,
@@ -30,6 +42,7 @@ import {
   CollaborationRequestResult,
   describeRequestResultMessage,
   describeRequestResultTitle,
+  REQUEST_REJECTED_EVENT,
 } from '../../../utils/collaborationRequest';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import { useDoublePressExit } from '../../../hooks/useDoublePressExit';
@@ -49,6 +62,14 @@ type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
 // 시트가 닫히고 다음 시트가 올라오기까지의 간격.
 const SHEET_HANDOFF_MS = 220;
+
+/** 지금 보고 있는 화면이 일정 편집이면 그 화면 정보를 준다. 홈은 탭 안에 있어 바깥 화면을 모른다. */
+const getOpenEditor = () => {
+  const route = navigationRef.isReady()
+    ? navigationRef.getCurrentRoute()
+    : undefined;
+  return route?.name === 'ItineraryEditor' ? route : null;
+};
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
   const user = useAuthStore(state => state.user);
@@ -115,6 +136,25 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
   const handleRequestResult = useCallback(
     (result: CollaborationRequestResult) => {
+      // 일정을 편집하는 중이면 손을 멈추게 하는 창 대신 짧게 알린다.
+      if (getOpenEditor()) {
+        const isAccepted = result.status === 'ACCEPTED';
+        const notify = () =>
+          showToastAfterClose({
+            type: isAccepted ? 'success' : 'info',
+            text1: `${result.receiverNickname}님이 요청을 ${
+              isAccepted ? '수락' : '거절'
+            }했어요`,
+          });
+        if (!isAccepted) {
+          DeviceEventEmitter.emit(REQUEST_REJECTED_EVENT);
+          notify();
+          return;
+        }
+        // 권한 없음 화면이 걷힌 뒤에 띄워야 함께 사라지지 않는다.
+        void invalidatePlanCaches(queryClient).finally(notify);
+        return;
+      }
       if (result.status === 'ACCEPTED') {
         void invalidatePlanCaches(queryClient);
       }
@@ -187,6 +227,22 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         navigation.navigate('Notification');
         return;
       }
+
+      // 편집 중인 일정의 권한 요청은 편집 화면이 직접 알린다.
+      const editorPlanId = (
+        getOpenEditor()?.params as { planId?: string } | undefined
+      )?.planId;
+      const isShownInEditor =
+        !!editorPlanId &&
+        queryClient
+          .getQueryData<PendingInvitation[]>(PENDING_INVITATIONS_QUERY_KEY)
+          ?.some(
+            request =>
+              request.type === 'REQUEST' &&
+              String(request.planId).toLowerCase() ===
+                editorPlanId.toLowerCase(),
+          );
+      if (isShownInEditor) return;
 
       Toast.show({
         type: 'info',

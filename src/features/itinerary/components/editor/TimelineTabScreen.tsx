@@ -9,6 +9,7 @@ import Animated, {
 import WeatherHeader from '../weather/WeatherHeader';
 import { styles } from '../../screens/ItineraryEditorScreen.styles';
 import { formatDateLocal } from '../../../../utils/timeUtils';
+import OfflineBand from './OfflineBand';
 import TimelineComponent from './TimelineComponent';
 import { EditorStateContext } from './EditorStateContext';
 import { WEATHER_BAND_HEIGHT } from './editorConstants';
@@ -55,6 +56,7 @@ const TimelineTabScreen = React.memo(() => {
     onOpenDetail,
     onShowPlaceDetail,
     weatherMap,
+    isOffline,
     pendingPlace,
     previewStartTime,
     previewEndTime,
@@ -78,7 +80,12 @@ const TimelineTabScreen = React.memo(() => {
   return (
     <View style={styles.timelineStage}>
       <View pointerEvents="none" style={styles.timelineSceneBackdrop} />
-      {selectedDay && currentWeather && (
+      {isOffline && (
+        <View pointerEvents="none" style={styles.timelineWeatherOverlay}>
+          <OfflineBand />
+        </View>
+      )}
+      {!isOffline && selectedDay && currentWeather && (
         <Animated.View
           pointerEvents="none"
           style={[styles.timelineWeatherOverlay, bandStyle]}
@@ -107,7 +114,11 @@ const TimelineTabScreen = React.memo(() => {
                   })
               : undefined
           }
-          topPadding={selectedDay && currentWeather ? WEATHER_BAND_HEIGHT : 0}
+          topPadding={
+            isOffline || (selectedDay && currentWeather)
+              ? WEATHER_BAND_HEIGHT
+              : 0
+          }
           bottomPadding={sheetInset}
           pendingPlace={pendingPlace}
           previewStartTime={previewStartTime}

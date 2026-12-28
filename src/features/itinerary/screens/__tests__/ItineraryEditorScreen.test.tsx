@@ -939,6 +939,17 @@ describe('ItineraryEditorScreen Component', () => {
 
     expect(mockPreventDefault).not.toHaveBeenCalled();
     expect(mockShowAlert).not.toHaveBeenCalled();
+
+    // 목록을 다시 받는 동안에도 화면이 걷혔다 덮이지 않는다.
+    mockPlanOwnership.isResolved = false;
+    await act(async () => {
+      tree!.update(
+        <ItineraryEditorScreen route={mockRoute} navigation={mockNavigation} />,
+      );
+    });
+    expect(tree!.root.findByType(EditAccessGate).props.visible).toBe(true);
+    mockPlanOwnership.isResolved = true;
+
     mockPlanOwnership.isEditor = true;
     mockPlanOwnership.canEdit = true;
     await act(async () => {
@@ -1510,7 +1521,7 @@ describe('일정 편집기 제스처 및 UI 동작 개선', () => {
 
   it('장소 추가 시트가 날씨 띠 바로 밑까지 최대 확장되는 3단계로 붙는다', () => {
     expect(source).toContain(
-      'sheetTopGap = hasWeather ? WEATHER_BAND_HEIGHT : normalize(8)',
+      'sheetTopGap = hasTopBand ? WEATHER_BAND_HEIGHT : normalize(8)',
     );
   });
 });

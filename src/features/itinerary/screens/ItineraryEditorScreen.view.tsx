@@ -133,6 +133,8 @@ export interface ItineraryEditorScreenViewProps {
   onOpenChecklist: () => void;
   onOpenChatbot: () => void;
   isChatbotOpen?: boolean;
+  /** 연결이 끊긴 채일 때. 날씨 띠 자리에 안내를 띄운다. */
+  isOffline?: boolean;
   onCloseChatbot?: () => void;
   onChatbotApplied?: () => void;
   onUndo: () => void;
@@ -190,6 +192,7 @@ export default function ItineraryEditorScreenView({
   onOpenChecklist,
   onOpenChatbot,
   isChatbotOpen = false,
+  isOffline = false,
   onCloseChatbot,
   onChatbotApplied,
   onUndo,
@@ -406,6 +409,7 @@ export default function ItineraryEditorScreenView({
       onOpenDetail,
       onShowPlaceDetail,
       weatherMap,
+      isOffline,
       handleAddPlace,
       planId,
       destination,
@@ -436,6 +440,7 @@ export default function ItineraryEditorScreenView({
     onOpenDetail,
     onShowPlaceDetail,
     weatherMap,
+    isOffline,
     handleAddPlace,
     planId,
     destination,
@@ -582,11 +587,11 @@ export default function ItineraryEditorScreenView({
   const selectedDayDateStr = selectedDay
     ? formatDateLocal(selectedDay.date)
     : '';
-  const hasWeather = Boolean(
-    selectedDay && weatherMap && weatherMap[selectedDayDateStr],
-  );
-  /** 3단계는 날씨 띠가 있으면 그 바로 밑, 없으면 일차 탭 바로 밑(8px)까지 올라온다. */
-  const sheetTopGap = hasWeather ? WEATHER_BAND_HEIGHT : normalize(8);
+  const hasTopBand =
+    isOffline ||
+    Boolean(selectedDay && weatherMap && weatherMap[selectedDayDateStr]);
+  /** 3단계는 날씨 띠(또는 연결 끊김 안내)가 있으면 그 바로 밑, 없으면 일차 탭 바로 밑(8px)까지 올라온다. */
+  const sheetTopGap = hasTopBand ? WEATHER_BAND_HEIGHT : normalize(8);
 
   const onBodyLayout = useCallback(
     (event: any) => {
@@ -756,9 +761,7 @@ export default function ItineraryEditorScreenView({
       const gridTop =
         gridTopRef.current ||
         bodyTop.current +
-          (selectedDay && weatherMap[formatDateLocal(selectedDay.date)]
-            ? WEATHER_BAND_HEIGHT
-            : 0);
+          (hasTopBand ? WEATHER_BAND_HEIGHT : 0);
       const areaTop = timelineTop.current;
       // 시트가 접힌 뒤의 시간표 바닥. 손잡이 줄 위까지가 놓을 수 있는 자리다.
       const areaBottom =
@@ -779,8 +782,7 @@ export default function ItineraryEditorScreenView({
       dayStartMinutes,
       dayEndMinutes,
       gridOffsetMinutes,
-      selectedDay,
-      weatherMap,
+      hasTopBand,
     ],
   );
 
@@ -1289,8 +1291,10 @@ export default function ItineraryEditorScreenView({
             않는다.
 
             창이 떠 있는 동안에는 이 단추도 치운다. 창이 이 자리까지 내려와
-            겹치고, 닫기는 창 머릿줄의 X가 맡는다. */}
-          {!isChatbotOpen && (
+            겹치고, 닫기는 창 머릿줄의 X가 맡는다.
+
+            장소 놓을 자리를 고르거나 끄는 동안에도 치운다. "여기에 놓기"를 가린다. */}
+          {!isChatbotOpen && !pendingPlace && !draggingPlace && (
             <Animated.View
               pointerEvents={floatingPointerEvents}
               style={[styles.floatingAssistContainer, floatingAssistAnimStyle]}

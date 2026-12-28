@@ -11,6 +11,8 @@ export const EditorStateContext = createContext<{
   /** 블록의 ⓘ. 시간표는 화면 깊숙이 있어 맥락으로 내려보낸다. */
   onShowPlaceDetail?: (target: PlaceDetailTarget) => void;
   weatherMap: any;
+  /** 연결이 끊긴 채라 날씨 띠 자리에 안내를 띄운다. */
+  isOffline: boolean;
   handleAddPlace: any;
   planId: any;
   destination: any;

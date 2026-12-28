@@ -61,6 +61,8 @@ import ParticipantsModal from '../components/ParticipantsModal';
 import PlanMapModal from '../components/PlanMapModal';
 import ChecklistSheet from '../components/checklist/ChecklistSheet';
 import EditAccessGate from '../components/EditAccessGate';
+import { EditRequestPrompt } from '../../notification';
+import { useConnectionNotice } from '../hooks/useConnectionNotice';
 import { CoachmarkProvider, EditorCoachmark } from '../coachmark';
 import type { CoachmarkTargetId } from '../coachmark';
 
@@ -228,8 +230,13 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
 
   // 새로 만드는 일정(planId 없음)은 판정 대상이 아니다. 소유/편집 목록 갱신이 끝난
   // 뒤에만 권한 없음으로 단정한다 — 갱신 중에는 직전 목록이 남아 오판이 난다.
+  // 한 번 단정했으면 갱신하는 동안에도 유지한다. 그러지 않으면 화면이 깜빡인다.
+  const wasAccessDeniedRef = useRef(false);
   const isAccessDenied =
-    !!route.params.planId && isMembershipResolved && !canEdit;
+    !!route.params.planId &&
+    !canEdit &&
+    (isMembershipResolved || wasAccessDeniedRef.current);
+  wasAccessDeniedRef.current = isAccessDenied;
 
   const handleRefreshMembership = useCallback(() => {
     if (queryClient) {
@@ -486,6 +493,10 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   }, [weatherDestinationId, weatherRangeStart, weatherRangeEnd, weatherKey]);
 
   const hasInitialFetchedRef = useRef(false);
+  const isOffline = useConnectionNotice(
+    isConnected,
+    !!planId && !isAccessDenied,
+  );
   const isConnectedRef = useRef(isConnected);
   isConnectedRef.current = isConnected;
 
@@ -1170,6 +1181,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         onCloseChatbot={() => setChatbotVisible(false)}
         // 반영은 서버에서 일정을 통째로 바꾼다. 지금 화면 것과 어긋나므로
         // 편집 중인 방의 최신 일정을 다시 받아 온다.
+        isOffline={isOffline}
         onChatbotApplied={() => {
           noteServerEdit();
           void fetchPlanDetailsRef.current();
@@ -1334,6 +1346,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
           />
         )}
       </Modal>
+      {!!planId && isPlanOwner && <EditRequestPrompt planId={String(planId)} />}
       <EditAccessGate
         visible={isAccessDenied}
         planId={planId ?? null}
