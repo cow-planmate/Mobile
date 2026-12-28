@@ -29,6 +29,7 @@ jest.mock('react-native-fast-image', () => ({
 const mockShowAlert = jest.fn();
 const mockDisconnect = jest.fn();
 const mockClearSession = jest.fn();
+const mockUpdateNickname = jest.fn();
 const mockRevokeRefreshToken = jest.fn();
 const mockSetQueryData = jest.fn();
 const mockInvalidateQueries = jest.fn();
@@ -57,7 +58,10 @@ jest.mock('../../../../contexts/WebSocketContext', () => ({
 jest.mock('../../../../store/useAuthStore', () => ({
   useAuthStore: Object.assign(
     (selector: (state: unknown) => unknown) =>
-      selector({ user: { userId: 'user-1' } }),
+      selector({
+        user: { userId: 'user-1' },
+        updateNickname: mockUpdateNickname,
+      }),
     {
       getState: () => ({
         clearSession: mockClearSession,
@@ -149,6 +153,21 @@ describe('ProfileScreen mutations', () => {
       expect.objectContaining({ text1: '프로필 공개를 바꾸지 못했어요' }),
     );
     act(() => tree.unmount());
+  });
+
+  it('받은 닉네임이 바뀌면 상단바가 쓰는 로그인 정보도 맞춘다', () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<ProfileScreen route={{ params: {} }} />);
+    });
+    expect(mockUpdateNickname).toHaveBeenLastCalledWith('PlanMate');
+
+    mockProfileState = { data: { name: '새이름', myPlans: [] } };
+    act(() => tree.update(<ProfileScreen route={{ params: {} }} />));
+    expect(mockUpdateNickname).toHaveBeenLastCalledWith('새이름');
+
+    act(() => tree.unmount());
+    mockProfileState = {};
   });
 
   it('clears the local session before the account deletion success alert is confirmed', async () => {

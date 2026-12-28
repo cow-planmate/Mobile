@@ -84,6 +84,13 @@ export default function ProfileScreen({ route }: any) {
     });
   }, [refetch]);
   const authUser = useAuthStore(state => state.user);
+  const updateNickname = useAuthStore(state => state.updateNickname);
+  const nickname = data?.name;
+
+  // 상단바 메뉴는 로그인할 때 저장한 닉네임을 쓴다. 여기서 바꾸거나 웹에서 바꾼 이름을 맞춰 둔다.
+  useEffect(() => {
+    if (nickname) void updateNickname(nickname);
+  }, [nickname, updateNickname]);
 
   const [isThemeModalVisible, setThemeModalVisible] = useState(false);
   const [isPasswordModalVisible, setPasswordModalVisible] = useState(false);

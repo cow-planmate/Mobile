@@ -38,6 +38,8 @@ interface AuthState {
   lastLoginEmail: string | null;
   setNeedsThemeSelection: (val: boolean) => void;
   setUser: (user: User | null) => void;
+  /** 닉네임이 바뀌었을 때 화면과 기기에 저장해 둔 로그인 정보를 함께 고친다. */
+  updateNickname: (nickname: string) => Promise<void>;
 
   initialize: () => Promise<void>;
 
@@ -305,6 +307,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       throw error;
     } finally {
       set({ isLoading: false });
+    }
+  },
+
+  updateNickname: async nickname => {
+    const { user } = get();
+    if (!user || user.nickname === nickname) return;
+
+    const nextUser = { ...user, nickname };
+    set({ user: nextUser });
+    try {
+      await AsyncStorage.setItem('user', JSON.stringify(nextUser));
+    } catch (error) {
+      console.error('Failed to save nickname:', error);
     }
   },
 
