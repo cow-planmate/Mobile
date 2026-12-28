@@ -229,7 +229,19 @@ const mapToTimetablePlaceBlockDto = (place: Place, timetableId?: number) => {
 };
 
 export function ItineraryProvider({ children }: PropsWithChildren) {
-  const [days, setDays] = useState<Day[]>([]);
+  const [days, setDaysState] = useState<Day[]>([]);
+  const latestDaysRef = useRef<Day[]>(days);
+  // 바뀐 결과를 그 자리에서 계산한다. 리액트에 맡기면 잇달아 바꿀 때 두 번째 계산이
+  // 다음 그리기까지 미뤄져, 화면만 바뀌고 서버로는 보내지 않는 일이 생긴다.
+  const setDays = useCallback<React.Dispatch<React.SetStateAction<Day[]>>>(
+    action => {
+      const next =
+        typeof action === 'function' ? action(latestDaysRef.current) : action;
+      latestDaysRef.current = next;
+      setDaysState(next);
+    },
+    [],
+  );
   const [lastAddedPlaceId, setLastAddedPlaceId] = useState<string | null>(null);
   const { sendMessage, subscribeToMessages, unsubscribeFromMessages } =
     useWebSocket();
@@ -242,7 +254,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     setLastAddedPlaceId(null);
     pendingBlockSyncRef.current.clear();
     pendingPlaceCreateRef.current = [];
-  }, []);
+  }, [setDays]);
 
   const flushPendingPlaceCreates = useCallback(
     (dateString: string, timetableId: number) => {
@@ -617,7 +629,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         });
       }
     }, 0);
-  }, [sendMessage, sendBlockSync]);
+  }, [setDays, sendMessage, sendBlockSync]);
 
   const deletePlaceFromDay = useCallback((dayIndex: number, placeId: string) => {
     let placeToDelete: Place | undefined;
@@ -653,7 +665,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         sendBlockSync('delete', placeToDelete, dayTimetableId);
       }
     }, 0);
-  }, [sendBlockSync]);
+  }, [setDays, sendBlockSync]);
 
   const updatePlaceTimes = useCallback((
     dayIndex: number,
@@ -705,7 +717,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         });
       }
     }, 0);
-  }, [sendBlockSync]);
+  }, [setDays, sendBlockSync]);
 
   const updatePlaceMemo = useCallback((dayIndex: number, placeId: string, memo: string) => {
     let finalPlace: Place | undefined;
@@ -736,7 +748,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         sendBlockSync('update', finalPlace, dayTimetableId, ['memo']);
       }
     }, 0);
-  }, [sendBlockSync]);
+  }, [setDays, sendBlockSync]);
 
   const updatePlaceDetails = useCallback((
     dayIndex: number,
@@ -818,7 +830,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         });
       }
     }, 0);
-  }, [sendBlockSync]);
+  }, [setDays, sendBlockSync]);
 
   const reorderPlacesInDay = useCallback(
     (dayIndex: number, orderedPlaceIds: string[]) => {
@@ -881,7 +893,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         }
       }, 0);
     },
-    [sendBlockSync],
+    [setDays, sendBlockSync],
   );
 
   const contextValue = useMemo(() => ({
@@ -898,6 +910,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     reorderPlacesInDay,
   }), [
     days,
+    setDays,
     lastAddedPlaceId,
     resetItinerary,
     addPlaceToDay,

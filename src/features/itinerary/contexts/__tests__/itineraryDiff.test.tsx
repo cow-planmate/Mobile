@@ -407,3 +407,17 @@ describe('blockId 판별 (F-18)', () => {
     expect(sends[0][2].blockId).toBe(1001);
   });
 });
+
+describe('잇달아 바꾸기', () => {
+  it('화면이 다시 그려지기 전에 보낼 때가 되어도 두 변경을 모두 보낸다', () => {
+    mount();
+
+    act(() => {
+      ctx.updatePlaceTimes(0, '1001', '09:00', '09:30');
+      ctx.updatePlaceTimes(0, '1002', '10:30', '12:00');
+      jest.runAllTimers();
+    });
+
+    expect(blockSends().map(call => call[2].blockId)).toEqual([1001, 1002]);
+  });
+});
