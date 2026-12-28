@@ -5,7 +5,6 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
-  withSequence,
   Easing,
 } from 'react-native-reanimated';
 import { Place } from '../TimelineItem';
@@ -25,7 +24,6 @@ interface AnimatedPlacementPreviewProps {
   previewEndTime?: string | null;
   offsetMinutes: number;
   isDragging?: boolean;
-  dropBlocked?: boolean;
   onConfirm?: () => void;
 }
 
@@ -37,7 +35,6 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
       previewEndTime,
       offsetMinutes,
       isDragging = false,
-      dropBlocked = false,
       onConfirm,
     }) => {
       const startMin = previewStartTime
@@ -54,15 +51,6 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
         if (startMin === null || endMin === null) return MIN_ITEM_HEIGHT;
         return Math.max((endMin - startMin) * MINUTE_HEIGHT, MIN_ITEM_HEIGHT);
       }, [startMin, endMin]);
-
-      const lastTopRef = useRef<number>(targetTop ?? GRID_TOP_OFFSET);
-      if (targetTop !== null) {
-        lastTopRef.current = targetTop;
-      }
-      const lastHeightRef = useRef<number>(targetHeight);
-      if (startMin !== null && endMin !== null) {
-        lastHeightRef.current = targetHeight;
-      }
 
       const animTop = useSharedValue(targetTop ?? GRID_TOP_OFFSET);
       const animHeight = useSharedValue(targetHeight);
@@ -95,17 +83,6 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
             animOpacity.value = withTiming(1, { duration: 120 });
             animScale.value = withSpring(1, PREVIEW_SPRING_CONFIG);
           }
-        } else if (dropBlocked) {
-          animTop.value = withSpring(lastTopRef.current, PREVIEW_SPRING_CONFIG);
-          animHeight.value = withSpring(
-            lastHeightRef.current,
-            PREVIEW_SPRING_CONFIG,
-          );
-          animOpacity.value = withTiming(1, { duration: 150 });
-          animScale.value = withSequence(
-            withTiming(0.97, { duration: 80 }),
-            withSpring(1, PREVIEW_SPRING_CONFIG),
-          );
         } else {
           animOpacity.value = withTiming(0, { duration: 120 });
           animScale.value = withTiming(0.96, { duration: 120 });
@@ -114,7 +91,6 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
         pendingPlace,
         targetTop,
         targetHeight,
-        dropBlocked,
         animTop,
         animHeight,
         animOpacity,
@@ -129,68 +105,47 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
       }));
 
       if (!pendingPlace) return null;
-      if (targetTop === null && !dropBlocked) return null;
-
-      if (dropBlocked) {
-        return (
-          <Animated.View
-            style={[
-              styles.previewBanner,
-              styles.previewBannerBlocked,
-              animatedStyle,
-            ]}
-            pointerEvents="none"
-          >
-            <Text
-              style={styles.previewBannerBlockedText}
-              maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-            >
-              공간 부족
-            </Text>
-          </Animated.View>
-        );
-      }
+      if (targetTop === null) return null;
 
       return (
         <Animated.View
-          style={[
-            styles.previewBanner,
-            isDragging && styles.previewBannerDragging,
-            animatedStyle,
-          ]}
+          style={[styles.previewBanner, animatedStyle]}
           pointerEvents={isDragging ? 'none' : 'box-none'}
         >
-          <View style={styles.previewBannerInfo}>
-            <Text
-              style={styles.previewBannerName}
-              numberOfLines={1}
-              maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-            >
-              {pendingPlace.name}
-            </Text>
-            <Text
-              style={styles.previewBannerTime}
-              maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-            >
-              {previewStartTime} ~ {previewEndTime} ({pendingPlace.type})
-            </Text>
-          </View>
+          {/* 끄는 동안 이름과 시간은 손끝의 카드가 보여 준다. */}
           {!isDragging && (
-            <TouchableOpacity
-              onPress={onConfirm}
-              style={styles.previewBannerActionButton}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityLabel="여기에 놓기"
-              hitSlop={8}
-            >
-              <Text
-                style={styles.previewBannerActionText}
-                maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+            <>
+              <View style={styles.previewBannerInfo}>
+                <Text
+                  style={styles.previewBannerName}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                >
+                  {pendingPlace.name}
+                </Text>
+                <Text
+                  style={styles.previewBannerTime}
+                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                >
+                  {previewStartTime} ~ {previewEndTime} ({pendingPlace.type})
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={onConfirm}
+                style={styles.previewBannerActionButton}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel="여기에 놓기"
+                hitSlop={8}
               >
-                여기에 놓기
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={styles.previewBannerActionText}
+                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                >
+                  여기에 놓기
+                </Text>
+              </TouchableOpacity>
+            </>
           )}
         </Animated.View>
       );

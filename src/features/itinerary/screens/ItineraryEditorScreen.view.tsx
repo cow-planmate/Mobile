@@ -425,7 +425,6 @@ export default function ItineraryEditorScreenView({
       onConfirmPlacement,
       onCancelPlacement,
       isDragging: !!draggingPlace,
-      dropBlocked,
       gridRef: gridViewRef,
       onTimelineScrollY: handleTimelineScrollY,
       requestAutoScroll,
@@ -457,7 +456,6 @@ export default function ItineraryEditorScreenView({
     onConfirmPlacement,
     onCancelPlacement,
     draggingPlace,
-    dropBlocked,
     sheetRest,
     handleTimelineItemDragStart,
     handleTimelineItemDragEnd,
@@ -849,6 +847,21 @@ export default function ItineraryEditorScreenView({
   );
 
   const draggingRef = useRef<Omit<Place, 'startTime' | 'endTime'> | null>(null);
+
+  // 손을 떼면 미리보기 시간이 먼저 비워진다. 카드가 사라지는 동안 글자가 바뀌지
+  // 않게 마지막 내용을 들고 있는다.
+  const ghostSlot = useRef<{
+    start?: string | null;
+    end?: string | null;
+    blocked: boolean;
+  }>({ blocked: false });
+  if (draggingRef.current) {
+    ghostSlot.current = {
+      start: previewStartTime,
+      end: previewEndTime,
+      blocked: dropBlocked,
+    };
+  }
 
   const handlePickUpPlace = useCallback(
     (
@@ -1456,6 +1469,9 @@ export default function ItineraryEditorScreenView({
           시트와 시간표 어느 쪽 위로도 지나갈 수 있다. */}
       <PlaceDragGhost
         place={draggingPlace}
+        startTime={ghostSlot.current.start}
+        endTime={ghostSlot.current.end}
+        blocked={ghostSlot.current.blocked}
         x={dragX}
         y={dragY}
         lift={dragLift}

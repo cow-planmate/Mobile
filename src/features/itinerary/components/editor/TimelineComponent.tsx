@@ -63,8 +63,6 @@ const TimelineComponent = React.memo(
       getScrollY?: () => number;
       /** 끌어놓는 중이면 확인·취소 버튼 없이 점선만 그린다 */
       isDragging?: boolean;
-      /** 비켜설 빈자리조차 없을 때 */
-      dropBlocked?: boolean;
       onItemDragStart?: () => void;
       onItemDragEnd?: () => void;
     }
@@ -89,7 +87,6 @@ const TimelineComponent = React.memo(
         requestAutoScroll,
         getScrollY,
         isDragging = false,
-        dropBlocked = false,
         onItemDragStart,
         onItemDragEnd,
       },
@@ -416,7 +413,6 @@ const TimelineComponent = React.memo(
                   previewEndTime={previewEndTime}
                   offsetMinutes={offsetMinutes}
                   isDragging={isDragging}
-                  dropBlocked={dropBlocked}
                   onConfirm={onConfirmPlacement}
                 />
               </View>

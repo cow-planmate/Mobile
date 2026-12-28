@@ -27,7 +27,6 @@ export const EditorStateContext = createContext<{
   onConfirmPlacement: any;
   onCancelPlacement?: () => void;
   isDragging: boolean;
-  dropBlocked: boolean;
   gridRef: React.RefObject<View | null>;
   onTimelineScrollY: (offsetY: number) => void;
   requestAutoScroll: (pointY: number) => number;
