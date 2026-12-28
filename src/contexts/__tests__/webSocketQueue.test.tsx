@@ -386,3 +386,55 @@ describe('disconnect 시 큐 보존 (F-8)', () => {
     expect(newClient.publish).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('되돌리기 묶음', () => {
+  const actions = () => publishedBodies().map((body: any) => body.action);
+  const press = (action: 'undo' | 'redo') =>
+    act(() => ws.sendMessage(action, 'history', null));
+
+  it('한 동작에서 보낸 변경 수만큼 함께 되돌리고 다시 실행한다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    act(() => {
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+    });
+
+    send({ blockId: 1 });
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    send({ blockId: 2 });
+    send({ blockId: 3 });
+    mockClient.publish.mockClear();
+
+    press('undo');
+    expect(actions()).toEqual(['undo', 'undo']);
+    press('redo');
+    expect(actions()).toEqual(['undo', 'undo', 'redo', 'redo']);
+    press('undo');
+    press('undo');
+    expect(actions().slice(4)).toEqual(['undo', 'undo', 'undo']);
+  });
+
+  it('접속이 끊기면 서버 기록도 없어지므로 세어 둔 것을 비운다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    act(() => {
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+    });
+    send({ blockId: 1 });
+    send({ blockId: 2 });
+
+    act(() => {
+      mockClient.simulateSocketClose();
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+    });
+    mockClient.publish.mockClear();
+    press('undo');
+
+    expect(actions()).toEqual(['undo']);
+  });
+});

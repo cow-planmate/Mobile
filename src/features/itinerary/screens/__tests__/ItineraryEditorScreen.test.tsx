@@ -281,6 +281,7 @@ const mockWebSocket = {
   isConnected: false,
   subscribeToMessages: jest.fn(),
   unsubscribeFromMessages: jest.fn(),
+  noteServerEdit: jest.fn(),
 };
 jest.mock('../../../../contexts/WebSocketContext', () => ({
   useWebSocket: () => mockWebSocket,

@@ -14,6 +14,7 @@ import gravatarUrl from '../utils/gravatarUrl';
 import { resolveApiUrl } from '../utils/apiUrl';
 import { ensureFreshAccessToken } from '../api/axiosConfig';
 import { createPlanChecklistSyncMessage } from '../api/checklist';
+import { createUndoGroups } from './undoGroups';
 
 const ROOM_READY_FALLBACK_MS = 2000;
 
@@ -52,6 +53,8 @@ interface WebSocketContextType {
     target: any,
     eventId?: string,
   ) => void;
+  /** 서버가 내 이름으로 일정을 바꿨을 때(AI 제안 반영) 부른다. 되돌리기 단위를 맞춘다. */
+  noteServerEdit: () => void;
   subscribeToMessages: (callback: (msg: any) => void) => void;
   unsubscribeFromMessages: (callback: (msg: any) => void) => void;
 }
@@ -81,6 +84,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       eventId?: string;
     }>
   >([]);
+
+  const undoGroups = useRef(createUndoGroups()).current;
 
   const isRoomReadyRef = useRef<boolean>(false);
   const readyFallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -240,6 +245,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         isConnectingRef.current = false;
         wsLog('WebSocket Connection Closed');
         setIsConnected(false);
+        undoGroups.reset();
 
         isRoomReadyRef.current = false;
         if (readyFallbackTimer.current) {
@@ -275,8 +281,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsConnected(false);
     setOnlineUsers([]);
     currentPlanId.current = null;
+    undoGroups.reset();
 
-  }, []);
+  }, [undoGroups]);
 
   const sendMessageInternal = (
     client: ProtoSyncClient,
@@ -351,7 +358,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
-  const sendMessage = useCallback((
+  const sendOne = useCallback((
     action: string,
     targetName: string,
     target: any,
@@ -387,6 +394,24 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     sendMessageInternal(client, planId, action, targetName, target, eventId);
   }, []);
 
+  const sendMessage = useCallback((
+    action: string,
+    targetName: string,
+    target: any,
+    eventId?: string,
+  ) => {
+    let count = 1;
+    if (action === 'undo') count = undoGroups.takeUndo();
+    else if (action === 'redo') count = undoGroups.takeRedo();
+    else undoGroups.sent();
+
+    for (let i = 0; i < count; i += 1) {
+      sendOne(action, targetName, target, eventId);
+    }
+  }, [sendOne, undoGroups]);
+
+  const noteServerEdit = undoGroups.serverEdited;
+
   useEffect(() => {
 
     return () => {
@@ -401,6 +426,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     disconnect,
     getCurrentRoomId,
     sendMessage,
+    noteServerEdit,
     subscribeToMessages,
     unsubscribeFromMessages,
   }), [
@@ -410,6 +436,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     disconnect,
     getCurrentRoomId,
     sendMessage,
+    noteServerEdit,
     subscribeToMessages,
     unsubscribeFromMessages,
   ]);

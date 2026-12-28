@@ -252,6 +252,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     isConnected,
     subscribeToMessages,
     unsubscribeFromMessages,
+    noteServerEdit,
   } = useWebSocket();
   const { fetchAllRecommendations, resetPlaces } = usePlaces();
   const planId = route.params.planId;
@@ -1169,7 +1170,10 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         onCloseChatbot={() => setChatbotVisible(false)}
         // 반영은 서버에서 일정을 통째로 바꾼다. 지금 화면 것과 어긋나므로
         // 편집 중인 방의 최신 일정을 다시 받아 온다.
-        onChatbotApplied={() => void fetchPlanDetailsRef.current()}
+        onChatbotApplied={() => {
+          noteServerEdit();
+          void fetchPlanDetailsRef.current();
+        }}
         onUndo={handleUndo}
         onRedo={handleRedo}
         participantsCount={onlineUsers.length}
