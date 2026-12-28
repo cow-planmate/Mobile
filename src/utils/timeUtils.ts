@@ -285,6 +285,21 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
         anchor.endTime = toExactTime(Math.max(end, start + 15));
       }
     }
+    // 같은 시각에 시작하는 장소가 뒤로는 다 들어가지 못하고 앞에 자리가 있으면 앞으로 보낸다.
+    while (
+      anchorIndex + 1 < sortedPlaces.length &&
+      timeToMinutes(sortedPlaces[anchorIndex + 1].startTime) === wantedStart &&
+      sortedPlaces
+        .slice(anchorIndex)
+        .reduce((sum, p) => sum + getDuration(p), wantedStart) >
+        MAX_END_MINUTES &&
+      roomBefore(anchorIndex) + getDuration(sortedPlaces[anchorIndex + 1]) <=
+        wantedStart
+    ) {
+      sortedPlaces[anchorIndex] = sortedPlaces[anchorIndex + 1];
+      anchorIndex += 1;
+      sortedPlaces[anchorIndex] = anchor;
+    }
   }
   // 뒤에 남은 장소들이 15분씩은 들어가도록, 각 장소가 늦어도 마쳐야 하는 시각.
   const latestEnd = (index: number) =>

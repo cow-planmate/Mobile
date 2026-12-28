@@ -197,6 +197,32 @@ describe('하루 끝에 자리가 모자랄 때', () => {
     ]);
   });
 
+  it('같은 시각에 놓아 뒤가 모자라면 있던 장소가 앞으로 비켜난다', () => {
+    const move = (firstEnd: string) =>
+      resolveConflictsAndSort(
+        [
+          { id: 'a', startTime: '09:00', endTime: firstEnd },
+          { id: 'b', startTime: '19:00', endTime: '20:00' },
+          { id: 'c', startTime: '19:00', endTime: '20:00' },
+        ],
+        'b',
+        20 * 60,
+        9 * 60,
+      ).map(p => `${p.id} ${p.startTime}~${p.endTime}`);
+
+    expect(move('10:00')).toEqual([
+      'a 09:00~10:00',
+      'c 18:00~19:00',
+      'b 19:00~20:00',
+    ]);
+    // 앞도 차 있으면 뒤에 15분을 남긴다.
+    expect(move('19:00')).toEqual([
+      'a 09:00~19:00',
+      'b 19:00~19:45',
+      'c 19:45~20:00',
+    ]);
+  });
+
   it('자리가 넉넉하면 머무는 시간을 줄이지 않는다', () => {
     expect(extend('17:00')).toEqual([
       'a 09:00~17:00',
