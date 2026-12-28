@@ -46,8 +46,11 @@ export const useUnreadMessageCount = (enabled = true) =>
     select: rooms => rooms.items.reduce((sum, room) => sum + room.unreadCount, 0),
   });
 
+// 상대가 요청을 수락해도 앱은 알 수 없으므로, 화면을 열거나 앱으로 돌아올 때마다 새로 받는다.
+const REFRESH_ON_VIEW = { refetchOnMount: 'always', refetchOnWindowFocus: 'always' } as const;
+
 export const useFriends = (enabled = true) =>
-  useQuery({ queryKey: KEYS.friends, queryFn: fetchFriends, enabled });
+  useQuery({ queryKey: KEYS.friends, queryFn: fetchFriends, enabled, ...REFRESH_ON_VIEW });
 export const useFriendRequests = (enabled = true) =>
   useQuery({ queryKey: KEYS.requests, queryFn: fetchFriendRequests, enabled });
 /** 내가 친구 요청을 보내고 답을 기다리는 사람들의 id */
@@ -56,6 +59,7 @@ export const useSentFriendRequestIds = (enabled = true) =>
     queryKey: KEYS.sentRequests,
     queryFn: fetchSentFriendRequests,
     enabled,
+    ...REFRESH_ON_VIEW,
     select: requests =>
       requests.filter(request => request.status === 'PENDING').map(request => request.addresseeId),
   });

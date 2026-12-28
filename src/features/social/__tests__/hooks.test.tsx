@@ -1,6 +1,10 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  focusManager,
+} from '@tanstack/react-query';
 import * as api from '../api';
 import { useFriendRelation, useSendFriendRequest } from '../hooks';
 
@@ -35,7 +39,15 @@ let tree: renderer.ReactTestRenderer;
 let client: QueryClient;
 const mount = async (userId: string) => {
   client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    // 앱처럼 받은 목록을 한동안 그대로 쓰는 설정에서도 확인한다.
+    defaultOptions: {
+      queries: {
+        retry: false,
+        gcTime: Infinity,
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+      },
+    },
   });
   act(() => {
     tree = renderer.create(
@@ -83,4 +95,41 @@ it('보낸 요청 목록을 못 받아도 방금 보낸 요청은 요청함으�
   });
   await waitUntil(() => result.relation === 'sent');
   expect(result.relation).toBe('sent');
+});
+
+describe('상대가 내 요청을 수락한 뒤', () => {
+  const accept = () => {
+    mocked.fetchFriends.mockResolvedValue(page([user('waiting')]));
+    mocked.fetchSentFriendRequests.mockResolvedValue([]);
+  };
+
+  it('화면을 다시 열면 친구로 보인다', async () => {
+    await mount('waiting');
+    expect(result.relation).toBe('sent');
+    accept();
+
+    act(() => tree.unmount());
+    act(() => {
+      tree = renderer.create(
+        <QueryClientProvider client={client}>
+          <Probe userId="waiting" />
+        </QueryClientProvider>,
+      );
+    });
+    await waitUntil(() => result.relation === 'friend');
+
+    expect(result.relation).toBe('friend');
+  });
+
+  it('앱으로 돌아오면 친구로 보인다', async () => {
+    await mount('waiting');
+    accept();
+
+    act(() => focusManager.setFocused(false));
+    act(() => focusManager.setFocused(true));
+    await waitUntil(() => result.relation === 'friend');
+    focusManager.setFocused(undefined);
+
+    expect(result.relation).toBe('friend');
+  });
 });
