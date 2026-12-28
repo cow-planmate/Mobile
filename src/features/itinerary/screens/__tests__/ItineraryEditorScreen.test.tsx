@@ -1454,7 +1454,6 @@ describe('워클릿 안에서 JS 전용 함수를 부르지 않는다', () => {
   it('워클릿이 쓰는 치수는 모듈 상수로 미리 잰다', () => {
     expect(source).toContain('TIMELINE_BLOCK_LEFT');
     expect(source).toContain('TIMELINE_BLOCK_RIGHT');
-    expect(source).toContain('TIMELINE_BLOCK_RADIUS');
   });
 });
 

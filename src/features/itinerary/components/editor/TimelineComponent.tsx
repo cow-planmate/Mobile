@@ -11,6 +11,7 @@ import {
 import {
   timeToMinutes,
   minutesToTime,
+  resolveConflictsAndSort,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
 } from '../../../../utils/timeUtils';
@@ -112,6 +113,44 @@ const TimelineComponent = React.memo(
         lowerId: string;
         time: string;
       } | null>(null);
+      /** 블록을 옮기는 동안, 지금 놓으면 될 모습. 밀리는 이웃을 미리 비켜 보인다. */
+      const [movePreview, setMovePreview] = useState<{
+        placeId: string;
+        places: Place[];
+      } | null>(null);
+      const handleMovePreview = useCallback(
+        (
+          preview: {
+            placeId: string;
+            startTime: string;
+            endTime: string;
+          } | null,
+        ) => {
+          if (!preview || !selectedDay) {
+            setMovePreview(null);
+            return;
+          }
+          const { placeId, startTime, endTime } = preview;
+          setMovePreview({
+            placeId,
+            // 실제로 놓을 때와 같은 정리를 거쳐야 보이던 자리와 결과가 같다.
+            places: resolveConflictsAndSort(
+              selectedDay.places.map(p =>
+                p.id === placeId ? { ...p, startTime, endTime } : p,
+              ),
+              placeId,
+              timeToMinutes(selectedDay.endTime || DEFAULT_DAY_END),
+            ),
+          });
+        },
+        [selectedDay],
+      );
+      // 옮기던 장소를 다른 편집자가 지우면 미리 보기도 버린다.
+      const activeMove =
+        movePreview &&
+        selectedDay?.places.some(p => p.id === movePreview.placeId)
+          ? movePreview
+          : null;
       const {
         gridHours,
         offsetMinutes,
@@ -209,7 +248,11 @@ const TimelineComponent = React.memo(
        * 각 블록의 위·아래 손잡이는 감추고 이 경계 손잡이가 둘을 함께 움직인다.
        */
       const seams = React.useMemo(() => {
-        const sorted = [...(selectedDay?.places ?? [])].sort(
+        // 옮기는 중에는 그 블록을 빼고, 이웃이 비켜난 자리로 본다.
+        const places = activeMove
+          ? activeMove.places.filter(p => p.id !== activeMove.placeId)
+          : selectedDay?.places ?? [];
+        const sorted = [...places].sort(
           (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime),
         );
         const out: {
@@ -226,7 +269,7 @@ const TimelineComponent = React.memo(
           }
         }
         return out;
-      }, [selectedDay?.places]);
+      }, [selectedDay?.places, activeMove]);
       const seamBelow = new Set(seams.map(s => s.upper.id));
       const seamAbove = new Set(seams.map(s => s.lower.id));
 
@@ -365,83 +408,98 @@ const TimelineComponent = React.memo(
                     }
                   />
                 )}
-                {selectedDay?.places.map((place, placeIndex) => (
-                  <DraggableTimelineItem
-                    key={place.id}
-                    place={place}
-                    isTourAnchor={placeIndex === 0}
-                    isTourRunning={isTourRunning}
-                    offsetMinutes={offsetMinutes}
-                    maxEndMinutes={maxEndMinutes}
-                    minStartMinutes={minStartMinutes}
-                    onDelete={onDeletePlace}
-                    onEditPlace={onPressPlace}
-                    onDragEnd={onUpdatePlaceTimes}
-                    onPress={onPressPlace}
-                    onShowDetail={onShowBlockDetail}
-                    onOverflow={showTimeOverflowToast}
-                    scrollRef={ref as React.RefObject<ScrollView | null>}
-                    requestAutoScroll={requestAutoScroll}
-                    getScrollY={getScrollY}
-                    onItemDragStart={handleItemDragStart}
-                    onItemDragEnd={handleItemDragEnd}
-                    disabled={
-                      isDragging ||
-                      (isItemDragging && draggingPlaceId !== place.id)
-                    }
-                    hideTopHandle={seamAbove.has(place.id)}
-                    hideBottomHandle={seamBelow.has(place.id)}
-                    seamDelta={seamDelta}
-                    seamIds={seamIds}
-                    seamPending={seamPending}
-                    onSeamSettled={settleSeam}
-                    seamStartTime={
-                      seamPreview?.lowerId === place.id
-                        ? seamPreview.time
-                        : undefined
-                    }
-                    seamEndTime={
-                      seamPreview?.upperId === place.id
-                        ? seamPreview.time
-                        : undefined
-                    }
-                  />
-                ))}
-                {seams.map(({ upper, lower, boundary }) => (
-                  <SeamHandle
-                    key={`${upper.id}-${lower.id}`}
-                    upperId={upper.id}
-                    lowerId={lower.id}
-                    seamDelta={seamDelta}
-                    seamIds={seamIds}
-                    boundaryMinutes={boundary}
-                    upperStartMinutes={timeToMinutes(upper.startTime)}
-                    lowerEndMinutes={timeToMinutes(lower.endTime)}
-                    offsetMinutes={offsetMinutes}
-                    disabled={
-                      isDragging ||
-                      (isItemDragging && draggingPlaceId !== lower.id)
-                    }
-                    isActive={
-                      seamPreview?.upperId === upper.id &&
-                      seamPreview.lowerId === lower.id
-                    }
-                    onPreview={minutes =>
-                      setSeamPreview(
-                        minutes === null
-                          ? null
-                          : {
-                              upperId: upper.id,
-                              lowerId: lower.id,
-                              time: minutesToTime(minutes),
-                            },
-                      )
-                    }
-                    onMove={next => moveSeam(upper, lower, boundary, next)}
-                    onDragStart={() => handleItemDragStart(lower.id)}
-                    onDragEnd={handleItemDragEnd}
-                  />
-                ))}
+                {selectedDay?.places.map((place, placeIndex) => {
+                  const moved =
+                    activeMove && activeMove.placeId !== place.id
+                      ? activeMove.places.find(p => p.id === place.id)
+                      : undefined;
+                  const isPushed =
+                    !!moved &&
+                    (moved.startTime !== place.startTime ||
+                      moved.endTime !== place.endTime);
+                  return (
+                    <DraggableTimelineItem
+                      key={place.id}
+                      place={place}
+                      isTourAnchor={placeIndex === 0}
+                      isTourRunning={isTourRunning}
+                      offsetMinutes={offsetMinutes}
+                      maxEndMinutes={maxEndMinutes}
+                      minStartMinutes={minStartMinutes}
+                      onDelete={onDeletePlace}
+                      onEditPlace={onPressPlace}
+                      onDragEnd={onUpdatePlaceTimes}
+                      onPress={onPressPlace}
+                      onShowDetail={onShowBlockDetail}
+                      onOverflow={showTimeOverflowToast}
+                      scrollRef={ref as React.RefObject<ScrollView | null>}
+                      requestAutoScroll={requestAutoScroll}
+                      getScrollY={getScrollY}
+                      onItemDragStart={handleItemDragStart}
+                      onItemDragEnd={handleItemDragEnd}
+                      disabled={
+                        isDragging ||
+                        (isItemDragging && draggingPlaceId !== place.id)
+                      }
+                      hideTopHandle={seamAbove.has(place.id)}
+                      hideBottomHandle={seamBelow.has(place.id)}
+                      seamDelta={seamDelta}
+                      seamIds={seamIds}
+                      seamPending={seamPending}
+                      onSeamSettled={settleSeam}
+                      seamStartTime={
+                        seamPreview?.lowerId === place.id
+                          ? seamPreview.time
+                          : undefined
+                      }
+                      seamEndTime={
+                        seamPreview?.upperId === place.id
+                          ? seamPreview.time
+                          : undefined
+                      }
+                      pushedStartTime={isPushed ? moved.startTime : undefined}
+                      pushedEndTime={isPushed ? moved.endTime : undefined}
+                      onMovePreview={handleMovePreview}
+                    />
+                  );
+                })}
+                {/* 옮기는 동안에는 경계 손잡이를 쓸 수 없으니 감춘다. */}
+                {!activeMove &&
+                  seams.map(({ upper, lower, boundary }) => (
+                    <SeamHandle
+                      key={`${upper.id}-${lower.id}`}
+                      upperId={upper.id}
+                      lowerId={lower.id}
+                      seamDelta={seamDelta}
+                      seamIds={seamIds}
+                      boundaryMinutes={boundary}
+                      upperStartMinutes={timeToMinutes(upper.startTime)}
+                      lowerEndMinutes={timeToMinutes(lower.endTime)}
+                      offsetMinutes={offsetMinutes}
+                      disabled={
+                        isDragging ||
+                        (isItemDragging && draggingPlaceId !== lower.id)
+                      }
+                      isActive={
+                        seamPreview?.upperId === upper.id &&
+                        seamPreview.lowerId === lower.id
+                      }
+                      onPreview={minutes =>
+                        setSeamPreview(
+                          minutes === null
+                            ? null
+                            : {
+                                upperId: upper.id,
+                                lowerId: lower.id,
+                                time: minutesToTime(minutes),
+                              },
+                        )
+                      }
+                      onMove={next => moveSeam(upper, lower, boundary, next)}
+                      onDragStart={() => handleItemDragStart(lower.id)}
+                      onDragEnd={handleItemDragEnd}
+                    />
+                  ))}
 
                 <AnimatedPlacementPreview
                   pendingPlace={pendingPlace}

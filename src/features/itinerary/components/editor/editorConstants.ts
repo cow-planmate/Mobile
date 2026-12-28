@@ -1,9 +1,6 @@
 import { Platform, StatusBar } from 'react-native';
 import { normalize } from '../../../../utils/normalize';
 
-/** 놓일 자리를 블록보다 사방으로 얼마나 넓게 그릴지(px). */
-export const PREVIEW_OUTSET = 6;
-
 export const PREVIEW_SPRING_CONFIG = {
   damping: 22,
   stiffness: 220,

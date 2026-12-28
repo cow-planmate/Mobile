@@ -53,8 +53,10 @@ type TimelineItemProps = {
   isTourAnchor?: boolean;
   /** 안내 투어가 실제로 실행 중인지 여부. 안내 중에만 앵커 블록의 삭제가 제한된다. */
   isTourRunning?: boolean;
-  /** 시간을 늘리는 동안 보일 시간. 있으면 파란 테두리와 파란 시간으로 알린다. */
+  /** 늘리거나 옮기는 동안 보일 시간. 있으면 파란 테두리와 파란 시간으로 알린다. */
   resizeTime?: { startTime: string; endTime: string } | null;
+  /** 다른 블록에 밀려 바뀔 시간. 테두리 없이 파란 시간으로만 알린다. */
+  pushedTime?: { startTime: string; endTime: string } | null;
 };
 
 /** 카드와 완성 화면이 같은 기준으로 갈래를 정하도록 한곳에 둔다. */
@@ -97,13 +99,15 @@ const TimelineItem = React.memo(function TimelineItem({
   isTourAnchor = false,
   isTourRunning = false,
   resizeTime = null,
+  pushedTime = null,
 }: TimelineItemProps) {
   const isDeleteDisabled = isTourAnchor && isTourRunning;
   const actionsTarget = useCoachmarkTarget(
     'blockActions',
     isTourAnchor && !isReadOnly,
   );
-  const { startTime, endTime } = resizeTime ?? item;
+  const liveTime = resizeTime ?? pushedTime;
+  const { startTime, endTime } = liveTime ?? item;
   const durationMinutes = timeToMinutes(endTime) - timeToMinutes(startTime);
   const isCompact = durationMinutes < IS_COMPACT_VIEW_THRESHOLD_MINUTES;
 
@@ -223,7 +227,7 @@ const TimelineItem = React.memo(function TimelineItem({
                   {item.name}
                 </Text>
                 {/* 한 줄이라 둘 다 넣을 자리가 없다. 시간을 바꾸는 동안은 시간을 보여 준다. */}
-                {resizeTime ? (
+                {liveTime ? (
                   <Text
                     style={[
                       styles.metaText,
@@ -258,7 +262,7 @@ const TimelineItem = React.memo(function TimelineItem({
                   <Text
                     style={[
                       styles.metaText,
-                      resizeTime && styles.metaTextResizing,
+                      liveTime && styles.metaTextResizing,
                     ]}
                     numberOfLines={1}
                   >
