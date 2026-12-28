@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import { FAIL_WHEN_OFFLINE } from '../../../api/queryOptions';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Toast from 'react-native-toast-message';
@@ -129,6 +130,7 @@ export default function PublicProfileModal({
   const sendRequest = useSendFriendRequest();
   const respond = useRespondFriendRequest();
   const query = useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['publicProfile', userId],
     queryFn: ({ signal }) => fetchPublicProfile(userId as string, signal),
     enabled: visible && !!userId,
@@ -141,7 +143,9 @@ export default function PublicProfileModal({
     parseBackendError(query.error).code === PROFILE_PRIVATE_CODE;
   const profile = query.data;
   const failure = getResourceLoadError(query.error, '프로필');
-  const isFailed = query.isError && !isPrivate;
+  // 이미 받아 둔 프로필은 새로 확인하다 연결이 끊겨도 가리지 않는다.
+  const isFailed =
+    query.isError && !isPrivate && (!profile || !failure.canRetry);
   // 관계를 모른 채 버튼을 먼저 보이면 친구에게도 '친구 요청'이 잠깐 뜬다.
   const isPending = !isFailed && (query.isLoading || isLoading);
   const isReady = !isPending && (!!profile || isPrivate);

@@ -11,16 +11,26 @@ jest.mock('../../hooks/queries', () => ({
   postsQueryKey: () => ['posts'],
 }));
 let mockBlur: () => void;
+let mockFocus: () => void;
+let mockIsOnline = true;
+const mockResetQueries = jest.fn();
+const mockInvalidateQueries = jest.fn();
+const mockQueryClient = {
+  resetQueries: mockResetQueries,
+  invalidateQueries: mockInvalidateQueries,
+};
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn() }),
   useRoute: () => ({ params: { category: 'qna' } }),
   useFocusEffect: (effect: () => () => void) =>
     require('react').useEffect(() => {
+      mockFocus = effect;
       mockBlur = effect();
     }, [effect]),
 }));
 jest.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({ resetQueries: jest.fn() }),
+  onlineManager: { isOnline: () => mockIsOnline },
+  useQueryClient: () => mockQueryClient,
 }));
 jest.mock('../../../notification', () => ({ useNotificationCount: () => 0 }));
 jest.mock('../../../../store/useAuthStore', () => ({
@@ -61,6 +71,18 @@ beforeEach(() => {
 afterEach(() => {
   act(() => tree.unmount());
   jest.useRealTimers();
+});
+
+it('화면으로 돌아올 때 인터넷이 없으면 받아 둔 목록을 비우지 않는다', () => {
+  render();
+  act(() => mockFocus());
+  expect(mockResetQueries).toHaveBeenCalledTimes(1);
+
+  mockIsOnline = false;
+  act(() => mockFocus());
+  expect(mockResetQueries).toHaveBeenCalledTimes(1);
+  expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);
+  mockIsOnline = true;
 });
 
 describe('답변 상태로 거른 목록 이어 받기', () => {

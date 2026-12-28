@@ -29,6 +29,7 @@ import {
 } from '../services/communityApi';
 import { forkItinerary } from '../services/forkItinerary';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
+import { FAIL_WHEN_OFFLINE } from '../../../api/queryOptions';
 import {
   CommunityPostSummary,
   CreatePostPayload,
@@ -64,6 +65,7 @@ export const postsQueryKey = KEYS.posts;
 
 export const usePosts = (category: string, sort = 'latest', q = '') =>
   useInfiniteQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: KEYS.posts(category, sort, q),
     ...LIST_REFRESH_OPTIONS,
     // 주기적으로 받지 않는다. 화면으로 돌아올 때 화면이 직접 새로 받는다.
@@ -85,6 +87,7 @@ export const usePosts = (category: string, sort = 'latest', q = '') =>
 
 export const useFeedPosts = (filters: FeedFilterParams, size = 12) =>
   useInfiniteQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['community', 'posts', 'feed', filters, size] as const,
     ...LIST_REFRESH_OPTIONS,
     // 여행기 목록은 주기적으로 받지 않는다. 화면으로 돌아올 때 화면이 직접 새로 받는다.
@@ -110,6 +113,7 @@ export const useFeedResultCount = (
   enabled: boolean,
 ) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['community', 'posts', 'feed', 'count', filters] as const,
     queryFn: ({ signal }) => fetchFeedPosts(0, 1, filters, signal),
     select: page => page.totalElements,
@@ -128,6 +132,7 @@ export const useSimilarFeedPosts = (
   excludePostId: number | string | undefined,
 ) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['community', 'posts', 'feed', 'similar', region, excludePostId] as const,
     queryFn: ({ signal }) =>
       fetchFeedPosts(0, 9, { region, sort: 'likes' }, signal),
@@ -141,6 +146,7 @@ export const useSimilarFeedPosts = (
 
 export const useFeedRegionCounts = () =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['community', 'feed-regions'],
     ...LIST_REFRESH_OPTIONS,
     refetchInterval: false,
@@ -151,6 +157,7 @@ export const useFeedRegionCounts = () =>
 
 export const useHotPosts = (category: string) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: KEYS.hot(category),
     ...LIST_REFRESH_OPTIONS,
     refetchInterval: false,
@@ -161,6 +168,7 @@ export const useHotPosts = (category: string) =>
 
 export const usePost = (postId: number | string | undefined, feed = false) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: KEYS.post(postId ?? '', feed),
     refetchOnWindowFocus: 'always',
     queryFn: ({ signal }) => fetchPost(postId as number | string, signal, feed),
@@ -173,6 +181,7 @@ export const useComments = (
   feed = false,
 ) =>
   useInfiniteQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: KEYS.comments(postId ?? '', feed),
     queryFn: ({ pageParam, signal }) =>
       fetchComments(postId as number | string, pageParam as number, size, signal, feed),
@@ -184,6 +193,7 @@ export const useComments = (
 
 export const useMyStats = (enabled = true) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['community', 'me', 'stats'],
     queryFn: ({ signal }) => fetchMyStats(signal),
     enabled,
@@ -191,6 +201,7 @@ export const useMyStats = (enabled = true) =>
 
 export const useMyPosts = (category?: string, size = PAGE_SIZE) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['community', 'me', 'posts', category ?? 'all', size] as const,
     ...LIST_REFRESH_OPTIONS,
     queryFn: ({ signal }) => fetchMyPosts(0, size, category, signal),
@@ -201,6 +212,7 @@ export const useMyPosts = (category?: string, size = PAGE_SIZE) =>
 
 export const useLikedPosts = (category?: string, size = PAGE_SIZE) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['community', 'me', 'liked', category ?? 'all', size] as const,
     ...LIST_REFRESH_OPTIONS,
     queryFn: ({ signal }) => fetchLikedPosts(0, size, category, signal),
@@ -211,6 +223,7 @@ export const useLikedPosts = (category?: string, size = PAGE_SIZE) =>
 
 export const useMyComments = (size = PAGE_SIZE, feed = false) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: [feed ? 'feed' : 'community', 'me', 'comments', size] as const,
     queryFn: ({ signal }) => fetchMyComments(0, size, signal, feed),
     // 더 보기로 크기가 바뀌는 동안 이미 보이는 줄을 그대로 둔다.

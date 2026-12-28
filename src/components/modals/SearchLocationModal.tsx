@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { FAIL_WHEN_OFFLINE } from '../../api/queryOptions';
 import {
   View,
   Text,
@@ -65,6 +66,7 @@ const fetchDestinationTree = async (
 
 const useDestinationTree = (enabled: boolean) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: ['destinations', 'tree'],
     queryFn: ({ signal }) => fetchDestinationTree(signal),
     enabled,
@@ -216,7 +218,7 @@ export default function SearchLocationModal({
         </Skeleton>
       );
     }
-    if (isError) {
+    if (isError && !data) {
       return (
         <EmptyState
           plain

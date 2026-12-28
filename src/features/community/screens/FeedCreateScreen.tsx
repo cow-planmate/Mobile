@@ -45,9 +45,14 @@ export default function FeedCreateScreen() {
   const {
     data: profile,
     isLoading: isProfileLoading,
-    isError: isProfileError,
+    isError: isProfileFailed,
+    isPending: isProfilePending,
+    isPaused: isProfilePaused,
     refetch: refetchProfile,
   } = useUserProfile();
+  // 인터넷이 없으면 요청이 실패로 끝나지 않고 멈춰 있다.
+  const isProfileError =
+    isProfileFailed || (isProfilePending && isProfilePaused);
   const screenInsets = useScreenInsets(false);
   const createPost = useCreatePost();
   const postId = route.params?.postId;
@@ -373,7 +378,7 @@ export default function FeedCreateScreen() {
       onClosePlanModal={() => setIsPlanModalOpen(false)}
       isExistingPostLoading={existingPost.isLoading}
       isExistingPostError={
-        existingPost.isError ||
+        (existingPost.isError && !existingPost.data) ||
         (existingPost.data && existingPost.data.category !== 'feed')
       }
       isProfileLoading={isProfileLoading}

@@ -229,7 +229,7 @@ function MyTravelLogs() {
   return (
     <ActivityList
       loading={isLoading}
-      failed={isError}
+      failed={isError && !data}
       onRetry={() => void refetch()}
       failTitle="여행기를 불러오지 못했어요"
       emptyTitle="아직 작성한 여행기가 없어요"
@@ -261,7 +261,7 @@ function MyPosts() {
   return (
     <ActivityList
       loading={isLoading}
-      failed={isError}
+      failed={isError && !data}
       onRetry={() => void refetch()}
       failTitle="게시글을 불러오지 못했어요"
       emptyTitle="작성한 글이 없어요"
@@ -320,7 +320,10 @@ function LikedPosts() {
   return (
     <ActivityList
       loading={feed.isLoading || community.isLoading}
-      failed={feed.isError || community.isError}
+      failed={
+        (feed.isError && !feed.data) ||
+        (community.isError && !community.data)
+      }
       onRetry={() => {
         void feed.refetch();
         void community.refetch();
@@ -362,7 +365,10 @@ function MyCommentList() {
   return (
     <ActivityList
       loading={feed.isLoading || community.isLoading}
-      failed={feed.isError || community.isError}
+      failed={
+        (feed.isError && !feed.data) ||
+        (community.isError && !community.data)
+      }
       onRetry={() => {
         void feed.refetch();
         void community.refetch();

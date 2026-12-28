@@ -14,7 +14,7 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useNotificationCount } from '../../notification';
 import { AnswerFilterKey, BOARDS, BoardKey, SortKey } from '../constants/board';
 import { CommunityStackParamList } from '../../../navigation/types';
@@ -87,10 +87,10 @@ export default function CommunityScreen() {
           () => setHoldSkeleton(false),
           SKELETON_MIN_MS,
         );
-        void queryClient.resetQueries({
-          queryKey: postsKeyRef.current,
-          exact: true,
-        });
+        // 인터넷이 없으면 새로 받을 수 없으니 받아 둔 목록을 비우지 않는다.
+        const target = { queryKey: postsKeyRef.current, exact: true };
+        if (onlineManager.isOnline()) void queryClient.resetQueries(target);
+        else void queryClient.invalidateQueries(target);
         void refetchHot.current();
       }
       hasFocusedOnce.current = true;

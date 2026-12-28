@@ -10,7 +10,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { TravelFeedItem } from '../components/TravelFeedList';
-import { useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useNotificationCount } from '../../notification';
 import {
   useFeedPosts,
@@ -144,10 +144,10 @@ export default function TravelFeedScreen() {
           () => setHoldSkeleton(false),
           SKELETON_MIN_MS,
         );
-        void queryClient.resetQueries({
-          queryKey: feedQueryKey.current,
-          exact: true,
-        });
+        // 인터넷이 없으면 새로 받을 수 없으니 받아 둔 목록을 비우지 않는다.
+        const target = { queryKey: feedQueryKey.current, exact: true };
+        if (onlineManager.isOnline()) void queryClient.resetQueries(target);
+        else void queryClient.invalidateQueries(target);
         void refetchRegions.current();
       }
       hasFocusedOnce.current = true;

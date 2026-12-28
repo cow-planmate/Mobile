@@ -170,12 +170,13 @@ export default function PostDetailScreen() {
     );
   }
 
-  if (isError || !post) {
-    // 응답은 왔지만 글이 비어 있으면 지워진 글로 본다.
-    const failure = getResourceLoadError(
-      isError ? error : { response: { status: 404 } },
-      '게시글',
-    );
+  // 응답은 왔지만 글이 비어 있으면 지워진 글로 본다.
+  const failure = getResourceLoadError(
+    isError ? error : { response: { status: 404 } },
+    '게시글',
+  );
+  // 이미 받아 둔 글은 새로 확인하다 연결이 끊겨도 가리지 않는다.
+  if (!post || (isError && !failure.canRetry)) {
     return (
       <View style={styles.container}>
         {renderTopBar()}

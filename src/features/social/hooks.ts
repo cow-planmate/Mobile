@@ -13,6 +13,7 @@ import {
   type MessagePage,
   type SentFriendRequest,
 } from './api';
+import { FAIL_WHEN_OFFLINE } from '../../api/queryOptions';
 
 const KEYS = {
   all: ['social'] as const,
@@ -39,6 +40,7 @@ const pollOnceLoaded = (query: { state: { data?: unknown } }) => (query.state.da
 const UNREAD_POLL_MS = 30000;
 export const useUnreadMessageCount = (enabled = true) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: KEYS.rooms,
     queryFn: fetchChatRooms,
     enabled,
@@ -50,12 +52,13 @@ export const useUnreadMessageCount = (enabled = true) =>
 const REFRESH_ON_VIEW = { refetchOnMount: 'always', refetchOnWindowFocus: 'always' } as const;
 
 export const useFriends = (enabled = true) =>
-  useQuery({ queryKey: KEYS.friends, queryFn: fetchFriends, enabled, ...REFRESH_ON_VIEW });
+  useQuery({ ...FAIL_WHEN_OFFLINE, queryKey: KEYS.friends, queryFn: fetchFriends, enabled, ...REFRESH_ON_VIEW });
 export const useFriendRequests = (enabled = true) =>
-  useQuery({ queryKey: KEYS.requests, queryFn: fetchFriendRequests, enabled });
+  useQuery({ ...FAIL_WHEN_OFFLINE, queryKey: KEYS.requests, queryFn: fetchFriendRequests, enabled });
 /** 내가 친구 요청을 보내고 답을 기다리는 사람들의 id */
 export const useSentFriendRequestIds = (enabled = true) =>
   useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: KEYS.sentRequests,
     queryFn: fetchSentFriendRequests,
     enabled,
@@ -81,9 +84,9 @@ export const useFriendRelation = (userId: string | null, enabled = true) => {
   return { relation, requestId, isLoading: friends.isLoading || received.isLoading || sent.isLoading };
 };
 export const useChatRooms = () =>
-  useQuery({ queryKey: KEYS.rooms, queryFn: fetchChatRooms, refetchInterval: pollOnceLoaded });
+  useQuery({ ...FAIL_WHEN_OFFLINE, queryKey: KEYS.rooms, queryFn: fetchChatRooms, refetchInterval: pollOnceLoaded });
 export const useUserSearch = (q: string) =>
-  useQuery({ queryKey: ['social', 'search', q], queryFn: () => searchUsers(q), enabled: q.length > 0 });
+  useQuery({ ...FAIL_WHEN_OFFLINE, queryKey: ['social', 'search', q], queryFn: () => searchUsers(q), enabled: q.length > 0 });
 /** 새로 받은 최근 묶음 뒤에, 위로 올리며 불러 둔 지난 쪽지를 이어 붙인다. */
 const keepOlderMessages = (latest: MessagePage, loaded?: MessagePage): MessagePage => {
   const oldestId = latest.messages[latest.messages.length - 1]?.id;
@@ -97,6 +100,7 @@ export const useMessages = (roomId?: number) => {
   const qc = useQueryClient();
   const queryKey = KEYS.messages(roomId ?? 0);
   return useQuery({
+    ...FAIL_WHEN_OFFLINE,
     queryKey,
     queryFn: async () => {
       const latest = await fetchMessages(roomId!);

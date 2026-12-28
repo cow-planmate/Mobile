@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import { PendingInvitation, getPendingInvitations } from '../api/trips';
+import { FAIL_WHEN_OFFLINE } from '../api/queryOptions';
 import { parseBackendError } from '../utils/errorHandler';
 import { invalidatePlanCaches } from './planCache';
 
@@ -10,6 +11,7 @@ const PENDING_INVITATIONS_STALE_MS = 60 * 1000;
 
 export function usePendingInvitations(enabled = true) {
   return useQuery<PendingInvitation[]>({
+    ...FAIL_WHEN_OFFLINE,
     queryKey: PENDING_INVITATIONS_QUERY_KEY,
     queryFn: ({ signal }) => getPendingInvitations(signal),
     enabled,
