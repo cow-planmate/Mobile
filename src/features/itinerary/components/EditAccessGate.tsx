@@ -1,6 +1,20 @@
-import React, { useCallback, useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  DeviceEventEmitter,
+  Modal,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
+import Check from 'lucide-react-native/dist/esm/icons/check';
+import CircleAlert from 'lucide-react-native/dist/esm/icons/circle-alert';
 import LockKeyhole from 'lucide-react-native/dist/esm/icons/lock-keyhole';
+import AppToast from '../../../components/common/AppToast';
+import { Spinner } from '../../../components/common/LoadingSpinner';
+import { useScreenInsets } from '../../../hooks/useScreenInsets';
+import { REQUEST_REJECTED_EVENT } from '../../../utils/collaborationRequest';
+import { keepWords } from '../../../utils/keepWords';
 import { normalize } from '../../../utils/normalize';
 import { requestEditAccess } from '../../../api/trips';
 import { parseBackendError } from '../../../utils/errorHandler';
@@ -25,8 +39,29 @@ export default function EditAccessGate({
   onGoBack,
   onStaleMembership,
 }: EditAccessGateProps) {
+  const screenInsets = useScreenInsets();
   const [status, setStatus] = useState<EditAccessRequestStatus>('idle');
   const [notice, setNotice] = useState<string | null>(null);
+
+  // 수락돼 걷혔다가 권한을 다시 잃으면 새로 요청할 수 있어야 한다.
+  useEffect(() => {
+    if (visible) return;
+    setStatus('idle');
+    setNotice(null);
+  }, [visible]);
+
+  // 거절되면 다시 요청할 수 있게 한다. 어느 일정의 답인지는 서버가 알려 주지 않는다.
+  // 다른 일정의 거절이었다면 다시 눌렀을 때 이미 보낸 요청이라고 안내된다.
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      REQUEST_REJECTED_EVENT,
+      () => {
+        setStatus(current => (current === 'sent' ? 'idle' : current));
+        setNotice(null);
+      },
+    );
+    return () => subscription.remove();
+  }, []);
 
   const handleRequest = useCallback(async () => {
     if (!planId || status === 'sending' || status === 'sent') return;
@@ -60,55 +95,74 @@ export default function EditAccessGate({
     }
   }, [planId, status, onStaleMembership]);
 
+  const isLocked = status === 'sending' || status === 'sent';
+  const isFailed = status === 'failed';
+  const NoticeIcon = isFailed ? CircleAlert : Check;
+
   return (
     <Modal
       visible={visible}
       transparent={false}
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="fade"
       onRequestClose={onGoBack}
     >
-      <View style={styles.container}>
-        <View style={styles.iconCircle}>
-          <LockKeyhole
-            size={normalize(28)}
-            color={'#1344FF'}
-            strokeWidth={1.5}
-          />
-        </View>
+      <View style={[styles.container, screenInsets]}>
+        <View style={styles.body}>
+          <View style={styles.iconCircle}>
+            <LockKeyhole
+              size={normalize(28)}
+              color={'#1344FF'}
+              strokeWidth={1.5}
+            />
+          </View>
 
-        <Text style={styles.title}>편집 권한이 없어요</Text>
-        <Text style={styles.description}>
-          소유자에게 권한을 요청하면 수락된 뒤부터 함께 편집할 수 있어요.
-        </Text>
-
-        {notice ? (
-          <Text
-            style={[styles.notice, status === 'failed' && styles.noticeError]}
-          >
-            {notice}
+          <Text style={styles.title} accessibilityRole="header">
+            편집 권한이 없어요
           </Text>
-        ) : null}
+          <Text style={styles.description}>
+            {keepWords(
+              '소유자에게 권한을 요청하면 수락된 뒤부터 함께 편집할 수 있어요.',
+            )}
+          </Text>
+
+          {notice ? (
+            <View style={styles.noticeRow} accessibilityLiveRegion="polite">
+              <NoticeIcon
+                size={normalize(16)}
+                color={isFailed ? '#DC2626' : '#1344FF'}
+                strokeWidth={2}
+              />
+              <Text style={[styles.notice, isFailed && styles.noticeError]}>
+                {keepWords(notice)}
+              </Text>
+            </View>
+          ) : null}
+        </View>
 
         <View style={styles.actions}>
           <TouchableOpacity
             style={[
+              styles.button,
               styles.primaryButton,
-              (status === 'sending' || status === 'sent') &&
-                styles.buttonDisabled,
+              isLocked && styles.buttonDisabled,
             ]}
             onPress={handleRequest}
-            disabled={status === 'sending' || status === 'sent' || !planId}
+            disabled={isLocked || !planId}
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityState={{
-              disabled: status === 'sending' || status === 'sent' || !planId,
+              disabled: isLocked || !planId,
+              busy: status === 'sending',
             }}
           >
+            {status === 'sending' && <Spinner size="small" color="#4B5563" />}
             <Text
               style={[
+                styles.buttonText,
                 styles.primaryButtonText,
-                (status === 'sending' || status === 'sent') &&
-                  styles.buttonTextDisabled,
+                isLocked && styles.buttonTextDisabled,
               ]}
             >
               {status === 'sending'
@@ -120,14 +174,15 @@ export default function EditAccessGate({
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.secondaryButton}
+            style={[styles.button, styles.secondaryButton]}
             onPress={onGoBack}
             activeOpacity={0.85}
             accessibilityRole="button"
           >
-            <Text style={styles.secondaryButtonText}>돌아가기</Text>
+            <Text style={styles.buttonText}>돌아가기</Text>
           </TouchableOpacity>
         </View>
+        {visible && <AppToast />}
       </View>
     </Modal>
   );
@@ -136,11 +191,13 @@ export default function EditAccessGate({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  body: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: normalize(8),
     paddingHorizontal: normalize(24),
-    backgroundColor: '#FFFFFF',
   },
   iconCircle: {
     width: normalize(64),
@@ -149,63 +206,72 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F0F4FF',
-    marginBottom: normalize(4),
   },
   title: {
-    fontSize: normalize(18),
+    marginTop: normalize(16),
+    fontSize: normalize(20),
+    lineHeight: normalize(28),
     fontFamily: 'Pretendard-Bold',
+    letterSpacing: -0.4,
     color: '#1A1A1A',
     textAlign: 'center',
   },
   description: {
-    fontSize: normalize(14),
+    marginTop: normalize(6),
+    fontSize: normalize(15),
+    lineHeight: normalize(23),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#4B5563',
     textAlign: 'center',
-    lineHeight: normalize(20),
+  },
+  noticeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: normalize(6),
+    marginTop: normalize(12),
   },
   notice: {
-    marginTop: normalize(4),
-    fontSize: normalize(12),
+    flexShrink: 1,
+    fontSize: normalize(13),
+    lineHeight: normalize(19),
     fontFamily: 'Pretendard-Medium',
     color: '#1344FF',
-    textAlign: 'center',
   },
   noticeError: {
     color: '#DC2626',
   },
   actions: {
-    alignSelf: 'stretch',
     gap: normalize(8),
-    marginTop: normalize(24),
+    paddingTop: normalize(12),
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(18),
+  },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: normalize(8),
+    minHeight: normalize(56),
+    borderRadius: normalize(16),
   },
   primaryButton: {
-    paddingVertical: normalize(14),
-    borderRadius: 12,
     backgroundColor: '#1344FF',
-    alignItems: 'center',
+  },
+  secondaryButton: {
+    backgroundColor: '#F1F3F5',
   },
   buttonDisabled: {
     backgroundColor: '#E5E7EB',
   },
-  buttonTextDisabled: {
-    color: '#6B7280',
-  },
-  primaryButtonText: {
+  buttonText: {
     fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+  },
+  primaryButtonText: {
     color: '#FFFFFF',
   },
-  secondaryButton: {
-    paddingVertical: normalize(14),
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    alignItems: 'center',
-  },
-  secondaryButtonText: {
-    fontSize: normalize(16),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#666666',
+  buttonTextDisabled: {
+    color: '#4B5563',
   },
 });

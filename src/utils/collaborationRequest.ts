@@ -1,5 +1,8 @@
 export type CollaborationRequestType = 'INVITE' | 'REQUEST';
 
+/** 내가 보낸 요청이 거절됐다는 앱 안의 신호. 홈이 받아 권한 없음 화면에 전한다. */
+export const REQUEST_REJECTED_EVENT = 'collaborationRequestRejected';
+
 export function normalizeCollaborationRequestType(
   raw: unknown,
 ): CollaborationRequestType {
