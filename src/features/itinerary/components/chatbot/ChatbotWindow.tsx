@@ -673,12 +673,14 @@ export default function ChatbotWindow({
         const canRetry =
           (error as { response?: { status?: number } })?.response?.status !==
           403;
+        // error를 아래 함수 안에서 읽으면 안드로이드에서 '없는 이름' 오류로 앱이 멈춘다.
+        const text = getChatbotErrorMessage(error, 'chat');
         setMessages(current => [
           ...current,
           {
             id: nextMessageId(),
             role: 'assistant',
-            text: getChatbotErrorMessage(error, 'chat'),
+            text,
             retryText: canRetry ? message : undefined,
           },
         ]);
