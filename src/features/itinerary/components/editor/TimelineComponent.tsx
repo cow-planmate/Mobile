@@ -106,6 +106,12 @@ const TimelineComponent = React.memo(
         },
         [seamDelta],
       );
+      /** 경계를 끄는 동안 두 블록에 바로 보여 줄 새 경계 시각. */
+      const [seamPreview, setSeamPreview] = useState<{
+        upperId: string;
+        lowerId: string;
+        time: string;
+      } | null>(null);
       const {
         gridHours,
         offsetMinutes,
@@ -389,6 +395,16 @@ const TimelineComponent = React.memo(
                     seamIds={seamIds}
                     seamPending={seamPending}
                     onSeamSettled={settleSeam}
+                    seamStartTime={
+                      seamPreview?.lowerId === place.id
+                        ? seamPreview.time
+                        : undefined
+                    }
+                    seamEndTime={
+                      seamPreview?.upperId === place.id
+                        ? seamPreview.time
+                        : undefined
+                    }
                   />
                 ))}
                 {seams.map(({ upper, lower, boundary }) => (
@@ -405,6 +421,21 @@ const TimelineComponent = React.memo(
                     disabled={
                       isDragging ||
                       (isItemDragging && draggingPlaceId !== lower.id)
+                    }
+                    isActive={
+                      seamPreview?.upperId === upper.id &&
+                      seamPreview.lowerId === lower.id
+                    }
+                    onPreview={minutes =>
+                      setSeamPreview(
+                        minutes === null
+                          ? null
+                          : {
+                              upperId: upper.id,
+                              lowerId: lower.id,
+                              time: minutesToTime(minutes),
+                            },
+                      )
                     }
                     onMove={next => moveSeam(upper, lower, boundary, next)}
                     onDragStart={() => handleItemDragStart(lower.id)}

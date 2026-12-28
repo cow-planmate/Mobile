@@ -222,14 +222,29 @@ const TimelineItem = React.memo(function TimelineItem({
                 >
                   {item.name}
                 </Text>
-                <View style={[styles.badge, styles.badgeCompact, badgeStyle]}>
+                {/* 한 줄이라 둘 다 넣을 자리가 없다. 시간을 바꾸는 동안은 시간을 보여 준다. */}
+                {resizeTime ? (
                   <Text
-                    style={[styles.badgeText, badgeTextStyle]}
+                    style={[
+                      styles.metaText,
+                      styles.metaTextCompact,
+                      styles.metaTextResizing,
+                    ]}
+                    numberOfLines={1}
                     maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
                   >
-                    {categoryName}
+                    {timeRange}
                   </Text>
-                </View>
+                ) : (
+                  <View style={[styles.badge, styles.badgeCompact, badgeStyle]}>
+                    <Text
+                      style={[styles.badgeText, badgeTextStyle]}
+                      maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                    >
+                      {categoryName}
+                    </Text>
+                  </View>
+                )}
               </View>
             ) : (
               <>

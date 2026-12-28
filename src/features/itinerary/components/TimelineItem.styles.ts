@@ -174,6 +174,11 @@ export const styles = StyleSheet.create({
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
+  // 15분 블록을 늘리고 줄이는 동안 이름표 자리에 두는 시간.
+  metaTextCompact: {
+    marginLeft: 8,
+    flexShrink: 0,
+  },
   metaTextResizing: {
     color: COLORS.primary,
     fontFamily: FONTS.bold,

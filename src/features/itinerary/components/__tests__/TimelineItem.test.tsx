@@ -354,4 +354,21 @@ describe('TimelineItem 시간 늘리는 중', () => {
     expect(out.join('')).toContain('09:00 ~ 10:15');
     act(() => tree.unmount());
   });
+
+  it('15분으로 줄면 이름표 자리에 시간을 보여 준다', () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <TimelineItem
+          item={basePlace}
+          resizeTime={{ startTime: '09:00', endTime: '09:15' }}
+        />,
+      );
+    });
+    const out: string[] = [];
+    collect(tree.toJSON(), out);
+    expect(out.join('')).toContain('09:00 ~ 09:15');
+    expect(out.join('')).not.toContain('관광지');
+    act(() => tree.unmount());
+  });
 });

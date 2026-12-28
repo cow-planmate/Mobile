@@ -57,6 +57,8 @@ const DraggableTimelineItem = React.memo(
     seamIds,
     seamPending,
     onSeamSettled,
+    seamStartTime,
+    seamEndTime,
   }: {
     place: Place;
     offsetMinutes: number;
@@ -95,6 +97,9 @@ const DraggableTimelineItem = React.memo(
     /** 경계 손잡이로 바뀐 시간을 기다리는 블록들. 여기 있으면 애니메이션 없이 바로 받는다. */
     seamPending?: React.MutableRefObject<Set<string>>;
     onSeamSettled?: (placeId: string) => void;
+    /** 경계 손잡이를 끄는 동안 바뀔 시작·끝 시각. 그 경계에 닿은 쪽만 받는다. */
+    seamStartTime?: string;
+    seamEndTime?: string;
   }) => {
     const blockTarget = useCoachmarkTarget('timelineBlock', isTourAnchor);
     const MIN_TOP_PX =
@@ -180,6 +185,29 @@ const DraggableTimelineItem = React.memo(
     } | null>(null);
     /** 마지막으로 알린 시간. 눈금이 바뀔 때만 다시 그린다. -1이면 늘리는 중이 아니다. */
     const resizeKey = useSharedValue(-1);
+    /** 지금 잡고 늘리는 손잡이. 15분으로 줄면 이쪽만 남긴다. */
+    const [heldEdge, setHeldEdge] = useState<'top' | 'bottom' | null>(null);
+
+    /** 블록에 보일 바뀔 시간. 제 손잡이로 늘리거나, 이웃과의 경계를 끌 때 있다. */
+    const shownTime = React.useMemo(() => {
+      if (resizeTime) return resizeTime;
+      if (!seamStartTime && !seamEndTime) return null;
+      return {
+        startTime: seamStartTime ?? place.startTime,
+        endTime: seamEndTime ?? place.endTime,
+      };
+    }, [
+      resizeTime,
+      seamStartTime,
+      seamEndTime,
+      place.startTime,
+      place.endTime,
+    ]);
+    // 한 줄짜리 블록에서는 잡지 않은 손잡이가 시간 글자에 닿아 끄는 동안 감춘다.
+    const isShownCompact =
+      !!shownTime &&
+      timeToMinutes(shownTime.endTime) - timeToMinutes(shownTime.startTime) <
+        30;
 
     const showResizeTime = useCallback((start: number, end: number) => {
       // 저장할 때와 같은 방식으로 맞춰, 보이던 시간과 저장된 시간이 달라지지 않게 한다.
@@ -206,6 +234,7 @@ const DraggableTimelineItem = React.memo(
       if (resizeKey.value === -1) return;
       resizeKey.value = -1;
       runOnJS(setResizeTime)(null);
+      runOnJS(setHeldEdge)(null);
     };
 
     // ── 끌고 있는 블록이 가장자리에 닿으면 시간표를 굴린다 ──
@@ -390,6 +419,7 @@ const DraggableTimelineItem = React.memo(
         isDragging.value = 1;
         reportResize(top.value, height.value);
         isResizingTop.value = withSpring(1);
+        runOnJS(setHeldEdge)('top');
         if (onItemDragStart) runOnJS(onItemDragStart)(placeId);
       })
       .onUpdate(event => {
@@ -470,6 +500,7 @@ const DraggableTimelineItem = React.memo(
         isDragging.value = 1;
         reportResize(top.value, height.value);
         isResizingBottom.value = withSpring(1);
+        runOnJS(setHeldEdge)('bottom');
         if (onItemDragStart) runOnJS(onItemDragStart)(placeId);
       })
       .onUpdate(event => {
@@ -635,7 +666,7 @@ const DraggableTimelineItem = React.memo(
                 style={styles.flex1}
                 isTourAnchor={isTourAnchor}
                 isTourRunning={isTourRunning}
-                resizeTime={resizeTime}
+                resizeTime={shownTime}
               />
             </Animated.View>
           </GestureDetector>
@@ -649,6 +680,9 @@ const DraggableTimelineItem = React.memo(
                     style={[
                       styles.resizeHandleIndicator,
                       resizeTime && styles.resizeHandleIndicatorActive,
+                      isShownCompact &&
+                        heldEdge !== 'top' &&
+                        styles.resizeHandleIndicatorHidden,
                     ]}
                   />
                 </Animated.View>
@@ -669,6 +703,9 @@ const DraggableTimelineItem = React.memo(
                     style={[
                       styles.resizeHandleIndicator,
                       resizeTime && styles.resizeHandleIndicatorActive,
+                      isShownCompact &&
+                        heldEdge !== 'bottom' &&
+                        styles.resizeHandleIndicatorHidden,
                     ]}
                   />
                 </Animated.View>

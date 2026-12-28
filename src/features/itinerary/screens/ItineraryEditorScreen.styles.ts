@@ -694,6 +694,18 @@ export const styles = StyleSheet.create({
   resizeHandleIndicatorActive: {
     backgroundColor: COLORS.primary,
   },
+  // 자리는 남겨 둔다. 지우면 끌던 동작이 끊긴다.
+  resizeHandleIndicatorHidden: {
+    opacity: 0,
+  },
+  // 위아래 블록의 파란 테두리와 뭉쳐 보이지 않게 흰 테를 두른다.
+  seamHandleIndicatorActive: {
+    width: normalize(36),
+    height: normalize(9),
+    borderWidth: normalize(2),
+    borderColor: '#FFFFFF',
+    backgroundColor: COLORS.primary,
+  },
   emptyContainer: {
     padding: normalize(20),
     alignItems: 'center',

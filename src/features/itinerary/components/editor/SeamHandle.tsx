@@ -37,6 +37,8 @@ const SeamHandle = React.memo(function SeamHandle({
   lowerEndMinutes,
   offsetMinutes,
   disabled = false,
+  isActive = false,
+  onPreview,
   onMove,
   onDragStart,
   onDragEnd,
@@ -53,6 +55,10 @@ const SeamHandle = React.memo(function SeamHandle({
   lowerEndMinutes: number;
   offsetMinutes: number;
   disabled?: boolean;
+  /** 이 손잡이를 끄는 중인지. 파란색으로 알린다. */
+  isActive?: boolean;
+  /** 끄는 동안 바뀔 경계(분). 눈금이 바뀔 때만 알리고, 끝나면 null을 준다. */
+  onPreview?: (boundaryMinutes: number | null) => void;
   onMove: (newBoundaryMinutes: number) => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
@@ -71,6 +77,18 @@ const SeamHandle = React.memo(function SeamHandle({
   // (끌린 거리와 새 경계를 더해 그리면 반영되는 순간 한 번 아래로 튄다.)
   const posY = useSharedValue(baseY);
   const pressed = useSharedValue(0);
+  /** 마지막으로 알린 경계(분). -1이면 끄는 중이 아니다. */
+  const previewed = useSharedValue(-1);
+
+  const reportPreview = (y: number) => {
+    'worklet';
+    const snapped =
+      Math.round((y - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
+    const minutes = Math.round(snapped / MINUTE_HEIGHT + offsetMinutes);
+    if (previewed.value === minutes) return;
+    previewed.value = minutes;
+    if (onPreview) runOnJS(onPreview)(minutes);
+  };
 
   useEffect(() => {
     posY.value = baseY;
@@ -83,12 +101,14 @@ const SeamHandle = React.memo(function SeamHandle({
       seamIds.value = { upper: upperId, lower: lowerId };
       seamDelta.value = 0;
       pressed.value = withSpring(1);
+      reportPreview(baseY);
       if (onDragStart) runOnJS(onDragStart)();
     })
     .onUpdate(event => {
       const y = Math.max(minY, Math.min(baseY + event.translationY, maxY));
       posY.value = y;
       seamDelta.value = y - baseY;
+      reportPreview(y);
     })
     .onEnd(() => {
       const snapped =
@@ -111,6 +131,10 @@ const SeamHandle = React.memo(function SeamHandle({
     })
     .onFinalize((_event, success) => {
       pressed.value = withSpring(0);
+      if (previewed.value !== -1) {
+        previewed.value = -1;
+        if (onPreview) runOnJS(onPreview)(null);
+      }
       if (!success) {
         posY.value = withSpring(baseY);
         seamDelta.value = withSpring(0);
@@ -145,7 +169,12 @@ const SeamHandle = React.memo(function SeamHandle({
           accessibilityLabel="두 블록의 경계 시간 조절"
         >
           <Animated.View style={handleStyle}>
-            <View style={styles.resizeHandleIndicator} />
+            <View
+              style={[
+                styles.resizeHandleIndicator,
+                isActive && styles.seamHandleIndicatorActive,
+              ]}
+            />
           </Animated.View>
         </View>
       </GestureDetector>
