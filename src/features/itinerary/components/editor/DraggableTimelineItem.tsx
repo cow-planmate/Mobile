@@ -54,7 +54,7 @@ const DraggableTimelineItem = React.memo(
     seamEndTime,
     pushedStartTime,
     pushedEndTime,
-    onMovePreview,
+    onTimePreview,
   }: {
     place: Place;
     offsetMinutes: number;
@@ -96,12 +96,17 @@ const DraggableTimelineItem = React.memo(
     /** 경계 손잡이를 끄는 동안 바뀔 시작·끝 시각. 그 경계에 닿은 쪽만 받는다. */
     seamStartTime?: string;
     seamEndTime?: string;
-    /** 다른 블록을 옮기는 동안 이 블록이 밀려날 시각. 밀리지 않으면 없다. */
+    /** 다른 블록을 옮기거나 늘리는 동안 이 블록이 밀려날 시각. 밀리지 않으면 없다. */
     pushedStartTime?: string;
     pushedEndTime?: string;
-    /** 옮기는 동안 놓일 시각을 알린다. 끝나면 null을 준다. */
-    onMovePreview?: (
-      preview: { placeId: string; startTime: string; endTime: string } | null,
+    /** 옮기거나 늘리는 동안 바뀔 시각을 알린다. 끝나면 null을 준다. */
+    onTimePreview?: (
+      preview: {
+        placeId: string;
+        startTime: string;
+        endTime: string;
+        isMove: boolean;
+      } | null,
     ) => void;
   }) => {
     const blockTarget = useCoachmarkTarget('timelineBlock', isTourAnchor);
@@ -231,8 +236,12 @@ const DraggableTimelineItem = React.memo(
     );
 
     const showResizeTime = useCallback(
-      (start: number, end: number) => setResizeTime(toShownTime(start, end)),
-      [toShownTime],
+      (start: number, end: number) => {
+        const time = toShownTime(start, end);
+        setResizeTime(time);
+        onTimePreview?.({ placeId, ...time, isMove: false });
+      },
+      [toShownTime, onTimePreview, placeId],
     );
 
     const showMoveTime = useCallback(
@@ -240,16 +249,16 @@ const DraggableTimelineItem = React.memo(
         const time = toShownTime(start, end);
         setResizeTime(time);
         setHeldEdge('move');
-        onMovePreview?.({ placeId, ...time });
+        onTimePreview?.({ placeId, ...time, isMove: true });
       },
-      [toShownTime, onMovePreview, placeId],
+      [toShownTime, onTimePreview, placeId],
     );
 
     const clearLiveTime = useCallback(() => {
       setResizeTime(null);
       setHeldEdge(null);
-      onMovePreview?.(null);
-    }, [onMovePreview]);
+      onTimePreview?.(null);
+    }, [onTimePreview]);
 
     /** 옮기는 중 놓일 시각을 알린다. 손을 뗄 때의 계산과 같아야 한다. */
     const reportMove = useCallback(

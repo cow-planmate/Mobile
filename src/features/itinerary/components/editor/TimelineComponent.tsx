@@ -113,26 +113,29 @@ const TimelineComponent = React.memo(
         lowerId: string;
         time: string;
       } | null>(null);
-      /** 블록을 옮기는 동안, 지금 놓으면 될 모습. 밀리는 이웃을 미리 비켜 보인다. */
-      const [movePreview, setMovePreview] = useState<{
+      /** 블록을 옮기거나 늘리는 동안, 지금 놓으면 될 모습. 밀리는 이웃을 미리 비켜 보인다. */
+      const [timePreview, setTimePreview] = useState<{
         placeId: string;
+        isMove: boolean;
         places: Place[];
       } | null>(null);
-      const handleMovePreview = useCallback(
+      const handleTimePreview = useCallback(
         (
           preview: {
             placeId: string;
             startTime: string;
             endTime: string;
+            isMove: boolean;
           } | null,
         ) => {
           if (!preview || !selectedDay) {
-            setMovePreview(null);
+            setTimePreview(null);
             return;
           }
-          const { placeId, startTime, endTime } = preview;
-          setMovePreview({
+          const { placeId, startTime, endTime, isMove } = preview;
+          setTimePreview({
             placeId,
+            isMove,
             // 실제로 놓을 때와 같은 정리를 거쳐야 보이던 자리와 결과가 같다.
             places: resolveConflictsAndSort(
               selectedDay.places.map(p =>
@@ -145,11 +148,11 @@ const TimelineComponent = React.memo(
         },
         [selectedDay],
       );
-      // 옮기던 장소를 다른 편집자가 지우면 미리 보기도 버린다.
-      const activeMove =
-        movePreview &&
-        selectedDay?.places.some(p => p.id === movePreview.placeId)
-          ? movePreview
+      // 끌던 장소를 다른 편집자가 지우면 미리 보기도 버린다.
+      const activePreview =
+        timePreview &&
+        selectedDay?.places.some(p => p.id === timePreview.placeId)
+          ? timePreview
           : null;
       const {
         gridHours,
@@ -249,8 +252,8 @@ const TimelineComponent = React.memo(
        */
       const seams = React.useMemo(() => {
         // 옮기는 중에는 그 블록을 빼고, 이웃이 비켜난 자리로 본다.
-        const places = activeMove
-          ? activeMove.places.filter(p => p.id !== activeMove.placeId)
+        const places = activePreview?.isMove
+          ? activePreview.places.filter(p => p.id !== activePreview.placeId)
           : selectedDay?.places ?? [];
         const sorted = [...places].sort(
           (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime),
@@ -269,7 +272,24 @@ const TimelineComponent = React.memo(
           }
         }
         return out;
-      }, [selectedDay?.places, activeMove]);
+      }, [selectedDay?.places, activePreview]);
+      /** 지금 놓으면 밀려나는 이웃들. 새 시각을 담는다. */
+      const pushedPlaces = React.useMemo(() => {
+        const out = new Map<string, Place>();
+        if (!activePreview) return out;
+        const current = new Map(selectedDay?.places.map(p => [p.id, p]));
+        activePreview.places.forEach(p => {
+          const before = current.get(p.id);
+          if (
+            before &&
+            p.id !== activePreview.placeId &&
+            (before.startTime !== p.startTime || before.endTime !== p.endTime)
+          ) {
+            out.set(p.id, p);
+          }
+        });
+        return out;
+      }, [selectedDay?.places, activePreview]);
       const seamBelow = new Set(seams.map(s => s.upper.id));
       const seamAbove = new Set(seams.map(s => s.lower.id));
 
@@ -409,14 +429,7 @@ const TimelineComponent = React.memo(
                   />
                 )}
                 {selectedDay?.places.map((place, placeIndex) => {
-                  const moved =
-                    activeMove && activeMove.placeId !== place.id
-                      ? activeMove.places.find(p => p.id === place.id)
-                      : undefined;
-                  const isPushed =
-                    !!moved &&
-                    (moved.startTime !== place.startTime ||
-                      moved.endTime !== place.endTime);
+                  const pushed = pushedPlaces.get(place.id);
                   return (
                     <DraggableTimelineItem
                       key={place.id}
@@ -457,15 +470,21 @@ const TimelineComponent = React.memo(
                           ? seamPreview.time
                           : undefined
                       }
-                      pushedStartTime={isPushed ? moved.startTime : undefined}
-                      pushedEndTime={isPushed ? moved.endTime : undefined}
-                      onMovePreview={handleMovePreview}
+                      pushedStartTime={pushed?.startTime}
+                      pushedEndTime={pushed?.endTime}
+                      onTimePreview={handleTimePreview}
                     />
                   );
                 })}
-                {/* 옮기는 동안에는 경계 손잡이를 쓸 수 없으니 감춘다. */}
-                {!activeMove &&
-                  seams.map(({ upper, lower, boundary }) => (
+                {/* 옮기는 동안과 밀려난 블록의 경계 손잡이는 자리가 맞지 않아 감춘다. */}
+                {seams
+                  .filter(
+                    ({ upper, lower }) =>
+                      !activePreview?.isMove &&
+                      !pushedPlaces.has(upper.id) &&
+                      !pushedPlaces.has(lower.id),
+                  )
+                  .map(({ upper, lower, boundary }) => (
                     <SeamHandle
                       key={`${upper.id}-${lower.id}`}
                       upperId={upper.id}
