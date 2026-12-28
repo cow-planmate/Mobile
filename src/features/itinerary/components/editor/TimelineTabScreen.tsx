@@ -103,6 +103,13 @@ const TimelineTabScreen = React.memo(() => {
           />
         </Animated.View>
       )}
+      {!topBandHeight && !showPlacementBand && (
+        <View
+          testID="day-tabs-gap"
+          pointerEvents="none"
+          style={styles.dayTabsGap}
+        />
+      )}
       {showPlacementBand && (
         <View
           style={[

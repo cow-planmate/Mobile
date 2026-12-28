@@ -901,6 +901,13 @@ export const styles = StyleSheet.create({
     right: 0,
   },
 
+  /** 날씨 띠도 안내 띠도 없는 날. 일차 버튼이 시간표에 붙지 않게 띄운다. */
+  dayTabsGap: {
+    height: normalize(8),
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
   /** 띠 위의 날씨 띠 자리. 날씨가 없으면 일차 버튼과 띄우는 틈이 된다. */
   pendingPlaceBannerSlot: {
     backgroundColor: COLORS.white,

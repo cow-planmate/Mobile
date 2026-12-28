@@ -774,7 +774,7 @@ export default function ItineraryEditorScreenView({
       const gridTop =
         gridTopRef.current ||
         bodyTop.current +
-          (hasTopBand ? WEATHER_BAND_HEIGHT : 0);
+          (hasTopBand ? WEATHER_BAND_HEIGHT : normalize(8));
       const areaTop = timelineTop.current;
       // 시트가 접힌 뒤의 시간표 바닥. 손잡이 줄 위까지가 놓을 수 있는 자리다.
       const areaBottom =
