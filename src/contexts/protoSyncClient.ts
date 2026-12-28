@@ -20,6 +20,13 @@ const DECIMAL_FIELDS = new Set(['latitude', 'longitude']);
 
 const RECONNECT_DELAY_MS = 3000;
 
+/** 와이파이는 잡혔는데 인터넷만 안 되면 소켓이 닫히지 않는다. 답이 이만큼 없으면 끊긴 것으로 본다. */
+const PONG_TIMEOUT_MS = 8000;
+/** 보낼 것이 없을 때 연결을 확인하는 간격. */
+const PING_INTERVAL_MS = 15000;
+/** 일정을 받거나 방에 들어가는 데 기다리는 가장 긴 시간. */
+const JOIN_TIMEOUT_MS = 15000;
+
 /** BlockCategory -> BLOCK_CATEGORY (proto enum 값 접두사 규칙) */
 const enumPrefix = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
@@ -44,7 +51,14 @@ interface LoadedSchema {
 export interface ProtoSyncClient {
   connected: boolean;
   active: boolean;
-  publish: (frame: { destination?: string; body: string }) => void;
+  /** 보냈지만 서버가 받았는지 아직 모르는 것이 있는지. */
+  readonly hasUnconfirmed?: boolean;
+  /** receipt를 함께 주면, 서버가 받았는지 모른 채 끊겼을 때 onDisconnect로 돌려준다. */
+  publish: (frame: {
+    destination?: string;
+    body: string;
+    receipt?: unknown;
+  }) => void;
   deactivate: () => void;
 }
 
@@ -60,7 +74,8 @@ interface ProtoSyncOptions {
   onSync?: (body: any) => void;
   onPresence?: (body: any) => void;
   onConnect?: () => void;
-  onDisconnect?: () => void;
+  /** 보냈지만 서버가 받았는지 모르는 것들의 receipt를 보낸 순서대로 준다. */
+  onDisconnect?: (unconfirmed: any[]) => void;
   onLog?: (...args: unknown[]) => void;
 }
 
@@ -74,11 +89,16 @@ const sha256Prefix = (text: string) => sha256(text).slice(0, 16);
  * 그대로 엔티티 집합이다. 서버에 엔티티가 추가돼도 앱 코드는 바뀌지 않는다.
  */
 async function loadSchema(baseUrl: string): Promise<LoadedSchema> {
-  const response = await fetch(`${baseUrl}/ws/schema.proto`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), JOIN_TIMEOUT_MS);
+  const response = await fetch(`${baseUrl}/ws/schema.proto`, {
+    signal: controller.signal,
+  });
   if (!response.ok) {
     throw new Error(`스키마 응답 ${response.status}`);
   }
   const text = await response.text();
+  clearTimeout(timer);
   // 해시는 직접 계산한다. "내가 인코딩에 쓴 바이트의 해시"를 주장하는 것이 계약이다.
   const hash = sha256Prefix(text);
 
@@ -145,11 +165,21 @@ export function createProtoSyncClient({
   let disposed = false;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
+  let unconfirmed: unknown[] = [];
+  /** 답을 기다리는 확인 신호보다 먼저 보낸 것의 수. 순서대로 도착하므로 답이 오면 모두 받은 것이다. */
+  let coveredByPing = 0;
+  let pongTimer: ReturnType<typeof setTimeout> | null = null;
+  let pingTimer: ReturnType<typeof setTimeout> | null = null;
+  let joinTimer: ReturnType<typeof setTimeout> | null = null;
+
   const log = (...args: unknown[]) => onLog?.(...args);
 
   const adapter: ProtoSyncClient = {
     connected: false,
     active: true,
+    get hasUnconfirmed() {
+      return unconfirmed.length > 0;
+    },
     publish,
     deactivate,
   };
@@ -179,10 +209,16 @@ export function createProtoSyncClient({
 
     const url = `${baseUrl.replace(/^http/, 'ws')}/ws/v2`;
     // 토큰을 쿼리스트링이 아니라 서브프로토콜로 보낸다. URL은 액세스 로그에 그대로 남는다.
-    ws = new WebSocket(url, ['sharedsync.v1', `bearer.${currentToken}`]);
-    ws.binaryType = 'arraybuffer';
+    const socket = new WebSocket(url, [
+      'sharedsync.v1',
+      `bearer.${currentToken}`,
+    ]);
+    ws = socket;
+    socket.binaryType = 'arraybuffer';
+    joinTimer = setTimeout(dropSocket, JOIN_TIMEOUT_MS);
 
-    ws.onmessage = event => {
+    socket.onmessage = event => {
+      if (socket !== ws) return;
       try {
         handleFrame(new Uint8Array(event.data as ArrayBuffer));
       } catch (error) {
@@ -190,16 +226,66 @@ export function createProtoSyncClient({
       }
     };
 
-    ws.onclose = () => {
-      adapter.connected = false;
-      if (!disposed) {
-        log('[proto] 연결 종료 — 재연결 예약');
-        onDisconnect?.();
-        scheduleReconnect();
-      }
+    socket.onclose = () => {
+      if (socket === ws) handleClosed();
     };
 
-    ws.onerror = error => console.warn('[proto] 소켓 오류:', error);
+    socket.onerror = error => console.warn('[proto] 소켓 오류:', error);
+  }
+
+  function handleClosed() {
+    ws = null;
+    adapter.connected = false;
+    clearAliveTimers();
+    const lost = unconfirmed;
+    unconfirmed = [];
+    if (!disposed) {
+      log('[proto] 연결 종료 — 재연결 예약');
+      onDisconnect?.(lost);
+      scheduleReconnect();
+    }
+  }
+
+  /** 답이 없는 소켓을 버린다. 닫혔다는 신호는 한참 뒤에 오므로 기다리지 않는다. */
+  function dropSocket() {
+    const dead = ws;
+    log('[proto] 응답이 없어 연결을 버린다');
+    handleClosed();
+    try {
+      dead?.close();
+    } catch (error) {
+      console.warn('[proto] 소켓 닫기 실패:', error);
+    }
+  }
+
+  function clearAliveTimers() {
+    [pongTimer, pingTimer, joinTimer].forEach(timer => {
+      if (timer) clearTimeout(timer);
+    });
+    pongTimer = null;
+    pingTimer = null;
+    joinTimer = null;
+  }
+
+  /** 연결이 살아 있는지 묻는다. 이미 묻고 답을 기다리는 중이면 그 답이 온 뒤에 다시 묻는다. */
+  function checkAlive() {
+    if (!schema?.ClientFrame.fields.ping || !adapter.connected || pongTimer) {
+      return;
+    }
+    if (pingTimer) clearTimeout(pingTimer);
+    pingTimer = null;
+    coveredByPing = unconfirmed.length;
+    pongTimer = setTimeout(dropSocket, PONG_TIMEOUT_MS);
+    send({ ping: {} });
+  }
+
+  function handlePong() {
+    if (!pongTimer) return;
+    clearTimeout(pongTimer);
+    pongTimer = null;
+    unconfirmed.splice(0, coveredByPing);
+    if (unconfirmed.length > 0) checkAlive();
+    else pingTimer = setTimeout(checkAlive, PING_INTERVAL_MS);
   }
 
   function scheduleReconnect() {
@@ -214,6 +300,7 @@ export function createProtoSyncClient({
     disposed = true;
     adapter.active = false;
     adapter.connected = false;
+    clearAliveTimers();
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
@@ -248,6 +335,11 @@ export function createProtoSyncClient({
       case 'presence': {
         const joining = !adapter.connected;
         adapter.connected = true;
+        if (joining) {
+          if (joinTimer) clearTimeout(joinTimer);
+          joinTimer = null;
+          checkAlive();
+        }
         onPresence?.(
           schema.PresenceEvent.toObject(frame.presence, {
             enums: String,
@@ -257,6 +349,10 @@ export function createProtoSyncClient({
         if (joining) onConnect?.();
         break;
       }
+
+      case 'pong':
+        handlePong();
+        break;
 
       case 'error':
         console.warn(
@@ -304,7 +400,14 @@ export function createProtoSyncClient({
   // ---------- 송신 ----------
 
   /** STOMP의 publish와 같은 시그니처. body는 기존 발행부가 만든 JSON 문자열이다. */
-  function publish({ body }: { destination?: string; body: string }) {
+  function publish({
+    body,
+    receipt,
+  }: {
+    destination?: string;
+    body: string;
+    receipt?: unknown;
+  }) {
     if (!adapter.connected || !schema) return;
 
     const message = typeof body === 'string' ? JSON.parse(body) : body;
@@ -329,6 +432,10 @@ export function createProtoSyncClient({
     }
 
     send({ sync: request });
+    if (receipt !== undefined && schema.ClientFrame.fields.ping) {
+      unconfirmed.push(receipt);
+    }
+    checkAlive();
   }
 
   function send(clientFrame: any) {

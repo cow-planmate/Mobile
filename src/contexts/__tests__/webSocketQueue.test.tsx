@@ -387,6 +387,127 @@ describe('끊긴 동안 지워진 장소', () => {
   });
 });
 
+describe('서버가 받았는지 모르는 채 끊겼을 때', () => {
+  const dto = {
+    blockId: null,
+    timeTableId: 9,
+    placeId: 'p1',
+    blockStartTime: '15:00',
+    blockEndTime: '16:00',
+  };
+  const receipts = () =>
+    mockClient.publish.mock.calls.map((c: any[]) => c[0].receipt);
+  const lose = () =>
+    act(() => {
+      const lost = receipts();
+      mockClient.connected = false;
+      mockClient.publish.mockClear();
+      mockClient.options.onDisconnect(lost);
+    });
+  const rejoin = async () => {
+    act(() => {
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+    });
+    await settle();
+  };
+  const createThenLose = async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    act(() => {
+      ws.sendMessage('create', 'timetableplaceblock', dto, 'place_1');
+    });
+    lose();
+  };
+
+  it('다시 연결되면 끊긴 뒤에 바꾼 것보다 먼저 보낸다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    send({ blockId: 1 });
+    lose();
+    send({ blockId: 7 });
+    await rejoin();
+    expect(
+      publishedBodies().map((b: any) => b.timeTablePlaceBlockDtos[0].blockId),
+    ).toEqual([1, 7]);
+  });
+
+  it('새 장소가 이미 만들어져 있으면 다시 보내지 않고 번호만 알린다', async () => {
+    await createThenLose();
+    const block = {
+      ...dto,
+      blockId: 50,
+      blockStartTime: '15:00:00',
+      blockEndTime: '16:00:00',
+    };
+    jest
+      .spyOn(axios, 'get')
+      .mockResolvedValue({ data: { placeBlocks: [block] } });
+    const listener = jest.fn();
+    ws.subscribeToMessages(listener);
+    await rejoin();
+    expect(mockClient.publish).not.toHaveBeenCalled();
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'create',
+        eventId: 'place_1',
+        data: { timeTablePlaceBlockDtos: [block] },
+      }),
+    );
+  });
+
+  it('다시 보낸 새 장소가 두 번 만들어지면 나중 것을 지운다', async () => {
+    await createThenLose();
+    await rejoin();
+    expect(publishedBodies().map((b: any) => b.action)).toEqual(['create']);
+    const listener = jest.fn();
+    ws.subscribeToMessages(listener);
+    const created = (blockId: number) =>
+      act(() => {
+        mockClient.simulateSync({
+          action: 'create',
+          entity: 'timetableplaceblock',
+          eventId: 'place_1',
+          timeTablePlaceBlockDtos: [{ ...dto, blockId }],
+        });
+      });
+    created(50);
+    created(51);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(publishedBodies()[1]).toMatchObject({
+      action: 'delete',
+      timeTablePlaceBlockDtos: [{ blockId: 51, timeTableId: 9 }],
+    });
+  });
+
+  it('화면을 떠나도 받았는지 확인될 때까지 끊지 않는다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    send({ blockId: 1 });
+    mockClient.hasUnconfirmed = true;
+    act(() => {
+      ws.leaveRoom();
+      jest.advanceTimersByTime(3000);
+    });
+    expect(mockClient.deactivate).not.toHaveBeenCalled();
+    mockClient.hasUnconfirmed = false;
+    lose();
+    act(() => {
+      jest.advanceTimersByTime(60000);
+    });
+    expect(mockClient.deactivate).not.toHaveBeenCalled();
+    await rejoin();
+    expect(publishedBodies()).toHaveLength(1);
+    act(() => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(mockClient.deactivate).toHaveBeenCalled();
+  });
+});
+
 describe('disconnect 시 큐 보존 (F-8)', () => {
   it('미전송분은 disconnect 후에도 남아 재연결 시 전송된다', async () => {
     mount();

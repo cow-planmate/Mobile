@@ -121,4 +121,71 @@ describe('Protobuf 일정 편집 연결', () => {
     await jest.advanceTimersByTimeAsync(0);
     expect(socket.protocols).toEqual(['sharedsync.v1', 'bearer.initial']);
   });
+
+  describe('인터넷만 끊겨 소켓이 닫히지 않을 때', () => {
+    const aliveSchema = schema
+      .replace('SyncRequest sync = 2; } }', 'SyncRequest sync = 2; Ping ping = 3; } }')
+      .replace('Error error = 4; } }', 'Error error = 4; Pong pong = 5; } }\nmessage Ping {}\nmessage Pong {}');
+    const aliveRoot = protobuf.parse(aliveSchema).root;
+    aliveRoot.resolveAll();
+    const onDisconnect = jest.fn();
+    const pong = () => {
+      const type = aliveRoot.lookupType('sync.ServerFrame');
+      const bytes = type.encode(type.fromObject({ pong: {} })).finish();
+      socket.onmessage({ data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
+    };
+    const publish = (receipt: unknown) =>
+      client.publish({ body: JSON.stringify({ entity: 'plan', action: 'update', planDtos: [{ planName: '이름' }] }), receipt });
+
+    beforeEach(async () => {
+      client.deactivate();
+      (global.fetch as jest.Mock).mockResolvedValue({ ok: true, text: async () => aliveSchema });
+      client = createProtoSyncClient({ baseUrl: 'http://localhost', token: 'token', roomId: 'room', onConnect, onDisconnect });
+      await jest.advanceTimersByTimeAsync(0);
+      receive({ hello: {} });
+      receive({ presence: {} });
+      pong();
+    });
+
+    it('답이 없으면 끊긴 것으로 보고 확인되지 않은 것을 돌려준 뒤 다시 연결한다', async () => {
+      const dead = socket;
+      publish('a');
+      publish('b');
+      expect(client.hasUnconfirmed).toBe(true);
+      await jest.advanceTimersByTimeAsync(8000);
+      expect(dead.close).toHaveBeenCalled();
+      expect(client.connected).toBe(false);
+      expect(onDisconnect).toHaveBeenCalledTimes(1);
+      expect(onDisconnect).toHaveBeenCalledWith(['a', 'b']);
+      await jest.advanceTimersByTimeAsync(3000);
+      expect(socket).not.toBe(dead);
+      dead.onclose();
+      expect(onDisconnect).toHaveBeenCalledTimes(1);
+    });
+
+    it('답이 오면 그 확인보다 먼저 보낸 것만 받은 것으로 본다', async () => {
+      publish('a');
+      publish('b');
+      pong();
+      expect(client.hasUnconfirmed).toBe(true);
+      socket.onclose();
+      expect(onDisconnect).toHaveBeenCalledWith(['b']);
+    });
+
+    it('보낼 것이 없어도 끊긴 것을 알아챈다', async () => {
+      await jest.advanceTimersByTimeAsync(15000);
+      expect(client.connected).toBe(true);
+      await jest.advanceTimersByTimeAsync(8000);
+      expect(onDisconnect).toHaveBeenCalledWith([]);
+    });
+
+    it('방에 들어가지 못한 채 답이 없으면 다시 시도한다', async () => {
+      socket.onclose();
+      await jest.advanceTimersByTimeAsync(3000);
+      const stuck = socket;
+      await jest.advanceTimersByTimeAsync(15000 + 3000);
+      expect(stuck.close).toHaveBeenCalled();
+      expect(socket).not.toBe(stuck);
+    });
+  });
 });

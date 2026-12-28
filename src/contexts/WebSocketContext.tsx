@@ -33,22 +33,41 @@ const CLOSE_AFTER_FLUSH_MS = 3000;
 const BLOCK_CHECK_TIMEOUT_MS = 5000;
 
 /** 지금 서버에 있는 장소들. 물어보지 못하면 null을 준다. */
-const fetchBlockIds = async (planId: string): Promise<Set<string> | null> => {
+const fetchBlocks = async (planId: string): Promise<any[] | null> => {
   try {
     const { data } = await axios.get(
       resolveApiUrl(`/api/plan/${planId}/complete`),
       { timeout: BLOCK_CHECK_TIMEOUT_MS },
     );
-    if (!Array.isArray(data?.placeBlocks)) return null;
-    return new Set(
-      data.placeBlocks.map((block: any) =>
-        String(block.blockId ?? block.timetablePlaceBlockId ?? block.id),
-      ),
-    );
+    return Array.isArray(data?.placeBlocks) ? data.placeBlocks : null;
   } catch {
     return null;
   }
 };
+
+const blockIdOf = (block: any) =>
+  String(block.blockId ?? block.timetablePlaceBlockId ?? block.id);
+
+interface OutgoingMessage {
+  planId: string;
+  action: string;
+  targetName: string;
+  target: any;
+  eventId?: string;
+  /** 한 번 보냈지만 서버가 받았는지 모르는 채 끊겨 다시 보내는 것. */
+  resent?: boolean;
+}
+
+const isBlockCreate = (msg: { action: string; targetName: string }) =>
+  msg.action === 'create' && msg.targetName === 'timetableplaceblock';
+
+const isSameBlock = (block: any, dto: any) =>
+  String(block.timeTableId ?? block.timetableId) === String(dto.timeTableId) &&
+  String(block.placeId ?? '') === String(dto.placeId ?? '') &&
+  String(block.blockStartTime).slice(0, 5) ===
+    String(dto.blockStartTime).slice(0, 5) &&
+  String(block.blockEndTime).slice(0, 5) ===
+    String(dto.blockEndTime).slice(0, 5);
 
 const isBlockUpdate = (msg: { action: string; targetName: string }) =>
   msg.action === 'update' && msg.targetName === 'timetableplaceblock';
@@ -107,15 +126,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   const currentPlanId = useRef<string | null>(null);
   const isConnectingRef = useRef<boolean>(false);
   const messageListeners = useRef<Set<(msg: any) => void>>(new Set());
-  const messageQueue = useRef<
-    Array<{
-      planId: string;
-      action: string;
-      targetName: string;
-      target: any;
-      eventId?: string;
-    }>
-  >([]);
+  const messageQueue = useRef<OutgoingMessage[]>([]);
+  /** 다시 보낸 새 장소(eventId)와 처음 받은 번호. 두 번 만들어지면 나중 것을 지운다. */
+  const resentCreates = useRef(new Map<string, string | null>());
 
   const undoGroups = useRef(createUndoGroups()).current;
 
@@ -123,7 +136,11 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   const leavingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeAfter = (delay: number) => {
     if (leavingTimer.current) clearTimeout(leavingTimer.current);
-    leavingTimer.current = setTimeout(() => disconnect(), delay);
+    leavingTimer.current = setTimeout(() => {
+      // 서버가 받았는지 아직 모르면 조금 더 기다린다. 끊긴 것이면 곧 대기 목록으로 돌아온다.
+      if (stompClient.current?.hasUnconfirmed) closeAfter(CLOSE_AFTER_FLUSH_MS);
+      else disconnect();
+    }, delay);
   };
 
   const isRoomReadyRef = useRef<boolean>(false);
@@ -184,6 +201,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     if (queued.length === 0) return;
     wsLog(`[WS] Flushing ${queued.length} queued messages`);
     queued.forEach(msg => {
+      if (msg.resent && msg.eventId && isBlockCreate(msg)) {
+        resentCreates.current.set(msg.eventId, null);
+      }
       sendMessageInternal(
         client,
         planId,
@@ -213,7 +233,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     const needsCheck =
       hadGapRef.current &&
       messageQueue.current.some(
-        msg => msg.planId === planId && isBlockUpdate(msg),
+        msg =>
+          msg.planId === planId &&
+          (isBlockUpdate(msg) || (msg.resent && isBlockCreate(msg))),
       );
     hadGapRef.current = false;
     if (!needsCheck) {
@@ -222,15 +244,32 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     // 지워진 장소를 고치라고 보내면 서버가 이름 없는 장소를 새로 만든다.
-    const check: Promise<void> = fetchBlockIds(planId).then(blockIds => {
+    const check: Promise<void> = fetchBlocks(planId).then(blocks => {
       if (blockCheckRef.current !== check) return;
       blockCheckRef.current = null;
-      if (blockIds) {
-        messageQueue.current = messageQueue.current.filter(
-          msg =>
-            msg.planId !== planId ||
-            !isBlockUpdate(msg) ||
-            blockIds.has(String(msg.target?.blockId)),
+      if (blocks) {
+        const blockIds = new Set(blocks.map(blockIdOf));
+        const arrived: Array<{ eventId?: string; block: any }> = [];
+        messageQueue.current = messageQueue.current.filter(msg => {
+          if (msg.planId !== planId) return true;
+          if (isBlockUpdate(msg)) {
+            return blockIds.has(String(msg.target?.blockId));
+          }
+          if (msg.resent && isBlockCreate(msg)) {
+            const block = blocks.find(b => isSameBlock(b, msg.target));
+            if (block) arrived.push({ eventId: msg.eventId, block });
+            return !block;
+          }
+          return true;
+        });
+        // 끊기기 전에 이미 만들어진 장소다. 답을 못 받았을 뿐이니 받은 것처럼 알린다.
+        arrived.forEach(({ eventId, block }) =>
+          notifyListeners({
+            type: 'create',
+            target: 'timetableplaceblock',
+            data: { timeTablePlaceBlockDtos: [block] },
+            eventId,
+          }),
         );
       }
       flushQueue(client, planId);
@@ -317,6 +356,23 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       onSync: (body: any) => {
         if (generation !== connectGenerationRef.current) return;
         wsLog('[Data Recv]', body);
+        if (
+          body.action === 'create' &&
+          body.entity === 'timetableplaceblock' &&
+          resentCreates.current.has(body.eventId)
+        ) {
+          const block = body.timeTablePlaceBlockDtos?.[0];
+          const firstId = resentCreates.current.get(body.eventId);
+          if (block && firstId && firstId !== blockIdOf(block)) {
+            // 옛 연결에 남아 있던 것이 뒤늦게 도착해 같은 장소가 또 만들어졌다.
+            sendMessageInternal(client, planId, 'delete', body.entity, {
+              blockId: block.blockId,
+              timeTableId: block.timeTableId,
+            });
+            return;
+          }
+          if (block) resentCreates.current.set(body.eventId, blockIdOf(block));
+        }
         notifyListeners({
           type: body.action,
           target: body.entity,
@@ -334,8 +390,15 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         markRoomReady(client, planId);
       },
 
-      onDisconnect: () => {
+      onDisconnect: (unconfirmed: OutgoingMessage[] = []) => {
         if (generation !== connectGenerationRef.current) return;
+        if (unconfirmed.length > 0) {
+          messageQueue.current = [
+            ...unconfirmed.map(msg => ({ ...msg, resent: true })),
+            ...messageQueue.current,
+          ];
+          if (leavingTimer.current) closeAfter(MAX_LEAVING_MS);
+        }
         isConnectingRef.current = false;
         wsLog('WebSocket Connection Closed');
         setIsConnected(false);
@@ -392,6 +455,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       !!stompClient.current?.active &&
       messageQueue.current.some(msg => msg.planId === planId);
     if (!hasUnsent) {
+      if (stompClient.current?.hasUnconfirmed) {
+        if (!leavingTimer.current) closeAfter(CLOSE_AFTER_FLUSH_MS);
+        return;
+      }
       disconnect();
       return;
     }
@@ -466,9 +533,19 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
 
     wsLog(`[WS Send] Dest: ${destination}`, JSON.stringify(payload));
 
+    // 날짜는 다시 보내면 두 번 생길 수 있어 간직하지 않는다.
+    const canResend = !(action === 'create' && targetName === 'timetable');
+    const receipt: OutgoingMessage = {
+      planId: String(planId),
+      action,
+      targetName,
+      target,
+      eventId: payload.eventId,
+    };
     client.publish({
       destination: destination,
       body: JSON.stringify(payload),
+      ...(canResend ? { receipt } : {}),
     });
   };
 
