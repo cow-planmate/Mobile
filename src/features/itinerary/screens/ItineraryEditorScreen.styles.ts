@@ -891,6 +891,7 @@ export const styles = StyleSheet.create({
   },
 
   pendingPlaceBanner: {
+    marginTop: normalize(8),
     backgroundColor: COLORS.primary,
     paddingVertical: normalize(10),
     paddingHorizontal: normalize(16),
