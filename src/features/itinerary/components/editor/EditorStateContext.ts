@@ -25,6 +25,7 @@ export const EditorStateContext = createContext<{
   setPreviewStartTime: any;
   setPreviewEndTime: any;
   onConfirmPlacement: any;
+  onCancelPlacement?: () => void;
   isDragging: boolean;
   dropBlocked: boolean;
   gridRef: React.RefObject<View | null>;

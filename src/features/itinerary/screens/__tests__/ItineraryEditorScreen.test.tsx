@@ -1521,8 +1521,10 @@ describe('일정 편집기 제스처 및 UI 동작 개선', () => {
 
   it('장소 추가 시트가 날씨 띠 바로 밑까지 최대 확장되는 3단계로 붙는다', () => {
     expect(source).toContain(
-      'sheetTopGap = hasTopBand ? WEATHER_BAND_HEIGHT : normalize(8)',
+      '(hasTopBand ? WEATHER_BAND_HEIGHT : normalize(8)) +',
     );
+    // 놓을 자리 안내 띠의 취소를 시트가 가리지 않는다.
+    expect(source).toContain('(hasPlacementBand ? PLACEMENT_BAND_HEIGHT : 0)');
   });
 });
 

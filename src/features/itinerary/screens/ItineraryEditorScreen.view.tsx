@@ -73,6 +73,7 @@ import {
   AUTO_SCROLL_MAX_STEP,
   AUTO_SCROLL_MIN_STEP,
   AUTO_SCROLL_TICK_MS,
+  PLACEMENT_BAND_HEIGHT,
   WEATHER_BAND_HEIGHT,
   toWindowY,
 } from '../components/editor/editorConstants';
@@ -422,6 +423,7 @@ export default function ItineraryEditorScreenView({
       setPreviewStartTime,
       setPreviewEndTime,
       onConfirmPlacement,
+      onCancelPlacement,
       isDragging: !!draggingPlace,
       dropBlocked,
       gridRef: gridViewRef,
@@ -453,6 +455,7 @@ export default function ItineraryEditorScreenView({
     setPreviewStartTime,
     setPreviewEndTime,
     onConfirmPlacement,
+    onCancelPlacement,
     draggingPlace,
     dropBlocked,
     sheetRest,
@@ -590,8 +593,20 @@ export default function ItineraryEditorScreenView({
   const hasTopBand =
     isOffline ||
     Boolean(selectedDay && weatherMap && weatherMap[selectedDayDateStr]);
-  /** 3단계는 날씨 띠(또는 연결 끊김 안내)가 있으면 그 바로 밑, 없으면 일차 탭 바로 밑(8px)까지 올라온다. */
-  const sheetTopGap = hasTopBand ? WEATHER_BAND_HEIGHT : normalize(8);
+  const hasPlacementBand = !!pendingPlace && !draggingPlace;
+  /**
+   * 3단계는 날씨 띠(또는 연결 끊김 안내)가 있으면 그 바로 밑, 없으면 일차 탭 바로 밑(8px)까지 올라온다.
+   * 놓을 자리 안내 띠가 있으면 취소가 가려지지 않게 그 밑까지만 올라온다.
+   */
+  const sheetTopGap =
+    (hasTopBand ? WEATHER_BAND_HEIGHT : normalize(8)) +
+    (hasPlacementBand ? PLACEMENT_BAND_HEIGHT : 0);
+
+  // 안내 띠가 끼거나 빠지면 눈금판이 그만큼 움직이므로 다시 잰다. 띠가 뜬 채로
+  // 다른 장소를 끌기 시작하면 집는 순간에 잰 값이 낡는다.
+  useEffect(() => {
+    measureGrid();
+  }, [hasPlacementBand, measureGrid]);
 
   const onBodyLayout = useCallback(
     (event: any) => {
@@ -1253,24 +1268,6 @@ export default function ItineraryEditorScreenView({
           />
         )}
       </View>
-
-      {/* 끄는 동안에는 띄우지 않는다. 이미 끌고 있는 손에 '눌러 주세요'는 맞지 않고,
-          띠가 끼어들며 시간표가 밀려 놓이는 자리가 어긋난다. */}
-      {pendingPlace && !draggingPlace && (
-        <View style={styles.pendingPlaceBanner}>
-          <Text style={styles.pendingPlaceBannerText}>
-            '{pendingPlace.name}' 놓을 자리를 눌러 주세요
-          </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel="장소 놓기 취소"
-            onPress={onCancelPlacement}
-            style={styles.pendingPlaceBannerCancelButton}
-          >
-            <Text style={styles.pendingPlaceBannerCancelText}>취소</Text>
-          </TouchableOpacity>
-        </View>
-      )}
 
       <EditorStateContext.Provider value={editorStateContextValue}>
         <View

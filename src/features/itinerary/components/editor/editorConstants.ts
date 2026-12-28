@@ -29,6 +29,9 @@ export const AUTO_SCROLL_TICK_MS = 16;
  */
 export const WEATHER_BAND_HEIGHT = 42;
 
+/** 날씨 띠 바로 아래에 끼는 '놓을 자리' 안내 띠의 높이(px). */
+export const PLACEMENT_BAND_HEIGHT = 44;
+
 /**
  * 손끝(제스처의 absoluteY)은 화면 맨 위가 0인데, 시간표를 재는 measureInWindow는
  * 안드로이드에서 상태바 높이를 뺀 값을 준다. 둘을 그대로 견주면 상태바만큼

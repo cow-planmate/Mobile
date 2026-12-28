@@ -1,6 +1,7 @@
 import { Platform, StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
 import {
+  PLACEMENT_BAND_HEIGHT,
   SHEET_ACTION_WIDTH,
   SHEET_ROW_PADDING,
 } from '../components/editor/editorConstants';
@@ -890,10 +891,14 @@ export const styles = StyleSheet.create({
     right: 0,
   },
 
+  /** 띠 위의 날씨 띠 자리. 날씨가 없으면 일차 버튼과 띄우는 틈이 된다. */
+  pendingPlaceBannerSlot: {
+    backgroundColor: COLORS.white,
+  },
   pendingPlaceBanner: {
-    marginTop: normalize(8),
+    minHeight: PLACEMENT_BAND_HEIGHT,
     backgroundColor: COLORS.primary,
-    paddingVertical: normalize(10),
+    paddingVertical: normalize(4),
     paddingHorizontal: normalize(16),
     flexDirection: 'row',
     alignItems: 'center',

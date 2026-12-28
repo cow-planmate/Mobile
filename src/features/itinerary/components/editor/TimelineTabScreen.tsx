@@ -1,5 +1,5 @@
 import React, { useContext, useLayoutEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import WeatherHeader from '../weather/WeatherHeader';
 import { styles } from '../../screens/ItineraryEditorScreen.styles';
+import { normalize } from '../../../../utils/normalize';
 import { formatDateLocal } from '../../../../utils/timeUtils';
 import OfflineBand from './OfflineBand';
 import TimelineComponent from './TimelineComponent';
@@ -63,6 +64,7 @@ const TimelineTabScreen = React.memo(() => {
     setPreviewStartTime,
     setPreviewEndTime,
     onConfirmPlacement,
+    onCancelPlacement,
     isDragging,
     dropBlocked,
     gridRef,
@@ -76,6 +78,11 @@ const TimelineTabScreen = React.memo(() => {
 
   const localDateStr = selectedDay ? formatDateLocal(selectedDay.date) : '';
   const currentWeather = selectedDay ? weatherMap[localDateStr] : undefined;
+  const topBandHeight =
+    isOffline || (selectedDay && currentWeather) ? WEATHER_BAND_HEIGHT : 0;
+  // 끄는 동안에는 띄우지 않는다. 이미 끌고 있는 손에 '눌러 주세요'는 맞지 않고,
+  // 띠가 끼어들며 시간표가 밀려 놓이는 자리가 어긋난다.
+  const showPlacementBand = !!pendingPlace && !isDragging;
 
   return (
     <View style={styles.timelineStage}>
@@ -97,6 +104,28 @@ const TimelineTabScreen = React.memo(() => {
           />
         </Animated.View>
       )}
+      {showPlacementBand && (
+        <View
+          style={[
+            styles.pendingPlaceBannerSlot,
+            { paddingTop: topBandHeight || normalize(8) },
+          ]}
+        >
+          <View style={styles.pendingPlaceBanner}>
+            <Text style={styles.pendingPlaceBannerText}>
+              '{pendingPlace.name}' 놓을 자리를 눌러 주세요
+            </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="장소 놓기 취소"
+              onPress={onCancelPlacement}
+              style={styles.pendingPlaceBannerCancelButton}
+            >
+              <Text style={styles.pendingPlaceBannerCancelText}>취소</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
       <Animated.View style={[styles.timelineMotion, motionStyle]}>
         <TimelineComponent
           ref={timelineScrollRef}
@@ -114,11 +143,8 @@ const TimelineTabScreen = React.memo(() => {
                   })
               : undefined
           }
-          topPadding={
-            isOffline || (selectedDay && currentWeather)
-              ? WEATHER_BAND_HEIGHT
-              : 0
-          }
+          // 안내 띠가 있으면 시간표가 이미 띠들 아래에서 시작한다.
+          topPadding={showPlacementBand ? 0 : topBandHeight}
           bottomPadding={sheetInset}
           pendingPlace={pendingPlace}
           previewStartTime={previewStartTime}
