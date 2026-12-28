@@ -187,6 +187,31 @@ it('시간이 함께 밀리는 장소를 저장하기 전에 알린다', () => {
   act(() => tree.unmount());
 });
 
+it('앞에 자리가 없으면 넣을 수 있는 시간을 알리고 저장 전에 묻는다', () => {
+  mockShowAlert.mockClear();
+  const first = { ...place, id: '0', name: '시인이생진시비거리' };
+  const target = { ...place, startTime: '10:00:00', endTime: '11:00:00' };
+  const onSave = jest.fn();
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(
+      <PlaceEditModal visible place={target} dayPlaces={[first, target] as any} dayStartTime="09:00" dayEndTime="18:00" onSave={onSave} onClose={jest.fn()} onDelete={jest.fn()} />,
+    );
+  });
+  pick(tree, '시작', '09:30');
+  expect(texts(tree)).toContain('앞에 자리가 없어 10:00부터 넣을 수 있어요');
+  press(tree, '저장');
+  expect(onSave).not.toHaveBeenCalled();
+  const alert = mockShowAlert.mock.calls[0][0];
+  expect(alert.title).toBe('시간을 조정해서 저장할까요?');
+  expect(alert.message).toBe('앞에 자리가 없어 10:00 ~ 11:00으로 바꿔요.');
+  act(() => alert.buttons[1].onPress());
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startTime: '09:30:00', endTime: '10:30:00' }));
+  pick(tree, '시작', '11:00');
+  expect(texts(tree)).toContain('1시간 머물러요');
+  act(() => tree.unmount());
+});
+
 it('장소 정보를 보고 돌아와도 고치던 내용이 남는다', () => {
   const element = (visible: boolean) => (
     <PlaceEditModal visible={visible} place={place} onSave={jest.fn()} onClose={jest.fn()} onDelete={jest.fn()} onShowDetail={jest.fn()} />

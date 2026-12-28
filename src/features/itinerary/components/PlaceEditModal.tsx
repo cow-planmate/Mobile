@@ -23,11 +23,11 @@ import type { Place } from './TimelineItem';
 import TimeWheelModal from './scheduleEdit/TimeWheelModal';
 import { formatMinutes as formatStay } from '../utils/formatDuration';
 import {
-  findShiftedPlaces,
   fitToDay,
   getStayMinutes,
   isOvernight,
   moveEndWithStart,
+  previewSave,
   toClock,
   toEndMinutes,
 } from '../utils/placeEditTime';
@@ -89,22 +89,14 @@ export default function PlaceEditModal({
   const stay = getStayMinutes(start, end);
   const isOutOfDay =
     stay !== null && !overnight && (start < dayStart || end > dayEnd);
-  const timeError = isOutOfDay
-    ? `이 날은 ${toClock(dayStart)} ~ ${toClock(dayEnd)} 안에서 정할 수 있어요`
-    : stay !== null
-    ? null
-    : start === end
-    ? '종료 시간은 시작 시간보다 늦어야 해요'
-    : '종료 시간이 시작 시간보다 빨라요';
-
   // 이어 넣으면 오늘은 24:00까지 늘어나고, 범위를 벗어나면 안으로 당겨 저장한다.
-  const shiftedPlaces = useMemo(() => {
-    if (!isTimeChanged || stay === null || !place || !dayPlaces) return [];
+  const preview = useMemo(() => {
+    if (!isTimeChanged || stay === null || !place || !dayPlaces) return null;
     const saved = overnight
       ? { start, end: 24 * 60 }
       : fitToDay(start, end, dayStart, dayEnd);
-    if (saved.end <= saved.start) return [];
-    return findShiftedPlaces(
+    if (saved.end <= saved.start) return null;
+    const result = previewSave(
       dayPlaces,
       place.id,
       saved.start,
@@ -112,6 +104,7 @@ export default function PlaceEditModal({
       overnight ? 24 * 60 : dayEnd,
       dayStart,
     );
+    return { ...result, isDelayed: result.placed.start > saved.start };
   }, [
     isTimeChanged,
     stay,
@@ -123,6 +116,19 @@ export default function PlaceEditModal({
     dayStart,
     dayEnd,
   ]);
+  const shiftedPlaces = preview?.shifted ?? [];
+  // 앞에 자리가 없어 고른 시간보다 늦게 놓일 때만 그 시간이 있다.
+  const delayed = preview?.isDelayed ? preview.placed : null;
+
+  const timeError = isOutOfDay
+    ? `이 날은 ${toClock(dayStart)} ~ ${toClock(dayEnd)} 안에서 정할 수 있어요`
+    : delayed
+    ? `앞에 자리가 없어 ${toClock(delayed.start)}부터 넣을 수 있어요`
+    : stay !== null
+    ? null
+    : start === end
+    ? '종료 시간은 시작 시간보다 늦어야 해요'
+    : '종료 시간이 시작 시간보다 빨라요';
 
   const handlePickTime = (time: string) => {
     if (picking === 'start') {
@@ -165,7 +171,7 @@ export default function PlaceEditModal({
       showAlert({
         title: '다음 일차로 이어서 넣을까요?',
         message: `오늘은 ${toClock(
-          start,
+          delayed?.start ?? start,
         )} ~ 24:00, 다음 일차에는\n00:00 ~ ${toClock(
           end,
         )}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
@@ -203,6 +209,7 @@ export default function PlaceEditModal({
       return;
     }
 
+    // 늦춰지는 시간은 저장하는 쪽에서 같은 규칙으로 정하므로 고른 시간을 그대로 넘긴다.
     const save = () => {
       onSave({
         ...place,
@@ -212,12 +219,13 @@ export default function PlaceEditModal({
       });
       onClose();
     };
-    if (saved.start !== start || saved.end !== end) {
+    if (delayed || saved.start !== start || saved.end !== end) {
+      const placed = delayed ?? saved;
       showAlert({
         title: '시간을 조정해서 저장할까요?',
-        message: `하루 일정 시간에 맞춰 ${toClock(saved.start)} ~ ${toClock(
-          saved.end,
-        )}으로 바꿔요.`,
+        message: `${
+          delayed ? '앞에 자리가 없어' : '하루 일정 시간에 맞춰'
+        } ${toClock(placed.start)} ~ ${toClock(placed.end)}으로 바꿔요.`,
         buttons: [
           { text: '다시 설정', style: 'cancel' },
           { text: '조정해서 저장', onPress: save },
