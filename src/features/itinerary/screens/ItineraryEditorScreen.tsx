@@ -27,6 +27,7 @@ import { usePlanOwnership } from '../../../hooks/usePlanOwnership';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import type { LoginPromptReason } from '../../../store/useLoginPromptStore';
 import { useDraftHistory } from '../hooks/useDraftHistory';
+import { useOfflineHistory } from '../hooks/useOfflineHistory';
 import { useGuestDraftAutosave } from '../hooks/useGuestDraftAutosave';
 import { promoteGuestDraft } from '../utils/promoteGuestDraft';
 import { createFullPlan } from '../../../api/trips';
@@ -821,6 +822,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
           planName: tripName,
         });
       } catch (err) {
+        // 인터넷이 끊긴 것이면 위에서 쌓아 둔 변경이 다시 연결될 때 저장한다.
+        if (!(err as { response?: unknown })?.response) return;
         // 저장에 실패했는데 동기화 표시를 남겨두면 완료 시에도 건너뛰어
         // 이름이 영영 저장되지 않는다. 되돌려 다시 시도되게 한다.
         syncedTripNameRef.current = lastSyncedName;
@@ -881,6 +884,12 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     setDays,
   );
 
+  const { undo: undoOffline, redo: redoOffline } = useOfflineHistory(
+    !!planId && !isDraft && !isInitialPlanLoading,
+    isConnected,
+    days,
+  );
+
   /** 되돌리기가 달린 삭제 알림을 띄운 시각. 이미 되돌렸거나 화면을 떠나면 알림을 치운다. */
   const deleteToastAtRef = useRef(0);
   const hideDeleteToast = useCallback(() => {
@@ -893,9 +902,9 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   const handleUndo = useCallback(() => {
     hideDeleteToast();
     if (isDraft) undoDraft();
-    if (!planId) return;
+    if (!planId || undoOffline()) return;
     sendMessage('undo', 'history', null);
-  }, [hideDeleteToast, isDraft, undoDraft, planId, sendMessage]);
+  }, [hideDeleteToast, isDraft, undoDraft, planId, undoOffline, sendMessage]);
 
   const handleDeletePlaceWithUndo = useCallback(
     (placeId: string) => {
@@ -908,9 +917,9 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   const handleRedo = useCallback(() => {
     hideDeleteToast();
     if (isDraft) redoDraft();
-    if (!planId) return;
+    if (!planId || redoOffline()) return;
     sendMessage('redo', 'history', null);
-  }, [hideDeleteToast, isDraft, redoDraft, planId, sendMessage]);
+  }, [hideDeleteToast, isDraft, redoDraft, planId, redoOffline, sendMessage]);
 
   const onConfirmScheduleEdit = (updatedDays: any[]) => {
     if (updatedDays.length === 0) return;
@@ -1052,26 +1061,26 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     if (route.params.planId) {
       leaveRoom();
 
-      try {
-        if (isPlanOwner && nameChanged && !isConnected) {
-          await axios.patch(
-            resolveApiUrl(`/api/plan/${route.params.planId}/name`),
-            { planName: tripName },
-          );
-        }
-      } catch (err: any) {
-        if (err.response?.status !== 403) {
-          console.error('Failed to update plan title on complete:', err);
-          // 일정 자체는 실시간 동기화로 저장되므로 완료는 막지 않되,
-          // 이름만 반영되지 않은 것을 알린다.
-          showAlert({
-            title: '일정 이름을 저장하지 못했어요',
-            message: getDisplayErrorMessage(
-              err,
-              '일정은 저장됐어요. 이름은 다시 바꿔 주세요.',
-            ),
+      if (isPlanOwner && nameChanged && !isConnected) {
+        // 답이 늦어도 완료를 붙잡지 않는다.
+        axios
+          .patch(resolveApiUrl(`/api/plan/${route.params.planId}/name`), {
+            planName: tripName,
+          })
+          .catch((err: any) => {
+            // 인터넷이 끊긴 것이면 쌓아 둔 변경이 다시 연결될 때 저장한다.
+            if (!err?.response || err.response.status === 403) return;
+            console.error('Failed to update plan title on complete:', err);
+            // 일정 자체는 실시간 동기화로 저장되므로 완료는 막지 않되,
+            // 이름만 반영되지 않은 것을 알린다.
+            showAlert({
+              title: '일정 이름을 저장하지 못했어요',
+              message: getDisplayErrorMessage(
+                err,
+                '일정은 저장됐어요. 이름은 다시 바꿔 주세요.',
+              ),
+            });
           });
-        }
       }
 
       if (queryClient) {

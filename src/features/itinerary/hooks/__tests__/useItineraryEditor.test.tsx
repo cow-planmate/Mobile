@@ -5,10 +5,11 @@ import { useItineraryEditor } from '../useItineraryEditor';
 
 const mockResetItinerary = jest.fn();
 const mockSetDays = jest.fn();
+let mockDays: any[] = [];
 
 jest.mock('../../contexts/ItineraryContext', () => ({
   useItinerary: () => ({
-    days: [],
+    days: mockDays,
     setDays: mockSetDays,
     resetItinerary: mockResetItinerary,
     deletePlaceFromDay: jest.fn(),
@@ -75,6 +76,28 @@ describe('useItineraryEditor plan fetch lifecycle', () => {
     const secondSignal = mockedAxios.get.mock.calls[1][1]?.signal;
     await act(async () => tree!.unmount());
     expect(secondSignal?.aborted).toBe(true);
+  });
+
+  it('완료 뒤 같은 일정을 다시 열면 남아 있던 목록 때문에 받은 날짜를 빼지 않는다', async () => {
+    mockDays = [
+      { timetableId: 1, date: new Date(2026, 7, 27), dayNumber: 1, places: [] },
+    ];
+    mockedAxios.get.mockResolvedValueOnce({
+      data: {
+        planFrame: {},
+        placeBlocks: [],
+        timetables: [{ timeTableId: 1, date: '2026-08-27' }],
+      },
+    } as never);
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<HookHarness planId="plan-1" />);
+    });
+    mockDays = [];
+    // 화면을 열며 비운 목록에 받은 내용을 합친다.
+    const update = mockSetDays.mock.calls.at(-1)![0];
+    expect(update([])).toHaveLength(1);
+    await act(async () => tree.unmount());
   });
 
   it('같은 플랜의 시작일이 바뀌면 다시 조회하고 초기 로딩을 끝낸다', async () => {

@@ -51,7 +51,7 @@ const fetchSaved = async (
 const blockIdOf = (block: any) =>
   String(block.blockId ?? block.timetablePlaceBlockId ?? block.id);
 
-interface OutgoingMessage {
+export interface OutgoingMessage {
   planId: string;
   action: string;
   targetName: string;
@@ -59,7 +59,26 @@ interface OutgoingMessage {
   eventId?: string;
   /** 한 번 보냈지만 서버가 받았는지 모르는 채 끊겨 다시 보내는 것. */
   resent?: boolean;
+  /** 바꾼 때. 끊겼다 이어진 뒤에도 한 동작에서 나온 것끼리 묶어 되돌린다. */
+  sentAt: number;
+  /** 되돌리기·다시 실행을 한 번 눌러 여러 개가 나갈 때 그 첫 번째. */
+  isPress?: boolean;
 }
+
+/** 서버가 받았는지 모르는 채 되돌린 변경. 받은 것이 드러나면 inverse로 원래대로 돌린다. */
+export interface RevertedEdit {
+  message: OutgoingMessage;
+  /** 새 장소를 되돌린 것이면 만들어진 번호를 알아야 지울 수 있어 비워 둔다. */
+  inverse?: { action: string; target: any };
+}
+
+const isSameValue = (a: any, b: any) =>
+  /^\d\d:\d\d/.test(String(a)) && /^\d\d:\d\d/.test(String(b))
+    ? String(a).slice(0, 5) === String(b).slice(0, 5)
+    : (a ?? '') === (b ?? '');
+
+const isHistory = (msg: { action: string }) =>
+  msg.action === 'undo' || msg.action === 'redo';
 
 const isBlockCreate = (msg: { action: string; targetName: string }) =>
   msg.action === 'create' && msg.targetName === 'timetableplaceblock';
@@ -116,6 +135,13 @@ interface WebSocketContextType {
     target: any,
     eventId?: string,
   ) => void;
+  /** 끊긴 동안 쌓인 변경들. 일정 이름은 화면에서 따로 다루므로 뺀다. */
+  getUnsentEdits: () => OutgoingMessage[];
+  /** 쌓인 변경을 앞서 받아 둔 것으로 바꾼다. 이미 보내기 시작했으면 false를 준다. */
+  setUnsentEdits: (
+    edits: OutgoingMessage[],
+    reverted?: RevertedEdit[],
+  ) => boolean;
   /** 서버가 내 이름으로 일정을 바꿨을 때(AI 제안 반영) 부른다. 되돌리기 단위를 맞춘다. */
   noteServerEdit: () => void;
   subscribeToMessages: (callback: (msg: any) => void) => void;
@@ -140,9 +166,20 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   const messageListeners = useRef<Set<(msg: any) => void>>(new Set());
   const messageQueue = useRef<OutgoingMessage[]>([]);
   /** 다시 보낸 새 장소·날짜(eventId)와 처음 받은 번호. 두 번 만들어지면 나중 것을 지운다. */
+  const revertedEdits = useRef(new Map<string, RevertedEdit>());
   const resentCreates = useRef(new Map<string, string | null>());
 
   const undoGroups = useRef(createUndoGroups()).current;
+
+  /** 서버의 되돌리기 기록은 접속마다 새로 시작한다. 이번 접속에서 보낼 것만으로 다시 센다. */
+  const recountUndoGroups = (messages: OutgoingMessage[]) => {
+    undoGroups.reset();
+    messages.forEach(msg => {
+      if (!isHistory(msg)) undoGroups.sent(msg.sentAt);
+      else if (msg.isPress && msg.action === 'undo') undoGroups.takeUndo();
+      else if (msg.isPress) undoGroups.takeRedo();
+    });
+  };
 
   /** 화면은 떠났지만 보낼 것이 남아 연결을 이어 가는 동안의 타이머. */
   const leavingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -212,6 +249,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     );
     if (queued.length === 0) return;
     wsLog(`[WS] Flushing ${queued.length} queued messages`);
+    recountUndoGroups(queued);
     queued.forEach(msg => {
       if (msg.resent && msg.eventId && msg.action === 'create') {
         resentCreates.current.set(msg.eventId, null);
@@ -223,6 +261,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         msg.targetName,
         msg.target,
         msg.eventId,
+        msg,
       );
     });
     notifyListeners({
@@ -235,6 +274,85 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** 되돌린 뒤에 그 장소를 누가 또 바꾸면, 원래대로 돌릴 때 그것을 지우지 않게 맞춘다. */
+  const noteBlockEdits = (action: string, dtos: any[]) => {
+    dtos.forEach(dto => {
+      if (dto?.blockId === null || dto?.blockId === undefined) return;
+      revertedEdits.current.forEach(({ message, inverse }, eventId) => {
+        if (String(message.target.blockId) !== String(dto.blockId)) return;
+        if (action === 'delete') revertedEdits.current.delete(eventId);
+        else if (action === 'update' && inverse) {
+          inverse.target = {
+            ...inverse.target,
+            ...dto,
+            blockId: inverse.target.blockId,
+          };
+        }
+      });
+    });
+  };
+
+  /** 되돌렸는데 끊긴 사이 서버에 도착해 있던 변경을 원래대로 돌리도록 맨 앞에 넣는다. */
+  const undoArrivedEdits = (planId: string, blocks: any[]) => {
+    const inverses: OutgoingMessage[] = [];
+    revertedEdits.current.forEach(({ message, inverse }, eventId) => {
+      if (message.planId !== planId) return;
+      if (Date.now() - message.sentAt > MAX_LEAVING_MS) {
+        revertedEdits.current.delete(eventId);
+        return;
+      }
+      const { action, target } = message;
+      const block = blocks.find(b => blockIdOf(b) === String(target.blockId));
+      let undoing = inverse;
+      if (action === 'create') {
+        const made = blocks.find(b => isSameBlock(b, target));
+        if (!made) return;
+        undoing = {
+          action: 'delete',
+          target: { blockId: made.blockId, timeTableId: target.timeTableId },
+        };
+      } else if (action === 'delete') {
+        if (block) return;
+        // 같은 장소를 여러 번 지웠다 되돌렸어도 한 번만 되살린다.
+        noteBlockEdits('delete', [target]);
+        // 되살린 장소는 번호가 바뀐다. 이어서 고친 것은 만들 때 함께 담는다.
+        undoing = inverse && {
+          ...inverse,
+          target: messageQueue.current
+            .filter(
+              msg =>
+                isBlockUpdate(msg) &&
+                String(msg.target.blockId) === String(target.blockId),
+            )
+            .reduce(
+              (dto, msg) => ({ ...dto, ...msg.target, blockId: null }),
+              inverse.target,
+            ),
+        };
+      } else {
+        const hasArrived =
+          block &&
+          Object.keys(target).every(
+            key =>
+              key === 'blockId' ||
+              key === 'timeTableId' ||
+              isSameValue(block[key], target[key]),
+          );
+        if (!hasArrived) return;
+      }
+      revertedEdits.current.delete(eventId);
+      if (!undoing) return;
+      inverses.push({
+        ...undoing,
+        planId,
+        targetName: message.targetName,
+        sentAt: message.sentAt,
+      });
+    });
+    // 나중에 바꾼 것부터 거꾸로 돌려야 처음 모습이 된다.
+    messageQueue.current.unshift(...inverses.reverse());
+  };
+
   const markRoomReady = useCallback((client: ProtoSyncClient, planId: string) => {
     if (readyFallbackTimer.current) {
       clearTimeout(readyFallbackTimer.current);
@@ -244,13 +362,14 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const needsCheck =
       hadGapRef.current &&
+      (revertedEdits.current.size > 0 ||
       messageQueue.current.some(
         msg =>
           msg.planId === planId &&
           (isBlockUpdate(msg) ||
             (msg.resent && isBlockCreate(msg)) ||
             (isTimetable(msg) && msg.action === 'create')),
-      );
+      ));
     hadGapRef.current = false;
     if (!needsCheck) {
       flushQueue(client, planId);
@@ -263,6 +382,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       blockCheckRef.current = null;
       if (saved) {
         const { blocks, timetables } = saved;
+        undoArrivedEdits(planId, blocks);
         const blockIds = new Set(blocks.map(blockIdOf));
         // 이번에 다른 날로 옮기거나 지울 날짜는 비는 자리이니 있는 것으로 치지 않는다.
         const vacating = new Set(
@@ -358,6 +478,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
             action: 'delete',
             targetName: 'timetable',
             target: duplicatedDays,
+            sentAt: Date.now(),
           });
         }
         // 그사이 다른 사람이 같은 날짜를 늘렸어도 그 날짜를 이어 쓴다.
@@ -377,6 +498,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       flushQueue(client, planId);
     });
     blockCheckRef.current = check;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flushQueue]);
 
   const getCurrentRoomId = useCallback(() => currentPlanId.current, []);
@@ -405,6 +527,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       if (currentPlanId.current === planId) return; 
       disconnect();
     }
+
+    if (lastPlanIdRef.current !== planId) revertedEdits.current.clear();
 
     // 다른 방으로 옮기면 이전 방 앞으로 쌓인 미전송분은 버린다.
     messageQueue.current = messageQueue.current.filter(
@@ -485,12 +609,36 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
           }
           if (ids) resentCreates.current.set(body.eventId, ids);
         }
+        const reverted = revertedEdits.current.get(body.eventId);
+        revertedEdits.current.delete(body.eventId);
+        if (
+          body.entity === 'timetableplaceblock' &&
+          (!reverted || body.action === 'delete')
+        ) {
+          noteBlockEdits(body.action, body.timeTablePlaceBlockDtos ?? []);
+        }
+        if (reverted?.message.action === 'create') {
+          sendMessageInternal(
+            client,
+            planId,
+            'delete',
+            body.entity,
+            (body.timeTablePlaceBlockDtos ?? []).map(
+              ({ blockId, timeTableId }: any) => ({ blockId, timeTableId }),
+            ),
+          );
+          return;
+        }
         notifyListeners({
           type: body.action,
           target: body.entity,
           data: body,
           eventId: body.eventId,
         });
+        if (reverted?.inverse) {
+          const { action, target } = reverted.inverse;
+          sendMessageInternal(client, planId, action, body.entity, target);
+        }
       },
 
       onPresence: (payload: any) => {
@@ -514,7 +662,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         isConnectingRef.current = false;
         wsLog('WebSocket Connection Closed');
         setIsConnected(false);
-        undoGroups.reset();
+        recountUndoGroups(
+          messageQueue.current.filter(msg => msg.planId === planId),
+        );
 
         isRoomReadyRef.current = false;
         hadGapRef.current = true;
@@ -565,7 +715,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     const planId = currentPlanId.current;
     const hasUnsent =
       !!stompClient.current?.active &&
-      messageQueue.current.some(msg => msg.planId === planId);
+      ((revertedEdits.current.size > 0 && !isRoomReadyRef.current) ||
+        messageQueue.current.some(msg => msg.planId === planId));
     if (!hasUnsent) {
       if (stompClient.current?.hasUnconfirmed) {
         if (!leavingTimer.current) closeAfter(CLOSE_AFTER_FLUSH_MS);
@@ -585,6 +736,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     targetName: string,
     target: any,
     eventId?: string,
+    { sentAt, isPress }: Pick<OutgoingMessage, 'sentAt' | 'isPress'> = {
+      sentAt: Date.now(),
+    },
   ) => {
     if (!client || !client.connected) {
       console.warn('[WS] Cannot publish — STOMP client is not connected.');
@@ -598,12 +752,21 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       client.publish({
         destination,
         body: JSON.stringify({ action }),
+        receipt: {
+          planId: String(planId),
+          action,
+          targetName,
+          target,
+          sentAt,
+          isPress,
+        },
       });
       return;
     }
 
     switch (targetName) {
       case 'timetableplaceblock':
+        noteBlockEdits(action, Array.isArray(target) ? target : [target]);
         payload = {
           entity: 'timetableplaceblock',
           action: action,
@@ -651,6 +814,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       targetName,
       target,
       eventId: payload.eventId,
+      sentAt,
     };
     client.publish({
       destination: destination,
@@ -664,7 +828,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     targetName: string,
     target: any,
     eventId?: string,
+    isPress?: boolean,
   ) => {
+    const sentAt = Date.now();
     const planId = currentPlanId.current;
     const client = stompClient.current;
 
@@ -683,6 +849,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         targetName,
         target,
         eventId,
+        sentAt,
+        isPress,
       });
       if (messageQueue.current.length > MAX_QUEUED_MESSAGES) {
         const dropped = messageQueue.current.length - MAX_QUEUED_MESSAGES;
@@ -692,7 +860,11 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
 
-    sendMessageInternal(client, planId, action, targetName, target, eventId);
+    sendMessageInternal(client, planId, action, targetName, target, eventId, {
+      sentAt,
+      isPress,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const sendMessage = useCallback((
@@ -707,9 +879,48 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     else undoGroups.sent();
 
     for (let i = 0; i < count; i += 1) {
-      sendOne(action, targetName, target, eventId);
+      sendOne(
+        action,
+        targetName,
+        target,
+        eventId,
+        isHistory({ action }) && i === 0,
+      );
     }
   }, [sendOne, undoGroups]);
+
+  const getUnsentEdits = useCallback(
+    () =>
+      messageQueue.current.filter(
+        msg =>
+          msg.planId === currentPlanId.current && msg.targetName !== 'plan',
+      ),
+    [],
+  );
+
+  const setUnsentEdits = useCallback((
+    edits: OutgoingMessage[],
+    reverted: RevertedEdit[] = [],
+  ) => {
+    const planId = currentPlanId.current;
+    if (!planId || isRoomReadyRef.current) return false;
+    const others = messageQueue.current.filter(
+      msg => msg.planId !== planId || msg.targetName === 'plan',
+    );
+    messageQueue.current = [...edits, ...others].sort(
+      (a, b) => a.sentAt - b.sentAt,
+    );
+    recountUndoGroups(messageQueue.current.filter(msg => msg.planId === planId));
+    reverted.forEach(edit => {
+      if (edit.message.eventId) {
+        revertedEdits.current.set(edit.message.eventId, edit);
+      }
+    });
+    // 다시 실행해 보낼 것으로 돌아온 변경은 되돌린 것이 아니다.
+    edits.forEach(msg => revertedEdits.current.delete(msg.eventId ?? ''));
+    return true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const noteServerEdit = undoGroups.serverEdited;
 
@@ -728,6 +939,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     leaveRoom,
     getCurrentRoomId,
     sendMessage,
+    getUnsentEdits,
+    setUnsentEdits,
     noteServerEdit,
     subscribeToMessages,
     unsubscribeFromMessages,
@@ -739,6 +952,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     leaveRoom,
     getCurrentRoomId,
     sendMessage,
+    getUnsentEdits,
+    setUnsentEdits,
     noteServerEdit,
     subscribeToMessages,
     unsubscribeFromMessages,

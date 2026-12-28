@@ -10,7 +10,11 @@ import React, {
 } from 'react';
 import { Place } from '../components/TimelineItem';
 export type { Place };
-import { useWebSocket } from '../../../contexts/WebSocketContext';
+import {
+  useWebSocket,
+  type OutgoingMessage,
+  type RevertedEdit,
+} from '../../../contexts/WebSocketContext';
 import { normalizeCategoryId } from '../utils/placeCategory';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 
@@ -131,6 +135,18 @@ import {
 } from '../utils/planSyncPayload';
 import { applyTimetableBroadcast } from '../utils/timetableBroadcast';
 
+/** 끊긴 동안 기기에만 있는 변경의 한 시점. 화면에 보이는 것과 보내려고 쌓아 둔 것. */
+export interface LocalEdits {
+  days: Day[];
+  /** 쌓아 둔 것 전부. 내가 바꿀 때마다 새 항목이 생긴다. */
+  unsent: unknown[];
+  messages: OutgoingMessage[];
+  blockSyncs: Map<string, PendingBlockSync>;
+  placeCreates: PendingPlaceCreate[];
+  /** 화면의 일정이 마지막으로 바뀐 때. */
+  changedAt: number;
+}
+
 interface ItineraryContextType {
   days: Day[];
   setDays: React.Dispatch<React.SetStateAction<Day[]>>;
@@ -160,6 +176,9 @@ interface ItineraryContextType {
   reorderPlacesInDay: (dayIndex: number, orderedPlaceIds: string[]) => void;
   /** 끊긴 동안 바꾼 장소가 그사이 다른 사람이 바꾼 장소와 겹치면 편집할 때처럼 비켜 준다. */
   settleOfflineOverlaps: () => void;
+  captureLocalEdits: () => LocalEdits;
+  /** 끊긴 동안에만 된다. 이미 이어져 보내기 시작했으면 false를 준다. */
+  restoreLocalEdits: (edits: LocalEdits) => boolean;
 }
 
 const ItineraryContext = createContext<ItineraryContextType | undefined>(
@@ -233,20 +252,27 @@ const mapToTimetablePlaceBlockDto = (place: Place, timetableId?: number) => {
 export function ItineraryProvider({ children }: PropsWithChildren) {
   const [days, setDaysState] = useState<Day[]>([]);
   const latestDaysRef = useRef<Day[]>(days);
+  const changedAtRef = useRef(0);
   // 바뀐 결과를 그 자리에서 계산한다. 리액트에 맡기면 잇달아 바꿀 때 두 번째 계산이
   // 다음 그리기까지 미뤄져, 화면만 바뀌고 서버로는 보내지 않는 일이 생긴다.
   const setDays = useCallback<React.Dispatch<React.SetStateAction<Day[]>>>(
     action => {
       const next =
         typeof action === 'function' ? action(latestDaysRef.current) : action;
+      if (next !== latestDaysRef.current) changedAtRef.current = Date.now();
       latestDaysRef.current = next;
       setDaysState(next);
     },
     [],
   );
   const [lastAddedPlaceId, setLastAddedPlaceId] = useState<string | null>(null);
-  const { sendMessage, subscribeToMessages, unsubscribeFromMessages } =
-    useWebSocket();
+  const {
+    sendMessage,
+    subscribeToMessages,
+    unsubscribeFromMessages,
+    getUnsentEdits,
+    setUnsentEdits,
+  } = useWebSocket();
 
   const pendingBlockSyncRef = useRef<Map<string, PendingBlockSync>>(new Map());
   const pendingPlaceCreateRef = useRef<PendingPlaceCreate[]>([]);
@@ -283,8 +309,15 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
   );
 
   const sendBlockSync = useCallback(
-    (action: 'update' | 'delete', place: Place, timetableId: number,
+    (action: 'update' | 'delete', place: Place, timetableId: number | undefined,
       fields = ['blockStartTime', 'blockEndTime']) => {
+      if (!hasTimetableId(timetableId)) {
+        // 새로 늘린 날짜가 아직 저장되지 않았다. 나중에 만들 장소를 바뀐 모습으로 둔다.
+        pendingPlaceCreateRef.current = pendingPlaceCreateRef.current.map(
+          item => (item.place.id === place.id ? { ...item, place } : item),
+        );
+        return;
+      }
       if (isTempPlaceId(place.id)) {
         const prev = pendingBlockSyncRef.current.get(place.id);
         if (prev?.action === 'delete') return; 
@@ -629,12 +662,15 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         );
 
         otherPlacesToSync.forEach(p => {
-          sendBlockSync('update', p, dayTimetableId!);
+          sendBlockSync('update', p, dayTimetableId);
         });
       } else if (finalPlace && dayDateString) {
         pendingPlaceCreateRef.current.push({
           place: finalPlace,
           dateString: dayDateString,
+        });
+        otherPlacesToSync.forEach(p => {
+          sendBlockSync('update', p, undefined);
         });
       }
     }, 0);
@@ -720,9 +756,9 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     setLastAddedPlaceId(null);
 
     setTimeout(() => {
-      if (hasTimetableId(dayTimetableId) && dayDateString) {
+      if (dayDateString) {
         placesToSync.forEach(p => {
-          sendBlockSync('update', p, dayTimetableId!);
+          sendBlockSync('update', p, dayTimetableId);
         });
       }
     }, 0);
@@ -753,7 +789,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     });
 
     setTimeout(() => {
-      if (finalPlace && hasTimetableId(dayTimetableId) && dayDateString) {
+      if (finalPlace && dayDateString) {
         sendBlockSync('update', finalPlace, dayTimetableId, ['memo']);
       }
     }, 0);
@@ -825,7 +861,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     setLastAddedPlaceId(null);
 
     setTimeout(() => {
-      if (hasTimetableId(dayTimetableId) && dayDateString) {
+      if (dayDateString) {
         placesToSync.forEach(p => {
           const fields = p.id === placeId
             ? [
@@ -895,9 +931,9 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
       setLastAddedPlaceId(null);
 
       setTimeout(() => {
-        if (hasTimetableId(dayTimetableId) && dayDateString) {
+        if (dayDateString) {
           placesToSync.forEach(p => {
-            sendBlockSync('update', p, dayTimetableId!);
+            sendBlockSync('update', p, dayTimetableId);
           });
         }
       }, 0);
@@ -950,6 +986,61 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     });
   }, [setDays, sendBlockSync]);
 
+  const captureLocalEdits = useCallback((): LocalEdits => {
+    const messages = getUnsentEdits();
+    const blockSyncs = new Map(pendingBlockSyncRef.current);
+    const placeCreates = pendingPlaceCreateRef.current.slice();
+    return {
+      days: latestDaysRef.current,
+      unsent: [...messages, ...placeCreates, ...blockSyncs.values()],
+      messages,
+      blockSyncs,
+      placeCreates,
+      changedAt: changedAtRef.current,
+    };
+  }, [getUnsentEdits]);
+
+  const restoreLocalEdits = useCallback(
+    (edits: LocalEdits) => {
+      // 끊기기 직전에 보낸 것은 서버에 도착했을 수도 있다. 되돌릴 때는 원래 모습도 남긴다.
+      const maybeArrived = getUnsentEdits().filter(
+        message => message.resent && !edits.messages.includes(message),
+      );
+      if (maybeArrived.some(m => m.targetName !== 'timetableplaceblock')) {
+        return false;
+      }
+      const reverted = maybeArrived.map((message): RevertedEdit => {
+        const { action, target } = message;
+        const before = edits.days
+          .flatMap(day => day.places)
+          .find(place => place.id === String(target.blockId));
+        if (action === 'create' || !before) return { message };
+        const dto = mapToTimetablePlaceBlockDto(before, target.timeTableId);
+        return {
+          message,
+          inverse:
+            action === 'delete'
+              ? { action: 'create', target: { ...dto, blockId: null } }
+              : {
+                  action: 'update',
+                  target: Object.fromEntries(
+                    Object.keys(target).map(key => [
+                      key,
+                      dto[key as keyof typeof dto],
+                    ]),
+                  ),
+                },
+        };
+      });
+      if (!setUnsentEdits(edits.messages, reverted)) return false;
+      pendingBlockSyncRef.current = new Map(edits.blockSyncs);
+      pendingPlaceCreateRef.current = edits.placeCreates.slice();
+      setDays(edits.days);
+      return true;
+    },
+    [setDays, getUnsentEdits, setUnsentEdits],
+  );
+
   const contextValue = useMemo(() => ({
     days,
     setDays,
@@ -963,6 +1054,8 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     updatePlaceDetails,
     reorderPlacesInDay,
     settleOfflineOverlaps,
+    captureLocalEdits,
+    restoreLocalEdits,
   }), [
     days,
     setDays,
@@ -975,6 +1068,8 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     updatePlaceDetails,
     reorderPlacesInDay,
     settleOfflineOverlaps,
+    captureLocalEdits,
+    restoreLocalEdits,
   ]);
 
   return (

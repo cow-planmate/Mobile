@@ -50,9 +50,21 @@ describe('pending place create', () => {
       } as any);
     });
 
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
-    });
+    const flushTimers = () =>
+      act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 0));
+      });
+    await flushTimers();
+    // 날짜가 저장되기 전에 옮긴 시간으로 만들어야 한다.
+    act(() =>
+      context.updatePlaceTimes(
+        0,
+        context.days[0].places[0].id,
+        '15:00',
+        '16:00',
+      ),
+    );
+    await flushTimers();
     act(() => {
       mockHandlers[0]({
         type: 'create',
@@ -63,7 +75,7 @@ describe('pending place create', () => {
     expect(mockSendMessage).toHaveBeenCalledWith(
       'create',
       'timetableplaceblock',
-      expect.objectContaining({ timeTableId: 204, placeName: 'Museum' }),
+      expect.objectContaining({ timeTableId: 204, placeName: 'Museum', blockStartTime: '15:00:00' }),
       expect.stringMatching(/^place_/),
     );
   });

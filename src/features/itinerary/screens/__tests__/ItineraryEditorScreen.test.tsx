@@ -291,6 +291,8 @@ const mockItinerary = {
   updatePlaceMemo: jest.fn(),
   updatePlaceDetails: jest.fn(),
   settleOfflineOverlaps: jest.fn(),
+  captureLocalEdits: () => ({ days: [], unsent: [], messages: [] }),
+  restoreLocalEdits: () => false,
   setDays: jest.fn(),
 };
 jest.mock('../../contexts/ItineraryContext', () => ({

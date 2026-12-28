@@ -610,6 +610,175 @@ describe('서버가 받았는지 모르는 채 끊겼을 때', () => {
     });
   });
 
+  it('끊긴 동안 쌓인 변경을 앞선 모습으로 돌리고 일정 이름은 남긴다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    expect(ws.setUnsentEdits([])).toBe(false);
+    act(() => mockClient.simulateSocketClose());
+    send({ blockId: 1 });
+    const before = ws.getUnsentEdits();
+    act(() => {
+      ws.sendMessage('update', 'plan', { planName: '새 이름' });
+    });
+    send({ blockId: 7 });
+    expect(ws.setUnsentEdits(before)).toBe(true);
+    await rejoin();
+    expect(publishedBodies().map((b: any) => b.entity)).toEqual([
+      'timetableplaceblock',
+      'plan',
+    ]);
+  });
+
+  it('끊긴 동안 한 번에 바꾼 것은 이어진 뒤에도 함께 되돌린다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    act(() => mockClient.simulateSocketClose());
+    send({ blockId: 1 });
+    send({ blockId: 7 });
+    // 다시 연결하려다 실패할 때마다 끊겼다는 신호가 온다.
+    act(() => mockClient.simulateSocketClose());
+    await rejoin();
+    mockClient.publish.mockClear();
+    act(() => ws.sendMessage('undo', 'history', null));
+    expect(publishedBodies()).toEqual([{ action: 'undo' }, { action: 'undo' }]);
+  });
+
+  describe('되돌렸는데 서버에는 도착한 변경', () => {
+    const update = (time: string) => ({
+      blockId: 7,
+      timeTableId: 9,
+      blockStartTime: time,
+    });
+    const revertAll = (inverse?: any) => {
+      const messages = ws.getUnsentEdits();
+      ws.setUnsentEdits(
+        [],
+        messages.map(message => ({ message, inverse })),
+      );
+      return messages;
+    };
+    const savedBlocks = (...placeBlocks: any[]) =>
+      jest.spyOn(axios, 'get').mockResolvedValue({ data: { placeBlocks } });
+    const sent = () =>
+      publishedBodies().map((b: any) => [
+        b.action,
+        b.timeTablePlaceBlockDtos[0],
+      ]);
+    const editThenLose = async () => {
+      mount();
+      await connectTo(PLAN_A);
+      await rejoin();
+      send(update('11:00:00'));
+      lose();
+    };
+
+    it('이어질 때 이미 바뀌어 있으면 원래 값을 보낸다', async () => {
+      await editThenLose();
+      revertAll({ action: 'update', target: update('09:00:00') });
+      savedBlocks(update('11:00'));
+      await rejoin();
+      expect(sent()).toEqual([['update', update('09:00:00')]]);
+    });
+
+    it('이어진 뒤에 도착하면 그때 원래 값을 보낸다', async () => {
+      await editThenLose();
+      const [message] = revertAll({
+        action: 'update',
+        target: update('09:00:00'),
+      });
+      savedBlocks(update('09:00'));
+      await rejoin();
+      expect(sent()).toEqual([]);
+      const arrive = () =>
+        act(() => {
+          mockClient.simulateSync({
+            action: 'update',
+            entity: 'timetableplaceblock',
+            eventId: message.eventId,
+            timeTablePlaceBlockDtos: [update('11:00')],
+          });
+        });
+      arrive();
+      arrive();
+      expect(sent()).toEqual([['update', update('09:00:00')]]);
+    });
+
+    it('지워져 있으면 이어서 고친 것까지 담아 다시 만든다', async () => {
+      mount();
+      await connectTo(PLAN_A);
+      await rejoin();
+      act(() =>
+        ws.sendMessage('delete', 'timetableplaceblock', {
+          blockId: 7,
+          timeTableId: 9,
+        }),
+      );
+      lose();
+      revertAll({
+        action: 'create',
+        target: { ...update('09:00:00'), blockId: null, placeName: '장소' },
+      });
+      send(update('12:00:00'));
+      savedBlocks();
+      await rejoin();
+      expect(sent()).toEqual([
+        [
+          'create',
+          { ...update('12:00:00'), blockId: null, placeName: '장소' },
+        ],
+      ]);
+    });
+
+    const block = { blockId: 7, timeTableId: 9 };
+    const restored = () => ({
+      action: 'create',
+      target: { ...update('09:00:00'), blockId: null },
+    });
+    const deleteAndRevert = async () => {
+      act(() => ws.sendMessage('delete', 'timetableplaceblock', block));
+      lose();
+      revertAll(restored());
+    };
+
+    it('같은 장소를 여러 번 지웠다 되돌려도 한 번만 다시 만든다', async () => {
+      mount();
+      await connectTo(PLAN_A);
+      await rejoin();
+      await deleteAndRevert();
+      savedBlocks(block);
+      await rejoin();
+      await deleteAndRevert();
+      savedBlocks();
+      await rejoin();
+      expect(sent().map(([action]: any) => action)).toEqual(['create']);
+    });
+
+    it('되돌린 뒤 일부러 지운 장소는 되살리지 않는다', async () => {
+      mount();
+      await connectTo(PLAN_A);
+      await rejoin();
+      await deleteAndRevert();
+      savedBlocks(block);
+      await rejoin();
+      act(() => ws.sendMessage('delete', 'timetableplaceblock', block));
+      mockClient.publish.mockClear();
+      act(() => mockClient.simulateSocketClose());
+      savedBlocks();
+      await rejoin();
+      expect(sent()).toEqual([]);
+    });
+
+    it('새로 넣은 장소가 만들어져 있으면 지운다', async () => {
+      await createThenLose();
+      revertAll();
+      savedBlocks({ ...dto, blockId: 50 });
+      await rejoin();
+      expect(sent()).toEqual([['delete', { blockId: 50, timeTableId: 9 }]]);
+    });
+  });
+
   it('화면을 떠나도 받았는지 확인될 때까지 끊지 않는다', async () => {
     mount();
     await connectTo(PLAN_A);

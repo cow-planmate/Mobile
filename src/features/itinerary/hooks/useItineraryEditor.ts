@@ -306,6 +306,8 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
     setIsInitialPlanLoading(true);
     setIsPlanLoadFailed(false);
     resetItinerary();
+    // 남아 있던 목록과 견주면 곧 받을 날짜를 내가 지운 것으로 잘못 보고 뺀다.
+    daysRef.current = [];
   }, [route.params?.planId, resetItinerary]);
 
   const fetchPlanDetailsRef = useRef(fetchPlanDetails);
