@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import PopupModal from '../../../components/modals/PopupModal';
+import { keepWords } from '../../../utils/keepWords';
 import { normalize } from '../../../utils/normalize';
 import { NOTIFICATION_LABELS, NotificationItem } from '../utils/notificationItem';
 
@@ -82,13 +83,15 @@ export default function RequestDialog({
       <Text style={styles.message}>
         <Text style={styles.strong}>{item.nickname}</Text>
         {item.kind === 'friend' ? (
-          '님이 친구 요청을 보냈어요.'
+          keepWords('님이 친구 요청을 보냈어요.')
         ) : (
           <>
             님이 <Text style={styles.strong}>{item.planName}</Text>
-            {item.kind === 'invite'
-              ? ' 일정에 초대했어요. 수락하면 편집 화면으로 이동해요.'
-              : ' 일정을 함께 편집하고 싶어 해요.'}
+            {keepWords(
+              item.kind === 'invite'
+                ? ' 일정에 초대했어요. 수락하면 편집 화면으로 이동해요.'
+                : ' 일정을 함께 편집하고 싶어 해요.',
+            )}
           </>
         )}
       </Text>
