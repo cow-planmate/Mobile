@@ -180,6 +180,23 @@ describe('RouteMapSection', () => {
     act(() => tree!.unmount());
   });
 
+  it('인터넷이 없어 멈춘 조회는 경로 없음이 아니라 불러오지 못한 것으로 보여 준다', () => {
+    (useSegmentInfo as jest.Mock).mockReturnValue({
+      data: undefined,
+      isPending: true,
+      isPaused: true,
+      isFetching: false,
+      isError: false,
+    });
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<RouteMapSection places={places} />);
+    });
+    expect(tree!.root.findByType(RouteSegmentSheet).props.isError).toBe(true);
+    act(() => tree!.unmount());
+    (useSegmentInfo as jest.Mock).mockReturnValue({ data: undefined });
+  });
+
   it('구간 정보는 열자마자 조회하고 접었다 펼 수 있다', () => {
     let tree: renderer.ReactTestRenderer;
     act(() => {

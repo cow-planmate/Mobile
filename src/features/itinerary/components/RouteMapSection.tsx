@@ -181,6 +181,13 @@ export default function RouteMapSection({
   const segmentQuery = useSegmentInfo(points, true);
   const laneQuery = useTransitLane(activeLane?.mapObj ?? null);
 
+  const handleRetry = () => {
+    segmentQuery.refetch();
+    if (drivingQuery.isError) drivingQuery.refetch();
+    if (footQuery.isError) footQuery.refetch();
+    mapRef.current?.reloadIfFailed();
+  };
+
   const lanePath = useMemo(
     () => (laneQuery.data?.lanes ?? []).flatMap(lane => lane.path ?? []),
     [laneQuery.data],
@@ -248,7 +255,11 @@ export default function RouteMapSection({
     if (laneQuery.isFetching) {
       return 'loading' as const;
     }
-    if (laneQuery.isError || (laneQuery.isSuccess && lanePath.length === 0)) {
+    if (
+      laneQuery.isError ||
+      laneQuery.isPaused ||
+      (laneQuery.isSuccess && lanePath.length === 0)
+    ) {
       return 'unavailable' as const;
     }
     return 'visible' as const;
@@ -256,6 +267,7 @@ export default function RouteMapSection({
     activeLane,
     laneQuery.isError,
     laneQuery.isFetching,
+    laneQuery.isPaused,
     laneQuery.isSuccess,
     lanePath.length,
   ]);
@@ -567,8 +579,12 @@ export default function RouteMapSection({
           placeNames={placeNames}
           data={segmentQuery.data}
           isLoading={segmentQuery.isFetching}
-          isError={segmentQuery.isError}
-          onRetry={() => segmentQuery.refetch()}
+          // 인터넷이 없으면 요청이 멈춰 있을 뿐 오류로 끝나지 않는다.
+          isError={
+            segmentQuery.isError ||
+            (segmentQuery.isPending && segmentQuery.isPaused)
+          }
+          onRetry={handleRetry}
           onAddPlace={onAddPlace}
           modes={modes}
           onChangeMode={handleChangeMode}

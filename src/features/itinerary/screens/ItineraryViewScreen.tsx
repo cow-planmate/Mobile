@@ -53,6 +53,9 @@ interface GetCompletePlanResponse {
 
 const EMPTY_DAYS: Day[] = [];
 
+/** 다시 연결된 뒤, 밀린 편집이 서버에 저장될 틈을 두고 일정을 다시 받는다. */
+const RELOAD_DELAY_MS = 1000;
+
 type Props = NativeStackScreenProps<AppStackParamList, 'ItineraryView'>;
 
 export default function ItineraryViewScreen({ route, navigation }: Props) {
@@ -75,7 +78,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [isShareModalVisible, setShareModalVisible] = useState(false);
   const [isChecklistVisible, setChecklistVisible] = useState(false);
-  const { connect, leaveRoom } = useWebSocket();
+  const { connect, leaveRoom, isConnected } = useWebSocket();
   const { isOwner: isPlanOwner } = usePlanOwnership(planId);
   const [isMapVisible, setMapVisible] = useState(false);
 
@@ -96,6 +99,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
   );
   const [isWeatherLoading, setIsWeatherLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const isPlanFailedRef = useRef(false);
 
   const fetchCompletePlan = useCallback(async (
     signal?: AbortSignal,
@@ -105,6 +109,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
     if (!planId) return;
     try {
       setLoadError(false);
+      isPlanFailedRef.current = false;
 
       const response = await axios.get<GetCompletePlanResponse>(
         resolveApiUrl(`/api/plan/${planId}/complete`),
@@ -208,6 +213,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
     } catch (error) {
       if (signal?.aborted) return;
       console.error('Failed to fetch plan:', error);
+      isPlanFailedRef.current = true;
       setIsWeatherLoading(false);
       setDays(prevDays => {
         if (prevDays.length === 0) setLoadError(true);
@@ -300,7 +306,28 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
     weatherKey !== '' && settledWeatherKey !== weatherKey,
   );
 
+  // 끊긴 동안 일정이나 날씨를 받지 못했으면 다시 연결됐을 때 한 번 더 받는다.
+  const isWeatherFailedRef = useRef(false);
+  const [weatherRetryCount, setWeatherRetryCount] = useState(0);
   useEffect(() => {
+    if (!isConnected) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      if (isPlanFailedRef.current) {
+        void fetchCompletePlan(controller.signal, true);
+      }
+      if (isWeatherFailedRef.current) {
+        setWeatherRetryCount(count => count + 1);
+      }
+    }, RELOAD_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [fetchCompletePlan, isConnected]);
+
+  useEffect(() => {
+    isWeatherFailedRef.current = false;
     if (!weatherDestinationId || !weatherRangeStart || !weatherRangeEnd) {
       setWeatherMap({});
       setIsWeatherLoading(false);
@@ -333,6 +360,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
         if (controller.signal.aborted) return;
 
         console.warn('날씨 조회 실패:', error);
+        isWeatherFailedRef.current = true;
         setWeatherMap({});
       })
       .finally(() => {
@@ -344,7 +372,13 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
     return () => {
       controller.abort();
     };
-  }, [weatherDestinationId, weatherRangeStart, weatherRangeEnd, weatherKey]);
+  }, [
+    weatherDestinationId,
+    weatherRangeStart,
+    weatherRangeEnd,
+    weatherKey,
+    weatherRetryCount,
+  ]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -396,7 +430,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
       isWeatherLoading={isWeatherLoading}
       isWaitingWeather={isWaitingWeather}
       loadError={loadError}
-      onRetryLoad={fetchCompletePlan}
+      onRetryLoad={() => void fetchCompletePlan()}
     />
   );
 }

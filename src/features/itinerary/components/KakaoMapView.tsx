@@ -5,9 +5,11 @@ import React, {
   useImperativeHandle,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
+import { onlineManager } from '@tanstack/react-query';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import { KAKAO_APP_KEY } from '@env';
 import { RoutePoint } from '../../../api/route';
@@ -51,6 +53,8 @@ interface KakaoMapViewProps {
 
 export interface KakaoMapViewHandle {
   moveToLocation: (latitude: number, longitude: number) => void;
+  /** 지도를 받지 못해 비어 있을 때만 새로 연다 */
+  reloadIfFailed: () => void;
 }
 
 const hasKakaoAppKey = !!(KAKAO_APP_KEY ?? '').trim();
@@ -75,6 +79,20 @@ function KakaoMapView(
   const webViewRef = useRef<WebView>(null);
 
   const isLoadedRef = useRef(false);
+
+  // 카카오 지도를 받지 못하면 빈 바탕으로 멈춰 있어서, 인터넷이 돌아오면 새로 연다.
+  const isMapReadyRef = useRef(false);
+  const [loadCount, setLoadCount] = useState(0);
+  const reloadIfFailed = useCallback(() => {
+    if (!isMapReadyRef.current) setLoadCount(count => count + 1);
+  }, []);
+  useEffect(
+    () =>
+      onlineManager.subscribe(isOnline => {
+        if (isOnline) reloadIfFailed();
+      }),
+    [reloadIfFailed],
+  );
 
   const validPlaces = useMemo(
     () => places.filter(p => p.latitude !== 0 && p.longitude !== 0),
@@ -155,6 +173,7 @@ function KakaoMapView(
 
   const handleLoadStart = useCallback(() => {
     isLoadedRef.current = false;
+    isMapReadyRef.current = false;
   }, []);
 
   const handleLoadEnd = useCallback(() => {
@@ -184,15 +203,18 @@ function KakaoMapView(
           true;
         `);
       },
+      reloadIfFailed,
     }),
-    [onLocateResult],
+    [onLocateResult, reloadIfFailed],
   );
 
   const handleMessage = useCallback(
     (event: WebViewMessageEvent) => {
       try {
         const payload = JSON.parse(event.nativeEvent.data);
-        if (payload?.type === 'locate') {
+        if (payload?.type === 'ready') {
+          isMapReadyRef.current = true;
+        } else if (payload?.type === 'locate') {
           onLocateResult?.(payload.ok === true);
         }
       } catch {
@@ -539,6 +561,9 @@ function KakaoMapView(
       if (__pending.places) window.__setPlaces(__pending.places);
       if (__pending.segments) window.__setSegments(__pending.segments);
       __pending = { places: null, segments: null, padding: null };
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ready' }));
+      }
     });
   </script>
 </body>
@@ -573,6 +598,7 @@ function KakaoMapView(
   return (
     <View style={[mapStyles.container, style]}>
       <WebView
+        key={loadCount}
         ref={webViewRef}
         source={{ html }}
         style={mapStyles.webview}

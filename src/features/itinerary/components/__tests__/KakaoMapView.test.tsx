@@ -1,5 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
+import { onlineManager } from '@tanstack/react-query';
 import KakaoMapView from '../KakaoMapView';
 
 const mockInject = jest.fn();
@@ -73,5 +74,35 @@ it('목록이 새로 만들어져도 내용이 같으면 지도에 다시 보내
   expect(sent()).toBe(1);
   act(() => tree.update(<KakaoMapView places={list('바뀐 이름')} />));
   expect(sent()).toBe(2);
+  act(() => tree.unmount());
+});
+
+it('지도를 받지 못한 채 인터넷이 돌아오면 새로 열고, 이미 받았으면 그대로 둔다', () => {
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(
+      <KakaoMapView
+        places={[{ id: '1', name: '장소', latitude: 37.5, longitude: 127 } as any]}
+      />,
+    );
+  });
+  const webView = () => tree.root.findAll(n => !!n.props.source?.html)[0];
+  const reconnect = () =>
+    act(() => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+  const first = webView().instance ?? webView();
+  reconnect();
+  const second = webView().instance ?? webView();
+  expect(second).not.toBe(first);
+
+  act(() =>
+    webView().props.onMessage({
+      nativeEvent: { data: JSON.stringify({ type: 'ready' }) },
+    }),
+  );
+  reconnect();
+  expect(webView().instance ?? webView()).toBe(second);
   act(() => tree.unmount());
 });

@@ -9,11 +9,13 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 const mockWebSocketConnect = jest.fn();
 const mockWebSocketDisconnect = jest.fn();
+let mockIsConnected = false;
 
 jest.mock('../../../../contexts/WebSocketContext', () => ({
   useWebSocket: () => ({
     connect: mockWebSocketConnect,
     leaveRoom: mockWebSocketDisconnect,
+    isConnected: mockIsConnected,
   }),
 }));
 
@@ -280,6 +282,71 @@ describe('ItineraryViewScreen - Loading & Weather Logic', () => {
       .findAllByType(TouchableOpacity)
       .find(node => node.props.accessibilityLabel === '내 일정으로');
     expect(action).toBeUndefined();
+  });
+
+  it('끊긴 채 열어 일정과 날씨를 못 받았으면 다시 연결됐을 때 받는다', async () => {
+    jest.useFakeTimers();
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+    try {
+      mockedAxios.get.mockRejectedValueOnce(new Error('Network Error'));
+      mockFetchWeather.mockResolvedValue({ weather: [], recommendation: '' });
+      const route = {
+        params: {
+          planId: '123',
+          days: [{ date: new Date(2026, 7, 1), dayNumber: 1, places: [] }],
+        },
+      } as any;
+      const instance = await mount(
+        <ItineraryViewScreen navigation={mockNavigation} route={route} />,
+      );
+      expect(mockFetchWeather).not.toHaveBeenCalled();
+
+      mockedAxios.get.mockResolvedValueOnce({
+        data: {
+          planFrame: { planName: '제주', destinationId: 7 },
+          placeBlocks: [],
+          timetables: [{ timetableId: 1, date: '2026-08-01' }],
+        },
+      });
+      mockIsConnected = true;
+      await ReactTestRenderer.act(async () => {
+        instance.update(
+          <ItineraryViewScreen navigation={mockNavigation} route={route} />,
+        );
+      });
+      await ReactTestRenderer.act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+      expect(mockFetchWeather).toHaveBeenCalledWith(
+        7,
+        '2026-08-01',
+        '2026-08-01',
+        expect.anything(),
+      );
+    } finally {
+      mockIsConnected = false;
+      consoleError.mockRestore();
+      jest.useRealTimers();
+    }
+  });
+
+  it('다시 시도를 누르면 누름 정보를 요청 취소 신호로 넘기지 않는다', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation();
+    mockedAxios.get.mockRejectedValue(new Error('Network Error'));
+    const instance = await mount(
+      <ItineraryViewScreen navigation={mockNavigation} route={mockRoute} />,
+    );
+    await ReactTestRenderer.act(async () => {
+      instance.root
+        .findByType(require('../ItineraryViewScreen.view').default)
+        .props.onRetryLoad({ nativeEvent: {} });
+    });
+    expect(mockedAxios.get).toHaveBeenLastCalledWith(expect.anything(), {
+      signal: undefined,
+    });
+    mockedAxios.get.mockReset();
+    consoleError.mockRestore();
   });
 
   it('편집하고 돌아오면 지운 장소까지 반영해 다시 받는다', async () => {
