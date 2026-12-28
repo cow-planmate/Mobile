@@ -1,5 +1,6 @@
 import {
   resolveConflictsAndSort,
+  getDragStops,
   minutesToTime,
   toWireTime,
   normalizeTime,
@@ -90,6 +91,72 @@ describe('resolveConflictsAndSort', () => {
 
     const pushed = result.find(p => p.id === '2')!;
     expect(timeToMinutes(pushed.endTime)).toBeLessThanOrEqual(24 * 60);
+  });
+});
+
+describe('하루 시작보다 앞으로 밀리지 않는다', () => {
+  const DAY_START = 9 * 60;
+  const places = [
+    { id: 'a', startTime: '09:00', endTime: '10:00' },
+    { id: 'b', startTime: '10:00', endTime: '11:00' },
+    { id: 'c', startTime: '11:15', endTime: '12:15' },
+  ];
+  const place = (id: string, startTime: string, endTime: string) =>
+    resolveConflictsAndSort(
+      places.map(p => (p.id === id ? { ...p, startTime, endTime } : p)),
+      id,
+      24 * 60,
+      DAY_START,
+    ).map(p => `${p.id} ${p.startTime}~${p.endTime}`);
+
+  it('앞에 자리가 없으면 옮긴 장소가 앞 장소들 뒤에 선다', () => {
+    expect(place('c', '10:45', '11:45')).toEqual([
+      'a 09:00~10:00',
+      'b 10:00~11:00',
+      'c 11:00~12:00',
+    ]);
+  });
+
+  it('첫 장소와 같은 시각에 놓으면 맨 앞이 되고 나머지가 뒤로 밀린다', () => {
+    expect(place('c', '09:00', '10:00')).toEqual([
+      'c 09:00~10:00',
+      'a 10:00~11:00',
+      'b 11:00~12:00',
+    ]);
+  });
+
+  it('앞에 자리가 있으면 예전처럼 앞으로 밀린다', () => {
+    const result = resolveConflictsAndSort(
+      [
+        { id: 'a', startTime: '09:30', endTime: '10:30' },
+        { id: 'c', startTime: '10:15', endTime: '11:15' },
+      ],
+      'c',
+      24 * 60,
+      DAY_START,
+    );
+    expect(result[0]).toMatchObject({ startTime: '09:15', endTime: '10:15' });
+  });
+
+  it('이미 하루 시작보다 앞에 있던 장소는 그대로 둔다', () => {
+    const early = [
+      { id: 'a', startTime: '08:00', endTime: '09:00' },
+      { id: 'c', startTime: '09:00', endTime: '10:00' },
+    ];
+    expect(resolveConflictsAndSort(early, 'c', 24 * 60, DAY_START)).toEqual(
+      early,
+    );
+  });
+
+  it('끌 때 멈출 곳을 알려 준다', () => {
+    expect(getDragStops(places, 'c', DAY_START)).toEqual({
+      stops: [
+        { from: 540, to: 600 },
+        { from: 600, to: 660 },
+      ],
+      minStart: 660,
+    });
+    expect(getDragStops(places, 'a', DAY_START).minStart).toBe(540);
   });
 });
 

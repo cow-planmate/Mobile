@@ -12,6 +12,7 @@ import {
   timeToMinutes,
   minutesToTime,
   resolveConflictsAndSort,
+  getDragStops,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
 } from '../../../../utils/timeUtils';
@@ -143,6 +144,7 @@ const TimelineComponent = React.memo(
               ),
               placeId,
               timeToMinutes(selectedDay.endTime || DEFAULT_DAY_END),
+              timeToMinutes(selectedDay.startTime || DEFAULT_DAY_START),
             ),
           });
         },
@@ -273,6 +275,13 @@ const TimelineComponent = React.memo(
         }
         return out;
       }, [selectedDay?.places, activePreview]);
+      /** 장소마다, 앞 장소들이 하루 시작보다 앞으로 밀리지 않게 멈출 곳. */
+      const dragStops = React.useMemo(() => {
+        const places = selectedDay?.places ?? [];
+        return new Map(
+          places.map(p => [p.id, getDragStops(places, p.id, minStartMinutes)]),
+        );
+      }, [selectedDay?.places, minStartMinutes]);
       /** 지금 놓으면 밀려나는 이웃들. 새 시각을 담는다. */
       const pushedPlaces = React.useMemo(() => {
         const out = new Map<string, Place>();
@@ -439,6 +448,7 @@ const TimelineComponent = React.memo(
                       offsetMinutes={offsetMinutes}
                       maxEndMinutes={maxEndMinutes}
                       minStartMinutes={minStartMinutes}
+                      dragStops={dragStops.get(place.id)}
                       onDelete={onDeletePlace}
                       onEditPlace={onPressPlace}
                       onDragEnd={onUpdatePlaceTimes}

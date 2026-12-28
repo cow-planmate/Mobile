@@ -121,6 +121,7 @@ import {
   formatDateLocal,
   normalizeTime,
   toWireTime,
+  DEFAULT_DAY_START,
   DEFAULT_DAY_END,
 } from '../../../utils/timeUtils';
 import {
@@ -579,6 +580,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         newPlacesList,
         placeToAdd.id,
         timeToMinutes(dayToUpdate.endTime || DEFAULT_DAY_END),
+        timeToMinutes(dayToUpdate.startTime || DEFAULT_DAY_START),
       );
       updatedDays[dayIndex] = dayToUpdate;
 
@@ -680,6 +682,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
         newPlacesList,
         placeId,
         timeToMinutes(dayToUpdate.endTime || DEFAULT_DAY_END),
+        timeToMinutes(dayToUpdate.startTime || DEFAULT_DAY_START),
       );
       updatedDays[dayIndex] = dayToUpdate;
 
@@ -769,6 +772,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
           newPlacesList,
           placeId,
           timeToMinutes(dayToUpdate.endTime || DEFAULT_DAY_END),
+          timeToMinutes(dayToUpdate.startTime || DEFAULT_DAY_START),
         );
       } else {
         dayToUpdate.places = newPlacesList;

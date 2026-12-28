@@ -30,6 +30,7 @@ const DraggableTimelineItem = React.memo(
     offsetMinutes,
     maxEndMinutes,
     minStartMinutes,
+    dragStops,
     onDelete,
     onEditPlace,
     onDragEnd,
@@ -60,6 +61,8 @@ const DraggableTimelineItem = React.memo(
     offsetMinutes: number;
     maxEndMinutes: number;
     minStartMinutes: number;
+    /** 앞 장소들이 밀릴 자리가 없어 멈춰야 하는 곳. getDragStops 참고. */
+    dragStops?: { stops: { from: number; to: number }[]; minStart: number };
     onDelete: (placeId: string) => void;
     onEditPlace?: (place: Place) => void;
     onDragEnd: (
@@ -112,6 +115,11 @@ const DraggableTimelineItem = React.memo(
     const blockTarget = useCoachmarkTarget('timelineBlock', isTourAnchor);
     const MIN_TOP_PX =
       GRID_TOP_OFFSET + (minStartMinutes - offsetMinutes) * MINUTE_HEIGHT;
+    const RESIZE_MIN_TOP_PX =
+      GRID_TOP_OFFSET +
+      (Math.max(minStartMinutes, dragStops?.minStart ?? minStartMinutes) -
+        offsetMinutes) *
+        MINUTE_HEIGHT;
     const MAX_BOTTOM_PX =
       GRID_TOP_OFFSET + (maxEndMinutes - offsetMinutes) * MINUTE_HEIGHT;
 
@@ -166,6 +174,8 @@ const DraggableTimelineItem = React.memo(
     ]);
 
     const startY = useSharedValue(0);
+    /** 멈추기 전, 손끝이 가리키는 자리. 자동 스크롤도 여기에 더한다. */
+    const wantedTop = useSharedValue(0);
     const startHeight = useSharedValue(0);
     // 하루 끝에 막혀도 손가락이 어디까지 갔는지 남겨, 넘긴 만큼을 알 수 있게 한다.
     const requestedBottom = useSharedValue(0);
@@ -280,6 +290,28 @@ const DraggableTimelineItem = React.memo(
       [offsetMinutes, maxEndMinutes, durationMinutes, resizeKey, showMoveTime],
     );
 
+    /** 놓을 수 없는 구간이면 그 끝에서 멈춘 자리를 준다. */
+    const moveStops = dragStops?.stops;
+    const stopAt = useCallback(
+      (blockTop: number) => {
+        'worklet';
+        if (!moveStops) return blockTop;
+        const start = Math.round(
+          (Math.round((blockTop - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) *
+            GRID_SNAP_HEIGHT) /
+            MINUTE_HEIGHT +
+            offsetMinutes,
+        );
+        for (const { from, to } of moveStops) {
+          if (start > from && start < to) {
+            return GRID_TOP_OFFSET + (to - offsetMinutes) * MINUTE_HEIGHT;
+          }
+        }
+        return blockTop;
+      },
+      [moveStops, offsetMinutes],
+    );
+
     const reportResize = (blockTop: number, blockHeight: number) => {
       'worklet';
       const start = Math.round(
@@ -323,14 +355,27 @@ const DraggableTimelineItem = React.memo(
       (moved: number) => {
         if (!moved) return;
         const maxTop = MAX_BOTTOM_PX - height.value;
-        const next = Math.max(MIN_TOP_PX, Math.min(top.value + moved, maxTop));
-        const applied = next - top.value;
+        const next = Math.max(
+          MIN_TOP_PX,
+          Math.min(wantedTop.value + moved, maxTop),
+        );
+        const applied = next - wantedTop.value;
         if (!applied) return;
-        top.value = next;
+        wantedTop.value = next;
         startY.value += applied;
-        reportMove(next);
+        top.value = stopAt(next);
+        reportMove(top.value);
       },
-      [MAX_BOTTOM_PX, MIN_TOP_PX, height, top, startY, reportMove],
+      [
+        MAX_BOTTOM_PX,
+        MIN_TOP_PX,
+        height,
+        top,
+        startY,
+        wantedTop,
+        stopAt,
+        reportMove,
+      ],
     );
 
     const onDragPointMove = useCallback(
@@ -388,6 +433,7 @@ const DraggableTimelineItem = React.memo(
       .onBegin(() => {
         if (isDeletingRef.current) return;
         startY.value = top.value;
+        wantedTop.value = top.value;
       })
       .onStart(() => {
         isDragging.value = 1;
@@ -401,9 +447,10 @@ const DraggableTimelineItem = React.memo(
         const newTop = startY.value + event.translationY;
         const maxTop = MAX_BOTTOM_PX - height.value;
         const clampedTop = Math.max(MIN_TOP_PX, Math.min(newTop, maxTop));
-        top.value = clampedTop;
-
-        reportMove(clampedTop);
+        wantedTop.value = clampedTop;
+        const stoppedTop = stopAt(clampedTop);
+        top.value = stoppedTop;
+        reportMove(stoppedTop);
       })
       .onEnd(() => {
         runOnJS(stopBlockAutoScroll)();
@@ -456,10 +503,13 @@ const DraggableTimelineItem = React.memo(
         if (onItemDragStart) runOnJS(onItemDragStart)(placeId);
       })
       .onUpdate(event => {
-        const newTop = startY.value + event.translationY;
+        const newTop = Math.max(
+          RESIZE_MIN_TOP_PX,
+          startY.value + event.translationY,
+        );
         const newHeight = startHeight.value - (newTop - startY.value);
 
-        if (newHeight >= MIN_ITEM_HEIGHT && newTop >= MIN_TOP_PX) {
+        if (newHeight >= MIN_ITEM_HEIGHT) {
           top.value = newTop;
           height.value = newHeight;
 
@@ -468,7 +518,7 @@ const DraggableTimelineItem = React.memo(
               GRID_SNAP_HEIGHT +
             GRID_TOP_OFFSET;
           const bottom = startY.value + startHeight.value;
-          let finalTop = Math.max(MIN_TOP_PX, snappedTop);
+          let finalTop = Math.max(RESIZE_MIN_TOP_PX, snappedTop);
           let finalHeight = bottom - finalTop;
 
           if (finalHeight < MIN_ITEM_HEIGHT) {
@@ -491,13 +541,13 @@ const DraggableTimelineItem = React.memo(
           GRID_TOP_OFFSET;
 
         const bottom = startY.value + startHeight.value;
-        let finalTop = Math.max(MIN_TOP_PX, snappedTop);
+        let finalTop = Math.max(RESIZE_MIN_TOP_PX, snappedTop);
         let finalHeight =
           Math.round((bottom - finalTop) / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
 
         if (finalHeight < MIN_ITEM_HEIGHT) {
           finalHeight = MIN_ITEM_HEIGHT;
-          finalTop = Math.max(MIN_TOP_PX, bottom - MIN_ITEM_HEIGHT);
+          finalTop = Math.max(RESIZE_MIN_TOP_PX, bottom - MIN_ITEM_HEIGHT);
         }
 
         top.value = withSpring(finalTop);

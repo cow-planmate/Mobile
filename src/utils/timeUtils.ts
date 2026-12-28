@@ -152,10 +152,48 @@ export interface ConflictableItem {
   [key: string]: any;
 }
 
+const getDuration = (place: ConflictableItem) =>
+  timeToMinutes(place.endTime) - timeToMinutes(place.startTime);
+
+/** 앞으로 밀 수 있는 한계(분). 이미 하루 시작보다 앞에 있는 장소가 있으면 그 자리까지 봐준다. */
+const getStartFloor = (places: ConflictableItem[], dayStart: number) =>
+  Math.min(dayStart, ...places.map(p => timeToMinutes(p.startTime)));
+
+/**
+ * 한 장소를 끌 때 멈춰야 하는 곳.
+ *
+ * 시작이 `from`과 `to` 사이에 오면 앞 장소들이 하루 시작보다 앞으로 밀린다.
+ * 그 사이에서는 `to`에서 멈춘다. `minStart`는 위로 늘릴 수 있는 한계다.
+ */
+export const getDragStops = (
+  places: ConflictableItem[],
+  placeId: string,
+  dayStart: number,
+) => {
+  const target = places.find(p => p.id === placeId);
+  const others = places
+    .filter(p => p.id !== placeId)
+    .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+  const currentStart = target ? timeToMinutes(target.startTime) : dayStart;
+  const stops: { from: number; to: number }[] = [];
+  let filled = getStartFloor(others, dayStart);
+  let minStart = filled;
+  others.forEach(p => {
+    const from = timeToMinutes(p.startTime);
+    filled += getDuration(p);
+    const to = Math.ceil(filled / 15) * 15;
+    if (from < to) stops.push({ from, to });
+    if (from < currentStart) minStart = to;
+  });
+  return { stops, minStart: Math.min(minStart, currentStart) };
+};
+
 export const resolveConflictsAndSort = <T extends ConflictableItem>(
   places: T[],
   anchorItemId: string | null = null,
   maxEndMinutesOverride?: number,
+  /** 하루 시작(분). 주면 앞 장소들이 이보다 앞으로 밀리지 않게 기준 장소를 뒤에 세운다. */
+  minStartMinutes?: number,
 ): T[] => {
 
   const MAX_END_MINUTES = Math.min(
@@ -178,7 +216,7 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
         : p;
     });
 
-  const anchorIndex = anchorItemId
+  let anchorIndex = anchorItemId
     ? sortedPlaces.findIndex(p => p.id === anchorItemId)
     : -1;
 
@@ -202,6 +240,34 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
   }
 
   const anchor = sortedPlaces[anchorIndex];
+  if (minStartMinutes !== undefined) {
+    const floor = getStartFloor(
+      sortedPlaces.filter(p => p !== anchor),
+      minStartMinutes,
+    );
+    const roomBefore = (count: number) =>
+      sortedPlaces
+        .slice(0, count)
+        .reduce((sum, p) => sum + getDuration(p), floor);
+    const wantedStart = timeToMinutes(anchor.startTime);
+    if (roomBefore(anchorIndex) > wantedStart) {
+      // 같은 시각에 시작하는 장소는 앞으로 밀 자리가 없으니 뒤로 보낸다.
+      while (
+        anchorIndex > 0 &&
+        timeToMinutes(sortedPlaces[anchorIndex - 1].startTime) === wantedStart
+      ) {
+        sortedPlaces[anchorIndex] = sortedPlaces[anchorIndex - 1];
+        anchorIndex -= 1;
+        sortedPlaces[anchorIndex] = anchor;
+      }
+      const start = Math.ceil(roomBefore(anchorIndex) / 15) * 15;
+      if (start > wantedStart) {
+        const end = Math.min(start + getDuration(anchor), MAX_END_MINUTES);
+        anchor.startTime = minutesToTime(start);
+        anchor.endTime = minutesToTime(Math.max(end, start + 15));
+      }
+    }
+  }
   const anchorStart = timeToMinutes(anchor.startTime);
   const anchorEnd = timeToMinutes(anchor.endTime);
 

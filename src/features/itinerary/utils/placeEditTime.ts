@@ -67,6 +67,7 @@ export const findShiftedPlaces = <T extends ConflictableItem>(
   start: number,
   end: number,
   dayEnd: number,
+  dayStart: number,
 ): T[] => {
   const before = new Map(places.map(p => [p.id, p]));
   return resolveConflictsAndSort(
@@ -77,6 +78,7 @@ export const findShiftedPlaces = <T extends ConflictableItem>(
     ),
     placeId,
     dayEnd,
+    dayStart,
   ).filter(p => {
     const prev = before.get(p.id);
     return (

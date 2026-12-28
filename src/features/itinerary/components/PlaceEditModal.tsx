@@ -110,6 +110,7 @@ export default function PlaceEditModal({
       saved.start,
       saved.end,
       overnight ? 24 * 60 : dayEnd,
+      dayStart,
     );
   }, [
     isTimeChanged,
