@@ -9,6 +9,7 @@ import {
 export const MAX_TRIP_DAYS = 14;
 
 export interface PeriodDay {
+  timetableId?: number | null;
   date: Date;
   startTime: string;
   endTime: string;
@@ -42,6 +43,7 @@ export const diffDays = (from: Date, to: Date) =>
 
 export const toPeriodDays = (
   days: {
+    timetableId?: number | null;
     date: Date;
     startTime?: string;
     endTime?: string;
@@ -49,11 +51,33 @@ export const toPeriodDays = (
   }[],
 ): PeriodDay[] =>
   days.map(day => ({
+    timetableId: day.timetableId,
     date: new Date(day.date),
     startTime: day.startTime || DEFAULT_DAY_START,
     endTime: day.endTime || DEFAULT_DAY_END,
     places: day.places || [],
   }));
+
+/**
+ * 창을 연 뒤 다른 사람이 넣거나 뺀 장소를 반영한다. 날짜와 시간은 연 때의 것을 지킨다.
+ * 사라지는 장소를 알리는 문구와 확인창이 지금 일정을 기준으로 나오게 한다.
+ */
+export const withCurrentPlaces = (
+  initial: PeriodDay[],
+  current: {
+    timetableId?: number | null;
+    date: Date;
+    places?: any[];
+  }[],
+): PeriodDay[] =>
+  initial.map(day => {
+    const now = current.find(other =>
+      day.timetableId != null && other.timetableId != null
+        ? String(other.timetableId) === String(day.timetableId)
+        : diffDays(day.date, other.date) === 0,
+    );
+    return { ...day, places: now?.places ?? [] };
+  });
 
 /** 원래 일정에 변경을 얹은 결과. 늘어난 날은 마지막 날 다음 날짜와 같은 시간을 쓴다. */
 export const applyPeriodDraft = (

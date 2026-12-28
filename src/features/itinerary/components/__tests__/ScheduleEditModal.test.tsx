@@ -5,6 +5,7 @@ import ScheduleEditModal from '../ScheduleEditModal';
 import { getWeekSegment } from '../scheduleEdit/DepartureDateSheet';
 import { normalize } from '../../../../utils/normalize';
 import { formatDateLocal } from '../../../../utils/timeUtils';
+import { formatTripLength } from '../../utils/scheduleEditDraft';
 
 const mockShowAlert = jest.fn();
 jest.mock('../../../../contexts/AlertContext', () => ({
@@ -277,5 +278,57 @@ describe('장소보다 좁힌 하루 시간', () => {
     expect(texts()).toContain(
       '해녀의집이 09:30에 시작해 09:00부터로 맞췄어요.\n더 줄이려면 장소 시간을 먼저 옮겨 주세요.',
     );
+  });
+});
+
+describe('창을 연 동안 다른 사람이 고친 장소', () => {
+  const withId = (timetableId: number, date: number, places: any[] = []) => ({
+    ...day(date, places),
+    timetableId,
+  });
+
+  it('새로 넣은 장소가 있는 날을 줄이면 삭제 전에 확인한다', () => {
+    mockShowAlert.mockClear();
+    const { tree, texts, press, onConfirm, onClose } = mount([
+      withId(1, 6),
+      withId(2, 7),
+    ]);
+    press('하루 줄이기');
+    act(() => {
+      tree.update(
+        <ScheduleEditModal
+          visible
+          initialDays={[withId(1, 6), withId(2, 7, [{ id: 'new' }])]}
+          onClose={onClose}
+          onConfirm={onConfirm}
+        />,
+      );
+    });
+
+    expect(texts()).toContain('2일차 장소 1곳 삭제');
+    press(`${formatTripLength(1)}로 변경`);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(mockShowAlert.mock.calls[0][0].title).toBe('2일차를 삭제할까요?');
+  });
+
+  it('그사이 지운 장소는 세지 않는다', () => {
+    const { tree, texts, press, onConfirm, onClose } = mount([
+      withId(1, 6),
+      withId(2, 7, [{ id: 'old' }]),
+    ]);
+    press('하루 줄이기');
+    expect(texts()).toContain('2일차 장소 1곳 삭제');
+    act(() => {
+      tree.update(
+        <ScheduleEditModal
+          visible
+          initialDays={[withId(1, 6), withId(2, 7)]}
+          onClose={onClose}
+          onConfirm={onConfirm}
+        />,
+      );
+    });
+
+    expect(texts()).not.toContain('2일차 장소 1곳 삭제');
   });
 });

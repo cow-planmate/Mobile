@@ -25,6 +25,7 @@ import {
   PeriodDay,
   PeriodDraft,
   toPeriodDays,
+  withCurrentPlaces,
 } from '../utils/scheduleEditDraft';
 import DayTimesSheet from './scheduleEdit/DayTimesSheet';
 import DepartureDateSheet from './scheduleEdit/DepartureDateSheet';
@@ -33,6 +34,7 @@ import SheetButton from './scheduleEdit/SheetButton';
 type ScheduleEditModalProps = {
   visible: boolean;
   initialDays: {
+    timetableId?: number | null;
     date: Date;
     startTime?: string;
     endTime?: string;
@@ -61,7 +63,8 @@ export default function ScheduleEditModal({
 }: ScheduleEditModalProps) {
   const { showAlert } = useAlert();
   const isLargeText = useTextScale() > 1;
-  const [initial, setInitial] = useState(() => toPeriodDays(initialDays));
+  const [opened, setOpened] = useState(() => toPeriodDays(initialDays));
+  const initial = withCurrentPlaces(opened, initialDays);
   const [draft, setDraft] = useState(() => emptyDraft(initialDays.length));
   const [step, setStep] = useState<Step>('main');
 
@@ -71,7 +74,7 @@ export default function ScheduleEditModal({
   // 열 때의 일정으로 시작한다. 창이 열린 동안 다른 사람이 고쳐도 고르던 값은 지킨다.
   useEffect(() => {
     if (!visible) return;
-    setInitial(toPeriodDays(initialDaysRef.current));
+    setOpened(toPeriodDays(initialDaysRef.current));
     setDraft(emptyDraft(initialDaysRef.current.length));
     setStep('main');
   }, [visible]);

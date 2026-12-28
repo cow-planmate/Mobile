@@ -1463,6 +1463,7 @@ export default function ItineraryEditorScreenView({
       <ScheduleEditModal
         visible={isScheduleEditVisible}
         initialDays={days.map(d => ({
+          timetableId: d.timetableId,
           date: d.date,
           startTime: d.startTime,
           endTime: d.endTime,
