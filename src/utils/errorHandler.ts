@@ -13,8 +13,14 @@ const STATUS_FALLBACK_CODE: Record<number, string> = {
 export const NETWORK_ERROR_MESSAGE =
   '인터넷 연결을 확인하고 다시 시도해 주세요.';
 
+/** 연결이 안 돼 실패한 요청에는 response가 아예 없어서, 서버 요청 오류인지도 함께 본다. */
+const isRequestError = (error: unknown): boolean =>
+  !!error &&
+  typeof error === 'object' &&
+  ('response' in error || (error as AxiosError).isAxiosError === true);
+
 export function parseBackendError(error: unknown): ApiErrorResponse {
-  if (error && typeof error === 'object' && 'response' in error) {
+  if (isRequestError(error)) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     const responseData = axiosError.response?.data;
 

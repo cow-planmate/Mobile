@@ -1,3 +1,4 @@
+import { MutationObserver, onlineManager } from '@tanstack/react-query';
 import { queryClient } from '../queryClient';
 
 const retry = queryClient.getDefaultOptions().queries?.retry as (
@@ -27,4 +28,18 @@ describe('queryClient retry', () => {
   it('Axios 오류가 아닌 실행 오류는 재시도하지 않는다', () => {
     expect(retry(0, new Error('invalid response'))).toBe(false);
   });
+});
+
+it('인터넷이 없을 때 보낸 것은 바로 실패하고, 연결돼도 뒤늦게 보내지 않는다', async () => {
+  const mutationFn = jest.fn().mockRejectedValue(new Error('Network Error'));
+  onlineManager.setOnline(false);
+  const observer = new MutationObserver<void, Error, void>(queryClient, {
+    mutationFn,
+  });
+  await expect(observer.mutate()).rejects.toThrow('Network Error');
+
+  onlineManager.setOnline(true);
+  await queryClient.resumePausedMutations();
+  expect(mutationFn).toHaveBeenCalledTimes(1);
+  queryClient.clear();
 });

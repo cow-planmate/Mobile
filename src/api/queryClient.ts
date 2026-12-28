@@ -27,5 +27,10 @@ export const queryClient = new QueryClient({
       staleTime: 1000 * 60 * 5, 
       gcTime: 1000 * 60 * 10, 
     },
+    mutations: {
+      // 기본값이면 인터넷이 없을 때 안내 없이 멈춰 있다가 다시 연결된 뒤 뒤늦게 보내진다.
+      // 바로 실패로 끝내 화면이 알리게 한다.
+      networkMode: 'always',
+    },
   },
 });

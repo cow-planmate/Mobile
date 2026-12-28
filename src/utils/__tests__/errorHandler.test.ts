@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import {
   parseBackendError,
   getBackendErrorMessage,
@@ -65,6 +66,13 @@ describe('errorHandler Utility', () => {
   it('응답 자체가 없으면 연결 실패로 안내한다', () => {
     const parsed = parseBackendError({ response: undefined });
     expect(parsed.message).toBe('인터넷 연결을 확인하고 다시 시도해 주세요.');
+
+    // 실제 연결 실패 오류에는 response 항목 자체가 없다.
+    const offline = new AxiosError('Network Error', 'ERR_NETWORK');
+    expect('response' in offline).toBe(false);
+    expect(getBackendErrorMessage(offline)).toBe(
+      '인터넷 연결을 확인하고 다시 시도해 주세요.',
+    );
   });
 
   describe('getDisplayErrorMessage', () => {
