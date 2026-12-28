@@ -149,14 +149,19 @@ describe('하루 시작보다 앞으로 밀리지 않는다', () => {
   });
 
   it('끌 때 멈출 곳을 알려 준다', () => {
-    expect(getDragStops(places, 'c', DAY_START)).toEqual({
+    expect(getDragStops(places, 'c', DAY_START, 20 * 60)).toEqual({
       stops: [
         { from: 540, to: 600 },
         { from: 600, to: 660 },
       ],
       minStart: 660,
+      maxEnd: 1200,
     });
-    expect(getDragStops(places, 'a', DAY_START).minStart).toBe(540);
+    // 뒤에 두 곳이 있으면 15분씩 남긴 19:30까지만 늘어난다.
+    expect(getDragStops(places, 'a', DAY_START, 20 * 60)).toMatchObject({
+      minStart: 540,
+      maxEnd: 1170,
+    });
   });
 });
 

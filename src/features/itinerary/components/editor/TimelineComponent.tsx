@@ -275,13 +275,16 @@ const TimelineComponent = React.memo(
         }
         return out;
       }, [selectedDay?.places, activePreview]);
-      /** 장소마다, 앞 장소들이 하루 시작보다 앞으로 밀리지 않게 멈출 곳. */
+      /** 장소마다, 이웃들이 하루 시작과 끝을 넘어 밀리지 않게 멈출 곳. */
       const dragStops = React.useMemo(() => {
         const places = selectedDay?.places ?? [];
         return new Map(
-          places.map(p => [p.id, getDragStops(places, p.id, minStartMinutes)]),
+          places.map(p => [
+            p.id,
+            getDragStops(places, p.id, minStartMinutes, maxEndMinutes),
+          ]),
         );
-      }, [selectedDay?.places, minStartMinutes]);
+      }, [selectedDay?.places, minStartMinutes, maxEndMinutes]);
       /** 지금 놓으면 밀려나는 이웃들. 새 시각을 담는다. */
       const pushedPlaces = React.useMemo(() => {
         const out = new Map<string, Place>();
@@ -439,6 +442,10 @@ const TimelineComponent = React.memo(
                 )}
                 {selectedDay?.places.map((place, placeIndex) => {
                   const pushed = pushedPlaces.get(place.id);
+                  const placed =
+                    activePreview?.placeId === place.id
+                      ? activePreview.places.find(p => p.id === place.id)
+                      : undefined;
                   return (
                     <DraggableTimelineItem
                       key={place.id}
@@ -482,6 +489,8 @@ const TimelineComponent = React.memo(
                       }
                       pushedStartTime={pushed?.startTime}
                       pushedEndTime={pushed?.endTime}
+                      placedStartTime={placed?.startTime}
+                      placedEndTime={placed?.endTime}
                       onTimePreview={handleTimePreview}
                     />
                   );

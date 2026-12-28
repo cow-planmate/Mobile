@@ -55,14 +55,20 @@ const DraggableTimelineItem = React.memo(
     seamEndTime,
     pushedStartTime,
     pushedEndTime,
+    placedStartTime,
+    placedEndTime,
     onTimePreview,
   }: {
     place: Place;
     offsetMinutes: number;
     maxEndMinutes: number;
     minStartMinutes: number;
-    /** 앞 장소들이 밀릴 자리가 없어 멈춰야 하는 곳. getDragStops 참고. */
-    dragStops?: { stops: { from: number; to: number }[]; minStart: number };
+    /** 이웃들이 밀릴 자리가 없어 멈춰야 하는 곳. getDragStops 참고. */
+    dragStops?: {
+      stops: { from: number; to: number }[];
+      minStart: number;
+      maxEnd: number;
+    };
     onDelete: (placeId: string) => void;
     onEditPlace?: (place: Place) => void;
     onDragEnd: (
@@ -102,6 +108,9 @@ const DraggableTimelineItem = React.memo(
     /** 다른 블록을 옮기거나 늘리는 동안 이 블록이 밀려날 시각. 밀리지 않으면 없다. */
     pushedStartTime?: string;
     pushedEndTime?: string;
+    /** 이 블록을 옮기거나 늘리는 동안, 지금 놓으면 실제로 저장될 시각. */
+    placedStartTime?: string;
+    placedEndTime?: string;
     /** 옮기거나 늘리는 동안 바뀔 시각을 알린다. 끝나면 null을 준다. */
     onTimePreview?: (
       preview: {
@@ -122,6 +131,14 @@ const DraggableTimelineItem = React.memo(
         MINUTE_HEIGHT;
     const MAX_BOTTOM_PX =
       GRID_TOP_OFFSET + (maxEndMinutes - offsetMinutes) * MINUTE_HEIGHT;
+    const resizeMaxEnd = Math.min(
+      maxEndMinutes,
+      dragStops?.maxEnd ?? maxEndMinutes,
+    );
+    /** 뒤 장소들의 자리를 남기려고 하루 끝보다 앞에서 멈추는지. */
+    const stopsBeforeDayEnd = resizeMaxEnd < maxEndMinutes;
+    const RESIZE_MAX_BOTTOM_PX =
+      GRID_TOP_OFFSET + (resizeMaxEnd - offsetMinutes) * MINUTE_HEIGHT;
 
     const startMinutes = timeToMinutes(place.startTime);
     const endMinutes = timeToMinutes(place.endTime);
@@ -203,7 +220,11 @@ const DraggableTimelineItem = React.memo(
 
     /** 블록에 보일 바뀔 시간. 제 손잡이로 늘리거나, 이웃과의 경계를 끌 때 있다. */
     const shownTime = React.useMemo(() => {
-      if (resizeTime) return resizeTime;
+      if (resizeTime) {
+        return placedStartTime && placedEndTime
+          ? { startTime: placedStartTime, endTime: placedEndTime }
+          : resizeTime;
+      }
       if (!seamStartTime && !seamEndTime) return null;
       return {
         startTime: seamStartTime ?? place.startTime,
@@ -211,6 +232,8 @@ const DraggableTimelineItem = React.memo(
       };
     }, [
       resizeTime,
+      placedStartTime,
+      placedEndTime,
       seamStartTime,
       seamEndTime,
       place.startTime,
@@ -585,18 +608,21 @@ const DraggableTimelineItem = React.memo(
         if (onItemDragStart) runOnJS(onItemDragStart)(placeId);
       })
       .onUpdate(event => {
-        const newHeight = startHeight.value + event.translationY;
-        const newBottom = top.value + newHeight;
-        requestedBottom.value = newBottom;
+        const wantedHeight = startHeight.value + event.translationY;
+        requestedBottom.value = top.value + wantedHeight;
+        const newHeight = Math.min(
+          wantedHeight,
+          RESIZE_MAX_BOTTOM_PX - top.value,
+        );
 
-        if (newHeight >= MIN_ITEM_HEIGHT && newBottom <= MAX_BOTTOM_PX) {
+        if (newHeight >= MIN_ITEM_HEIGHT) {
           height.value = newHeight;
 
           const snappedHeight =
             Math.round(newHeight / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
           let finalHeight = Math.max(snappedHeight, MIN_ITEM_HEIGHT);
-          if (top.value + finalHeight > MAX_BOTTOM_PX) {
-            finalHeight = MAX_BOTTOM_PX - top.value;
+          if (top.value + finalHeight > RESIZE_MAX_BOTTOM_PX) {
+            finalHeight = RESIZE_MAX_BOTTOM_PX - top.value;
           }
 
           reportResize(top.value, finalHeight);
@@ -609,20 +635,22 @@ const DraggableTimelineItem = React.memo(
         let finalHeight = Math.max(snappedHeight, MIN_ITEM_HEIGHT);
         // 하루 끝이 24:00일 때만 넘긴 만큼을 다음 일차로 이어 넣을 수 있다.
         const overflowMinutes =
-          maxEndMinutes >= 24 * 60 && requestedBottom.value > MAX_BOTTOM_PX
+          !stopsBeforeDayEnd &&
+          maxEndMinutes >= 24 * 60 &&
+          requestedBottom.value > MAX_BOTTOM_PX
             ? Math.round(
                 (requestedBottom.value - MAX_BOTTOM_PX) / MINUTE_HEIGHT / 15,
               ) * 15
             : 0;
         if (overflowMinutes >= 15) {
           finalHeight = Math.max(MAX_BOTTOM_PX - top.value, MIN_ITEM_HEIGHT);
-        } else if (top.value + finalHeight > MAX_BOTTOM_PX) {
+        } else if (top.value + finalHeight > RESIZE_MAX_BOTTOM_PX) {
           finalHeight = Math.max(
-            Math.floor((MAX_BOTTOM_PX - top.value) / GRID_SNAP_HEIGHT) *
+            Math.floor((RESIZE_MAX_BOTTOM_PX - top.value) / GRID_SNAP_HEIGHT) *
               GRID_SNAP_HEIGHT,
             MIN_ITEM_HEIGHT,
           );
-          if (onOverflow) runOnJS(onOverflow)();
+          if (onOverflow && !stopsBeforeDayEnd) runOnJS(onOverflow)();
         }
 
         height.value = withSpring(finalHeight);

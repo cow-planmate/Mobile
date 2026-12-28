@@ -172,11 +172,13 @@ const getStartFloor = (places: ConflictableItem[], dayStart: number) =>
  *
  * 시작이 `from`과 `to` 사이에 오면 앞 장소들이 하루 시작보다 앞으로 밀린다.
  * 그 사이에서는 `to`에서 멈춘다. `minStart`는 위로 늘릴 수 있는 한계다.
+ * `maxEnd`는 뒤 장소들이 15분씩 들어갈 자리를 남기고 아래로 늘릴 수 있는 한계다.
  */
 export const getDragStops = (
   places: ConflictableItem[],
   placeId: string,
   dayStart: number,
+  dayEnd: number,
 ) => {
   const target = places.find(p => p.id === placeId);
   const others = places
@@ -193,7 +195,15 @@ export const getDragStops = (
     if (from < to) stops.push({ from, to });
     if (from < currentStart) minStart = to;
   });
-  return { stops, minStart: Math.min(minStart, currentStart) };
+  const followers = others.filter(
+    p => timeToMinutes(p.startTime) >= currentStart,
+  ).length;
+  const currentEnd = target ? timeToMinutes(target.endTime) : dayEnd;
+  return {
+    stops,
+    minStart: Math.min(minStart, currentStart),
+    maxEnd: Math.max(dayEnd - 15 * followers, currentEnd),
+  };
 };
 
 export const resolveConflictsAndSort = <T extends ConflictableItem>(
