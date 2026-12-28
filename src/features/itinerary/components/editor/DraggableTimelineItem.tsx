@@ -20,7 +20,7 @@ import {
   TIMELINE_BLOCK_LEFT,
   TIMELINE_BLOCK_RIGHT,
 } from '../../screens/ItineraryEditorScreen.styles';
-import { minutesToTime, timeToMinutes } from '../../../../utils/timeUtils';
+import { timeToMinutes, toExactTime } from '../../../../utils/timeUtils';
 import { useCoachmarkTarget } from '../../coachmark/CoachmarkContext';
 import { AUTO_SCROLL_TICK_MS } from './editorConstants';
 
@@ -219,18 +219,11 @@ const DraggableTimelineItem = React.memo(
 
     const toShownTime = useCallback(
       (start: number, end: number) => ({
-        // 저장할 때와 같은 방식으로 맞춰, 보이던 시간과 저장된 시간이 달라지지 않게 한다.
-        // 바뀌지 않은 쪽은 원래 시각을 쓴다. 눈금에 맞추면 10:05가 10:00으로 보인다.
-        startTime:
-          start === timeToMinutes(place.startTime)
-            ? place.startTime
-            : minutesToTime(start),
-        endTime:
-          end === timeToMinutes(place.endTime)
-            ? place.endTime
-            : minutesToTime(end),
+        // 저장할 때와 같은 방식이라 보이던 시간과 저장된 시간이 같다.
+        startTime: toExactTime(start),
+        endTime: toExactTime(end),
       }),
-      [place.startTime, place.endTime],
+      [],
     );
 
     const showResizeTime = useCallback(

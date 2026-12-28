@@ -18,6 +18,7 @@ import {
 import {
   timeToMinutes,
   minutesToTime,
+  toExactTime,
   parseLocalDate,
   formatShortMonthDayWeekday,
   normalizeTime,
@@ -364,16 +365,10 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
 
   const handleUpdatePlaceTimes = useCallback(
     (placeId: string, newStartMinutes: number, newEndMinutes: number) => {
-      const place = daysRef.current[selectedDayIndex]?.places.find(
-        p => p.id === placeId,
-      );
-      // 옮기지 않은 쪽 시각은 그대로 둔다. 눈금에 맞추면 10:05가 10:00으로 바뀐다.
-      const toTime = (minutes: number, original?: string) =>
-        original && timeToMinutes(original) === minutes
-          ? original
-          : minutesToTime(minutes);
-      const newStartTime = toTime(newStartMinutes, place?.startTime);
-      const newEndTime = toTime(newEndMinutes, place?.endTime);
+      // 끌던 쪽은 이미 눈금에 맞아 온다. 여기서 또 맞추면 40분 머무는 장소가
+      // 옮길 때 45분으로 바뀐다.
+      const newStartTime = toExactTime(newStartMinutes);
+      const newEndTime = toExactTime(newEndMinutes);
       updatePlaceTimes(selectedDayIndex, placeId, newStartTime, newEndTime);
       if (isTimeOverflowJustShown()) return;
       showToastAfterClose({

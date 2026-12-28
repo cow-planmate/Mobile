@@ -136,7 +136,7 @@ describe('useItineraryEditor 비회원 임시 일정', () => {
 });
 
 describe('장소 시간 바꾸기', () => {
-  it('옮기지 않은 쪽 시각은 눈금에 맞추지 않는다', async () => {
+  it('받은 시각을 다시 눈금에 맞추지 않아 머무는 시간이 그대로다', async () => {
     mockLoadGuestDraft.mockResolvedValue(null);
     mockDays = [
       { places: [{ id: 'a', startTime: '10:05', endTime: '11:00' }] },
@@ -147,8 +147,8 @@ describe('장소 시간 바꾸기', () => {
         <Harness params={{ isDraft: true, startDate: '2026-12-01', endDate: '2026-12-01' }} />,
       );
     });
-    act(() => hookResult.handleUpdatePlaceTimes('a', 605, 688));
-    expect(mockUpdatePlaceTimes).toHaveBeenCalledWith(0, 'a', '10:05', '11:30');
+    act(() => hookResult.handleUpdatePlaceTimes('a', 615, 670));
+    expect(mockUpdatePlaceTimes).toHaveBeenCalledWith(0, 'a', '10:15', '11:10');
     act(() => tree.unmount());
     mockDays = [];
   });

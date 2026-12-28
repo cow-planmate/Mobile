@@ -153,8 +153,11 @@ export interface ConflictableItem {
 }
 
 /** 눈금에 맞추지 않은 시각. 밀린 장소를 반올림하면 10:05에 끝나는 장소와 겹친다. */
-const toExactTime = (totalMinutes: number) => {
-  const minutes = Math.min(Math.max(totalMinutes, 0), MAX_MINUTES_IN_DAY);
+export const toExactTime = (totalMinutes: number) => {
+  const minutes = Math.min(
+    Math.max(Math.round(totalMinutes), 0),
+    MAX_MINUTES_IN_DAY,
+  );
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(
     minutes % 60,
   ).padStart(2, '0')}`;
