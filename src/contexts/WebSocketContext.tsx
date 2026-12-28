@@ -24,6 +24,10 @@ const MAX_QUEUED_MESSAGES = 500;
 
 const MAX_PREFETCHED_AVATARS = 200;
 
+/** 화면을 떠난 뒤 다시 연결되기를 기다리는 가장 긴 시간. */
+const MAX_LEAVING_MS = 10 * 60 * 1000;
+const CLOSE_AFTER_FLUSH_MS = 1000;
+
 const wsLog = (...args: unknown[]) => {
   if (__DEV__) {
     console.log(...args);
@@ -44,7 +48,10 @@ interface WebSocketContextType {
   isConnected: boolean;
   onlineUsers: UserPresence[];
   connect: (planId: string) => void;
+  /** 바로 끊는다. 로그아웃처럼 더 보내면 안 될 때 쓴다. */
   disconnect: () => void;
+  /** 화면을 떠난다. 아직 보내지 못한 변경이 있으면 다 보낸 뒤에 끊는다. */
+  leaveRoom: () => void;
 
   getCurrentRoomId: () => string | null;
   sendMessage: (
@@ -86,6 +93,13 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   >([]);
 
   const undoGroups = useRef(createUndoGroups()).current;
+
+  /** 화면은 떠났지만 보낼 것이 남아 연결을 이어 가는 동안의 타이머. */
+  const leavingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeAfter = (delay: number) => {
+    if (leavingTimer.current) clearTimeout(leavingTimer.current);
+    leavingTimer.current = setTimeout(() => disconnect(), delay);
+  };
 
   const isRoomReadyRef = useRef<boolean>(false);
   const readyFallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -153,6 +167,19 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         msg.eventId,
       );
     });
+    notifyListeners({
+      type: 'flushed',
+      target: 'offlineEdits',
+      blockIds: queued
+        .filter(
+          msg =>
+            msg.action === 'update' && msg.targetName === 'timetableplaceblock',
+        )
+        .map(msg => String(msg.target?.blockId)),
+    });
+    // 화면을 떠난 뒤였다면 방금 보낸 것이 나갈 틈만 두고 끊는다.
+    if (leavingTimer.current) closeAfter(CLOSE_AFTER_FLUSH_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getCurrentRoomId = useCallback(() => currentPlanId.current, []);
@@ -170,6 +197,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const connect = useCallback(async (planId: string) => {
+    if (leavingTimer.current) {
+      clearTimeout(leavingTimer.current);
+      leavingTimer.current = null;
+    }
     if (isConnectingRef.current && currentPlanId.current === planId) {
       return;
     }
@@ -260,7 +291,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const disconnect = useCallback(() => {
-
+    if (leavingTimer.current) {
+      clearTimeout(leavingTimer.current);
+      leavingTimer.current = null;
+    }
     connectGenerationRef.current += 1;
     isConnectingRef.current = false;
     isRoomReadyRef.current = false;
@@ -284,6 +318,19 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     undoGroups.reset();
 
   }, [undoGroups]);
+
+  const leaveRoom = useCallback(() => {
+    const planId = currentPlanId.current;
+    const hasUnsent =
+      !!stompClient.current?.active &&
+      messageQueue.current.some(msg => msg.planId === planId);
+    if (!hasUnsent) {
+      disconnect();
+      return;
+    }
+    if (!leavingTimer.current) closeAfter(MAX_LEAVING_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [disconnect]);
 
   const sendMessageInternal = (
     client: ProtoSyncClient,
@@ -424,6 +471,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     onlineUsers,
     connect,
     disconnect,
+    leaveRoom,
     getCurrentRoomId,
     sendMessage,
     noteServerEdit,
@@ -434,6 +482,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     onlineUsers,
     connect,
     disconnect,
+    leaveRoom,
     getCurrentRoomId,
     sendMessage,
     noteServerEdit,

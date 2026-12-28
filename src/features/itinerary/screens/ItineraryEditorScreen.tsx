@@ -68,6 +68,9 @@ import type { CoachmarkTargetId } from '../coachmark';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ItineraryEditor'>;
 
+/** 다시 연결되며 보낸 내 변경이 서버를 돌아 화면에 닿기까지 기다리는 시간. */
+const SETTLE_DELAY_MS = 500;
+
 export default function ItineraryEditorScreen({ route, navigation }: Props) {
   const { showAlert } = useAlert();
   const currentUser = useAuthStore(state => state.user);
@@ -249,11 +252,12 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     addPlaceToDay,
     setDays,
     reorderPlacesInDay,
+    settleOfflineOverlaps,
     setLastAddedPlaceId,
   } = useItinerary();
   const {
     connect,
-    disconnect,
+    leaveRoom,
     onlineUsers,
     sendMessage,
     isConnected,
@@ -338,7 +342,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       const leave = () => {
         isBackingRef.current = true;
         setIsBacking(true);
-        disconnect();
+        leaveRoom();
 
         setTimeout(() => {
           setIsBacking(false);
@@ -380,7 +384,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     };
   }, [
     days.length,
-    disconnect,
+    leaveRoom,
     isAccessDenied,
     isDraft,
     isSaving,
@@ -530,7 +534,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         connect(planId);
         resyncIfDisconnected();
       } else if (nextAppState === 'background') {
-        disconnect();
+        leaveRoom();
       }
     };
 
@@ -542,15 +546,24 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     return () => {
       unsubscribeFocus();
       appStateSubscription.remove();
-      disconnect();
+      leaveRoom();
     };
-  }, [planId, connect, disconnect, isAccessDenied, navigation]);
+  }, [planId, connect, leaveRoom, isAccessDenied, navigation]);
 
   useEffect(() => {
-    if (isConnected) {
-      void fetchPlanDetailsRef.current();
-    }
-  }, [isConnected]);
+    if (!isConnected) return;
+    let isCancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // 그사이 다른 사람이 바꾼 것까지 받은 뒤에 겹친 장소를 정리한다.
+    void Promise.resolve(fetchPlanDetailsRef.current()).then(() => {
+      if (isCancelled) return;
+      timer = setTimeout(settleOfflineOverlaps, SETTLE_DELAY_MS);
+    });
+    return () => {
+      isCancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [isConnected, settleOfflineOverlaps]);
 
   const isEditingTripNameRef = useRef(isEditingTripName);
   isEditingTripNameRef.current = isEditingTripName;
@@ -1021,7 +1034,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     }
 
     if (route.params.planId) {
-      disconnect();
+      leaveRoom();
 
       try {
         if (isPlanOwner && nameChanged && !isConnected) {

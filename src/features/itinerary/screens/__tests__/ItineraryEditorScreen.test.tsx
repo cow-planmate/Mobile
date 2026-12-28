@@ -275,7 +275,7 @@ jest.mock('../../../../hooks/usePlanOwnership', () => ({
 
 const mockWebSocket = {
   connect: jest.fn(),
-  disconnect: jest.fn(),
+  leaveRoom: jest.fn(),
   onlineUsers: [],
   sendMessage: jest.fn(),
   isConnected: false,
@@ -290,6 +290,7 @@ jest.mock('../../../../contexts/WebSocketContext', () => ({
 const mockItinerary = {
   updatePlaceMemo: jest.fn(),
   updatePlaceDetails: jest.fn(),
+  settleOfflineOverlaps: jest.fn(),
   setDays: jest.fn(),
 };
 jest.mock('../../contexts/ItineraryContext', () => ({

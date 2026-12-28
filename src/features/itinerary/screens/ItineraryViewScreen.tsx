@@ -75,7 +75,7 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [isShareModalVisible, setShareModalVisible] = useState(false);
   const [isChecklistVisible, setChecklistVisible] = useState(false);
-  const { connect, disconnect } = useWebSocket();
+  const { connect, leaveRoom } = useWebSocket();
   const { isOwner: isPlanOwner } = usePlanOwnership(planId);
   const [isMapVisible, setMapVisible] = useState(false);
 
@@ -265,14 +265,14 @@ export default function ItineraryViewScreen({ route, navigation }: Props) {
 
     connect(planId);
     const unsubscribeFocus = navigation.addListener('focus', () => connect(planId));
-    const unsubscribeBlur = navigation.addListener('blur', disconnect);
+    const unsubscribeBlur = navigation.addListener('blur', leaveRoom);
 
     return () => {
       unsubscribeFocus();
       unsubscribeBlur();
-      disconnect();
+      leaveRoom();
     };
-  }, [connect, disconnect, navigation, planId]);
+  }, [connect, leaveRoom, navigation, planId]);
 
   // 일정 응답을 기다리지 않고 이전 화면에서 받은 날짜로 날씨를 먼저 요청한다.
   // 응답의 날짜가 다르면 아래 effect가 다시 요청한다.

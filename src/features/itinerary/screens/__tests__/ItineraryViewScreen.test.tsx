@@ -13,7 +13,7 @@ const mockWebSocketDisconnect = jest.fn();
 jest.mock('../../../../contexts/WebSocketContext', () => ({
   useWebSocket: () => ({
     connect: mockWebSocketConnect,
-    disconnect: mockWebSocketDisconnect,
+    leaveRoom: mockWebSocketDisconnect,
   }),
 }));
 

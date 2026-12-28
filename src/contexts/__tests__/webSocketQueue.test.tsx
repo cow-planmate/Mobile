@@ -263,6 +263,63 @@ describe('undo 페이로드 (F-16)', () => {
   });
 });
 
+describe('화면을 떠날 때 (leaveRoom)', () => {
+  const dropAndEdit = async () => {
+    mount();
+    await connectTo(PLAN_A);
+    act(() => {
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+      mockClient.simulateSocketClose();
+    });
+    send({ blockId: 7 });
+  };
+
+  it('보내지 못한 변경이 있으면 다시 연결되어 보낸 뒤에 끊는다', async () => {
+    await dropAndEdit();
+    act(() => ws.leaveRoom());
+    expect(mockClient.deactivate).not.toHaveBeenCalled();
+
+    act(() => {
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+    });
+    expect(publishedBodies()).toHaveLength(1);
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(mockClient.deactivate).toHaveBeenCalledTimes(1);
+  });
+
+  it('보낼 것이 없으면 바로 끊는다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    act(() => ws.leaveRoom());
+    expect(mockClient.deactivate).toHaveBeenCalledTimes(1);
+  });
+
+  it('기다리는 동안 같은 일정에 다시 들어오면 그 연결을 이어 쓴다', async () => {
+    await dropAndEdit();
+    act(() => ws.leaveRoom());
+    await connectTo(PLAN_A);
+    act(() => {
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+      jest.advanceTimersByTime(20 * 60 * 1000);
+    });
+    expect(mockClients).toHaveLength(1);
+    expect(mockClient.deactivate).not.toHaveBeenCalled();
+  });
+
+  it('로그아웃처럼 바로 끊어야 하면 기다리지 않는다', async () => {
+    await dropAndEdit();
+    act(() => ws.leaveRoom());
+    act(() => ws.disconnect());
+    expect(mockClient.deactivate).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('disconnect 시 큐 보존 (F-8)', () => {
   it('미전송분은 disconnect 후에도 남아 재연결 시 전송된다', async () => {
     mount();

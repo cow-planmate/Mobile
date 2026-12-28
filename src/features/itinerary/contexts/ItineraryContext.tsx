@@ -158,6 +158,8 @@ interface ItineraryContextType {
   ) => void;
 
   reorderPlacesInDay: (dayIndex: number, orderedPlaceIds: string[]) => void;
+  /** 끊긴 동안 바꾼 장소가 그사이 다른 사람이 바꾼 장소와 겹치면 편집할 때처럼 비켜 준다. */
+  settleOfflineOverlaps: () => void;
 }
 
 const ItineraryContext = createContext<ItineraryContextType | undefined>(
@@ -248,6 +250,8 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
 
   const pendingBlockSyncRef = useRef<Map<string, PendingBlockSync>>(new Map());
   const pendingPlaceCreateRef = useRef<PendingPlaceCreate[]>([]);
+  /** 끊긴 동안 바꾸었다가 다시 연결되어 보낸 장소들. */
+  const offlineEditedIdsRef = useRef<string[]>([]);
 
   const resetItinerary = useCallback(() => {
     setDays([]);
@@ -329,6 +333,11 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
   const handleWebSocketMessage = useCallback(
     (msg: any) => {
       if (!msg) return;
+
+      if (msg.type === 'flushed') {
+        offlineEditedIdsRef.current.push(...msg.blockIds);
+        return;
+      }
 
       const action = msg.action || msg.type;
       const entity = msg.entity || msg.target;
@@ -896,6 +905,51 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     [setDays, sendBlockSync],
   );
 
+  const settleOfflineOverlaps = useCallback(() => {
+    const editedIds = [...new Set(offlineEditedIdsRef.current)];
+    offlineEditedIdsRef.current = [];
+    if (editedIds.length === 0) return;
+
+    const toSync: { place: Place; timetableId?: number }[] = [];
+    setDays(prevDays => {
+      const nextDays = prevDays.map(day => {
+        let places = day.places;
+        editedIds.forEach(id => {
+          const edited = places.find(p => p.id === id);
+          if (!edited) return;
+          const start = timeToMinutes(edited.startTime);
+          const end = timeToMinutes(edited.endTime);
+          const isOverlapped = places.some(
+            p =>
+              p.id !== id &&
+              timeToMinutes(p.startTime) < end &&
+              timeToMinutes(p.endTime) > start,
+          );
+          if (!isOverlapped) return;
+          places = resolveConflictsAndSort(
+            places,
+            id,
+            timeToMinutes(day.endTime || DEFAULT_DAY_END),
+            timeToMinutes(day.startTime || DEFAULT_DAY_START),
+          );
+        });
+        const changed = pickTimeChanged(day.places, places);
+        if (changed.length === 0) return day;
+        changed.forEach(place =>
+          toSync.push({ place, timetableId: day.timetableId }),
+        );
+        return { ...day, places };
+      });
+      return toSync.length > 0 ? nextDays : prevDays;
+    });
+
+    toSync.forEach(({ place, timetableId }) => {
+      if (hasTimetableId(timetableId)) {
+        sendBlockSync('update', place, timetableId);
+      }
+    });
+  }, [setDays, sendBlockSync]);
+
   const contextValue = useMemo(() => ({
     days,
     setDays,
@@ -908,6 +962,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     updatePlaceMemo,
     updatePlaceDetails,
     reorderPlacesInDay,
+    settleOfflineOverlaps,
   }), [
     days,
     setDays,
@@ -919,6 +974,7 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     updatePlaceMemo,
     updatePlaceDetails,
     reorderPlacesInDay,
+    settleOfflineOverlaps,
   ]);
 
   return (

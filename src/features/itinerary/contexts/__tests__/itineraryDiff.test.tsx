@@ -421,3 +421,33 @@ describe('잇달아 바꾸기', () => {
     expect(blockSends().map(call => call[2].blockId)).toEqual([1001, 1002]);
   });
 });
+
+describe('끊긴 동안 바꾼 장소가 겹칠 때', () => {
+  const flushed = (blockIds: string[]) =>
+    act(() => {
+      mockHandlers.forEach(cb =>
+        cb({ type: 'flushed', target: 'offlineEdits', blockIds }),
+      );
+    });
+
+  it('내가 바꾼 장소를 두고 겹친 장소를 뒤로 민다', () => {
+    const days = seedDays();
+    days[0].places[0].endTime = '11:15';
+    mount(days);
+    flushed(['1001']);
+    act(() => ctx.settleOfflineOverlaps());
+
+    expect(ctx.days[0].places[1]).toMatchObject({
+      startTime: '11:15',
+      endTime: '12:15',
+    });
+    expect(blockSends().map(call => call[2].blockId)).toEqual([1002]);
+  });
+
+  it('겹치지 않으면 아무것도 보내지 않는다', () => {
+    mount();
+    flushed(['1001']);
+    act(() => ctx.settleOfflineOverlaps());
+    expect(blockSends()).toHaveLength(0);
+  });
+});
