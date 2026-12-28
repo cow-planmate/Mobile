@@ -59,7 +59,7 @@ export const fitToDay = (
 
 /**
  * 이 시간으로 저장했을 때 실제로 놓이는 시간(placed)과 시간이 함께 바뀌는 다른 장소들(shifted).
- * 앞에 자리가 없으면 placed가 고른 시간보다 늦어진다.
+ * 앞에 자리가 없으면 placed가 고른 시간보다 늦어지고, 뒤에 자리가 없으면 일찍 끝난다.
  * 저장할 때와 같은 규칙으로 계산해 안내와 결과가 어긋나지 않게 한다.
  */
 export const previewSave = <T extends ConflictableItem>(

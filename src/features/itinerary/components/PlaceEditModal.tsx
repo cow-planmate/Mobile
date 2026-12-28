@@ -104,7 +104,14 @@ export default function PlaceEditModal({
       overnight ? 24 * 60 : dayEnd,
       dayStart,
     );
-    return { ...result, isDelayed: result.placed.start > saved.start };
+    const { placed } = result;
+    const noRoom: 'before' | 'after' | null =
+      placed.start > saved.start
+        ? 'before'
+        : placed.end < saved.end
+        ? 'after'
+        : null;
+    return { ...result, noRoom };
   }, [
     isTimeChanged,
     stay,
@@ -117,13 +124,16 @@ export default function PlaceEditModal({
     dayEnd,
   ]);
   const shiftedPlaces = preview?.shifted ?? [];
-  // 앞에 자리가 없어 고른 시간보다 늦게 놓일 때만 그 시간이 있다.
-  const delayed = preview?.isDelayed ? preview.placed : null;
+  // 앞이나 뒤에 자리가 없어 고른 시간과 다르게 놓일 때만 그 시간이 있다.
+  const noRoom = preview?.noRoom ?? null;
+  const adjusted = preview && noRoom ? preview.placed : null;
 
   const timeError = isOutOfDay
     ? `이 날은 ${toClock(dayStart)} ~ ${toClock(dayEnd)} 안에서 정할 수 있어요`
-    : delayed
-    ? `앞에 자리가 없어 ${toClock(delayed.start)}부터 넣을 수 있어요`
+    : adjusted
+    ? noRoom === 'before'
+      ? `앞에 자리가 없어 ${toClock(adjusted.start)}부터 넣을 수 있어요`
+      : `뒤에 자리가 없어 ${toClock(adjusted.end)}까지 넣을 수 있어요`
     : stay !== null
     ? null
     : start === end
@@ -170,9 +180,9 @@ export default function PlaceEditModal({
       }
       showAlert({
         title: '다음 일차로 이어서 넣을까요?',
-        message: `오늘은 ${toClock(
-          delayed?.start ?? start,
-        )} ~ 24:00, 다음 일차에는\n00:00 ~ ${toClock(
+        message: `오늘은 ${toClock(adjusted?.start ?? start)} ~ ${toClock(
+          adjusted?.end ?? 24 * 60,
+        )}, 다음 일차에는\n00:00 ~ ${toClock(
           end,
         )}으로 나눠 넣어요.\n따로 수정하고 삭제할 수 있어요.`,
         buttons: [
@@ -209,7 +219,7 @@ export default function PlaceEditModal({
       return;
     }
 
-    // 늦춰지는 시간은 저장하는 쪽에서 같은 규칙으로 정하므로 고른 시간을 그대로 넘긴다.
+    // 자리에 맞춰 바뀌는 시간은 저장하는 쪽에서 같은 규칙으로 정하므로 고른 시간을 그대로 넘긴다.
     const save = () => {
       onSave({
         ...place,
@@ -219,12 +229,16 @@ export default function PlaceEditModal({
       });
       onClose();
     };
-    if (delayed || saved.start !== start || saved.end !== end) {
-      const placed = delayed ?? saved;
+    if (adjusted || saved.start !== start || saved.end !== end) {
+      const placed = adjusted ?? saved;
       showAlert({
         title: '시간을 조정해서 저장할까요?',
         message: `${
-          delayed ? '앞에 자리가 없어' : '하루 일정 시간에 맞춰'
+          noRoom === 'before'
+            ? '앞에 자리가 없어'
+            : noRoom === 'after'
+            ? '뒤에 자리가 없어'
+            : '하루 일정 시간에 맞춰'
         } ${toClock(placed.start)} ~ ${toClock(placed.end)}으로 바꿔요.`,
         buttons: [
           { text: '다시 설정', style: 'cancel' },

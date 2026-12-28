@@ -212,6 +212,26 @@ it('앞에 자리가 없으면 넣을 수 있는 시간을 알리고 저장 전�
   act(() => tree.unmount());
 });
 
+it('뒤에 자리가 없으면 넣을 수 있는 시간을 알리고 저장 전에 묻는다', () => {
+  mockShowAlert.mockClear();
+  const next = { ...place, id: '2', name: '자매국수', startTime: '10:00:00', endTime: '11:00:00' };
+  const onSave = jest.fn();
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(
+      <PlaceEditModal visible place={place} dayPlaces={[place, next] as any} dayStartTime="09:00" dayEndTime="18:00" onSave={onSave} onClose={jest.fn()} onDelete={jest.fn()} />,
+    );
+  });
+  pick(tree, '종료', '17:45');
+  expect(texts(tree)).toContain('8시간 45분 머물러요');
+  pick(tree, '종료', '18:00');
+  expect(texts(tree)).toContain('뒤에 자리가 없어 17:45까지 넣을 수 있어요');
+  press(tree, '저장');
+  expect(onSave).not.toHaveBeenCalled();
+  expect(mockShowAlert.mock.calls[0][0].message).toBe('뒤에 자리가 없어 09:00 ~ 17:45으로 바꿔요.');
+  act(() => tree.unmount());
+});
+
 it('장소 정보를 보고 돌아와도 고치던 내용이 남는다', () => {
   const element = (visible: boolean) => (
     <PlaceEditModal visible={visible} place={place} onSave={jest.fn()} onClose={jest.fn()} onDelete={jest.fn()} onShowDetail={jest.fn()} />
