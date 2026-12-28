@@ -32,14 +32,17 @@ const CLOSE_AFTER_FLUSH_MS = 3000;
 
 const BLOCK_CHECK_TIMEOUT_MS = 5000;
 
-/** 지금 서버에 있는 장소들. 물어보지 못하면 null을 준다. */
-const fetchBlocks = async (planId: string): Promise<any[] | null> => {
+/** 지금 서버에 있는 날짜와 장소들. 물어보지 못하면 null을 준다. */
+const fetchSaved = async (
+  planId: string,
+): Promise<{ blocks: any[]; timetables: any[] } | null> => {
   try {
     const { data } = await axios.get(
       resolveApiUrl(`/api/plan/${planId}/complete`),
       { timeout: BLOCK_CHECK_TIMEOUT_MS },
     );
-    return Array.isArray(data?.placeBlocks) ? data.placeBlocks : null;
+    if (!Array.isArray(data?.placeBlocks)) return null;
+    return { blocks: data.placeBlocks, timetables: data.timetables ?? [] };
   } catch {
     return null;
   }
@@ -60,6 +63,15 @@ interface OutgoingMessage {
 
 const isBlockCreate = (msg: { action: string; targetName: string }) =>
   msg.action === 'create' && msg.targetName === 'timetableplaceblock';
+
+const timetableIdOf = (timetable: any) =>
+  String(timetable.timeTableId ?? timetable.timetableId);
+
+const isTimetable = (msg: { targetName: string }) =>
+  msg.targetName === 'timetable';
+
+const dtosOf = (msg: { target: any }): any[] =>
+  Array.isArray(msg.target) ? msg.target : [msg.target];
 
 const isSameBlock = (block: any, dto: any) =>
   String(block.timeTableId ?? block.timetableId) === String(dto.timeTableId) &&
@@ -127,7 +139,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   const isConnectingRef = useRef<boolean>(false);
   const messageListeners = useRef<Set<(msg: any) => void>>(new Set());
   const messageQueue = useRef<OutgoingMessage[]>([]);
-  /** 다시 보낸 새 장소(eventId)와 처음 받은 번호. 두 번 만들어지면 나중 것을 지운다. */
+  /** 다시 보낸 새 장소·날짜(eventId)와 처음 받은 번호. 두 번 만들어지면 나중 것을 지운다. */
   const resentCreates = useRef(new Map<string, string | null>());
 
   const undoGroups = useRef(createUndoGroups()).current;
@@ -201,7 +213,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     if (queued.length === 0) return;
     wsLog(`[WS] Flushing ${queued.length} queued messages`);
     queued.forEach(msg => {
-      if (msg.resent && msg.eventId && isBlockCreate(msg)) {
+      if (msg.resent && msg.eventId && msg.action === 'create') {
         resentCreates.current.set(msg.eventId, null);
       }
       sendMessageInternal(
@@ -235,7 +247,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       messageQueue.current.some(
         msg =>
           msg.planId === planId &&
-          (isBlockUpdate(msg) || (msg.resent && isBlockCreate(msg))),
+          (isBlockUpdate(msg) ||
+            (msg.resent && isBlockCreate(msg)) ||
+            (isTimetable(msg) && msg.action === 'create')),
       );
     hadGapRef.current = false;
     if (!needsCheck) {
@@ -244,12 +258,79 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     // 지워진 장소를 고치라고 보내면 서버가 이름 없는 장소를 새로 만든다.
-    const check: Promise<void> = fetchBlocks(planId).then(blocks => {
+    const check: Promise<void> = fetchSaved(planId).then(saved => {
       if (blockCheckRef.current !== check) return;
       blockCheckRef.current = null;
-      if (blocks) {
+      if (saved) {
+        const { blocks, timetables } = saved;
         const blockIds = new Set(blocks.map(blockIdOf));
+        // 이번에 다른 날로 옮기거나 지울 날짜는 비는 자리이니 있는 것으로 치지 않는다.
+        const vacating = new Set(
+          messageQueue.current
+            .filter(
+              msg =>
+                msg.planId === planId &&
+                isTimetable(msg) &&
+                msg.action !== 'create',
+            )
+            .flatMap(msg =>
+              dtosOf(msg).filter(dto => msg.action === 'delete' || dto.date),
+            )
+            .map(timetableIdOf),
+        );
+        const filledIds = new Set(blocks.map(timetableIdOf));
+        const savedDays = new Map<string, any>();
+        /** 같은 날짜가 둘일 때 나중에 생긴 빈 날짜. */
+        const spareDays = new Map<string, any>();
+        timetables
+          .filter(timetable => !vacating.has(timetableIdOf(timetable)))
+          .sort(
+            (a, b) =>
+              Number(filledIds.has(timetableIdOf(b))) -
+                Number(filledIds.has(timetableIdOf(a))) ||
+              Number(timetableIdOf(a)) - Number(timetableIdOf(b)),
+          )
+          .forEach(timetable => {
+            const date = String(timetable.date).slice(0, 10);
+            if (!savedDays.has(date)) savedDays.set(date, timetable);
+            else if (!filledIds.has(timetableIdOf(timetable))) {
+              spareDays.set(date, timetable);
+            }
+          });
+        const duplicatedDays: any[] = [];
         const arrived: Array<{ eventId?: string; block: any }> = [];
+        const arrivedDays: any[] = [];
+        messageQueue.current = messageQueue.current.flatMap(msg => {
+          if (
+            msg.planId !== planId ||
+            !isTimetable(msg) ||
+            msg.action !== 'create'
+          ) {
+            return [msg];
+          }
+          const missing = dtosOf(msg).filter(dto => {
+            const day = savedDays.get(String(dto.date).slice(0, 10));
+            if (day) arrivedDays.push(day);
+            // 내가 보낸 것이 끊긴 사이 도착했는데 다른 사람도 같은 날짜를 늘렸다.
+            const spare = spareDays.get(String(dto.date).slice(0, 10));
+            if (spare && msg.resent) {
+              duplicatedDays.push({
+                ...dto,
+                timeTableId: spare.timeTableId ?? spare.timetableId,
+              });
+            }
+            return !day;
+          });
+          if (missing.length > 0) return [{ ...msg, target: missing }];
+          // 먼저 보냈던 것이 뒤늦게 도착해 같은 날짜가 또 만들어지면 지운다.
+          if (msg.resent && msg.eventId) {
+            const ids = dtosOf(msg).map(dto =>
+              timetableIdOf(savedDays.get(String(dto.date).slice(0, 10))),
+            );
+            resentCreates.current.set(msg.eventId, ids.join());
+          }
+          return [];
+        });
         messageQueue.current = messageQueue.current.filter(msg => {
           if (msg.planId !== planId) return true;
           if (isBlockUpdate(msg)) {
@@ -271,6 +352,27 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
             eventId,
           }),
         );
+        if (duplicatedDays.length > 0) {
+          messageQueue.current.push({
+            planId,
+            action: 'delete',
+            targetName: 'timetable',
+            target: duplicatedDays,
+          });
+        }
+        // 그사이 다른 사람이 같은 날짜를 늘렸어도 그 날짜를 이어 쓴다.
+        if (arrivedDays.length > 0) {
+          notifyListeners({
+            type: 'create',
+            target: 'timetable',
+            data: {
+              timeTableDtos: arrivedDays.map(day => ({
+                ...day,
+                timeTableId: day.timeTableId ?? day.timetableId,
+              })),
+            },
+          });
+        }
       }
       flushQueue(client, planId);
     });
@@ -358,20 +460,30 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         wsLog('[Data Recv]', body);
         if (
           body.action === 'create' &&
-          body.entity === 'timetableplaceblock' &&
           resentCreates.current.has(body.eventId)
         ) {
-          const block = body.timeTablePlaceBlockDtos?.[0];
-          const firstId = resentCreates.current.get(body.eventId);
-          if (block && firstId && firstId !== blockIdOf(block)) {
-            // 옛 연결에 남아 있던 것이 뒤늦게 도착해 같은 장소가 또 만들어졌다.
-            sendMessageInternal(client, planId, 'delete', body.entity, {
-              blockId: block.blockId,
-              timeTableId: block.timeTableId,
-            });
+          const isDay = body.entity === 'timetable';
+          const created: any[] =
+            (isDay ? body.timeTableDtos : body.timeTablePlaceBlockDtos) ?? [];
+          const ids = created.map(isDay ? timetableIdOf : blockIdOf).join();
+          const firstIds = resentCreates.current.get(body.eventId);
+          if (ids && firstIds && firstIds !== ids) {
+            // 옛 연결에 남아 있던 것이 뒤늦게 도착해 같은 것이 또 만들어졌다.
+            sendMessageInternal(
+              client,
+              planId,
+              'delete',
+              body.entity,
+              isDay
+                ? created
+                : created.map(({ blockId, timeTableId }) => ({
+                    blockId,
+                    timeTableId,
+                  })),
+            );
             return;
           }
-          if (block) resentCreates.current.set(body.eventId, blockIdOf(block));
+          if (ids) resentCreates.current.set(body.eventId, ids);
         }
         notifyListeners({
           type: body.action,
@@ -533,8 +645,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
 
     wsLog(`[WS Send] Dest: ${destination}`, JSON.stringify(payload));
 
-    // 날짜는 다시 보내면 두 번 생길 수 있어 간직하지 않는다.
-    const canResend = !(action === 'create' && targetName === 'timetable');
     const receipt: OutgoingMessage = {
       planId: String(planId),
       action,
@@ -545,7 +655,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     client.publish({
       destination: destination,
       body: JSON.stringify(payload),
-      ...(canResend ? { receipt } : {}),
+      receipt,
     });
   };
 

@@ -453,7 +453,16 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     weatherKey !== '' && settledWeatherKey !== weatherKey,
   );
 
+  // 끊긴 동안 날씨를 받지 못했으면 다시 연결됐을 때 한 번 더 받는다.
+  const isWeatherFailedRef = useRef(false);
+  const [weatherRetryCount, setWeatherRetryCount] = useState(0);
   useEffect(() => {
+    if (!isConnected || !isWeatherFailedRef.current) return;
+    setWeatherRetryCount(count => count + 1);
+  }, [isConnected]);
+
+  useEffect(() => {
+    isWeatherFailedRef.current = false;
     if (!weatherDestinationId || !weatherRangeStart || !weatherRangeEnd) {
       setWeatherMap({});
       return;
@@ -484,6 +493,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         if (controller.signal.aborted) return;
 
         console.warn('날씨 조회 실패:', error);
+        isWeatherFailedRef.current = true;
         setWeatherMap({});
       })
       .finally(() => {
@@ -494,7 +504,13 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     return () => {
       controller.abort();
     };
-  }, [weatherDestinationId, weatherRangeStart, weatherRangeEnd, weatherKey]);
+  }, [
+    weatherDestinationId,
+    weatherRangeStart,
+    weatherRangeEnd,
+    weatherKey,
+    weatherRetryCount,
+  ]);
 
   const hasInitialFetchedRef = useRef(false);
   const isOffline = useConnectionNotice(

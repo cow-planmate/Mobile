@@ -482,6 +482,134 @@ describe('서버가 받았는지 모르는 채 끊겼을 때', () => {
     });
   });
 
+  const day = (date: string) => ({ timeTableId: null, date, planId: PLAN_A });
+  const savedDays = (...timetables: any[]) =>
+    jest
+      .spyOn(axios, 'get')
+      .mockResolvedValue({ data: { placeBlocks: [], timetables } });
+
+  it('늘린 날짜가 서버에 이미 있으면 그 날짜를 이어 쓰고 없는 날짜만 보낸다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    act(() => {
+      ws.sendMessage('create', 'timetable', [
+        day('2026-12-31'),
+        day('2027-01-01'),
+      ]);
+    });
+    lose();
+    savedDays({ timeTableId: 9, date: '2026-12-31' });
+    const listener = jest.fn();
+    ws.subscribeToMessages(listener);
+    await rejoin();
+    expect(publishedBodies()).toHaveLength(1);
+    expect(publishedBodies()[0].timeTableDtos).toEqual([day('2027-01-01')]);
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'create',
+        target: 'timetable',
+        data: { timeTableDtos: [{ timeTableId: 9, date: '2026-12-31' }] },
+      }),
+    );
+  });
+
+  it('먼저 보낸 것과 다른 사람이 늘린 것이 둘 다 있으면 빈 쪽을 지운다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    act(() => {
+      ws.sendMessage('create', 'timetable', [day('2026-12-31')]);
+    });
+    lose();
+    jest.spyOn(axios, 'get').mockResolvedValue({
+      data: {
+        placeBlocks: [{ blockId: 1, timeTableId: 12 }],
+        timetables: [
+          { timeTableId: 11, date: '2026-12-31' },
+          { timeTableId: 12, date: '2026-12-31' },
+        ],
+      },
+    });
+    await rejoin();
+    expect(publishedBodies()).toHaveLength(1);
+    expect(publishedBodies()[0]).toMatchObject({
+      action: 'delete',
+      timeTableDtos: [{ timeTableId: 11, date: '2026-12-31' }],
+    });
+  });
+
+  it('옮겨서 비는 날짜에 새로 만드는 날은 그대로 보낸다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    act(() => mockClient.simulateSocketClose());
+    act(() => {
+      ws.sendMessage('create', 'timetable', [day('2026-12-30')]);
+      ws.sendMessage('update', 'timetable', [
+        { timeTableId: 9, date: '2026-12-29' },
+      ]);
+    });
+    savedDays({ timeTableId: 9, date: '2026-12-30' });
+    await rejoin();
+    expect(publishedBodies().map((b: any) => b.action)).toEqual([
+      'create',
+      'update',
+    ]);
+  });
+
+  it('다시 보낸 날짜가 두 번 만들어지면 나중 것을 지운다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    act(() => {
+      ws.sendMessage('create', 'timetable', [day('2026-12-31')], 'day-1');
+    });
+    lose();
+    savedDays();
+    await rejoin();
+    [20, 21].forEach(timeTableId =>
+      act(() => {
+        mockClient.simulateSync({
+          action: 'create',
+          entity: 'timetable',
+          eventId: 'day-1',
+          timeTableDtos: [{ ...day('2026-12-31'), timeTableId }],
+        });
+      }),
+    );
+    expect(publishedBodies()[1]).toMatchObject({
+      action: 'delete',
+      entity: 'timetable',
+      timeTableDtos: [{ timeTableId: 21 }],
+    });
+  });
+
+  it('다른 사람이 늘린 날짜를 이어 쓴 뒤 먼저 보낸 것이 도착하면 지운다', async () => {
+    mount();
+    await connectTo(PLAN_A);
+    await rejoin();
+    act(() => {
+      ws.sendMessage('create', 'timetable', [day('2026-12-31')], 'day-1');
+    });
+    lose();
+    savedDays({ timeTableId: 9, date: '2026-12-31' });
+    await rejoin();
+    expect(publishedBodies()).toHaveLength(0);
+    act(() => {
+      mockClient.simulateSync({
+        action: 'create',
+        entity: 'timetable',
+        eventId: 'day-1',
+        timeTableDtos: [{ ...day('2026-12-31'), timeTableId: 21 }],
+      });
+    });
+    expect(publishedBodies()[0]).toMatchObject({
+      action: 'delete',
+      timeTableDtos: [{ timeTableId: 21 }],
+    });
+  });
+
   it('화면을 떠나도 받았는지 확인될 때까지 끊지 않는다', async () => {
     mount();
     await connectTo(PLAN_A);
