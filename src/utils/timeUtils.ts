@@ -268,6 +268,21 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
       }
     }
   }
+  // 뒤에 남은 장소들이 15분씩은 들어가도록, 각 장소가 늦어도 마쳐야 하는 시각.
+  const latestEnd = (index: number) =>
+    MAX_END_MINUTES - 15 * (sortedPlaces.length - 1 - index);
+  const next = sortedPlaces[anchorIndex + 1];
+  if (
+    next &&
+    timeToMinutes(next.startTime) < timeToMinutes(anchor.endTime) &&
+    timeToMinutes(anchor.endTime) > latestEnd(anchorIndex)
+  ) {
+    const end = Math.max(latestEnd(anchorIndex), 15);
+    if (timeToMinutes(anchor.startTime) > end - 15) {
+      anchor.startTime = minutesToTime(end - 15);
+    }
+    anchor.endTime = minutesToTime(end);
+  }
   const anchorStart = timeToMinutes(anchor.startTime);
   const anchorEnd = timeToMinutes(anchor.endTime);
 
@@ -278,8 +293,8 @@ export const resolveConflictsAndSort = <T extends ConflictableItem>(
 
     if (currStart < lastEndTime) {
       const currDuration = timeToMinutes(curr.endTime) - currStart;
-      const newStart = Math.min(lastEndTime, MAX_END_MINUTES - 15);
-      const newEnd = Math.min(newStart + currDuration, MAX_END_MINUTES);
+      const newStart = Math.min(lastEndTime, latestEnd(i) - 15);
+      const newEnd = Math.min(newStart + currDuration, latestEnd(i));
       curr.startTime = minutesToTime(newStart);
       curr.endTime = minutesToTime(Math.max(newEnd, newStart + 15));
       lastEndTime = Math.max(newEnd, newStart + 15);

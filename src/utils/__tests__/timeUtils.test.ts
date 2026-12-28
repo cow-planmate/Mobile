@@ -160,6 +160,48 @@ describe('하루 시작보다 앞으로 밀리지 않는다', () => {
   });
 });
 
+describe('하루 끝에 자리가 모자랄 때', () => {
+  const extend = (endTime: string) =>
+    resolveConflictsAndSort(
+      [
+        { id: 'a', startTime: '09:00', endTime },
+        { id: 'b', startTime: '10:00', endTime: '11:00' },
+        { id: 'c', startTime: '11:15', endTime: '12:15' },
+        { id: 'd', startTime: '12:15', endTime: '13:15' },
+      ],
+      'a',
+      20 * 60,
+      9 * 60,
+    ).map(p => `${p.id} ${p.startTime}~${p.endTime}`);
+
+  it('밀린 장소들이 겹치지 않고 15분씩은 차례로 들어간다', () => {
+    expect(extend('19:00')).toEqual([
+      'a 09:00~19:00',
+      'b 19:00~19:30',
+      'c 19:30~19:45',
+      'd 19:45~20:00',
+    ]);
+  });
+
+  it('뒤 장소가 들어갈 자리가 없으면 늘린 장소를 그 앞에서 멈춘다', () => {
+    expect(extend('20:00')).toEqual([
+      'a 09:00~19:15',
+      'b 19:15~19:30',
+      'c 19:30~19:45',
+      'd 19:45~20:00',
+    ]);
+  });
+
+  it('자리가 넉넉하면 머무는 시간을 줄이지 않는다', () => {
+    expect(extend('17:00')).toEqual([
+      'a 09:00~17:00',
+      'b 17:00~18:00',
+      'c 18:00~19:00',
+      'd 19:00~20:00',
+    ]);
+  });
+});
+
 describe('minutesToTime', () => {
   it('음수 입력을 00:00으로 클램프한다', () => {
 
