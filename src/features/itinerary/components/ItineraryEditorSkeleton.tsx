@@ -2,6 +2,8 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Bone, Skeleton } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
+import { SHEET_HANDLE_HEIGHT } from '../screens/ItineraryEditorScreen.styles';
+import { SHEET_PEEK_HEIGHT } from './editor/sheetSnap';
 
 const TOOLS = 5;
 /** 15분 눈금. 네 칸마다 정각이다. */
@@ -174,7 +176,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   sheet: {
-    height: normalize(306),
+    // 다 불러온 뒤 처음 열리는 시트와 높이가 같아야 화면이 바뀔 때 움직이지 않는다.
+    height: SHEET_HANDLE_HEIGHT + SHEET_PEEK_HEIGHT,
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',

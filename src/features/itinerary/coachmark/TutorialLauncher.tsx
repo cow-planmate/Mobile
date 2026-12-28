@@ -70,7 +70,7 @@ export function TutorialNudge({ nudge }: { nudge: Nudge }) {
         accessibilityRole="button"
         accessibilityLabel="핵심만 빠르게 보기"
       >
-        <Text style={styles.nudgeLink}>핵심만 빠르게 보기 →</Text>
+        <Text style={styles.nudgeLink}>핵심만 빠르게 보기</Text>
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.nudgeClose}

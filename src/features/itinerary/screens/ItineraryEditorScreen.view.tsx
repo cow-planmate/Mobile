@@ -1052,7 +1052,8 @@ export default function ItineraryEditorScreenView({
         onPress={onOpenParticipants}
         label="현재 편집자"
         caption="편집자"
-        badgeCount={participantsCount}
+        // 혼자일 때는 숫자를 띄우지 않는다.
+        badgeCount={participantsCount > 1 ? participantsCount : 0}
       >
         <UsersIcon color={'#4B5563'} size={20} strokeWidth={1.75} />
       </ToolbarIconButton>
