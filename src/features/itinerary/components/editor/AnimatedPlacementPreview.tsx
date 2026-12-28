@@ -7,7 +7,15 @@ import Animated, {
   withTiming,
   Easing,
 } from 'react-native-reanimated';
-import { Place } from '../TimelineItem';
+import {
+  CATEGORY_NAMES,
+  resolveCategoryId,
+  type Place,
+} from '../TimelineItem';
+import {
+  CATEGORY_COLORS,
+  styles as itemStyles,
+} from '../TimelineItem.styles';
 import {
   styles,
   MINUTE_HEIGHT,
@@ -107,39 +115,83 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
       if (!pendingPlace) return null;
       if (targetTop === null) return null;
 
+      const categoryId = resolveCategoryId(pendingPlace);
+      const color =
+        CATEGORY_COLORS[categoryId as keyof typeof CATEGORY_COLORS] ||
+        CATEGORY_COLORS[4];
+      const isCompact =
+        startMin !== null && endMin !== null && endMin - startMin < 30;
+      const timeText = (
+        <Text
+          style={styles.previewBannerTime}
+          numberOfLines={1}
+          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+        >
+          {previewStartTime?.slice(0, 5)} ~ {previewEndTime?.slice(0, 5)}
+        </Text>
+      );
+
       return (
         <Animated.View
-          style={[styles.previewBanner, animatedStyle]}
+          style={[
+            styles.previewBanner,
+            isCompact && styles.previewBannerCompact,
+            animatedStyle,
+          ]}
           pointerEvents={isDragging ? 'none' : 'box-none'}
         >
           {/* 끄는 동안 이름과 시간은 손끝의 카드가 보여 준다. */}
           {!isDragging && (
             <>
-              <View style={styles.previewBannerInfo}>
-                <Text
-                  style={styles.previewBannerName}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-                >
-                  {pendingPlace.name}
-                </Text>
-                <Text
-                  style={styles.previewBannerTime}
-                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-                >
-                  {previewStartTime} ~ {previewEndTime} ({pendingPlace.type})
-                </Text>
-              </View>
+              {isCompact ? (
+                // 한 줄뿐이라 정하고 있는 시간만 둔다. 이름은 위쪽 안내 띠에 있다.
+                timeText
+              ) : (
+                <View style={styles.previewBannerInfo}>
+                  <View style={styles.previewBannerMetaRow}>
+                    <View
+                      style={[
+                        itemStyles.badge,
+                        { backgroundColor: color.badgeBg },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          itemStyles.badgeText,
+                          { color: color.badgeText },
+                        ]}
+                        maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                      >
+                        {CATEGORY_NAMES[categoryId] || pendingPlace.type}
+                      </Text>
+                    </View>
+                    {timeText}
+                  </View>
+                  <Text
+                    style={styles.previewBannerName}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+                  >
+                    {pendingPlace.name}
+                  </Text>
+                </View>
+              )}
               <TouchableOpacity
                 onPress={onConfirm}
-                style={styles.previewBannerActionButton}
+                style={[
+                  styles.previewBannerActionButton,
+                  isCompact && styles.previewBannerActionButtonCompact,
+                ]}
                 activeOpacity={0.85}
                 accessibilityRole="button"
                 accessibilityLabel="여기에 놓기"
-                hitSlop={8}
+                hitSlop={isCompact ? 10 : 8}
               >
                 <Text
-                  style={styles.previewBannerActionText}
+                  style={[
+                    styles.previewBannerActionText,
+                    isCompact && styles.previewBannerActionTextCompact,
+                  ]}
                   maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
                 >
                   여기에 놓기

@@ -42,7 +42,7 @@ interface PlaceDragGhostProps {
  * 놓이면 될 시간표 블록과 같은 모양을 입는다 - 갈래 이름표와 시간, 그 아래 이름.
  * 놓일 시간과 놓을 수 없다는 안내도 여기에만 적어, 눈이 손끝에 머물게 한다.
  * 사진을 얹은 목록 카드 모양으로 들면 무엇으로 바뀔지가 손에 남지 않는다.
- * 떠 있는 상태라 블록과 달리 그림자를 얹어 아래 블록과 구분한다.
+ * 떠 있는 상태라 블록과 달리 파란 테두리를 둘러 아래 블록과 구분한다.
  *
  * 손끝 좌표는 화면 기준으로 들어오고 이 카드는 화면 맨 위 겹에 그대로
  * 얹히므로, 자리를 옮겨 적을 것 없이 받은 값을 그대로 쓴다.
@@ -132,20 +132,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderWidth: 1.5,
-    borderColor: 'transparent',
+    // 흰 블록 위를 지날 때 구분은 테두리가 맡는다.
+    borderColor: '#1344FF',
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
-    // 흰 블록 위를 지날 때 구분은 그림자가 맡는다.
-    ...{
-      shadowColor: '#1A1A1A',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 2,
-    },
     zIndex: 900,
   },
   rootBlocked: {

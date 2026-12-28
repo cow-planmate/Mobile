@@ -16,6 +16,7 @@ import {
 } from '../../../../utils/timeUtils';
 import { keepWords } from '../../../../utils/keepWords';
 import { useTextScale } from '../../../../utils/textScale';
+import { findDropSlot } from '../../utils/dropSlot';
 import { showTimeOverflowToast } from '../../utils/timeOverflowToast';
 import {
   useCoachmarkTarget,
@@ -291,16 +292,20 @@ const TimelineComponent = React.memo(
                 const minutes =
                   (clickY - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;
                 const snappedMinutes = Math.floor(minutes / 15) * 15;
-                const clampedMinutes = Math.max(
-                  minStartMinutes,
-                  Math.min(snappedMinutes, maxEndMinutes - 60),
+                // 끌어서 놓을 때와 같은 규칙으로, 빈 시간이 짧으면 그만큼만 잡는다.
+                const slot = findDropSlot(
+                  snappedMinutes,
+                  60,
+                  (selectedDay?.places ?? []).map(place => ({
+                    start: timeToMinutes(place.startTime),
+                    end: timeToMinutes(place.endTime),
+                  })),
+                  { min: minStartMinutes, max: maxEndMinutes },
                 );
+                if (!slot) return;
 
-                const startTimeStr = minutesToTime(clampedMinutes);
-                const endTimeStr = minutesToTime(clampedMinutes + 60);
-
-                setPreviewStartTime(startTimeStr);
-                setPreviewEndTime(endTimeStr);
+                setPreviewStartTime(minutesToTime(slot.start));
+                setPreviewEndTime(minutesToTime(slot.end));
               }}
             >
               <View
