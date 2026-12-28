@@ -11,6 +11,7 @@ import { createProtoSyncClient, ProtoSyncClient } from './protoSyncClient';
 import FastImage from 'react-native-fast-image';
 
 import gravatarUrl from '../utils/gravatarUrl';
+import axios from 'axios';
 import { resolveApiUrl } from '../utils/apiUrl';
 import { ensureFreshAccessToken } from '../api/axiosConfig';
 import { createPlanChecklistSyncMessage } from '../api/checklist';
@@ -26,7 +27,31 @@ const MAX_PREFETCHED_AVATARS = 200;
 
 /** 화면을 떠난 뒤 다시 연결되기를 기다리는 가장 긴 시간. */
 const MAX_LEAVING_MS = 10 * 60 * 1000;
-const CLOSE_AFTER_FLUSH_MS = 1000;
+/** 보낸 뒤 새 장소의 번호를 받아 이어서 바꾼 것까지 보낼 틈. */
+const CLOSE_AFTER_FLUSH_MS = 3000;
+
+const BLOCK_CHECK_TIMEOUT_MS = 5000;
+
+/** 지금 서버에 있는 장소들. 물어보지 못하면 null을 준다. */
+const fetchBlockIds = async (planId: string): Promise<Set<string> | null> => {
+  try {
+    const { data } = await axios.get(
+      resolveApiUrl(`/api/plan/${planId}/complete`),
+      { timeout: BLOCK_CHECK_TIMEOUT_MS },
+    );
+    if (!Array.isArray(data?.placeBlocks)) return null;
+    return new Set(
+      data.placeBlocks.map((block: any) =>
+        String(block.blockId ?? block.timetablePlaceBlockId ?? block.id),
+      ),
+    );
+  } catch {
+    return null;
+  }
+};
+
+const isBlockUpdate = (msg: { action: string; targetName: string }) =>
+  msg.action === 'update' && msg.targetName === 'timetableplaceblock';
 
 const wsLog = (...args: unknown[]) => {
   if (__DEV__) {
@@ -102,6 +127,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const isRoomReadyRef = useRef<boolean>(false);
+  /** 연결이 한 번 끊겼는지. 그사이 다른 사람이 장소를 지웠을 수 있다. */
+  const hadGapRef = useRef(false);
+  /** 쌓인 변경을 보내기 전에 장소가 아직 있는지 묻는 중이면 그 약속. */
+  const blockCheckRef = useRef<Promise<void> | null>(null);
   const readyFallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const connectGenerationRef = useRef(0);
@@ -142,13 +171,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   }, []);
 
-  const markRoomReady = useCallback((client: ProtoSyncClient, planId: string) => {
-    if (readyFallbackTimer.current) {
-      clearTimeout(readyFallbackTimer.current);
-      readyFallbackTimer.current = null;
-    }
-    if (isRoomReadyRef.current) return;
+  const flushQueue = useCallback((client: ProtoSyncClient, planId: string) => {
     isRoomReadyRef.current = true;
+    // 화면을 떠난 뒤였다면 지금 보낼 것이 나갈 틈만 두고 끊는다.
+    if (leavingTimer.current) closeAfter(CLOSE_AFTER_FLUSH_MS);
 
     if (messageQueue.current.length === 0) return;
     const queued = messageQueue.current.filter(msg => msg.planId === planId);
@@ -171,16 +197,46 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       type: 'flushed',
       target: 'offlineEdits',
       blockIds: queued
-        .filter(
-          msg =>
-            msg.action === 'update' && msg.targetName === 'timetableplaceblock',
-        )
+        .filter(isBlockUpdate)
         .map(msg => String(msg.target?.blockId)),
     });
-    // 화면을 떠난 뒤였다면 방금 보낸 것이 나갈 틈만 두고 끊는다.
-    if (leavingTimer.current) closeAfter(CLOSE_AFTER_FLUSH_MS);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const markRoomReady = useCallback((client: ProtoSyncClient, planId: string) => {
+    if (readyFallbackTimer.current) {
+      clearTimeout(readyFallbackTimer.current);
+      readyFallbackTimer.current = null;
+    }
+    if (isRoomReadyRef.current || blockCheckRef.current) return;
+
+    const needsCheck =
+      hadGapRef.current &&
+      messageQueue.current.some(
+        msg => msg.planId === planId && isBlockUpdate(msg),
+      );
+    hadGapRef.current = false;
+    if (!needsCheck) {
+      flushQueue(client, planId);
+      return;
+    }
+
+    // 지워진 장소를 고치라고 보내면 서버가 이름 없는 장소를 새로 만든다.
+    const check: Promise<void> = fetchBlockIds(planId).then(blockIds => {
+      if (blockCheckRef.current !== check) return;
+      blockCheckRef.current = null;
+      if (blockIds) {
+        messageQueue.current = messageQueue.current.filter(
+          msg =>
+            msg.planId !== planId ||
+            !isBlockUpdate(msg) ||
+            blockIds.has(String(msg.target?.blockId)),
+        );
+      }
+      flushQueue(client, planId);
+    });
+    blockCheckRef.current = check;
+  }, [flushQueue]);
 
   const getCurrentRoomId = useCallback(() => currentPlanId.current, []);
 
@@ -239,7 +295,14 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         if (generation !== connectGenerationRef.current) return;
         isConnectingRef.current = false;
         wsLog('[proto] 방 입장 완료:', planId);
-        setIsConnected(true);
+        // 화면은 연결됐다고 하면 일정을 새로 받는다. 쌓인 변경을 보낸 뒤에 알려야
+        // 내가 바꾼 것이 옛 모습으로 잠깐 돌아가지 않는다.
+        const announce = () => {
+          if (generation !== connectGenerationRef.current) return;
+          if (client.connected) setIsConnected(true);
+        };
+        if (blockCheckRef.current) void blockCheckRef.current.then(announce);
+        else announce();
 
         // presence가 늦게 오거나 혼자 있는 방이면 안 올 수도 있다. 큐를 붙잡아 두지 않는다.
         if (readyFallbackTimer.current) {
@@ -279,6 +342,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         undoGroups.reset();
 
         isRoomReadyRef.current = false;
+        hadGapRef.current = true;
+        blockCheckRef.current = null;
         if (readyFallbackTimer.current) {
           clearTimeout(readyFallbackTimer.current);
           readyFallbackTimer.current = null;
@@ -298,6 +363,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     connectGenerationRef.current += 1;
     isConnectingRef.current = false;
     isRoomReadyRef.current = false;
+    hadGapRef.current = true;
+    blockCheckRef.current = null;
     if (readyFallbackTimer.current) {
       clearTimeout(readyFallbackTimer.current);
       readyFallbackTimer.current = null;

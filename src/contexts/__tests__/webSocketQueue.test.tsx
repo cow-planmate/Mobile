@@ -60,6 +60,7 @@ jest.mock('../../utils/apiUrl', () => ({
   resolveApiUrl: (p: string) => `http://localhost:8080${p}`,
 }));
 
+import axios from 'axios';
 import {
   WebSocketProvider,
   useWebSocket,
@@ -100,8 +101,18 @@ const send = (target: any = { blockId: 1 }) => {
 const publishedBodies = () =>
   mockClient.publish.mock.calls.map((c: any[]) => JSON.parse(c[0].body));
 
+/** 서버에 남아 있는 장소를 정한다. */
+const serverHas = (...blockIds: number[]) =>
+  jest.spyOn(axios, 'get').mockResolvedValue({
+    data: { placeBlocks: blockIds.map(blockId => ({ blockId })) },
+  });
+
+/** 보내기 전에 장소가 아직 있는지 묻는 동안을 넘긴다. */
+const settle = () => act(async () => {});
+
 beforeEach(() => {
   jest.useFakeTimers();
+  serverHas(1, 7, 42, 55, 321);
   mockClient = null;
   mockClients = [];
 });
@@ -201,6 +212,7 @@ describe('세션 매핑 확립 전 전송 큐 (F-7)', () => {
     act(() => {
       mockClient.simulatePresence([]);
     });
+    await settle();
     expect(mockClient.publish).toHaveBeenCalledTimes(1);
   });
 
@@ -284,10 +296,11 @@ describe('화면을 떠날 때 (leaveRoom)', () => {
       mockClient.simulateConnect();
       mockClient.simulatePresence([]);
     });
+    await settle();
     expect(publishedBodies()).toHaveLength(1);
 
     act(() => {
-      jest.advanceTimersByTime(1000);
+      jest.advanceTimersByTime(3000);
     });
     expect(mockClient.deactivate).toHaveBeenCalledTimes(1);
   });
@@ -320,6 +333,60 @@ describe('화면을 떠날 때 (leaveRoom)', () => {
   });
 });
 
+describe('끊긴 동안 지워진 장소', () => {
+  const editOffline = async () => {
+    mount();
+    await connectTo(PLAN_A);
+    act(() => {
+      mockClient.simulateConnect();
+      mockClient.simulatePresence([]);
+      mockClient.simulateSocketClose();
+    });
+    send({ blockId: 7 });
+    send({ blockId: 42 });
+  };
+  const reconnect = () =>
+    act(() => {
+      mockClient.connected = true;
+      mockClient.simulatePresence([]);
+      mockClient.simulateConnect();
+    });
+
+  it('지워진 장소를 고친 것은 보내지 않는다', async () => {
+    serverHas(42);
+    await editOffline();
+    reconnect();
+    // 보내기 전에는 연결됐다고 알리지 않는다.
+    expect(ws.isConnected).toBe(false);
+    await settle();
+
+    expect(
+      publishedBodies().map((b: any) => b.timeTablePlaceBlockDtos[0].blockId),
+    ).toEqual([42]);
+    expect(ws.isConnected).toBe(true);
+  });
+
+  it('서버에 물어보지 못하면 모두 보낸다', async () => {
+    jest.spyOn(axios, 'get').mockRejectedValue(new Error('timeout'));
+    await editOffline();
+    reconnect();
+    await settle();
+    expect(publishedBodies()).toHaveLength(2);
+  });
+
+  it('묻는 동안 다시 끊기면 보내지 않고 다음 연결까지 간직한다', async () => {
+    await editOffline();
+    reconnect();
+    act(() => mockClient.simulateSocketClose());
+    await settle();
+    expect(publishedBodies()).toHaveLength(0);
+
+    reconnect();
+    await settle();
+    expect(publishedBodies()).toHaveLength(2);
+  });
+});
+
 describe('disconnect 시 큐 보존 (F-8)', () => {
   it('미전송분은 disconnect 후에도 남아 재연결 시 전송된다', async () => {
     mount();
@@ -339,6 +406,7 @@ describe('disconnect 시 큐 보존 (F-8)', () => {
       mockClient.simulateConnect();
       mockClient.simulatePresence([]);
     });
+    await settle();
 
     const bodies = publishedBodies();
     expect(bodies).toHaveLength(1);
@@ -412,6 +480,7 @@ describe('disconnect 시 큐 보존 (F-8)', () => {
       mockClient.simulateConnect();
       mockClient.simulatePresence([]);
     });
+    await settle();
 
     const bodies = publishedBodies().filter(
       (b: any) => b.entity === 'timetableplaceblock',
@@ -459,7 +528,7 @@ describe('되돌리기 묶음', () => {
 
     send({ blockId: 1 });
     act(() => {
-      jest.advanceTimersByTime(1000);
+      jest.advanceTimersByTime(3000);
     });
     send({ blockId: 2 });
     send({ blockId: 3 });
