@@ -258,6 +258,44 @@ describe('공유 체크리스트 이벤트 수신', () => {
     ]);
   });
 
+  it('받아 둔 목록이 있으면 새로 받지 못해도 오류로 보지 않는다', async () => {
+    const { holder } = renderHookValue(() =>
+      usePlanChecklists('plan-1', true),
+    );
+    await tick();
+    mockGetChecklist.mockRejectedValue(new Error('Network Error'));
+    await act(async () => {
+      await holder.current!.refetch();
+    });
+    await tick();
+    expect(holder.current!.isError).toBe(false);
+    expect(holder.current!.sharedItems).toHaveLength(1);
+  });
+
+  it('답을 못 받은 추가를 다시 누르면 이미 들어간 것은 또 만들지 않는다', async () => {
+    const { holder } = renderHookValue(() => ({
+      list: usePlanChecklists('plan-1', true),
+      create: useCreateChecklistItem('plan-1', 'shared'),
+    }));
+    await tick();
+    mockCreateChecklistItem.mockReset();
+    mockCreateChecklistItem.mockRejectedValueOnce(new Error('timeout'));
+    await act(async () => {
+      await holder.current!.create.mutateAsync('텐트').catch(() => undefined);
+    });
+    const saved = await mockGetChecklist('plan-1', 'shared');
+    mockGetChecklist.mockResolvedValue([
+      ...saved,
+      { itemId: 77, content: '텐트', isChecked: false, sortOrder: 1 },
+    ]);
+    let itemId: number | undefined;
+    await act(async () => {
+      itemId = await holder.current!.create.mutateAsync('텐트');
+    });
+    expect(itemId).toBe(77);
+    expect(mockCreateChecklistItem).toHaveBeenCalledTimes(1);
+  });
+
   it('planId 대소문자가 달라도 같은 일정의 삭제를 반영한다', async () => {
     const { holder } = renderHookValue(() =>
       usePlanChecklists('plan-1', true),

@@ -100,10 +100,53 @@ export function useCreateChecklistItem(
   planId: string | null | undefined,
   scope: ChecklistScope,
 ) {
+  const queryClient = useQueryClient();
   const invalidateScope = useInvalidateScope(planId);
+  /** 답을 못 받고 실패한 추가. 서버에는 들어갔을 수 있다. */
+  const unansweredRef = useRef<{
+    key: string;
+    knownIds: Set<number>;
+  } | null>(null);
 
   return useMutation<number, unknown, string>({
-    mutationFn: content => createChecklistItem(planId as string, scope, content),
+    mutationFn: async content => {
+      const key = `${planId}/${scope}/${content}`;
+      const unanswered =
+        unansweredRef.current?.key === key ? unansweredRef.current : null;
+      if (unanswered) {
+        const saved = await getChecklist(planId as string, scope);
+        const arrived = saved.find(
+          item =>
+            item.content === content && !unanswered.knownIds.has(item.itemId),
+        );
+        if (arrived) {
+          unansweredRef.current = null;
+          return arrived.itemId;
+        }
+      }
+
+      const known = queryClient.getQueryData<ChecklistItem[]>(
+        checklistKeys.scope(planId ?? '', scope),
+      );
+      try {
+        const itemId = await createChecklistItem(
+          planId as string,
+          scope,
+          content,
+        );
+        unansweredRef.current = null;
+        return itemId;
+      } catch (error) {
+        const hasAnswer = !!(error as { response?: unknown })?.response;
+        if (!unanswered) {
+          unansweredRef.current =
+            hasAnswer || !known
+              ? null
+              : { key, knownIds: new Set(known.map(item => item.itemId)) };
+        }
+        throw error;
+      }
+    },
     onSuccess: () => {
       Promise.resolve(invalidateScope(scope)).catch(() => undefined);
     },
@@ -326,7 +369,8 @@ export function usePlanChecklists(
     isRealtime,
     isLoading: sharedQuery.isLoading || personalQuery.isLoading,
     isFetching: sharedQuery.isFetching || personalQuery.isFetching,
-    isError: sharedQuery.isError || personalQuery.isError,
+    // 받아 둔 목록이 있으면 새로 받지 못해도 그대로 보여 준다.
+    isError: sharedQuery.isLoadingError || personalQuery.isLoadingError,
     error: sharedQuery.error ?? personalQuery.error,
     refetch: () => Promise.all([sharedQuery.refetch(), personalQuery.refetch()]),
   };

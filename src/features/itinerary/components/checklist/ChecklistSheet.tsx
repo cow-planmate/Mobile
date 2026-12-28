@@ -200,6 +200,18 @@ export default function ChecklistSheet({
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
     refetch()
+      .then(results => {
+        const failed = results.find(
+          result => result.isError && result.data,
+        );
+        if (!failed) return;
+        Toast.show({
+          type: 'error',
+          text1: '체크리스트를 불러오지 못했어요',
+          text2: getChecklistErrorMessage(failed.error),
+          position: 'top',
+        });
+      })
       .catch(() => undefined)
       .finally(() => setIsRefreshing(false));
   }, [refetch]);
