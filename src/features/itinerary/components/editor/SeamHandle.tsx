@@ -80,19 +80,44 @@ const SeamHandle = React.memo(function SeamHandle({
   /** 마지막으로 알린 경계(분). -1이면 끄는 중이 아니다. */
   const previewed = useSharedValue(-1);
 
+  /** 잡은 순간의 자리. 끄는 동안 경계가 밀려도 손끝을 따르게 한다. */
+  const grabbedY = useSharedValue(baseY);
+
+  /** 두 블록이 15분보다 줄지 않는 눈금에 맞춘다. 맞는 눈금이 없으면 제자리다. */
+  const snapToLine = (y: number) => {
+    'worklet';
+    const toLine = (value: number, round: (line: number) => number) =>
+      round((value - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT +
+      GRID_TOP_OFFSET;
+    const low = toLine(minY - 0.5, Math.ceil);
+    const high = toLine(maxY + 0.5, Math.floor);
+    if (low > high) return baseY;
+    return Math.max(low, Math.min(toLine(y, Math.round), high));
+  };
+
   const reportPreview = (y: number) => {
     'worklet';
-    const snapped =
-      Math.round((y - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) * GRID_SNAP_HEIGHT;
-    const minutes = Math.round(snapped / MINUTE_HEIGHT + offsetMinutes);
+    const minutes = Math.round(
+      (snapToLine(y) - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes,
+    );
     if (previewed.value === minutes) return;
     previewed.value = minutes;
     if (onPreview) runOnJS(onPreview)(minutes);
   };
 
+  // 끄는 동안의 값은 그때그때 읽기만 하므로 다시 실행할 까닭에 넣지 않는다.
   useEffect(() => {
+    if (previewed.value !== -1) {
+      // 끄는 동안 다른 편집자가 경계를 밀었다. 손끝 자리는 그대로 두고 거리만 다시 잰다.
+      const y = Math.max(minY, Math.min(posY.value, maxY));
+      posY.value = y;
+      seamDelta.value = y - baseY;
+      reportPreview(y);
+      return;
+    }
     posY.value = baseY;
-  }, [baseY, posY]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseY, minY, maxY, posY]);
 
   const pan = Gesture.Pan()
     .enabled(!disabled)
@@ -100,21 +125,22 @@ const SeamHandle = React.memo(function SeamHandle({
     .onStart(() => {
       seamIds.value = { upper: upperId, lower: lowerId };
       seamDelta.value = 0;
+      grabbedY.value = baseY;
       pressed.value = withSpring(1);
       reportPreview(baseY);
       if (onDragStart) runOnJS(onDragStart)();
     })
     .onUpdate(event => {
-      const y = Math.max(minY, Math.min(baseY + event.translationY, maxY));
+      const y = Math.max(
+        minY,
+        Math.min(grabbedY.value + event.translationY, maxY),
+      );
       posY.value = y;
       seamDelta.value = y - baseY;
       reportPreview(y);
     })
     .onEnd(() => {
-      const snapped =
-        Math.round((posY.value - GRID_TOP_OFFSET) / GRID_SNAP_HEIGHT) *
-          GRID_SNAP_HEIGHT +
-        GRID_TOP_OFFSET;
+      const snapped = snapToLine(posY.value);
       const minutes =
         (snapped - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;
       if (Math.round(minutes) === boundaryMinutes) {

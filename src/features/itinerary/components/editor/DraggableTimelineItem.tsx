@@ -563,7 +563,8 @@ const DraggableTimelineItem = React.memo(
         }
       });
 
-    const isTopResizeDisabled = disabled || isCompact;
+    // 잡고 있는 동안에는 다른 편집자가 바꿔 짧아져도 끌기를 끊지 않는다.
+    const isTopResizeDisabled = disabled || (isCompact && heldEdge !== 'top');
     const panGestureResizeTop = Gesture.Pan()
       .enabled(!isTopResizeDisabled)
       .minDistance(4)
@@ -764,7 +765,8 @@ const DraggableTimelineItem = React.memo(
           </GestureDetector>
 
           {/* 1칸(15분) 카드는 상단 핸들을 숨겨 카드 전체 이동 및 텍스트 시인성 확보 */}
-          {!isCompact && !hideTopHandle && (
+          {/* 잡은 손잡이는 끝까지 남긴다. 도중에 없애면 끌기가 끊겨 저장되지 않는다. */}
+          {((!isCompact && !hideTopHandle) || heldEdge === 'top') && (
             <GestureDetector gesture={panGestureResizeTop}>
               <Animated.View style={styles.resizeHandleTop}>
                 <Animated.View style={topHandleStyle}>
@@ -782,7 +784,7 @@ const DraggableTimelineItem = React.memo(
             </GestureDetector>
           )}
 
-          {!hideBottomHandle && (
+          {(!hideBottomHandle || heldEdge === 'bottom') && (
             <GestureDetector gesture={panGestureResizeBottom}>
               <Animated.View
                 style={[

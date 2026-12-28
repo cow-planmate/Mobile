@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useSharedValue, withTiming } from 'react-native-reanimated';
 import { Place } from '../TimelineItem';
@@ -239,6 +239,8 @@ const TimelineComponent = React.memo(
        * 끝과 시작이 맞닿은 이웃끼리는 경계 손잡이를 하나만 둔다.
        * 각 블록의 위·아래 손잡이는 감추고 이 경계 손잡이가 둘을 함께 움직인다.
        */
+      const heldUpperId = seamPreview?.upperId;
+      const heldLowerId = seamPreview?.lowerId;
       const seams = React.useMemo(() => {
         // 옮기는 중에는 그 블록을 빼고, 이웃이 비켜난 자리로 본다.
         const places = activePreview?.isMove
@@ -256,12 +258,14 @@ const TimelineComponent = React.memo(
           const upper = sorted[i];
           const lower = sorted[i + 1];
           const boundary = timeToMinutes(upper.endTime);
-          if (boundary === timeToMinutes(lower.startTime)) {
+          // 다른 편집자가 민 시간은 장소마다 따로 도착해 잠깐 어긋난다. 끄는 경계는 남겨 둔다.
+          const isHeld = upper.id === heldUpperId && lower.id === heldLowerId;
+          if (isHeld || boundary === timeToMinutes(lower.startTime)) {
             out.push({ upper, lower, boundary });
           }
         }
         return out;
-      }, [selectedDay?.places, activePreview]);
+      }, [selectedDay?.places, activePreview, heldUpperId, heldLowerId]);
       /** 장소마다, 이웃들이 하루 시작과 끝을 넘어 밀리지 않게 멈출 곳. */
       const dragStops = React.useMemo(() => {
         const places = selectedDay?.places ?? [];
@@ -330,6 +334,31 @@ const TimelineComponent = React.memo(
         setDraggingPlaceId(null);
         onItemDragEnd?.();
       }, [onItemDragEnd]);
+
+      // 끄는 동안 다른 편집자가 그 장소를 지우거나 경계를 떼어 놓으면 손잡이가 사라져
+      // 끝났다는 알림이 오지 않는다. 시간표가 잠긴 채 남지 않게 여기서 끝낸다.
+      const isHeldGone =
+        (draggingPlaceId !== null &&
+          !selectedDay?.places.some(p => p.id === draggingPlaceId)) ||
+        (seamPreview !== null &&
+          !seams.some(
+            s =>
+              s.upper.id === seamPreview.upperId &&
+              s.lower.id === seamPreview.lowerId &&
+              s.upper.endTime === s.lower.startTime,
+          ));
+      useEffect(() => {
+        if (!isHeldGone) return;
+        const timer = setTimeout(() => {
+          // 놓은 뒤라면 두 블록이 새 시간을 받으며 스스로 정리한다.
+          if (seamPending.current.size > 0) return;
+          seamDelta.value = 0;
+          setSeamPreview(null);
+          setTimePreview(null);
+          handleItemDragEnd();
+        }, 500);
+        return () => clearTimeout(timer);
+      }, [isHeldGone, seamDelta, handleItemDragEnd]);
 
       return (
         <View style={styles.tabContentContainer}>
@@ -483,10 +512,19 @@ const TimelineComponent = React.memo(
                   );
                 })}
                 {/* 옮기는 동안과 밀려난 블록의 경계 손잡이는 자리가 맞지 않아 감춘다. */}
+                {/* 끄는 블록의 바뀔 시각과 어긋난 경계도 빈 곳에 떠 보이므로 감춘다. */}
                 {seams
                   .filter(
-                    ({ upper, lower }) =>
+                    ({ upper, lower, boundary }) =>
                       !activePreview?.isMove &&
+                      !activePreview?.places.some(
+                        p =>
+                          p.id === activePreview.placeId &&
+                          ((p.id === upper.id &&
+                            timeToMinutes(p.endTime) !== boundary) ||
+                            (p.id === lower.id &&
+                              timeToMinutes(p.startTime) !== boundary)),
+                      ) &&
                       !pushedPlaces.has(upper.id) &&
                       !pushedPlaces.has(lower.id),
                   )
