@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Share, Text, TouchableOpacity } from 'react-native';
+import { ScrollView, Share, Text, TouchableOpacity } from 'react-native';
 import FeedDetailScreen from '../FeedDetailScreen';
 import PostDetailScreen from '../PostDetailScreen';
 import { styles as feedStyles } from '../FeedDetailScreen.styles';
@@ -122,6 +122,20 @@ describe('community detail action locks', () => {
     });
     mockUsePosts.mockReturnValue({ data: undefined });
   });
+
+  it.each([FeedDetailScreen, PostDetailScreen])(
+    '키보드가 열려 있어도 버튼이 한 번에 눌린다',
+    Screen => {
+      let tree: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(<Screen />);
+      });
+      expect(
+        tree!.root.findAllByType(ScrollView)[0].props.keyboardShouldPersistTaps,
+      ).toBe('handled');
+      act(() => tree!.unmount());
+    },
+  );
 
   it('sends only one feed reaction for same-render presses', async () => {
     let resolveRequest: (() => void) | undefined;

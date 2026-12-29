@@ -347,6 +347,8 @@ ${buildWebUrl(`travel/${post.id}`)}`,
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        // 키보드가 열려 있어도 댓글 보내기가 한 번에 눌리게 한다.
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollBody}
       >
         <View style={[styles.band, styles.bandUnderTopBar]} />

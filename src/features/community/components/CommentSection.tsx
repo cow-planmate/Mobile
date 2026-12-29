@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
+  Keyboard,
   View,
   Text,
   TextInput,
@@ -73,6 +74,8 @@ const CommentComposer = React.memo(function CommentComposer({
     if (!trimmed) return;
     if (await onSubmit(trimmed)) {
       setText('');
+      // 방금 단 댓글이 키보드에 가리지 않게 한다.
+      Keyboard.dismiss();
     }
   };
 

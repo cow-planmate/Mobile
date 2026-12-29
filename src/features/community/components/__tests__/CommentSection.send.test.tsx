@@ -1,13 +1,14 @@
 import React from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { Keyboard, StyleSheet, TextInput } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import CommentSection from '../CommentSection';
 
 const mockMutation = () => ({ isPending: false, mutateAsync: jest.fn() });
+const mockCreate = jest.fn();
 
 jest.mock('../../hooks/queries', () => ({
   useComments: () => ({ data: { pages: [] }, isLoading: false }),
-  useCreateComment: () => mockMutation(),
+  useCreateComment: () => ({ isPending: false, mutateAsync: mockCreate }),
   useUpdateComment: () => mockMutation(),
   useDeleteComment: () => mockMutation(),
 }));
@@ -44,4 +45,30 @@ it('댓글이 비어 있으면 보내기 버튼이 회색이고 눌리지 않는
   expect(send().disabled).toBe(false);
   expect(StyleSheet.flatten(send().style).backgroundColor).toBe('#1344FF');
   act(() => tree.unmount());
+});
+
+it('댓글을 등록하면 키보드를 닫고, 실패하면 쓰던 글과 함께 그대로 둔다', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation();
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(<CommentSection postId={1} commentCount={0} />);
+  });
+  const input = () => tree.root.findByType(TextInput).props;
+  const send = () =>
+    act(async () =>
+      tree.root.findByProps({ accessibilityLabel: '댓글 등록' }).props.onPress(),
+    );
+  act(() => input().onChangeText('좋아요'));
+
+  mockCreate.mockRejectedValueOnce(new Error('Network Error'));
+  await send();
+  expect(dismiss).not.toHaveBeenCalled();
+  expect(input().value).toBe('좋아요');
+
+  mockCreate.mockResolvedValueOnce(undefined);
+  await send();
+  expect(dismiss).toHaveBeenCalledTimes(1);
+  expect(input().value).toBe('');
+  act(() => tree.unmount());
+  dismiss.mockRestore();
 });
