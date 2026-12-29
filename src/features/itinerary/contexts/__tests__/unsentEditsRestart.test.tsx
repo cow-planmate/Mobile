@@ -3,6 +3,7 @@ import renderer, { act } from 'react-test-renderer';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
+import Toast from 'react-native-toast-message';
 
 let mockClient: any = null;
 
@@ -28,6 +29,7 @@ import {
   useWebSocket,
 } from '../../../../contexts/WebSocketContext';
 import { ItineraryProvider, useItinerary } from '../ItineraryContext';
+import { useResumeUnsentEdits } from '../../hooks/useResumeUnsentEdits';
 import {
   LOGOUT_CLEARED_KEYS,
   UNSENT_EDITS_KEY,
@@ -40,6 +42,7 @@ let tree: renderer.ReactTestRenderer;
 const Probe = () => {
   ws = useWebSocket();
   itinerary = useItinerary();
+  useResumeUnsentEdits(false);
   return null;
 };
 
@@ -101,7 +104,13 @@ const day = (timetableId?: number, date = 30, places: any[] = []): any => ({
 const serverHas = (blocks: any[], timetables: any[] = []) =>
   jest
     .spyOn(axios, 'get')
-    .mockResolvedValue({ data: { placeBlocks: blocks, timetables } });
+    .mockResolvedValue({
+      data: {
+        placeBlocks: blocks,
+        timetables,
+        planFrame: { planName: '제주도' },
+      },
+    });
 
 beforeEach(async () => {
   jest.useFakeTimers();
@@ -138,9 +147,19 @@ describe('보내지 못한 채 앱이 꺼진 편집', () => {
         ],
       }),
     ]);
+    const toast = jest.spyOn(Toast, 'show').mockImplementation(() => {});
     act(() => mockClient.options.onConfirmed());
     await wait(600);
     expect(await saved()).toBeNull();
+    act(() => mockClient.options.onConfirmed());
+    await wait();
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text1: '지난번 편집을 저장했어요',
+        text2: '제주도',
+      }),
+    );
     await wait(3000);
     expect(mockClient.deactivate).toHaveBeenCalled();
   });

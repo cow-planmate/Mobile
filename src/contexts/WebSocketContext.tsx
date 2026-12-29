@@ -39,14 +39,22 @@ const BLOCK_CHECK_TIMEOUT_MS = 5000;
 /** 지금 서버에 있는 날짜와 장소들. 물어보지 못하면 null을 준다. */
 const fetchSaved = async (
   planId: string,
-): Promise<{ blocks: any[]; timetables: any[] } | null> => {
+): Promise<{
+  blocks: any[];
+  timetables: any[];
+  planName?: string;
+} | null> => {
   try {
     const { data } = await axios.get(
       resolveApiUrl(`/api/plan/${planId}/complete`),
       { timeout: BLOCK_CHECK_TIMEOUT_MS },
     );
     if (!Array.isArray(data?.placeBlocks)) return null;
-    return { blocks: data.placeBlocks, timetables: data.timetables ?? [] };
+    return {
+      blocks: data.placeBlocks,
+      timetables: data.timetables ?? [],
+      planName: data.planFrame?.planName,
+    };
   } catch {
     return null;
   }
@@ -181,8 +189,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const undoGroups = useRef(createUndoGroups()).current;
 
+  /** 기기에 적어 두었던 변경을 읽어 와 아직 보내지 않은 일정. */
+  const restoredPlanIdRef = useRef<string | null>(null);
   /** 기기에 적어 둔 변경을 이미 읽어 온 일정. */
   const loadedPlanIdRef = useRef<string | null>(null);
+  /** 기기에 적어 두었던 변경을 다시 보내고 서버가 받기를 기다리는 일정. */
+  const resumingPlanIdRef = useRef<string | null>(null);
   const unsentListeners = useRef(new Set<() => void>());
   const notifyUnsentChange = () =>
     unsentListeners.current.forEach(listener => listener());
@@ -266,6 +278,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     );
     if (queued.length === 0) return;
     wsLog(`[WS] Flushing ${queued.length} queued messages`);
+    if (restoredPlanIdRef.current === planId) resumingPlanIdRef.current = planId;
+    restoredPlanIdRef.current = null;
     recountUndoGroups(queued);
     queued.forEach(msg => {
       if (msg.resent && msg.eventId && msg.action === 'create') {
@@ -571,6 +585,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
           ...messageQueue.current,
         ];
         hadGapRef.current = true;
+        restoredPlanIdRef.current = planId;
         recountUndoGroups(messageQueue.current);
         notifyListeners({
           type: 'restored',
@@ -689,7 +704,20 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         markRoomReady(client, planId);
       },
 
-      onConfirmed: notifyUnsentChange,
+      onConfirmed: () => {
+        notifyUnsentChange();
+        if (resumingPlanIdRef.current !== planId || client.hasUnconfirmed) {
+          return;
+        }
+        resumingPlanIdRef.current = null;
+        void fetchSaved(planId).then(saved =>
+          notifyListeners({
+            type: 'resumed',
+            target: 'offlineEdits',
+            planName: saved?.planName,
+          }),
+        );
+      },
 
       onDisconnect: (unconfirmed: OutgoingMessage[] = []) => {
         if (generation !== connectGenerationRef.current) return;
