@@ -3,11 +3,13 @@ import renderer, { act } from 'react-test-renderer';
 import { TextInput } from 'react-native';
 import UpdatePasswordModal from '../UpdatePasswordModal';
 import UpdateThemeModal from '../UpdateThemeModal';
+import UpdateValueModal from '../UpdateValueModal';
 import PlanInfoModal from '../../../itinerary/components/PlanInfoModal';
 import ThemeSelector from '../../../../components/common/ThemeSelector';
 
+const mockShowAlert = jest.fn();
 jest.mock('../../../../contexts/AlertContext', () => ({
-  useAlert: () => ({ showAlert: jest.fn() }),
+  useAlert: () => ({ showAlert: mockShowAlert }),
 }));
 const mockQueryClient = { getQueryData: () => ({ preferredThemes: [] }) };
 jest.mock('@tanstack/react-query', () => ({
@@ -40,17 +42,17 @@ describe('profile editing modals', () => {
       fields[2].props.onChangeText('different');
     });
     expect(
-      tree!.root.findByProps({ accessibilityLabel: '비밀번호 변경' }).props
+      tree!.root.findByProps({ accessibilityLabel: '비밀번호 변경 완료' }).props
         .disabled,
     ).toBe(true);
     act(() => fields[2].props.onChangeText('NewPass2!'));
     expect(
-      tree!.root.findByProps({ accessibilityLabel: '비밀번호 변경' }).props
+      tree!.root.findByProps({ accessibilityLabel: '비밀번호 변경 완료' }).props
         .disabled,
     ).toBe(false);
     await act(async () => {
       await tree!.root
-        .findByProps({ accessibilityLabel: '비밀번호 변경' })
+        .findByProps({ accessibilityLabel: '비밀번호 변경 완료' })
         .props.onPress();
     });
     expect(onConfirm).toHaveBeenCalledWith('OldPass1!', 'NewPass2!');
@@ -58,6 +60,59 @@ describe('profile editing modals', () => {
     expect(tree!.root.findAllByType(TextInput)[1].props.value).toBe(
       'NewPass2!',
     );
+    act(() => tree!.unmount());
+  });
+
+  it('새 비밀번호가 지금 것과 같으면 바꾸지 않고 이유를 알린다', () => {
+    const onConfirm = jest.fn();
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <UpdatePasswordModal
+          visible
+          onConfirm={onConfirm}
+          onClose={jest.fn()}
+        />,
+      );
+    });
+    act(() => {
+      tree!.root
+        .findAllByType(TextInput)
+        .forEach(field => field.props.onChangeText('OldPass1!'));
+    });
+    act(() => {
+      tree!.root
+        .findByProps({ accessibilityLabel: '비밀번호 변경 완료' })
+        .props.onPress();
+    });
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(mockShowAlert).toHaveBeenCalledWith({
+      title: '다른 비밀번호를 입력해 주세요',
+      message: '지금 쓰는 비밀번호와 같아요.',
+    });
+    act(() => tree!.unmount());
+  });
+
+  it('제목을 비우면 저장할 수 없다', () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <UpdateValueModal
+          visible
+          title="제목 바꾸기"
+          label="일정 제목"
+          initialValue="제주"
+          confirmLabel="제목 저장"
+          onClose={jest.fn()}
+          onConfirm={jest.fn()}
+        />,
+      );
+    });
+    const save = () =>
+      tree!.root.findByProps({ accessibilityLabel: '제목 저장' }).props;
+    expect(save().disabled).toBe(false);
+    act(() => tree!.root.findByType(TextInput).props.onChangeText('  '));
+    expect(save().disabled).toBe(true);
     act(() => tree!.unmount());
   });
 

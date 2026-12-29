@@ -1,15 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
-import { AUTH_A } from '../authTokens';
-import AuthFilledField, { filledInputStyle } from './AuthFilledField';
+import SheetField from './SheetField';
 
 type UpdateValueModalProps = {
   visible: boolean;
@@ -37,6 +30,7 @@ export default function UpdateValueModal({
   onConfirm,
 }: UpdateValueModalProps) {
   const [value, setValue] = useState(initialValue);
+  const isEmpty = !value.trim();
 
   useEffect(() => {
     if (visible) {
@@ -54,32 +48,33 @@ export default function UpdateValueModal({
       onClose={onClose}
       footer={
         <TouchableOpacity
-          style={styles.button}
+          style={[styles.button, isEmpty && styles.buttonOff]}
           onPress={() => {
             onConfirm(value);
             onClose();
           }}
+          disabled={isEmpty}
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={confirmLabel}
+          accessibilityState={{ disabled: isEmpty }}
         >
-          <Text style={styles.buttonText}>{confirmLabel}</Text>
+          <Text style={[styles.buttonText, isEmpty && styles.buttonTextOff]}>
+            {confirmLabel}
+          </Text>
         </TouchableOpacity>
       }
     >
       <View style={styles.group}>
-        <AuthFilledField label={label}>
-          <TextInput
-            style={filledInputStyle}
-            value={value}
-            onChangeText={setValue}
-            keyboardType={keyboardType}
-            maxLength={maxLength}
-            autoFocus
-            placeholderTextColor={AUTH_A.textMuted}
-            accessibilityLabel={label}
-          />
-        </AuthFilledField>
+        <SheetField
+          label={label}
+          value={value}
+          onChangeText={setValue}
+          placeholder={label}
+          keyboardType={keyboardType}
+          maxLength={maxLength}
+          autoFocus
+        />
       </View>
     </PopupModal>
   );
@@ -98,9 +93,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  buttonOff: { backgroundColor: '#E5E7EB' },
   buttonText: {
     fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },
+  buttonTextOff: { color: '#4B5563' },
 });
