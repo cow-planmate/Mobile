@@ -13,6 +13,7 @@ import Animated from 'react-native-reanimated';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { AUTH_A, COLORS, FONTS } from '../authTokens';
 import { useDialogMotion } from '../../../hooks/useDialogMotion';
+import { useModalRootStyle } from '../../../hooks/useModalRootStyle';
 import { sf, sp } from '../../../utils/normalize';
 
 interface ConsentSection {
@@ -67,15 +68,18 @@ export default function ConsentDialog({
   const { width, height } = useWindowDimensions();
   const cardWidth = width - sf(20) * 2;
   const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
+  const rootStyle = useModalRootStyle();
 
   return (
     <Modal
       visible={mounted}
       transparent
       animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={styles.overlay} accessibilityViewIsModal>
+      <View style={[styles.overlay, rootStyle]} accessibilityViewIsModal>
         <Animated.View style={[styles.backdrop, backdropStyle]} />
         <Pressable
           style={StyleSheet.absoluteFill}
