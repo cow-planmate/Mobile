@@ -6,6 +6,7 @@ import React, {
   useRef,
 } from 'react';
 import { Modal, AppState } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAlert } from '../../../contexts/AlertContext';
 import Toast from 'react-native-toast-message';
@@ -515,9 +516,11 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   ]);
 
   const hasInitialFetchedRef = useRef(false);
+  // 일정 보기로 넘어가도 이 화면은 뒤에 남아 있다. 보이는 동안만 알린다.
+  const isFocused = useIsFocused();
   const isOffline = useConnectionNotice(
     isConnected,
-    !!planId && !isAccessDenied,
+    !!planId && !isAccessDenied && isFocused,
   );
   const isConnectedRef = useRef(isConnected);
   isConnectedRef.current = isConnected;

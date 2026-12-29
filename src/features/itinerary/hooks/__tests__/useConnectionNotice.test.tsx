@@ -13,14 +13,21 @@ jest.mock('react-native-toast-message', () => ({
 let isOffline = false;
 let changeAppState: (state: string) => void;
 let tree: renderer.ReactTestRenderer;
-function Probe({ connected }: { connected: boolean }) {
-  isOffline = useConnectionNotice(connected, true);
+function Probe({
+  connected,
+  enabled = true,
+}: {
+  connected: boolean;
+  enabled?: boolean;
+}) {
+  isOffline = useConnectionNotice(connected, enabled);
   return null;
 }
-const render = (connected: boolean) =>
+const render = (connected: boolean, enabled = true) =>
   act(() => {
-    if (tree) tree.update(<Probe connected={connected} />);
-    else tree = renderer.create(<Probe connected={connected} />);
+    const probe = <Probe connected={connected} enabled={enabled} />;
+    if (tree) tree.update(probe);
+    else tree = renderer.create(probe);
   });
 const wait = (ms: number) =>
   act(() => {
@@ -49,6 +56,7 @@ afterEach(() => {
 describe('useConnectionNotice', () => {
   it('끊긴 채 이어지면 알리고, 다시 이어지면 토스트를 띄운다', () => {
     render(true);
+    wait(3100);
     render(false);
     wait(2900);
     expect(isOffline).toBe(false);
@@ -60,6 +68,36 @@ describe('useConnectionNotice', () => {
     expect(Toast.show).toHaveBeenCalledWith(
       expect.objectContaining({ text1: '다시 연결됐어요' }),
     );
+  });
+
+  it('처음 연결이 오래 걸린 것은 다시 연결됐다고 알리지 않는다', () => {
+    // 보기 화면에서 넘어올 때는 그 화면의 연결이 잠깐 남아 있다.
+    render(true);
+    wait(500);
+    render(false);
+    wait(3100);
+    expect(isOffline).toBe(true);
+    render(true);
+    expect(isOffline).toBe(false);
+    expect(Toast.show).not.toHaveBeenCalled();
+
+    wait(3100);
+    render(false);
+    wait(3100);
+    render(true);
+    expect(Toast.show).toHaveBeenCalledTimes(1);
+  });
+
+  it('다른 화면에 가려진 동안과 돌아와 새로 이을 때는 알리지 않는다', () => {
+    render(true);
+    wait(3100);
+    render(false, false);
+    wait(3100);
+    render(true, false);
+    render(false);
+    wait(3100);
+    render(true);
+    expect(Toast.show).not.toHaveBeenCalled();
   });
 
   it('잠깐 끊겼거나 앱을 내려 둔 동안은 알리지 않는다', () => {

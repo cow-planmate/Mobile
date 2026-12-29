@@ -18,6 +18,7 @@ export function useConnectionNotice(isConnected: boolean, enabled: boolean) {
   );
   const [isOffline, setIsOffline] = useState(false);
   const isOfflineRef = useRef(false);
+  const wasLinkedRef = useRef(false);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state =>
@@ -28,14 +29,23 @@ export function useConnectionNotice(isConnected: boolean, enabled: boolean) {
 
   const isLinked = isConnected && isOnline;
   useEffect(() => {
+    if (!enabled) wasLinkedRef.current = false;
     // 앱을 내려 두면 연결을 일부러 끊으므로 세지 않는다.
     if (!enabled || !isActive) return;
     if (isLinked) {
-      if (!isOfflineRef.current) return;
-      isOfflineRef.current = false;
-      setIsOffline(false);
-      Toast.show({ type: 'success', text1: '다시 연결됐어요' });
-      return;
+      if (isOfflineRef.current) {
+        isOfflineRef.current = false;
+        setIsOffline(false);
+        // 처음 이어지는 데 오래 걸린 것은 끊겼다 이어진 것이 아니다.
+        if (wasLinkedRef.current) {
+          Toast.show({ type: 'success', text1: '다시 연결됐어요' });
+        }
+      }
+      // 보기 화면의 연결이 남아 있다가 곧 끊기기도 하므로 잠깐 이어진 것은 세지 않는다.
+      const linkTimer = setTimeout(() => {
+        wasLinkedRef.current = true;
+      }, NOTICE_DELAY_MS);
+      return () => clearTimeout(linkTimer);
     }
     const timer = setTimeout(() => {
       isOfflineRef.current = true;

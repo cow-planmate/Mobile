@@ -42,6 +42,7 @@ jest.mock('@react-navigation/native', () => ({
   TabActions: {
     jumpTo: jest.fn(),
   },
+  useIsFocused: () => true,
   useNavigation: () => ({
     goBack: jest.fn(),
     navigate: jest.fn(),
