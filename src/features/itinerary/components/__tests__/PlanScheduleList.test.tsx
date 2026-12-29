@@ -35,7 +35,8 @@ const textOf = (element: React.ReactElement) => {
   });
   const out: string[] = [];
   collect(tree!.toJSON(), out);
-  return out.join('').replace(/\s+/g, ' ').trim();
+  // 낱말이 갈라지지 않게 끼운 보이지 않는 표시는 빼고 비교한다.
+  return out.join('').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
 };
 
 describe('PlanScheduleList', () => {

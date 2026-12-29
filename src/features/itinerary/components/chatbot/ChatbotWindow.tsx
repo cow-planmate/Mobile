@@ -21,6 +21,7 @@ import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
 import Send from 'lucide-react-native/dist/esm/icons/send';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { EdgeScrollView } from '../../../../components/ui';
+import { keepWords } from '../../../../utils/keepWords';
 import { normalize } from '../../../../utils/normalize';
 import {
   applyChatbotPlan,
@@ -1035,7 +1036,7 @@ export default function ChatbotWindow({
               placeholder={
                 pendingPlan
                   ? '더 바꿀 점을 말해 주세요'
-                  : '원하는 일정이나 장소를 말해 주세요'
+                  : keepWords('원하는 일정이나 장소를 말해 주세요')
               }
               placeholderTextColor={COLORS.textTertiary}
               editable={!isBusy}

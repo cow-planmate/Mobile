@@ -5,6 +5,7 @@ import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
 import ImageIcon from 'lucide-react-native/dist/esm/icons/image';
 import FallbackImage from '../../../components/common/FallbackImage';
+import { keepWords } from '../../../utils/keepWords';
 import { normalize } from '../../../utils/normalize';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
@@ -158,7 +159,7 @@ const ScheduleRow = React.memo(function ScheduleRow({
             numberOfLines={2}
             onTextLayout={e => setNameLines(e.nativeEvent.lines.length)}
           >
-            {place.name}
+            {keepWords(place.name)}
           </Text>
           {!!place.address && (
             <Text
