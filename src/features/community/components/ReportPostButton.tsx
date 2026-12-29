@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Keyboard, ScrollView, Text, TextInput, View } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
 import Flag from 'lucide-react-native/dist/esm/icons/flag';
@@ -19,6 +19,9 @@ import {
   canSubmitReport,
 } from '../constants/report';
 import { styles } from './ReportPostButton.styles';
+
+/** 키보드 위로 남은 높이가 이보다 낮으면 버튼 줄까지 놓을 자리가 없다. */
+const CRAMPED_HEIGHT = normalize(300);
 
 interface ReportPostButtonProps {
   postId: number | string;
@@ -41,6 +44,23 @@ export default function ReportPostButton({
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [detailsFocused, setDetailsFocused] = useState(false);
+  const [cramped, setCramped] = useState(false);
+
+  // 작은 화면에서 이모지 키보드를 열면 입력칸이 거의 안 보인다. 그동안만 버튼 줄을 접는다.
+  useEffect(() => {
+    if (!open) return;
+    const show = Keyboard.addListener('keyboardDidShow', e =>
+      setCramped(e.endCoordinates.screenY < CRAMPED_HEIGHT),
+    );
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setCramped(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+      setCramped(false);
+    };
+  }, [open]);
 
   const canSubmit =
     canSubmitReport(reason, details) && !submitLock.isSubmitting;
@@ -154,7 +174,7 @@ export default function ReportPostButton({
         onClose={handleClose}
         avoidKeyboard
         footerDivider
-        footer={footer}
+        footer={cramped && !submitted ? null : footer}
       >
         {submitted ? (
           <View style={styles.done}>

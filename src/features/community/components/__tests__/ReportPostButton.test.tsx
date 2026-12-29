@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { TextInput, TouchableOpacity } from 'react-native';
+import { Keyboard, TextInput, TouchableOpacity } from 'react-native';
 import ReportPostButton from '../ReportPostButton';
 import { useLoginPromptStore } from '../../../../store/useLoginPromptStore';
 
@@ -120,5 +120,27 @@ describe('ReportPostButton', () => {
     });
     expect(tree.root.findAllByType(TextInput)).toHaveLength(1);
     expect(findButton(tree, '신고 접수').props.disabled).toBe(false);
+  });
+
+  it('키보드 위 자리가 아주 좁으면 그동안만 버튼 줄을 접는다', () => {
+    const listeners: Record<string, (e: unknown) => void> = {};
+    const spy = jest
+      .spyOn(Keyboard, 'addListener')
+      .mockImplementation((name: string, fn: any) => {
+        listeners[name] = fn;
+        return { remove: jest.fn() } as any;
+      });
+    const tree = render();
+    act(() => findTrigger(tree).props.onPress());
+
+    act(() => listeners.keyboardDidShow({ endCoordinates: { screenY: 5000 } }));
+    expect(findButton(tree, '신고 접수')).toBeTruthy();
+
+    act(() => listeners.keyboardDidShow({ endCoordinates: { screenY: 10 } }));
+    expect(findButton(tree, '신고 접수')).toBeUndefined();
+
+    act(() => listeners.keyboardDidHide(undefined));
+    expect(findButton(tree, '신고 접수')).toBeTruthy();
+    spy.mockRestore();
   });
 });
