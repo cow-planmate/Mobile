@@ -254,10 +254,10 @@ export default function ShareModal({
 
   const handleRemoveEditor = async (userId: number) => {
     const editor = editors.find(e => e.userId === userId);
-    const name = editor?.nickname ? `${editor.nickname}님` : '이 사용자';
+    const name = editor?.nickname ? `${editor.nickname}님이` : '이 사용자가';
     showAlert({
       title: '편집자를 삭제할까요?',
-      message: `${name}이 이 일정을 더 이상 편집할 수 없어요.`,
+      message: `${name} 더 이상\n이 일정을 편집할 수 없어요.`,
       buttons: [
         { text: '취소', style: 'cancel' },
         {

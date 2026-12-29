@@ -284,54 +284,75 @@ function KakaoMapView(
       white-space: nowrap;
     }
 
+    /* 번호 동그라미 바로 위에 뜬다. 아래 여백은 동그라미 반지름에 틈을 더한 것이다. */
+    .info-wrap {
+      width: 220px;
+      padding-bottom: 27px;
+      pointer-events: none;
+    }
     .info-card {
-      padding: 10px 14px;
-      min-width: 160px;
-      max-width: 220px;
+      position: relative;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(26, 26, 26, 0.16);
       font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      border-radius: 10px;
-      background: #fff;
+      pointer-events: auto;
+    }
+    .info-card::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      transform: rotate(45deg);
     }
     .info-card .place-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: #111827;
-      margin-bottom: 4px;
+      padding-right: 26px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 700;
+      color: #1A1A1A;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .info-card .place-addr {
-      font-size: 12px;
-      color: #9CA3AF;
-      margin-bottom: 6px;
+      margin-top: 2px;
+      font-size: 13px;
+      line-height: 18px;
+      color: #4B5563;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .info-card .place-footer {
+    .info-card .place-link {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
-      gap: 6px;
-    }
-    .info-card .order-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 20px;
-      height: 20px;
-      background: #E8EDFF;
-      color: #1344FF;
-      border-radius: 50%;
-      font-size: 12px;
+      height: 44px;
+      margin-bottom: -10px;
+      font-size: 14px;
       font-weight: 700;
-      flex-shrink: 0;
-    }
-    .info-card .place-link {
-      font-size: 12px;
       color: #1344FF;
       text-decoration: none;
-      font-weight: 500;
+    }
+    .info-card .info-close {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
     }
 
     .me-dot {
@@ -382,8 +403,7 @@ function KakaoMapView(
 
       var markerOverlays = [];
       var clickMarkers = [];
-      var infoWindows = [];
-      var openInfowindow = null;
+      var openInfo = null;
       var segmentLines = [];
       var padding = null;
 
@@ -392,12 +412,23 @@ function KakaoMapView(
         markerOverlays = [];
         clickMarkers.forEach(function(m) { m.setMap(null); });
         clickMarkers = [];
-        infoWindows.forEach(function(iw) { iw.close(); });
-        infoWindows = [];
-        if (openInfowindow) {
-          openInfowindow.close();
-          openInfowindow = null;
-        }
+        closePlaceInfo();
+      }
+
+      function closePlaceInfo() {
+        if (openInfo) openInfo.setMap(null);
+        openInfo = null;
+      }
+
+      // 위쪽 막대나 화면 끝에 가리면 다 보일 만큼만 지도를 옮긴다.
+      function showWholeInfo(position, card) {
+        var point = map.getProjection().containerPointFromCoords(position);
+        var half = card.offsetWidth / 2 + 12;
+        var minTop = padding ? padding.top - 17 : 12;
+        var moveX = Math.max(0, half - point.x) ||
+          Math.min(0, container.clientWidth - half - point.x);
+        var moveY = Math.max(0, minTop + card.offsetHeight - point.y);
+        if (moveX || moveY) map.panBy(-moveX, -moveY);
       }
 
       window.__setPlaces = function(places) {
@@ -433,23 +464,30 @@ function KakaoMapView(
           markerOverlays.push(customOverlay);
 
           var safePlaceUrl = window.__safeUrl(place.placeUrl);
-          var infoContent =
+          var infoContent = document.createElement('div');
+          infoContent.className = 'info-wrap';
+          infoContent.innerHTML =
             '<div class="info-card">' +
               '<div class="place-name">' + window.__escapeHtml(place.name) + '</div>' +
               '<div class="place-addr">' + window.__escapeHtml(place.address) + '</div>' +
-              '<div class="place-footer">' +
-                '<span class="order-badge">' + window.__escapeHtml(place.order) + '</span>' +
-                (safePlaceUrl
-                  ? '<a class="place-link" href="' + window.__escapeHtml(safePlaceUrl) + '" target="_blank">장소 정보 →</a>'
-                  : '') +
-              '</div>' +
+              (safePlaceUrl
+                ? '<a class="place-link" href="' + window.__escapeHtml(safePlaceUrl) + '" target="_blank">장소 정보</a>'
+                : '') +
+              '<button type="button" class="info-close" aria-label="닫기">' +
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+              '</button>' +
             '</div>';
+          infoContent.querySelector('.info-close').addEventListener('click', closePlaceInfo);
 
-          var infowindow = new kakao.maps.InfoWindow({
+          // 이름표보다 위에 그려 다른 장소의 이름표에 가리지 않게 한다.
+          var infoOverlay = new kakao.maps.CustomOverlay({
+            position: position,
             content: infoContent,
-            removable: true
+            xAnchor: 0.5,
+            yAnchor: 1,
+            zIndex: 20,
+            clickable: true
           });
-          infoWindows.push(infowindow);
 
           var marker = new kakao.maps.Marker({
             position: position,
@@ -460,9 +498,10 @@ function KakaoMapView(
           clickMarkers.push(marker);
 
           var openPlaceInfo = function() {
-            if (openInfowindow) openInfowindow.close();
-            infowindow.open(map, marker);
-            openInfowindow = infowindow;
+            closePlaceInfo();
+            infoOverlay.setMap(map);
+            openInfo = infoOverlay;
+            showWholeInfo(position, infoContent);
           };
           markerContent.addEventListener('click', openPlaceInfo);
           kakao.maps.event.addListener(marker, 'click', openPlaceInfo);
