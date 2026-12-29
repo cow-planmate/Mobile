@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import X from 'lucide-react-native/dist/esm/icons/x';
 
+import { useModalRootStyle } from '../../hooks/useModalRootStyle';
 import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { normalize } from '../../utils/normalize';
 import { keepWords } from '../../utils/keepWords';
@@ -112,6 +113,7 @@ export default function SheetModal({
     transform: [{ translateY: (1 - progress.value) * sheetHeight.value }],
   }));
 
+  const rootStyle = useModalRootStyle();
   const Root = avoidKeyboard ? KeyboardAvoidingView : View;
   const rootProps = avoidKeyboard
     ? {
@@ -132,7 +134,11 @@ export default function SheetModal({
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <Root style={styles.root} accessibilityViewIsModal {...rootProps}>
+      <Root
+        style={[styles.root, rootStyle]}
+        accessibilityViewIsModal
+        {...rootProps}
+      >
         <StatusBar barStyle="dark-content" backgroundColor="transparent" />
         <Animated.View style={[styles.backdrop, backdropStyle]}>
           <Pressable

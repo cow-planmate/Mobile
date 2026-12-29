@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useDialogMotion } from '../../../../hooks/useDialogMotion';
+import { useModalRootStyle } from '../../../../hooks/useModalRootStyle';
 import { normalize } from '../../../../utils/normalize';
 import SheetButton from './SheetButton';
 
@@ -197,6 +198,7 @@ type Props = ContentProps & { visible: boolean };
 
 export default function TimeWheelModal({ visible, ...content }: Props) {
   const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
+  const rootStyle = useModalRootStyle();
   // 닫히는 동안에는 부르는 쪽 값이 이미 비어 있어, 마지막에 보이던 시각을 그대로 둔다.
   const shown = useRef(content);
   if (visible) shown.current = content;
@@ -210,7 +212,7 @@ export default function TimeWheelModal({ visible, ...content }: Props) {
       navigationBarTranslucent
       onRequestClose={content.onCancel}
     >
-      <View style={styles.root}>
+      <View style={[styles.root, rootStyle]}>
         <Animated.View style={[styles.backdrop, backdropStyle]} />
         <Animated.View style={[styles.frame, cardStyle]}>
           <TimeWheelContent key={shown.current.title} {...shown.current} />

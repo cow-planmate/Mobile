@@ -15,6 +15,7 @@ import Animated from 'react-native-reanimated';
 import X from 'lucide-react-native/dist/esm/icons/x';
 
 import { useDialogMotion } from '../../hooks/useDialogMotion';
+import { useModalRootStyle } from '../../hooks/useModalRootStyle';
 import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { normalize } from '../../utils/normalize';
 import { keepWords } from '../../utils/keepWords';
@@ -126,6 +127,7 @@ export default function PopupModal({
 }: Props) {
   const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
   const isKeyboardVisible = useKeyboardVisible();
+  const rootStyle = useModalRootStyle();
 
   const isNext = doneAction === 'next';
 
@@ -174,6 +176,7 @@ export default function PopupModal({
       <Root
         style={[
           styles.root,
+          rootStyle,
           bottomGap !== undefined && {
             justifyContent: 'flex-end',
             paddingBottom: bottomGap,

@@ -16,6 +16,7 @@ import Animated, {
   runOnJS,
   Easing,
 } from 'react-native-reanimated';
+import { useModalRootStyle } from '../hooks/useModalRootStyle';
 import { normalize } from '../utils/normalize';
 
 interface AlertButton {
@@ -53,6 +54,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
   const pendingCallbackRef = useRef<(() => void) | undefined>(undefined);
 
   const visibleRef = useRef(false);
+  const rootStyle = useModalRootStyle();
 
   const backdrop = useSharedValue(0);
   const scale = useSharedValue(0.96);
@@ -178,7 +180,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
           )
         }
       >
-        <View style={s.overlay}>
+        <View style={[s.overlay, rootStyle]}>
           <Animated.View style={[s.backdrop, backdropStyle]} />
           <Animated.View style={[s.card, cardStyle]} accessibilityViewIsModal>
             <View style={s.texts}>

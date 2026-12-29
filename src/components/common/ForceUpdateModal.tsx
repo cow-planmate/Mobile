@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import Touch from '../ui/Touch';
 import Animated from 'react-native-reanimated';
 import { useDialogMotion } from '../../hooks/useDialogMotion';
+import { useModalRootStyle } from '../../hooks/useModalRootStyle';
 import { sf, sp } from '../../utils/normalize';
 
 /**
@@ -18,6 +19,7 @@ export default function ForceUpdateModal({
   onUpdate: () => void;
 }) {
   const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
+  const rootStyle = useModalRootStyle();
 
   return (
     <Modal
@@ -27,7 +29,7 @@ export default function ForceUpdateModal({
       statusBarTranslucent
       onRequestClose={() => undefined}
     >
-      <View style={styles.container}>
+      <View style={[styles.container, rootStyle]}>
         <Animated.View style={[styles.backdrop, backdropStyle]} />
         <Animated.View style={[styles.card, cardStyle]}>
           <Text style={styles.title}>새 버전으로 업데이트해 주세요</Text>
