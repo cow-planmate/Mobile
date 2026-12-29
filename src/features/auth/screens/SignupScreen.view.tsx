@@ -435,6 +435,7 @@ export const SignupScreenView = ({
                       autoComplete="username"
                       importantForAutofill="yes"
                       returnKeyType="next"
+                      submitBehavior="submit"
                       onSubmitEditing={() => birthdateRef.current?.focus()}
                       maxLength={NICKNAME_MAX_LENGTH}
                       onFocus={() => setFocusedField('nickname')}

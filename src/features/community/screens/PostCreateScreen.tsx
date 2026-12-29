@@ -203,6 +203,7 @@ export default function PostCreateScreen() {
             onChangeText={setTitle}
             maxLength={POST_TITLE_MAX_LENGTH}
             returnKeyType="next"
+            submitBehavior="submit"
             onSubmitEditing={() => contentRef.current?.focus()}
             accessibilityLabel="제목"
           />

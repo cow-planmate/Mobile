@@ -164,6 +164,7 @@ export const LoginScreenView = ({
                 autoComplete="email"
                 importantForAutofill="yes"
                 returnKeyType="next"
+                submitBehavior="submit"
                 onSubmitEditing={() => passwordRef.current?.focus()}
                 onFocus={() => onFocus('email')}
                 onBlur={onBlur}

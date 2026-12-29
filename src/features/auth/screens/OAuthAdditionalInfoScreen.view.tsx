@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, TextInput, ScrollView } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
@@ -78,6 +78,7 @@ export const OAuthAdditionalInfoScreenView = ({
   setFocusedField,
 }: OAuthAdditionalInfoScreenViewProps) => {
   const insets = useSafeAreaInsets();
+  const birthdateRef = useRef<TextInput>(null);
   // 점이 들어간 글자(2000.05.15)로 보여 주고, 폼에는 8자리가 차면 2000-05-15로 넣는다.
   const [birthdateText, setBirthdateText] = useState(
     form.birthdate.replace(/-/g, '.'),
@@ -132,7 +133,9 @@ export const OAuthAdditionalInfoScreenView = ({
                   spellCheck={false}
                   autoComplete="email"
                   importantForAutofill="yes"
-                  returnKeyType="done"
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  onSubmitEditing={() => birthdateRef.current?.focus()}
                   editable={!isSubmitting}
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
@@ -150,6 +153,7 @@ export const OAuthAdditionalInfoScreenView = ({
               state={fieldState(!!errors.birthdate)}
             >
               <TextInput
+                ref={birthdateRef}
                 style={styles.authInput}
                 placeholder="2000.01.15"
                 placeholderTextColor={AUTH_A.textMuted}
