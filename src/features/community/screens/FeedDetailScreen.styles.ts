@@ -43,6 +43,10 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     overflow: 'hidden',
   },
+  // 받은 내용이 짧아도 아래까지 흰 바탕이 이어지게 남은 자리를 채운다.
+  loadedBody: {
+    flexGrow: 1,
+  },
   blockFill: {
     flexGrow: 1,
   },

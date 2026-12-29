@@ -1,11 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
@@ -286,20 +281,19 @@ export default function PlaceEditModal({
       footerDivider
       footer={
         <View style={styles.footer}>
-          <TouchableOpacity
+          <Touch
             style={styles.deleteButton}
             onPress={handleDelete}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="장소 삭제"
           >
             <Text style={styles.deleteText}>삭제</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
+            big
             style={[styles.saveButton, !isChanged && styles.saveButtonOff]}
             onPress={handleSave}
             disabled={!isChanged}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="저장"
             accessibilityState={{ disabled: !isChanged }}
@@ -307,7 +301,7 @@ export default function PlaceEditModal({
             <Text style={[styles.saveText, !isChanged && styles.saveTextOff]}>
               저장
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       }
     >
@@ -356,10 +350,9 @@ export default function PlaceEditModal({
               {(!!onShowDetail || canOpenMap) && (
                 <View style={styles.linkRow}>
                   {!!onShowDetail && (
-                    <TouchableOpacity
+                    <Touch
                       style={styles.link}
                       onPress={onShowDetail}
-                      activeOpacity={0.6}
                       accessibilityRole="button"
                       accessibilityLabel="장소 정보 보기"
                     >
@@ -374,13 +367,12 @@ export default function PlaceEditModal({
                         color="#6B7280"
                         strokeWidth={2}
                       />
-                    </TouchableOpacity>
+                    </Touch>
                   )}
                   {canOpenMap && (
-                    <TouchableOpacity
+                    <Touch
                       style={styles.link}
                       onPress={handleOpenMap}
-                      activeOpacity={0.6}
                       accessibilityRole="link"
                       accessibilityLabel="지도에서 보기"
                     >
@@ -395,7 +387,7 @@ export default function PlaceEditModal({
                         color="#6B7280"
                         strokeWidth={2}
                       />
-                    </TouchableOpacity>
+                    </Touch>
                   )}
                 </View>
               )}
@@ -419,28 +411,26 @@ export default function PlaceEditModal({
           <View style={styles.timeRow}>
             <View style={styles.timeCell}>
               <Text style={styles.label}>시작</Text>
-              <TouchableOpacity
+              <Touch
                 onPress={() => setPicking('start')}
                 style={styles.timeButton}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={`시작 시간 ${toClock(start)}`}
               >
                 <Text style={styles.timeText}>{toClock(start)}</Text>
-              </TouchableOpacity>
+              </Touch>
             </View>
 
             <View style={styles.timeCell}>
               <Text style={styles.label}>종료</Text>
-              <TouchableOpacity
+              <Touch
                 onPress={() => setPicking('end')}
                 style={styles.timeButton}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={`종료 시간 ${toClock(end)}`}
               >
                 <Text style={styles.timeText}>{toClock(end)}</Text>
-              </TouchableOpacity>
+              </Touch>
             </View>
           </View>
           {shiftedPlaces.length > 0 && (

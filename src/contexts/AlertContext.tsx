@@ -7,7 +7,8 @@ import React, {
   useRef,
   useEffect,
 } from 'react';
-import { View, Text, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Modal, StyleSheet } from 'react-native';
+import Touch from '../components/ui/Touch';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -54,7 +55,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
   const visibleRef = useRef(false);
 
   const backdrop = useSharedValue(0);
-  const scale = useSharedValue(0.92);
+  const scale = useSharedValue(0.96);
   const opacity = useSharedValue(0);
 
   const showAlertInternal = useCallback((opts: AlertOptions) => {
@@ -79,15 +80,15 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
 
   const animateIn = useCallback(() => {
     backdrop.value = withTiming(1, {
-      duration: 220,
+      duration: 200,
       easing: Easing.out(Easing.cubic),
     });
     scale.value = withTiming(1, {
-      duration: 250,
+      duration: 200,
       easing: Easing.out(Easing.cubic),
     });
     opacity.value = withTiming(1, {
-      duration: 220,
+      duration: 200,
       easing: Easing.out(Easing.cubic),
     });
   }, [backdrop, scale, opacity]);
@@ -96,10 +97,10 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
     (cb?: () => void) => {
       pendingCallbackRef.current = cb;
       backdrop.value = withTiming(0, {
-        duration: 180,
+        duration: 160,
         easing: Easing.in(Easing.cubic),
       });
-      scale.value = withTiming(0.92, {
+      scale.value = withTiming(0.96, {
         duration: 160,
         easing: Easing.in(Easing.cubic),
       });
@@ -119,7 +120,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (visible && options) {
       backdrop.value = 0;
-      scale.value = 0.92;
+      scale.value = 0.96;
       opacity.value = 0;
 
       const t = setTimeout(animateIn, 50);
@@ -197,16 +198,16 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                 const isAction = i === buttons.length - 1;
 
                 return (
-                  <Pressable
+                  <Touch
                     key={i}
                     testID={`alert-button-${i}`}
                     accessibilityRole="button"
                     accessibilityLabel={btn.text}
-                    style={({ pressed }) => [
+                    big={isAction}
+                    style={[
                       s.button,
                       isAction && s.buttonAction,
                       isAction && isDestructive && s.buttonDestructive,
-                      pressed && { opacity: 0.75 },
                     ]}
                     onPress={() => handlePress(btn)}
                   >
@@ -219,7 +220,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                     >
                       {btn.text}
                     </Text>
-                  </Pressable>
+                  </Touch>
                 );
               })}
             </View>

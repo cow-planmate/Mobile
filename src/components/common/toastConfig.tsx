@@ -1,12 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  Easing,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import Touch from '../ui/Touch';
 import { useReducedMotion } from 'react-native-reanimated';
 import type { ToastConfig } from 'react-native-toast-message';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -166,15 +160,14 @@ const ToastCard = ({
       pointerEvents="box-none"
     >
       {actionLabel ? (
-        <TouchableOpacity
+        <Touch
           style={cardStyle}
           onPress={onPress}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLiveRegion="polite"
         >
           {content}
-        </TouchableOpacity>
+        </Touch>
       ) : (
         <View
           style={cardStyle}

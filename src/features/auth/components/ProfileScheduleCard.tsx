@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { useChecklist } from '../../itinerary/hooks/useChecklistQueries';
@@ -48,10 +43,9 @@ const PlanTile = React.memo(function PlanTile({
     items.length > 0 ? Math.round((done / items.length) * 100) : 0;
 
   return (
-    <TouchableOpacity
+    <Touch
       style={styles.tile}
       onPress={() => onPress(plan)}
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={`${plan.planName}, ${
         isTraveling ? `여행 중 ${rail.value}` : rail.value
@@ -98,7 +92,7 @@ const PlanTile = React.memo(function PlanTile({
           {isKnown ? '체크리스트가 비어 있어요' : ' '}
         </Text>
       )}
-    </TouchableOpacity>
+    </Touch>
   );
 });
 
@@ -126,10 +120,9 @@ export default function ProfileScheduleCard({
         <Text style={styles.headTitle} accessibilityRole="header">
           일정
         </Text>
-        <TouchableOpacity
+        <Touch
           style={styles.headAction}
           onPress={onOpenAll}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="일정 전체 보기"
         >
@@ -139,7 +132,7 @@ export default function ProfileScheduleCard({
             color={'#6B7280'}
             strokeWidth={2}
           />
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       {plans.length > 0 ? (
@@ -160,15 +153,14 @@ export default function ProfileScheduleCard({
             strokeWidth={1.8}
           />
           <Text style={styles.emptyTitle}>예정된 여행 일정이 없어요</Text>
-          <TouchableOpacity
+          <Touch
             style={styles.createButton}
             onPress={onCreate}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="새 일정 만들기"
           >
             <Text style={styles.createButtonText}>새 일정 만들기</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       )}
     </View>

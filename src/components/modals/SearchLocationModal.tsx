@@ -4,12 +4,12 @@ import { FAIL_WHEN_OFFLINE } from '../../api/queryOptions';
 import {
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
   TextInput,
   Keyboard,
   useWindowDimensions,
 } from 'react-native';
+import Touch from '../ui/Touch';
 import { Bone, EmptyState, Skeleton } from '../ui';
 import axios from 'axios';
 import Check from 'lucide-react-native/dist/esm/icons/check';
@@ -88,14 +88,13 @@ const Tile = ({
   wide?: boolean;
   onPress: () => void;
 }) => (
-  <TouchableOpacity
+  <Touch
     style={[
       wide ? styles.gridCellWide : styles.gridCell,
       useTextScale() > 1 &&
         (wide ? styles.gridCellWideLargeText : styles.gridCellLargeText),
     ]}
     onPress={onPress}
-    activeOpacity={0.7}
     accessibilityRole="button"
     accessibilityState={{ selected }}
   >
@@ -110,7 +109,7 @@ const Tile = ({
         {label}
       </Text>
     </View>
-  </TouchableOpacity>
+  </Touch>
 );
 
 export default function SearchLocationModal({
@@ -265,7 +264,7 @@ export default function SearchLocationModal({
             accessibilityLabel="여행지 검색"
           />
           {query.length > 0 && (
-            <TouchableOpacity
+            <Touch
               style={styles.clearButton}
               onPress={() => setQuery('')}
               accessibilityRole="button"
@@ -276,7 +275,7 @@ export default function SearchLocationModal({
                 color={COLORS.placeholder}
                 strokeWidth={2}
               />
-            </TouchableOpacity>
+            </Touch>
           )}
         </View>
         <View style={[styles.divider, { marginTop: normalize(16) }]} />
@@ -306,14 +305,13 @@ export default function SearchLocationModal({
               {results.map(({ node, parent }, index) => {
                 const isSelected = selected?.id === node.id;
                 return (
-                  <TouchableOpacity
+                  <Touch
                     key={node.id}
                     style={[
                       styles.resultRow,
                       index === results.length - 1 && styles.resultRowLast,
                     ]}
                     onPress={() => choose(node, parent ?? node)}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isSelected }}
                   >
@@ -337,7 +335,7 @@ export default function SearchLocationModal({
                         strokeWidth={3}
                       />
                     )}
-                  </TouchableOpacity>
+                  </Touch>
                 );
               })}
             </ScrollView>

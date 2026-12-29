@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { View, Text, ScrollView, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, ScrollView, Modal } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import MapOutlineIcon from 'lucide-react-native/dist/esm/icons/map';
 import ListChecks from 'lucide-react-native/dist/esm/icons/list-checks';
@@ -145,15 +146,14 @@ export default function ItineraryViewScreenView({
     [selectedDay],
   );
   const backButton = (
-    <TouchableOpacity
+    <Touch
       style={styles.toolbarBackButton}
       onPress={goBack}
-      activeOpacity={0.6}
       accessibilityRole="button"
       accessibilityLabel="뒤로 가기"
     >
       <ChevronLeft size={24} color={COLORS.text} />
-    </TouchableOpacity>
+    </Touch>
   );
 
   return (
@@ -170,15 +170,14 @@ export default function ItineraryViewScreenView({
               </Text>
             </View>
           </View>
-          <TouchableOpacity
+          <Touch
             style={styles.editButton}
             onPress={handleEdit}
-            activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel="일정 편집"
           >
             <Text style={styles.editButtonText}>편집</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
 
         <View style={styles.toolbarToolsRow}>
@@ -221,7 +220,7 @@ export default function ItineraryViewScreenView({
           {days.map((day, index) => {
             const isSelected = selectedDayIndex === index;
             return (
-              <TouchableOpacity
+              <Touch
                 key={index}
                 style={[
                   styles.dayTab,
@@ -233,7 +232,6 @@ export default function ItineraryViewScreenView({
                   const { x, width } = event.nativeEvent.layout;
                   dayTabLayoutsRef.current[index] = { x, width };
                 }}
-                activeOpacity={0.85}
                 accessibilityRole="button"
                 accessibilityLabel={`${day.dayNumber}일차 ${formatDate(
                   day.date,
@@ -256,7 +254,7 @@ export default function ItineraryViewScreenView({
                 >
                   {formatDate(day.date)}
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             );
           })}
         </ScrollView>

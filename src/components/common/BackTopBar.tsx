@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../ui/Touch';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -53,27 +54,25 @@ const BackTopBar = ({
         },
       ]}
     >
-      <TouchableOpacity
+      <Touch
         style={styles.backButton}
         onPress={onBack}
         disabled={backDisabled}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="뒤로 가기"
         accessibilityState={{ disabled: backDisabled }}
       >
         <ChevronLeft size={24} color={'#1A1A1A'} />
-      </TouchableOpacity>
+      </Touch>
 
       <View
         pointerEvents={onTitlePress ? 'box-none' : 'none'}
         style={[styles.titleWrap, { top: topInset }]}
       >
         {onTitlePress ? (
-          <TouchableOpacity
+          <Touch
             style={styles.titleButton}
             onPress={onTitlePress}
-            activeOpacity={0.6}
             accessibilityRole="button"
             accessibilityLabel={titleAccessibilityLabel ?? title}
           >
@@ -81,7 +80,7 @@ const BackTopBar = ({
               {title}
             </Text>
             <ChevronRight size={16} color={'#6B7280'} />
-          </TouchableOpacity>
+          </Touch>
         ) : (
           <Text numberOfLines={1} style={styles.title}>
             {title}

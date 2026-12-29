@@ -1,11 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  ScrollView,
-} from 'react-native';
+import { View, Text, TextInput, ScrollView } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, {
   FadeInDown,
   FadeOut,
@@ -252,7 +247,7 @@ export const SignupScreenView = ({
         style={[styles.header, { paddingTop: sf(40) + insets.top }]}
         entering={revealStep(0)}
       >
-        <Pressable
+        <Touch
           style={styles.headerBackButton}
           onPress={onPrevStep}
           disabled={isBusy}
@@ -261,7 +256,7 @@ export const SignupScreenView = ({
           accessibilityState={{ disabled: isBusy }}
         >
           <ChevronLeft size={sf(24)} color={AUTH_A.text} />
-        </Pressable>
+        </Touch>
 
         <AuthProgressBar step={step} totalSteps={totalSteps} />
 
@@ -337,7 +332,7 @@ export const SignupScreenView = ({
                       onBlur={() => setFocusedField(null)}
                       accessibilityLabel="비밀번호"
                     />
-                    <Pressable
+                    <Touch
                       style={styles.eyeButton}
                       onPress={() => setIsPasswordVisible(v => !v)}
                       accessibilityRole="button"
@@ -350,7 +345,7 @@ export const SignupScreenView = ({
                       ) : (
                         <Eye size={sf(20)} color={AUTH_A.eye} />
                       )}
-                    </Pressable>
+                    </Touch>
                   </AuthFilledField>
                   {!!errors.password && (
                     <InlineError message={errors.password} />
@@ -395,7 +390,7 @@ export const SignupScreenView = ({
                       onBlur={() => setFocusedField(null)}
                       accessibilityLabel="비밀번호 확인"
                     />
-                    <Pressable
+                    <Touch
                       style={styles.eyeButton}
                       onPress={() => setIsConfirmPasswordVisible(v => !v)}
                       accessibilityRole="button"
@@ -410,7 +405,7 @@ export const SignupScreenView = ({
                       ) : (
                         <Eye size={sf(20)} color={AUTH_A.eye} />
                       )}
-                    </Pressable>
+                    </Touch>
                   </AuthFilledField>
                   {!!errors.confirmPassword && (
                     <InlineError message={errors.confirmPassword} />

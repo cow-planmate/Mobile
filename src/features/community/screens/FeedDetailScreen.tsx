@@ -1,12 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  StatusBar,
-  Share,
-} from 'react-native';
+import { View, Text, ScrollView, StatusBar, Share } from 'react-native';
+import Touch from '../../../components/ui/Touch';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import CalendarIcon from 'lucide-react-native/dist/esm/icons/calendar';
@@ -51,7 +46,11 @@ import PublicProfileModal from '../components/PublicProfileModal';
 import ReportPostButton from '../components/ReportPostButton';
 import SendMessageButton from '../../social/components/SendMessageButton';
 import DetailLoadFailure from '../components/DetailLoadFailure';
-import { DetailSkeleton } from '../components/CommunitySkeletons';
+import { Collapsible } from '../../../components/ui';
+import {
+  DetailBodySkeleton,
+  DetailSkeleton,
+} from '../components/CommunitySkeletons';
 import { ReactionType } from '../types';
 import { ScheduleTimeline } from '../../itinerary/components/PlanScheduleList';
 import PlaceDetailSheet, {
@@ -88,11 +87,12 @@ export default function FeedDetailScreen() {
   const {
     data: post,
     isLoading,
+    isPlaceholderData,
     isError,
     error,
     refetch,
     isFetching,
-  } = usePost(postId, true);
+  } = usePost(postId, true, true);
   const react = useReactToPost(postId ?? '', true);
   const deletePost = useDeletePost(true);
   const fork = useForkItinerary(postId ?? '');
@@ -255,14 +255,13 @@ ${buildWebUrl(`travel/${post.id}`)}`,
 
   const renderReactions = () => (
     <View style={styles.reactionRow}>
-      <TouchableOpacity
+      <Touch
         accessibilityRole="button"
         style={[
           styles.reactionButton,
           post.myReaction === 'like' && styles.reactionButtonActive,
         ]}
         onPress={() => handleReact('like')}
-        activeOpacity={0.85}
         disabled={react.isPending || reactionLock.isSubmitting}
         accessibilityState={{
           selected: post.myReaction === 'like',
@@ -281,16 +280,15 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         >
           추천 {post.likes.toLocaleString()}
         </Text>
-      </TouchableOpacity>
+      </Touch>
 
-      <TouchableOpacity
+      <Touch
         accessibilityRole="button"
         style={[
           styles.reactionButton,
           post.myReaction === 'dislike' && styles.reactionButtonActiveDislike,
         ]}
         onPress={() => handleReact('dislike')}
-        activeOpacity={0.85}
         disabled={react.isPending || reactionLock.isSubmitting}
         accessibilityState={{
           selected: post.myReaction === 'dislike',
@@ -311,13 +309,12 @@ ${buildWebUrl(`travel/${post.id}`)}`,
         >
           비추천 {post.dislikes}
         </Text>
-      </TouchableOpacity>
+      </Touch>
 
       {/* 글자를 키우면 셋이 한 줄에 들어가지 않아 공유는 아이콘만 남긴다. */}
-      <TouchableOpacity
+      <Touch
         style={[styles.shareButton, isLargeText && styles.shareButtonCompact]}
         onPress={handleShare}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="여행기 공유"
       >
@@ -326,7 +323,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
           color={COLORS.textSecondary}
         />
         {!isLargeText && <Text style={styles.reactionText}>공유</Text>}
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 
@@ -360,14 +357,13 @@ ${buildWebUrl(`travel/${post.id}`)}`,
             <Text style={styles.title}>{post.title}</Text>
 
             <View style={styles.metaRow}>
-              <TouchableOpacity
+              <Touch
                 accessibilityRole="button"
                 accessibilityLabel={`${post.author} 프로필 보기`}
                 style={styles.authorTouchable}
                 onPress={() =>
                   requireLogin('profile', () => setAuthorProfileVisible(true))
                 }
-                activeOpacity={0.7}
                 hitSlop={6}
               >
                 <UserAvatar
@@ -379,7 +375,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                   size={normalize(28)}
                 />
                 <Text style={styles.metaAuthor}>{post.author}</Text>
-              </TouchableOpacity>
+              </Touch>
               {!!regionLabel && (
                 <View style={[styles.chip, styles.chipRegion]}>
                   <MapPin
@@ -415,20 +411,19 @@ ${buildWebUrl(`travel/${post.id}`)}`,
 
             {isAuthor && (
               <View style={styles.authorActions}>
-                <TouchableOpacity
+                <Touch
                   style={styles.authorActionButton}
                   onPress={() =>
                     navigation.navigate('FeedCreate', {
                       postId: String(post.id),
                     })
                   }
-                  activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityLabel="여행기 수정"
                 >
                   <Text style={styles.authorActionText}>수정</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
+                </Touch>
+                <Touch
                   style={[
                     styles.authorActionButton,
                     styles.authorActionDanger,
@@ -436,7 +431,6 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                   ]}
                   onPress={handleDeletePost}
                   disabled={deletePost.isPending}
-                  activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityLabel="여행기 삭제"
                   accessibilityState={{ disabled: deletePost.isPending }}
@@ -449,220 +443,238 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                   >
                     삭제
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               </View>
             )}
           </View>
         </View>
 
-        {hasBody && (
+        {isPlaceholderData ? (
           <>
             <View style={styles.band} />
             <View style={styles.block}>
-              <View style={styles.body}>
-                <PostContentView
-                  content={post.content}
-                  contentText={post.contentText}
-                />
-              </View>
+              <DetailBodySkeleton label="여행기를 불러오는 중" />
             </View>
           </>
-        )}
-
-        {days.length > 0 && (
-          <>
-            <View style={styles.band} />
-            <View style={[styles.block, styles.section]}>
-              <TouchableOpacity
-                style={styles.sectionHeader}
-                onPress={() => setScheduleOpen(!isScheduleOpen)}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: isScheduleOpen }}
-              >
-                <View style={styles.sectionTitleGroup}>
-                  <Text style={styles.sectionTitle}>상세 일정</Text>
-                  <Text style={styles.sectionSubtitle}>
-                    총 {totalPlaces}개의 장소
-                  </Text>
+        ) : (
+          <Animated.View
+            entering={FadeIn.duration(150)}
+            style={styles.loadedBody}
+          >
+            {hasBody && (
+              <>
+                <View style={styles.band} />
+                <View style={styles.block}>
+                  <View style={styles.body}>
+                    <PostContentView
+                      content={post.content}
+                      contentText={post.contentText}
+                    />
+                  </View>
                 </View>
-                {isScheduleOpen ? (
-                  <ChevronUp
-                    size={normalize(18)}
-                    color={COLORS.textSecondary}
-                  />
-                ) : (
-                  <ChevronDown
-                    size={normalize(18)}
-                    color={COLORS.textSecondary}
-                  />
-                )}
-              </TouchableOpacity>
+              </>
+            )}
 
-              {isScheduleOpen && (
-                <>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.dayTabs}
+            {days.length > 0 && (
+              <>
+                <View style={styles.band} />
+                <View style={[styles.block, styles.section]}>
+                  <Touch
+                    style={styles.sectionHeader}
+                    onPress={() => setScheduleOpen(!isScheduleOpen)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: isScheduleOpen }}
                   >
-                    {/* 며칠짜리인지, 흐름이 어떤지는 하루씩 봐서는 안 잡힌다. */}
-                    {days.length > 1 && (
-                      <TouchableOpacity
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected: selectedDay === ALL_DAYS }}
-                        style={[
-                          styles.dayTab,
-                          selectedDay === ALL_DAYS && styles.dayTabActive,
-                        ]}
-                        onPress={() => setSelectedDay(ALL_DAYS)}
-                        activeOpacity={0.85}
-                      >
-                        <Text
-                          style={[
-                            styles.dayTabText,
-                            selectedDay === ALL_DAYS && styles.dayTabTextActive,
-                          ]}
-                        >
-                          전체
-                        </Text>
-                      </TouchableOpacity>
+                    <View style={styles.sectionTitleGroup}>
+                      <Text style={styles.sectionTitle}>상세 일정</Text>
+                      <Text style={styles.sectionSubtitle}>
+                        총 {totalPlaces}개의 장소
+                      </Text>
+                    </View>
+                    {isScheduleOpen ? (
+                      <ChevronUp
+                        size={normalize(18)}
+                        color={COLORS.textSecondary}
+                      />
+                    ) : (
+                      <ChevronDown
+                        size={normalize(18)}
+                        color={COLORS.textSecondary}
+                      />
                     )}
-                    {days.map((day, index) => {
-                      const isActive = selectedDay === index;
-                      return (
-                        <TouchableOpacity
+                  </Touch>
+
+                  <Collapsible open={isScheduleOpen}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.dayTabs}
+                    >
+                      {/* 며칠짜리인지, 흐름이 어떤지는 하루씩 봐서는 안 잡힌다. */}
+                      {days.length > 1 && (
+                        <Touch
                           accessibilityRole="tab"
-                          accessibilityState={{ selected: isActive }}
-                          key={day.day ?? index}
+                          accessibilityState={{
+                            selected: selectedDay === ALL_DAYS,
+                          }}
                           style={[
                             styles.dayTab,
-                            isActive && styles.dayTabActive,
+                            selectedDay === ALL_DAYS && styles.dayTabActive,
                           ]}
-                          onPress={() => setSelectedDay(index)}
-                          activeOpacity={0.85}
+                          onPress={() => setSelectedDay(ALL_DAYS)}
                         >
                           <Text
                             style={[
                               styles.dayTabText,
-                              isActive && styles.dayTabTextActive,
+                              selectedDay === ALL_DAYS &&
+                                styles.dayTabTextActive,
                             ]}
                           >
-                            {day.day ?? index + 1}일차
+                            전체
                           </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </ScrollView>
+                        </Touch>
+                      )}
+                      {days.map((day, index) => {
+                        const isActive = selectedDay === index;
+                        return (
+                          <Touch
+                            accessibilityRole="tab"
+                            accessibilityState={{ selected: isActive }}
+                            key={day.day ?? index}
+                            style={[
+                              styles.dayTab,
+                              isActive && styles.dayTabActive,
+                            ]}
+                            onPress={() => setSelectedDay(index)}
+                          >
+                            <Text
+                              style={[
+                                styles.dayTabText,
+                                isActive && styles.dayTabTextActive,
+                              ]}
+                            >
+                              {day.day ?? index + 1}일차
+                            </Text>
+                          </Touch>
+                        );
+                      })}
+                    </ScrollView>
 
-                  <ScheduleTimeline
-                    entries={entries}
-                    emptyText="이 날에는 등록된 장소가 없어요"
-                    showMapLink
-                    plain
-                    onShowDetail={entry => {
-                      if (!entry.contentId) return;
-                      setPlaceDetail({
-                        contentId: entry.contentId,
-                        name: entry.name,
-                        address: entry.subtitle,
-                      });
-                    }}
-                    // 전체를 고르면 마지막 줄이 마지막 날의 끝이라 '하루'로 닫을 수 없다.
-                    endLabel={
-                      selectedDay === ALL_DAYS ? undefined : '하루 끝'
-                    }
-                  />
-                </>
-              )}
+                    <ScheduleTimeline
+                      entries={entries}
+                      emptyText="이 날에는 등록된 장소가 없어요"
+                      showMapLink
+                      plain
+                      onShowDetail={entry => {
+                        if (!entry.contentId) return;
+                        setPlaceDetail({
+                          contentId: entry.contentId,
+                          name: entry.name,
+                          address: entry.subtitle,
+                        });
+                      }}
+                      // 전체를 고르면 마지막 줄이 마지막 날의 끝이라 '하루'로 닫을 수 없다.
+                      endLabel={
+                        selectedDay === ALL_DAYS ? undefined : '하루 끝'
+                      }
+                    />
+                  </Collapsible>
+                </View>
+              </>
+            )}
+
+            <View style={styles.band} />
+            <View style={[styles.block, styles.actionCard]}>
+              {/* 가져가기는 가장 중요한 동작이라 여기 두지 않고 화면 아래에 고정한다. */}
+              {renderReactions()}
             </View>
-          </>
-        )}
 
-        <View style={styles.band} />
-        <View style={[styles.block, styles.actionCard]}>
-          {/* 가져가기는 가장 중요한 동작이라 여기 두지 않고 화면 아래에 고정한다. */}
-          {renderReactions()}
-        </View>
-
-        <View style={styles.band} />
-
-        <View
-          style={[styles.block, similarPosts.length === 0 && styles.blockFill]}
-        >
-          <CommentSection postId={post.id} commentCount={post.comments} feed />
-        </View>
-
-        {similarPosts.length > 0 && (
-          <>
             <View style={styles.band} />
 
-            <View style={[styles.block, styles.blockFill]}>
-              <Text style={styles.similarHeading}>
-                {regionLabel}의 다른 여행기
-              </Text>
-              <Text style={styles.similarSubtitle}>
-                추천이 많은 순으로 보여드려요
-              </Text>
-              {similarPosts.map(item => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={styles.similarRow}
-                  onPress={() =>
-                    // push면 여행기를 타고 넘어갈 때마다 스택이 쌓인다.
-                    navigation.replace('FeedDetail', {
-                      postId: String(item.id),
-                    })
-                  }
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.title}
-                >
-                  <FallbackImage
-                    uri={item.image}
-                    style={styles.similarThumb}
-                    fallback={
-                      <View
-                        style={[styles.similarThumb, styles.similarThumbEmpty]}
-                      >
-                        <MapPin
-                          size={normalize(16)}
-                          color={COLORS.borderStrong}
-                          strokeWidth={1.8}
-                        />
-                      </View>
-                    }
-                  />
-                  <View style={styles.similarBody}>
-                    <Text style={styles.similarTitle} numberOfLines={2}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.similarMeta} numberOfLines={1}>
-                      {[formatDuration(item.durationDays), item.author]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </Text>
-                    <Text style={styles.similarCounts}>
-                      추천 {item.likes} · 가져감 {item.forks ?? 0}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
+            <View
+              style={[
+                styles.block,
+                similarPosts.length === 0 && styles.blockFill,
+              ]}
+            >
+              <CommentSection
+                postId={post.id}
+                commentCount={post.comments}
+                feed
+              />
             </View>
-          </>
+
+            {similarPosts.length > 0 && (
+              <>
+                <View style={styles.band} />
+
+                <View style={[styles.block, styles.blockFill]}>
+                  <Text style={styles.similarHeading}>
+                    {regionLabel}의 다른 여행기
+                  </Text>
+                  <Text style={styles.similarSubtitle}>
+                    추천이 많은 순으로 보여드려요
+                  </Text>
+                  {similarPosts.map(item => (
+                    <Touch
+                      key={item.id}
+                      style={styles.similarRow}
+                      onPress={() =>
+                        // push면 여행기를 타고 넘어갈 때마다 스택이 쌓인다.
+                        navigation.replace('FeedDetail', {
+                          postId: String(item.id),
+                        })
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel={item.title}
+                    >
+                      <FallbackImage
+                        uri={item.image}
+                        style={styles.similarThumb}
+                        fallback={
+                          <View
+                            style={[
+                              styles.similarThumb,
+                              styles.similarThumbEmpty,
+                            ]}
+                          >
+                            <MapPin
+                              size={normalize(16)}
+                              color={COLORS.borderStrong}
+                              strokeWidth={1.8}
+                            />
+                          </View>
+                        }
+                      />
+                      <View style={styles.similarBody}>
+                        <Text style={styles.similarTitle} numberOfLines={2}>
+                          {item.title}
+                        </Text>
+                        <Text style={styles.similarMeta} numberOfLines={1}>
+                          {[formatDuration(item.durationDays), item.author]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </Text>
+                        <Text style={styles.similarCounts}>
+                          추천 {item.likes} · 가져감 {item.forks ?? 0}
+                        </Text>
+                      </View>
+                    </Touch>
+                  ))}
+                </View>
+              </>
+            )}
+          </Animated.View>
         )}
       </ScrollView>
       {/* 가져갈 일정이 없으면 버튼을 두지 않고, 댓글을 쓰는 동안에는 접는다. */}
       {isForkable && !isKeyboardVisible && (
         <View style={styles.footer}>
-          <TouchableOpacity
-            style={[
-              styles.forkButton,
-              isForking && styles.forkButtonDisabled,
-            ]}
+          <Touch
+            big
+            style={[styles.forkButton, isForking && styles.forkButtonDisabled]}
             onPress={handleForkPress}
             disabled={isForking}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityState={{ disabled: isForking, busy: isForking }}
           >
@@ -679,7 +691,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
             >
               {isForking ? '가져오는 중…' : '내 일정으로 가져가기'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       )}
 

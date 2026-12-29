@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import PopupModal from '../../../components/modals/PopupModal';
 import { normalize } from '../../../utils/normalize';
 import { useTextScale } from '../../../utils/textScale';
@@ -39,14 +40,14 @@ const Row = ({
       {value}
     </Text>
     {onEdit && (
-      <TouchableOpacity
+      <Touch
         onPress={onEdit}
         style={styles.editButton}
         accessibilityRole="button"
         accessibilityLabel={`${label} 수정`}
       >
         <Text style={styles.editText}>수정</Text>
-      </TouchableOpacity>
+      </Touch>
     )}
     {!last && <View style={styles.divider} />}
   </View>

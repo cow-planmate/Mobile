@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
+import { View, Text, TextInput, ScrollView } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
@@ -131,7 +132,7 @@ export const ChangePasswordScreenView = ({
                 onBlur={() => setFocusedField(null)}
                 accessibilityLabel="현재 비밀번호"
               />
-              <Pressable
+              <Touch
                 style={styles.eyeButton}
                 onPress={() => setIsCurrentVisible(!isCurrentVisible)}
                 accessibilityRole="button"
@@ -146,7 +147,7 @@ export const ChangePasswordScreenView = ({
                 ) : (
                   <Eye size={normalize(20)} color={AUTH_A.eye} />
                 )}
-              </Pressable>
+              </Touch>
             </AuthFilledField>
             {!!errors.currentPassword && (
               <InlineError message={errors.currentPassword} />
@@ -178,7 +179,7 @@ export const ChangePasswordScreenView = ({
                   onBlur={() => setFocusedField(null)}
                   accessibilityLabel="새 비밀번호"
                 />
-                <Pressable
+                <Touch
                   style={styles.eyeButton}
                   onPress={() => setIsNewVisible(!isNewVisible)}
                   accessibilityRole="button"
@@ -191,7 +192,7 @@ export const ChangePasswordScreenView = ({
                   ) : (
                     <Eye size={normalize(20)} color={AUTH_A.eye} />
                   )}
-                </Pressable>
+                </Touch>
               </AuthFilledField>
 
               <View style={styles.requirementsContainer}>
@@ -239,7 +240,7 @@ export const ChangePasswordScreenView = ({
                   onBlur={() => setFocusedField(null)}
                   accessibilityLabel="새 비밀번호 확인"
                 />
-                <Pressable
+                <Touch
                   style={styles.eyeButton}
                   onPress={() => setIsConfirmVisible(!isConfirmVisible)}
                   accessibilityRole="button"
@@ -254,7 +255,7 @@ export const ChangePasswordScreenView = ({
                   ) : (
                     <Eye size={normalize(20)} color={AUTH_A.eye} />
                   )}
-                </Pressable>
+                </Touch>
               </AuthFilledField>
 
               <View style={styles.requirementsContainer}>

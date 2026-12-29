@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { useNavigation } from '@react-navigation/native';
 import { Card, EmptyState, SectionHeader } from '../../../components/ui';
 import { ProfilePlan } from '../../../hooks/useUserProfile';
@@ -42,10 +43,9 @@ const PostRow = ({
   showCategory?: boolean;
   onPress: () => void;
 }) => (
-  <TouchableOpacity
+  <Touch
     style={styles.activityRow}
     onPress={onPress}
-    activeOpacity={0.7}
     accessibilityRole="button"
     accessibilityLabel={`${post.title} 상세 보기`}
   >
@@ -62,7 +62,7 @@ const PostRow = ({
         post.createdAt
       } · 추천 ${post.likes.toLocaleString()} · 댓글 ${post.comments.toLocaleString()}`}
     </Text>
-  </TouchableOpacity>
+  </Touch>
 );
 
 const CommentRow = ({
@@ -74,10 +74,9 @@ const CommentRow = ({
   category: string;
   onPress: () => void;
 }) => (
-  <TouchableOpacity
+  <Touch
     style={styles.activityRow}
     onPress={onPress}
-    activeOpacity={0.7}
     accessibilityRole="button"
     accessibilityLabel={`${comment.postTitle ?? '게시글'} 상세 보기`}
   >
@@ -91,19 +90,18 @@ const CommentRow = ({
       {comment.content}
     </Text>
     <Text style={styles.date}>{comment.createdAt}</Text>
-  </TouchableOpacity>
+  </Touch>
 );
 
 const LoadMoreButton = ({ onPress }: { onPress: () => void }) => (
-  <TouchableOpacity
+  <Touch
     style={styles.loadMoreButton}
     onPress={onPress}
-    activeOpacity={0.7}
     accessibilityRole="button"
     accessibilityLabel="활동 더 보기"
   >
     <Text style={styles.loadMoreText}>더 보기</Text>
-  </TouchableOpacity>
+  </Touch>
 );
 
 export function ProfileFootprintSection({ plans }: { plans: ProfilePlan[] }) {

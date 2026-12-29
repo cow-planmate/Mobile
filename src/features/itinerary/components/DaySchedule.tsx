@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Svg, { Line } from 'react-native-svg';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
@@ -47,15 +48,14 @@ const DaySchedule = React.memo(function DaySchedule({
           가고 싶은 곳을 넣어 하루를 채워 보세요
         </Text>
         {!!onAddPlace && (
-          <TouchableOpacity
+          <Touch
             style={styles.emptyButton}
             onPress={onAddPlace}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="장소 넣기"
           >
             <Text style={styles.emptyButtonText}>장소 넣기</Text>
-          </TouchableOpacity>
+          </Touch>
         )}
       </View>
     );
@@ -127,9 +127,8 @@ const ScheduleRow = React.memo(function ScheduleRow({
         <Dot />
       </View>
 
-      <TouchableOpacity
+      <Touch
         style={styles.card}
-        activeOpacity={canShowDetail ? 0.7 : 1}
         disabled={!canShowDetail}
         onPress={() => onShowDetail?.(place)}
         accessibilityRole={canShowDetail ? 'button' : undefined}
@@ -177,22 +176,21 @@ const ScheduleRow = React.memo(function ScheduleRow({
         </View>
 
         {!!mapUrl && (
-          <TouchableOpacity
+          <Touch
             style={styles.mapButton}
             onPress={() => openExternalUrl(mapUrl)}
-            activeOpacity={0.7}
             hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
             accessibilityRole="link"
             accessibilityLabel={`${place.name} 지도에서 보기`}
           >
             <ExternalLink size={normalize(21)} color="#4B5563" strokeWidth={1.8} />
             <Text style={styles.mapButtonText}>지도</Text>
-          </TouchableOpacity>
+          </Touch>
         )}
         {canShowDetail && (
           <ChevronRight size={normalize(18)} color="#9CA3AF" strokeWidth={2} />
         )}
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 });

@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import PopupModal from '../../../components/modals/PopupModal';
 import { keepWords } from '../../../utils/keepWords';
@@ -35,7 +36,7 @@ export default function RequestDialog({
   const renderButton = (label: string, accept: boolean) => {
     const busy = processing === (accept ? 'accept' : 'reject');
     return (
-      <TouchableOpacity
+      <Touch
         style={[
           styles.button,
           accept && styles.accept,
@@ -44,7 +45,6 @@ export default function RequestDialog({
         ]}
         onPress={() => onRespond(accept)}
         disabled={disabled}
-        activeOpacity={0.75}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ disabled, busy }}
@@ -59,7 +59,7 @@ export default function RequestDialog({
         >
           {label}
         </Text>
-      </TouchableOpacity>
+      </Touch>
     );
   };
 

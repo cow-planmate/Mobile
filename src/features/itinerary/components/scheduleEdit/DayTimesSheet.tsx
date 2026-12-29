@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import PopupModal from '../../../../components/common/PopupModal';
 import { useAlert } from '../../../../contexts/AlertContext';
 import { normalize } from '../../../../utils/normalize';
@@ -123,15 +118,14 @@ export default function DayTimesSheet({
                     {formatShortMonthDayWeekday(day.date)}
                   </Text>
                 </Text>
-                <TouchableOpacity
+                <Touch
                   style={styles.timeButton}
                   onPress={() => setPicking({ index, startTime: null })}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={`${index + 1}일차 시간 바꾸기, ${range}`}
                 >
                   <Text style={styles.timeText}>{range}</Text>
-                </TouchableOpacity>
+                </Touch>
               </View>
               {!!notices[index] && (
                 <Text style={styles.notice} accessibilityLiveRegion="polite">

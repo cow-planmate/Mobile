@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
 import SheetField from './SheetField';
@@ -47,14 +48,14 @@ export default function UpdateValueModal({
       footerDivider
       onClose={onClose}
       footer={
-        <TouchableOpacity
+        <Touch
+          big
           style={[styles.button, isEmpty && styles.buttonOff]}
           onPress={() => {
             onConfirm(value);
             onClose();
           }}
           disabled={isEmpty}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={confirmLabel}
           accessibilityState={{ disabled: isEmpty }}
@@ -62,7 +63,7 @@ export default function UpdateValueModal({
           <Text style={[styles.buttonText, isEmpty && styles.buttonTextOff]}>
             {confirmLabel}
           </Text>
-        </TouchableOpacity>
+        </Touch>
       }
     >
       <View style={styles.group}>

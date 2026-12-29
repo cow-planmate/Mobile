@@ -343,8 +343,10 @@ describe('ShareModal', () => {
     const share = button(tree, '공유 링크 보내기');
     expect(StyleSheet.flatten(copy.props.style).flex).toBe(1);
     expect(StyleSheet.flatten(share.props.style).flex).toBe(1);
-    expect(copy.parent).toBe(share.parent);
-    expect(StyleSheet.flatten(copy.parent!.props.style).flexDirection).toBe('row');
+    // 버튼을 감싼 눌림 틀(Touch)의 바깥이 한 줄이다. 노드째 비교하면 실패를 찍다 멈추므로 참·거짓으로 본다.
+    const row = copy.parent!.parent!;
+    expect(row === share.parent!.parent).toBe(true);
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
     act(() => tree.unmount());
   });
 
@@ -409,8 +411,9 @@ describe('ShareModal', () => {
     const tree = await mountShare();
     const copy = button(tree, '공유 링크 복사');
     const share = button(tree, '공유 링크 보내기');
-    expect(React.Children.count(copy.props.children)).toBe(2);
-    expect(React.Children.count(share.props.children)).toBe(2);
+    // 아이콘과 글자, 그리고 눌림 막.
+    expect(React.Children.count(copy.props.children)).toBe(3);
+    expect(React.Children.count(share.props.children)).toBe(3);
     act(() => tree.unmount());
   });
 
@@ -422,7 +425,7 @@ describe('ShareModal', () => {
     const tree = await mountShare();
     const [first, second] = ['홍길동', '김철수'].map(name =>
       StyleSheet.flatten(
-        button(tree, `${name} 편집 권한 삭제`).parent!.props.style,
+        button(tree, `${name} 편집 권한 삭제`).parent!.parent!.props.style,
       ),
     );
     expect(first.borderTopWidth).toBeUndefined();

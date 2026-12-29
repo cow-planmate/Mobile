@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  useWindowDimensions,
-} from 'react-native';
+import { View, Text, ScrollView, useWindowDimensions } from 'react-native';
+import Touch from '../ui/Touch';
 
 import PopupModal from './PopupModal';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
@@ -286,29 +281,27 @@ export default function CalendarModal({
           <View style={styles.calendarContainer}>
 
             <View style={styles.monthNavRow}>
-              <TouchableOpacity
+              <Touch
                 style={styles.monthNavButton}
                 onPress={handlePrevMonth}
-                activeOpacity={0.7}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="button"
                 accessibilityLabel="이전 달"
               >
                 <ChevronLeft size={20} color={COLORS.subtext} strokeWidth={2} />
-              </TouchableOpacity>
+              </Touch>
               <Text style={styles.monthLabel}>
                 {currentYear}년 {currentMonth + 1}월
               </Text>
-              <TouchableOpacity
+              <Touch
                 style={styles.monthNavButton}
                 onPress={handleNextMonth}
-                activeOpacity={0.7}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="button"
                 accessibilityLabel="다음 달"
               >
                 <ChevronRight size={20} color={COLORS.subtext} strokeWidth={2} />
-              </TouchableOpacity>
+              </Touch>
             </View>
 
             <View style={styles.weekDaysRow}>
@@ -354,12 +347,11 @@ export default function CalendarModal({
                 const dayLabel = `${item.date.getFullYear()}년 ${item.date.getMonth() + 1}월 ${item.date.getDate()}일 ${WEEK_DAYS[item.date.getDay()]}요일`;
 
                 return (
-                  <TouchableOpacity
+                  <Touch
                     key={index}
                     style={styles.dayCell}
                     onPress={() => onDayPress(item.date, item.isCurrentMonth)}
                     disabled={isPast}
-                    activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityLabel={dayLabel}
                     accessibilityState={{ selected: isSelected, disabled: isPast }}
@@ -399,7 +391,7 @@ export default function CalendarModal({
                         <Text style={styles.todayLabel}>오늘</Text>
                       )}
                     </View>
-                  </TouchableOpacity>
+                  </Touch>
                 );
               })}
             </View>

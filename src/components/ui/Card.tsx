@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  View,
-  TouchableOpacity,
-  StyleSheet,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
+import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import Touch from './Touch';
 import { normalize } from '../../utils/normalize';
 
 export type CardVariant = 'elevated' | 'outlined' | 'flat';
@@ -49,16 +44,15 @@ export default function Card({
   }
 
   return (
-    <TouchableOpacity
+    <Touch
       style={composed}
       onPress={onPress}
       onLongPress={onLongPress}
-      activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
       {children}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

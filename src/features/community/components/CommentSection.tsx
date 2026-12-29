@@ -4,12 +4,11 @@ import {
   View,
   Text,
   TextInput,
-  Pressable,
-  TouchableOpacity,
   StyleSheet,
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import CornerDownRight from 'lucide-react-native/dist/esm/icons/corner-down-right';
 import Send from 'lucide-react-native/dist/esm/icons/send';
@@ -82,14 +81,14 @@ const CommentComposer = React.memo(function CommentComposer({
   return (
     <View style={containerStyle ?? styles.inputRow}>
       {!editable && onLockedPress ? (
-        <Pressable
+        <Touch
           style={styles.lockedInput}
           onPress={onLockedPress}
           accessibilityRole="button"
           accessibilityLabel={placeholder}
         >
           <Text style={styles.lockedInputText}>{placeholder}</Text>
-        </Pressable>
+        </Touch>
       ) : (
         <TextInput
           style={styles.input}
@@ -102,7 +101,7 @@ const CommentComposer = React.memo(function CommentComposer({
           accessibilityLabel={placeholder}
         />
       )}
-      <TouchableOpacity
+      <Touch
         style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
         onPress={handlePress}
         disabled={isDisabled}
@@ -112,7 +111,7 @@ const CommentComposer = React.memo(function CommentComposer({
         accessibilityState={{ disabled: isDisabled }}
       >
         <Send size={normalize(15)} color={canSend ? '#FFFFFF' : '#4B5563'} />
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 });
@@ -141,20 +140,20 @@ const CommentEditor = React.memo(function CommentEditor({
         accessibilityLabel="댓글 수정"
       />
       <View style={styles.commentActions}>
-        <TouchableOpacity
+        <Touch
           onPress={() => onSubmit(text)}
           hitSlop={6}
           accessibilityRole="button"
         >
           <Text style={styles.actionPrimary}>저장</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </Touch>
+        <Touch
           onPress={onCancel}
           hitSlop={6}
           accessibilityRole="button"
         >
           <Text style={styles.action}>취소</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
     </View>
   );
@@ -309,7 +308,7 @@ export default function CommentSection({
               style={styles.replyIcon}
             />
           )}
-          <TouchableOpacity
+          <Touch
             onPress={() =>
               requireLogin('profile', () => setProfileTarget(comment))
             }
@@ -323,7 +322,7 @@ export default function CommentSection({
               avatarHash={comment.authorAvatarHash}
               size={normalize(isReply ? 28 : 32)}
             />
-          </TouchableOpacity>
+          </Touch>
           <View style={styles.commentBody}>
             <View style={styles.commentMeta}>
               <Text
@@ -351,7 +350,7 @@ export default function CommentSection({
                 <Text style={styles.commentText}>{comment.content}</Text>
                 <View style={styles.commentActions}>
                   {!isReply && isLoggedIn && (
-                    <TouchableOpacity
+                    <Touch
                       accessibilityRole="button"
                       onPress={() => {
                         setReplyingTo(
@@ -364,12 +363,12 @@ export default function CommentSection({
                       <Text style={[styles.action, styles.actionBold]}>
                         답글 달기
                       </Text>
-                    </TouchableOpacity>
+                    </Touch>
                   )}
                   <SendMessageButton compact target={comment} />
                   {isAuthor && (
                     <>
-                      <TouchableOpacity
+                      <Touch
                         accessibilityRole="button"
                         onPress={() => {
                           setEditingId(comment.id);
@@ -378,8 +377,8 @@ export default function CommentSection({
                         hitSlop={6}
                       >
                         <Text style={styles.action}>수정</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
+                      </Touch>
+                      <Touch
                         accessibilityRole="button"
                         onPress={() =>
                           handleDelete(comment.id, replies.length > 0)
@@ -387,7 +386,7 @@ export default function CommentSection({
                         hitSlop={6}
                       >
                         <Text style={styles.actionDanger}>삭제</Text>
-                      </TouchableOpacity>
+                      </Touch>
                     </>
                   )}
                 </View>
@@ -445,7 +444,7 @@ export default function CommentSection({
         <>
           {topLevel.map(comment => renderComment(comment, false))}
           {commentsQuery.hasNextPage && (
-            <TouchableOpacity
+            <Touch
               accessibilityRole="button"
               accessibilityLabel="댓글 더 보기"
               style={styles.loadMoreButton}
@@ -461,7 +460,7 @@ export default function CommentSection({
               ) : (
                 <Text style={styles.loadMoreText}>댓글 더 보기</Text>
               )}
-            </TouchableOpacity>
+            </Touch>
           )}
         </>
       )}

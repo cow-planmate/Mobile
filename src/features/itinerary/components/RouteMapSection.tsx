@@ -9,12 +9,12 @@ import React, {
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   PermissionsAndroid,
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -506,11 +506,10 @@ export default function RouteMapSection({
       {showMapControls && (
         <Animated.View style={[sectionStyles.mapControls, controlsStyle]}>
           {onApplyOptimizedOrder && points.length >= 3 && (
-            <TouchableOpacity
+            <Touch
               style={[sectionStyles.mapControl, sectionStyles.optimizeButton]}
               onPress={handleOptimizeOrder}
               disabled={isOptimizing}
-              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityState={{ disabled: isOptimizing, busy: isOptimizing }}
             >
@@ -531,14 +530,13 @@ export default function RouteMapSection({
               >
                 {isOptimizing ? '순서 찾는 중' : '가까운 순서로 정리'}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           )}
 
-          <TouchableOpacity
+          <Touch
             style={sectionStyles.mapControl}
             onPress={handleLocate}
             disabled={isLocating}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="내 위치로 이동"
             accessibilityState={{ disabled: isLocating }}
@@ -552,7 +550,7 @@ export default function RouteMapSection({
                 strokeWidth={1.9}
               />
             )}
-          </TouchableOpacity>
+          </Touch>
         </Animated.View>
       )}
 

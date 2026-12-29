@@ -8,9 +8,9 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Touch from '../ui/Touch';
 import Animated, {
   Easing,
   runOnJS,
@@ -181,7 +181,7 @@ export default function SheetModal({
             </View>
             <View style={styles.headerRight}>
               {headerAction}
-              <TouchableOpacity
+              <Touch
                 onPress={onClose}
                 hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
                 accessibilityRole="button"
@@ -190,7 +190,7 @@ export default function SheetModal({
                 <View style={styles.closeMark}>
                   <X size={normalize(16)} color={'#6B7280'} strokeWidth={2} />
                 </View>
-              </TouchableOpacity>
+              </Touch>
             </View>
           </View>
 

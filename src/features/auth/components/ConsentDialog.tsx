@@ -5,12 +5,14 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
+import Animated from 'react-native-reanimated';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { AUTH_A, COLORS, FONTS } from '../authTokens';
+import { useDialogMotion } from '../../../hooks/useDialogMotion';
 import { sf, sp } from '../../../utils/normalize';
 
 interface ConsentSection {
@@ -64,33 +66,39 @@ export default function ConsentDialog({
 }: ConsentDialogProps) {
   const { width, height } = useWindowDimensions();
   const cardWidth = width - sf(20) * 2;
+  const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
 
   return (
     <Modal
-      visible={visible}
+      visible={mounted}
       transparent
-      animationType="fade"
+      animationType="none"
       onRequestClose={onClose}
     >
       <View style={styles.overlay} accessibilityViewIsModal>
+        <Animated.View style={[styles.backdrop, backdropStyle]} />
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessible={false}
           importantForAccessibility="no"
         />
-        <View
-          style={[styles.card, { width: cardWidth, maxHeight: height * 0.82 }]}
+        <Animated.View
+          style={[
+            styles.card,
+            { width: cardWidth, maxHeight: height * 0.82 },
+            cardStyle,
+          ]}
         >
           <View style={styles.header}>
-            <TouchableOpacity
+            <Touch
               onPress={onClose}
               style={styles.closeButton}
               accessibilityRole="button"
               accessibilityLabel="개인정보 수집·이용 동의 닫기"
             >
               <X size={sf(20)} color={AUTH_A.text} />
-            </TouchableOpacity>
+            </Touch>
           </View>
           <View style={styles.divider} />
 
@@ -114,7 +122,7 @@ export default function ConsentDialog({
           </ScrollView>
           <View style={styles.divider} />
           <View style={styles.bottomSpace} />
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -125,6 +133,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   card: {

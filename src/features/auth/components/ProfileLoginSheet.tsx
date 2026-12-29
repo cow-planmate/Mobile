@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import PopupModal from '../../../components/modals/PopupModal';
@@ -67,10 +68,10 @@ export default function ProfileLoginSheet({
         footer={null}
       >
         <View style={styles.body}>
-          <TouchableOpacity
+          <Touch
+            big
             style={styles.googleButton}
             onPress={handleGoogle}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="Google로 계속하기"
           >
@@ -78,25 +79,23 @@ export default function ProfileLoginSheet({
               <GoogleIcon size={normalize(20)} />
             </View>
             <Text style={styles.googleText}>Google로 계속하기</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
             style={styles.emailButton}
             onPress={() => goTo('Login')}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="이메일로 로그인"
           >
             <Text style={styles.emailText}>이메일로 로그인</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
             style={styles.signupButton}
             onPress={() => goTo('Signup')}
-            activeOpacity={0.6}
             accessibilityRole="button"
             accessibilityLabel="이메일로 가입"
           >
             <Text style={styles.signupText}>이메일로 가입</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       </PopupModal>
       <SnsLoginModal

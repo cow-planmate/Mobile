@@ -3,10 +3,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import Svg, { Path } from 'react-native-svg';
 import ArrowRight from 'lucide-react-native/dist/esm/icons/arrow-right';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
@@ -270,22 +270,20 @@ export default function DepartureDateSheet({
         </Text>
 
         <View style={styles.monthRow}>
-          <TouchableOpacity
+          <Touch
             style={styles.monthButton}
             onPress={() => moveMonth(-1)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="이전 달"
           >
             <ChevronLeft size={normalize(20)} color="#4B5563" strokeWidth={2} />
-          </TouchableOpacity>
+          </Touch>
           <Text style={styles.monthLabel}>
             {month.getFullYear()}년 {month.getMonth() + 1}월
           </Text>
-          <TouchableOpacity
+          <Touch
             style={styles.monthButton}
             onPress={() => moveMonth(1)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="다음 달"
           >
@@ -294,7 +292,7 @@ export default function DepartureDateSheet({
               color="#4B5563"
               strokeWidth={2}
             />
-          </TouchableOpacity>
+          </Touch>
         </View>
 
         <View style={styles.weekdays}>
@@ -348,11 +346,10 @@ export default function DepartureDateSheet({
                 const isStart = !!picked && diffDays(picked, date) === 0;
                 const isMoved = !!picked && isWithin(date, picked, span);
                 return (
-                  <TouchableOpacity
+                  <Touch
                     key={date.getTime()}
                     style={styles.day}
                     onPress={() => handleDayPress(date)}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={`${date.getFullYear()}년 ${
                       date.getMonth() + 1
@@ -374,7 +371,7 @@ export default function DepartureDateSheet({
                         {date.getDate()}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </Touch>
                 );
               })}
             </View>

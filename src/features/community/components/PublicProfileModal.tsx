@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { useQuery } from '@tanstack/react-query';
 import { FAIL_WHEN_OFFLINE } from '../../../api/queryOptions';
 import { useNavigation } from '@react-navigation/native';
@@ -81,7 +82,7 @@ const ActionButton = ({
   busy?: boolean;
   disabled?: boolean;
 }) => (
-  <TouchableOpacity
+  <Touch
     style={[
       styles.action,
       primary && styles.actionPrimary,
@@ -89,7 +90,6 @@ const ActionButton = ({
     ]}
     onPress={onPress}
     disabled={busy || disabled}
-    activeOpacity={0.85}
     accessibilityRole="button"
     accessibilityLabel={label}
     accessibilityState={{ disabled: busy || disabled, busy }}
@@ -104,7 +104,7 @@ const ActionButton = ({
     >
       {label}
     </Text>
-  </TouchableOpacity>
+  </Touch>
 );
 
 export default function PublicProfileModal({

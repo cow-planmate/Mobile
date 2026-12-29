@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import { Spinner } from '../../../../components/common/LoadingSpinner';
 import PopupModal from '../../../../components/common/PopupModal';
 import { SegmentedTabs } from '../../../../components/ui';
 import { Bone, Skeleton } from '../../../../components/ui/Skeleton';
 import Toast from 'react-native-toast-message';
-import Check from 'lucide-react-native/dist/esm/icons/check';
 import Pencil from 'lucide-react-native/dist/esm/icons/pencil';
 import {
   CHECKLIST_CONTENT_MAX_LENGTH,
@@ -21,6 +21,7 @@ import {
   useReorderChecklistItems,
   useToggleChecklistItem,
 } from '../../hooks/useChecklistQueries';
+import CheckMark from './CheckMark';
 import ChecklistDragList from './ChecklistDragList';
 import { normalize } from '../../../../utils/normalize';
 import { useAlert } from '../../../../contexts/AlertContext';
@@ -72,6 +73,8 @@ export default function ChecklistSheet({
   const [editingText, setEditingText] = useState('');
   const [isDraftFocused, setIsDraftFocused] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // 지운 줄은 서버의 답을 기다리는 동안 먼저 접는다. 실패하면 다시 펼친다.
+  const [leavingItemId, setLeavingItemId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!visible) {
@@ -180,7 +183,13 @@ export default function ChecklistSheet({
               if (editingItemId === itemId) {
                 cancelEditing();
               }
-              deleteItem.mutate(itemId, { onError: showError });
+              setLeavingItemId(itemId);
+              deleteItem.mutate(itemId, {
+                onError: error => {
+                  setLeavingItemId(null);
+                  showError(error);
+                },
+              });
             },
           },
         ],
@@ -258,6 +267,7 @@ export default function ChecklistSheet({
         onRefresh={handleRefresh}
         onReorder={handleReorder}
         revealId={editingItemId}
+        leavingId={leavingItemId}
         renderItem={(item, handle, active) => {
           const isLast = items[items.length - 1]?.itemId === item.itemId;
           const divider = !isLast && <View style={styles.divider} />;
@@ -276,14 +286,13 @@ export default function ChecklistSheet({
                     returnKeyType="done"
                     autoFocus
                   />
-                  <TouchableOpacity
+                  <Touch
                     style={[
                       styles.submitButton,
                       !canSubmitEdit && styles.submitButtonDisabled,
                     ]}
                     onPress={handleSubmitEdit}
                     disabled={!canSubmitEdit}
-                    activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityLabel="수정 저장"
                     accessibilityState={{ disabled: !canSubmitEdit }}
@@ -296,14 +305,13 @@ export default function ChecklistSheet({
                     >
                       저장
                     </Text>
-                  </TouchableOpacity>
+                  </Touch>
                 </View>
                 <View style={styles.editActions}>
-                  <TouchableOpacity
+                  <Touch
                     style={styles.editAction}
                     onPress={() => handleDelete(item.itemId, item.content)}
                     disabled={isMutating}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={`${item.content} 삭제`}
                     accessibilityState={{ disabled: isMutating }}
@@ -313,16 +321,15 @@ export default function ChecklistSheet({
                     >
                       삭제
                     </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Touch>
+                  <Touch
                     style={styles.editAction}
                     onPress={cancelEditing}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel="수정 취소"
                   >
                     <Text style={styles.editActionLabel}>취소</Text>
-                  </TouchableOpacity>
+                  </Touch>
                 </View>
                 {divider}
               </View>
@@ -338,14 +345,13 @@ export default function ChecklistSheet({
               ]}
             >
               {canManage && handle}
-              <TouchableOpacity
+              <Touch
                 style={[
                   styles.itemToggle,
                   canManage && styles.itemToggleAfterHandle,
                 ]}
                 onPress={() => handleToggle(item)}
                 disabled={isMutating}
-                activeOpacity={0.7}
                 accessibilityRole="checkbox"
                 accessibilityLabel={item.content}
                 accessibilityState={{
@@ -359,13 +365,7 @@ export default function ChecklistSheet({
                     item.isChecked && styles.checkboxChecked,
                   ]}
                 >
-                  {item.isChecked && (
-                    <Check
-                      size={normalize(15)}
-                      color={COLORS.white}
-                      strokeWidth={3}
-                    />
-                  )}
+                  <CheckMark checked={item.isChecked} />
                 </View>
                 <Text
                   style={[
@@ -375,13 +375,12 @@ export default function ChecklistSheet({
                 >
                   {item.content}
                 </Text>
-              </TouchableOpacity>
+              </Touch>
               {canManage && (
-                <TouchableOpacity
+                <Touch
                   style={styles.itemAction}
                   onPress={() => startEditing(item)}
                   disabled={isMutating}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={`${item.content} 수정`}
                   accessibilityState={{ disabled: isMutating }}
@@ -391,7 +390,7 @@ export default function ChecklistSheet({
                     color={COLORS.textMuted}
                     strokeWidth={1.8}
                   />
-                </TouchableOpacity>
+                </Touch>
               )}
               {divider}
             </View>
@@ -418,6 +417,7 @@ export default function ChecklistSheet({
     isLoading,
     isMutating,
     items,
+    leavingItemId,
   ]);
 
   return (
@@ -436,16 +436,15 @@ export default function ChecklistSheet({
           <Text style={styles.stateText}>
             인터넷 연결을 확인하고 다시 시도해 주세요.
           </Text>
-          <TouchableOpacity
+          <Touch
             style={styles.retryButton}
             onPress={() => {
               refetch().catch(() => undefined);
             }}
-            activeOpacity={0.7}
             accessibilityRole="button"
           >
             <Text style={styles.retryLabel}>다시 시도</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       ) : (
         <>
@@ -480,14 +479,13 @@ export default function ChecklistSheet({
               maxLength={CHECKLIST_CONTENT_MAX_LENGTH}
               returnKeyType="done"
             />
-            <TouchableOpacity
+            <Touch
               style={[
                 styles.submitButton,
                 !canSubmitDraft && styles.submitButtonDisabled,
               ]}
               onPress={handleAdd}
               disabled={!canSubmitDraft}
-              activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel="항목 추가"
               accessibilityState={{ disabled: !canSubmitDraft }}
@@ -504,7 +502,7 @@ export default function ChecklistSheet({
                   추가
                 </Text>
               )}
-            </TouchableOpacity>
+            </Touch>
           </View>
 
           {body}

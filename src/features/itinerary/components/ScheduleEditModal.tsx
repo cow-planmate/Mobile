@@ -1,11 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Minus from 'lucide-react-native/dist/esm/icons/minus';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
@@ -154,10 +149,9 @@ export default function ScheduleEditModal({
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <TouchableOpacity
+          <Touch
             style={[styles.row, isLargeText && styles.rowLargeText]}
             onPress={() => setStep('start')}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`출발일 바꾸기, ${formatShortMonthDayWeekday(
               start,
@@ -188,7 +182,7 @@ export default function ScheduleEditModal({
               color="#6B7280"
               strokeWidth={2}
             />
-          </TouchableOpacity>
+          </Touch>
 
           <View style={[
               styles.row,
@@ -208,11 +202,10 @@ export default function ScheduleEditModal({
               </Text>
             </View>
             <View style={styles.counter}>
-              <TouchableOpacity
+              <Touch
                 style={[styles.counterButton, isMin && styles.counterButtonOff]}
                 onPress={() => changeCount(-1)}
                 disabled={isMin}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel="하루 줄이기"
                 accessibilityState={{ disabled: isMin }}
@@ -222,13 +215,12 @@ export default function ScheduleEditModal({
                   color={isMin ? '#B8BFC9' : '#1A1A1A'}
                   strokeWidth={2.2}
                 />
-              </TouchableOpacity>
+              </Touch>
               <Text style={styles.count}>{count}일</Text>
-              <TouchableOpacity
+              <Touch
                 style={[styles.counterButton, isMax && styles.counterButtonOff]}
                 onPress={() => changeCount(1)}
                 disabled={isMax}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel="하루 늘리기"
                 accessibilityState={{ disabled: isMax }}
@@ -238,18 +230,17 @@ export default function ScheduleEditModal({
                   color={isMax ? '#B8BFC9' : '#1A1A1A'}
                   strokeWidth={2.2}
                 />
-              </TouchableOpacity>
+              </Touch>
             </View>
           </View>
 
-          <TouchableOpacity
+          <Touch
             style={[
               styles.row,
               styles.divided,
               isLargeText && styles.rowLargeText,
             ]}
             onPress={() => setStep('times')}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="하루 시간 바꾸기"
           >
@@ -262,7 +253,7 @@ export default function ScheduleEditModal({
               color="#6B7280"
               strokeWidth={2}
             />
-          </TouchableOpacity>
+          </Touch>
         </ScrollView>
       </PopupModal>
 

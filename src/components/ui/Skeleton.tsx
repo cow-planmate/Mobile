@@ -47,7 +47,8 @@ export function Skeleton({
   delayMs = SKELETON_DELAY_MS,
   children,
 }: SkeletonProps) {
-  const [visible, setVisible] = useState(false);
+  // 기다리지 않는 뼈대는 첫 그림부터 보여 빈 화면이 끼지 않게 한다.
+  const [visible, setVisible] = useState(delayMs === 0);
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(0);
 

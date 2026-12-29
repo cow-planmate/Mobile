@@ -4,9 +4,9 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import CircleAlert from 'lucide-react-native/dist/esm/icons/circle-alert';
 import LockKeyhole from 'lucide-react-native/dist/esm/icons/lock-keyhole';
@@ -142,7 +142,8 @@ export default function EditAccessGate({
         </View>
 
         <View style={styles.actions}>
-          <TouchableOpacity
+          <Touch
+            big
             style={[
               styles.button,
               styles.primaryButton,
@@ -150,7 +151,6 @@ export default function EditAccessGate({
             ]}
             onPress={handleRequest}
             disabled={isLocked || !planId}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityState={{
               disabled: isLocked || !planId,
@@ -171,16 +171,15 @@ export default function EditAccessGate({
                 ? '요청 완료'
                 : '편집 권한 요청하기'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
 
-          <TouchableOpacity
+          <Touch
             style={[styles.button, styles.secondaryButton]}
             onPress={onGoBack}
-            activeOpacity={0.85}
             accessibilityRole="button"
           >
             <Text style={styles.buttonText}>돌아가기</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
         {visible && <AppToast />}
       </View>

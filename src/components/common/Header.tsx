@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Modal,
   Pressable,
@@ -11,6 +10,7 @@ import {
   AccessibilityInfo,
   Easing,
 } from 'react-native';
+import Touch from '../ui/Touch';
 import { useNavigation } from '@react-navigation/native';
 import { INITIAL_TAB } from '../../navigation/types';
 import UserIcon from 'lucide-react-native/dist/esm/icons/user';
@@ -169,31 +169,29 @@ const Header: React.FC<HeaderProps> = ({
         },
       ]}
     >
-      <TouchableOpacity
+      <Touch
         style={styles.logoButton}
         onPress={handleLogoPress}
-        activeOpacity={0.7}
         hitSlop={{ top: 10, bottom: 10, left: 8, right: 16 }}
         accessibilityRole="button"
         accessibilityLabel="일정 생성으로 이동"
       >
         <Logo width={normalize(95)} height={normalize(21)} />
-      </TouchableOpacity>
+      </Touch>
       <View style={styles.topIcons}>
         {!user ? (
-          <TouchableOpacity
+          <Touch
             style={styles.loginButton}
             onPress={openLoginSheet}
-            activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel="로그인"
           >
             <Text style={styles.loginButtonText}>로그인</Text>
-          </TouchableOpacity>
+          </Touch>
         ) : (
           <>
-            <TouchableOpacity
+            <Touch
               onPress={onNotificationPress}
               style={styles.bellButton}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -215,9 +213,9 @@ const Header: React.FC<HeaderProps> = ({
                   </Text>
                 </View>
               )}
-            </TouchableOpacity>
+            </Touch>
 
-            <TouchableOpacity
+            <Touch
               onPress={() => navigation.navigate('Social')}
               style={styles.bellButton}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -239,9 +237,9 @@ const Header: React.FC<HeaderProps> = ({
                   </Text>
                 </View>
               )}
-            </TouchableOpacity>
+            </Touch>
 
-            <TouchableOpacity
+            <Touch
               style={styles.profileButton}
               onPress={handleProfilePress}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -264,7 +262,7 @@ const Header: React.FC<HeaderProps> = ({
                   fallback={<UserIcon size={normalize(14)} color={'#6B7280'} />}
                 />
               </View>
-            </TouchableOpacity>
+            </Touch>
           </>
         )}
       </View>
@@ -333,26 +331,24 @@ const Header: React.FC<HeaderProps> = ({
                 )}
               </View>
             </View>
-            <TouchableOpacity
+            <Touch
               style={styles.menuItem}
               onPress={() => handleMenuItemPress('profile')}
               accessibilityRole="button"
               accessibilityLabel="마이페이지"
-              activeOpacity={0.65}
             >
               <Text style={styles.menuText}>마이페이지</Text>
               <ChevronRight size={normalize(16)} color={'#6B7280'} />
-            </TouchableOpacity>
+            </Touch>
 
-            <TouchableOpacity
+            <Touch
               style={styles.menuItem}
               onPress={() => handleMenuItemPress('logout')}
               accessibilityRole="button"
               accessibilityLabel="로그아웃"
-              activeOpacity={0.65}
             >
               <Text style={styles.logoutText}>로그아웃</Text>
-            </TouchableOpacity>
+            </Touch>
           </Animated.View>
         </View>
       </Modal>

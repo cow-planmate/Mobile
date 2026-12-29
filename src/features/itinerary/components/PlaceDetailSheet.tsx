@@ -5,14 +5,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  Image,
-  Linking,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Image, Linking, ScrollView, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { useTextScale } from '../../../utils/textScale';
 import { formatUseTime } from '../utils/formatUseTime';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
@@ -271,23 +265,23 @@ export default function PlaceDetailSheet({
       footerDivider={!!mapUrl || !!onAdd}
       footer={
         onAdd ? (
-          <TouchableOpacity
+          <Touch
+            big
             style={styles.mapButton}
             onPress={() => {
               onClose();
               onAdd();
             }}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="일정에 넣기"
           >
             <Text style={styles.mapButtonText}>일정에 넣기</Text>
-          </TouchableOpacity>
+          </Touch>
         ) : mapUrl ? (
-          <TouchableOpacity
+          <Touch
+            big
             style={styles.mapButton}
             onPress={() => openExternalUrl(mapUrl)}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="지도에서 보기"
           >
@@ -297,7 +291,7 @@ export default function PlaceDetailSheet({
               strokeWidth={1.8}
             />
             <Text style={styles.mapButtonText}>지도에서 보기</Text>
-          </TouchableOpacity>
+          </Touch>
         ) : null
       }
     >
@@ -449,9 +443,8 @@ export default function PlaceDetailSheet({
                 {overview || '등록된 소개 정보가 없어요.'}
               </Text>
               {!!overview && (
-                <TouchableOpacity
+                <Touch
                   onPress={() => setOverviewOpen(open => !open)}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={
                     isOverviewOpen ? '소개 접기' : '소개 더 보기'
@@ -460,7 +453,7 @@ export default function PlaceDetailSheet({
                   <Text style={styles.moreText}>
                     {isOverviewOpen ? '접기' : '더 보기'}
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               )}
             </View>
 
@@ -563,10 +556,9 @@ export default function PlaceDetailSheet({
             )}
 
             {!!cleanText(detail?.homepage) && (
-              <TouchableOpacity
+              <Touch
                 style={styles.homepage}
                 onPress={openHomepage}
-                activeOpacity={0.85}
                 accessibilityRole="button"
                 accessibilityLabel="공식 홈페이지 열기"
               >
@@ -576,7 +568,7 @@ export default function PlaceDetailSheet({
                   color={COLORS.textLabel}
                   strokeWidth={1.8}
                 />
-              </TouchableOpacity>
+              </Touch>
             )}
 
             <View style={styles.sourceNotice}>

@@ -1,11 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
@@ -100,24 +95,22 @@ export default function NotificationGuide({ enabled }: { enabled: boolean }) {
       footerDivider
       footer={
         <View style={styles.actions}>
-          <TouchableOpacity
+          <Touch
             style={styles.button}
             onPress={close}
-            activeOpacity={0.75}
             accessibilityRole="button"
           >
             <Text style={styles.buttonText}>나중에</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
             style={[styles.button, styles.accept]}
             onPress={handleAccept}
-            activeOpacity={0.75}
             accessibilityRole="button"
           >
             <Text style={[styles.buttonText, styles.acceptText]}>
               알림 받기
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       }
     >

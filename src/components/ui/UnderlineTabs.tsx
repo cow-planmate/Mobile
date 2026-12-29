@@ -3,11 +3,11 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StyleSheet,
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import Touch from './Touch';
 import { normalize } from '../../utils/normalize';
 import CountBadge from './CountBadge';
 
@@ -66,7 +66,7 @@ export default function UnderlineTabs({
     const activeLabel =
       plain || mono ? styles.labelActivePlain : styles.labelActive;
     return (
-      <TouchableOpacity
+      <Touch
         key={item.key}
         style={[
           styles.tab,
@@ -77,7 +77,6 @@ export default function UnderlineTabs({
           isActive && mono && styles.tabActiveMono,
         ]}
         onPress={() => onSelect(item.key)}
-        activeOpacity={0.7}
         accessibilityRole="tab"
         accessibilityLabel={item.accessibilityLabel}
         accessibilityState={{ selected: isActive }}
@@ -107,7 +106,7 @@ export default function UnderlineTabs({
           </Text>
         ) : null}
         {item.badge ? <CountBadge count={item.badge} /> : null}
-      </TouchableOpacity>
+      </Touch>
     );
   });
 

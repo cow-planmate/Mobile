@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EdgeScrollView } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
@@ -79,22 +74,20 @@ export default function OptimizedOrderSheet({
       </EdgeScrollView>
       <Text style={styles.note}>함께 짜는 멤버에게도 바뀐 순서로 보여요.</Text>
       <View style={styles.actions}>
-        <TouchableOpacity
+        <Touch
           style={[styles.button, styles.cancel]}
           onPress={onCancel}
-          activeOpacity={0.8}
           accessibilityRole="button"
         >
           <Text style={styles.cancelText}>취소</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </Touch>
+        <Touch
           style={[styles.button, styles.apply]}
           onPress={onApply}
-          activeOpacity={0.8}
           accessibilityRole="button"
         >
           <Text style={styles.applyText}>이 순서로 바꾸기</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
     </View>
   );

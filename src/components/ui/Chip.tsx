@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  TouchableOpacity,
-  Text,
-  View,
-  StyleSheet,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
+import { Text, View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import Touch from './Touch';
 import { normalize } from '../../utils/normalize';
 
 export type ChipVariant = 'solid' | 'soft';
@@ -39,7 +33,7 @@ export default function Chip({
     : styles.softSelectedText;
 
   return (
-    <TouchableOpacity
+    <Touch
       style={[
         styles.base,
         size === 's' ? styles.sizeS : styles.sizeM,
@@ -49,7 +43,6 @@ export default function Chip({
       ]}
       onPress={onPress}
       disabled={!onPress}
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={count === undefined ? label : `${label} ${count}개`}
@@ -76,7 +69,7 @@ export default function Chip({
           {count}
         </Text>
       ) : null}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

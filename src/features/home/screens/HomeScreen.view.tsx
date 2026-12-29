@@ -14,7 +14,6 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   StatusBar,
   Dimensions,
   FlatList,
@@ -22,6 +21,7 @@ import {
   Animated,
   Easing,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import FastImage from 'react-native-fast-image';
 import {
   CalendarModal,
@@ -82,10 +82,9 @@ const InputRow = ({
 }: InputRowProps) => {
   const hasValue = Boolean(value);
   return (
-    <TouchableOpacity
+    <Touch
       style={styles.formRow}
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={`${a11yLabel}, ${hasValue ? value : a11yPlaceholder}`}
     >
@@ -106,7 +105,7 @@ const InputRow = ({
         strokeWidth={2}
         style={{ marginRight: -normalize(4) }}
       />
-    </TouchableOpacity>
+    </Touch>
   );
 };
 
@@ -114,15 +113,14 @@ const InputRow = ({
 const DraftRow = ({ draft }: { draft: ResumableDraft }) => {
   const isLargeText = useTextScale() > 1;
   const resumeButton = (
-    <TouchableOpacity
+    <Touch
       style={[styles.pickButton, isLargeText && styles.draftResumeLargeText]}
       onPress={draft.onResume}
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={`작성하던 ${draft.destination} 일정 이어서 만들기`}
     >
       <Text style={styles.pickButtonText}>이어서 만들기</Text>
-    </TouchableOpacity>
+    </Touch>
   );
 
   return (
@@ -135,15 +133,14 @@ const DraftRow = ({ draft }: { draft: ResumableDraft }) => {
           <Text style={styles.draftCount}>{`${draft.placeCount}곳 담음`}</Text>
         </View>
         {!isLargeText && resumeButton}
-        <TouchableOpacity
+        <Touch
           style={styles.draftDiscard}
           onPress={draft.onDiscard}
-          activeOpacity={0.6}
           accessibilityRole="button"
           accessibilityLabel="작성하던 일정 버리기"
         >
           <CloseIcon size={normalize(20)} color="#4B5563" strokeWidth={2} />
-        </TouchableOpacity>
+        </Touch>
       </View>
       {isLargeText && resumeButton}
     </View>
@@ -487,8 +484,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                 }}
                 extraData={heroIndex}
                 renderItem={({ item }) => (
-                  <TouchableOpacity
-                    activeOpacity={spotCount > 1 ? 0.9 : 1}
+                  <Touch
                     onPress={showNextSpot}
                     disabled={spotCount < 2}
                     accessibilityRole={spotCount > 1 ? 'button' : undefined}
@@ -505,7 +501,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                       resizeMode={FastImage.resizeMode.cover}
                       accessible={false}
                     />
-                  </TouchableOpacity>
+                  </Touch>
                 )}
               />
               {overlaySpot && (
@@ -576,17 +572,16 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                 </Animated.Text>
               </View>
               {!destination && currentSpot && (
-                <TouchableOpacity
+                <Touch
                   style={styles.pickButton}
                   onPress={handlePickSpot}
-                  activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityLabel={`여기로 정하기, ${
                     currentSpot.region ?? ''
                   } ${currentSpot.place}`}
                 >
                   <Text style={styles.pickButtonText}>여기로 정하기</Text>
-                </TouchableOpacity>
+                </Touch>
               )}
             </View>
           </View>
@@ -626,11 +621,11 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         </View>
 
         {/* 다 채우기 전에는 회색으로 보인다. 눌러도 아무 일도 하지 않는다. */}
-        <TouchableOpacity
+        <Touch
+          big
           style={[styles.submitButton, !isReady && styles.submitButtonMuted]}
           onPress={onCreateItinerary}
           disabled={isCreating}
-          activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel="나만의 일정 만들기"
           accessibilityState={{ disabled: Boolean(isCreating) }}
@@ -643,7 +638,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
           >
             {isCreating ? '일정을 만드는 중…' : '나만의 일정 만들기'}
           </Text>
-        </TouchableOpacity>
+        </Touch>
         {submitHint !== '' && (
           <Text style={styles.submitHint}>{submitHint}</Text>
         )}

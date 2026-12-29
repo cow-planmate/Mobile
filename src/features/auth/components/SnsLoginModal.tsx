@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Modal, StatusBar, StyleSheet, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import X from 'lucide-react-native/dist/esm/icons/x';
@@ -35,7 +36,7 @@ export default function SnsLoginModal({
       <SafeAreaView style={styles.container} edges={['top']}>
         <StatusBar barStyle="dark-content" backgroundColor={COLORS.surfaceRaised} />
         <View style={styles.header}>
-          <TouchableOpacity
+          <Touch
             onPress={onClose}
             style={styles.closeButton}
             accessibilityRole="button"
@@ -43,7 +44,7 @@ export default function SnsLoginModal({
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
             <X size={24} color={COLORS.textSecondary} />
-          </TouchableOpacity>
+          </Touch>
         </View>
         <WebView
           source={{ uri: url }}

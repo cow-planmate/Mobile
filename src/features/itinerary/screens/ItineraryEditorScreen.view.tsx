@@ -11,12 +11,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
   TextInput,
   Keyboard,
   useWindowDimensions,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
@@ -1102,10 +1102,9 @@ export default function ItineraryEditorScreenView({
   // 완료는 이름 길이와 상관없이 제목 줄 오른쪽 끝에 고정한다.
   // 이름을 고치는 동안에는 그 자리를 확인 단추가 쓰므로 숨긴다.
   const doneButton = (
-    <TouchableOpacity
+    <Touch
       style={styles.doneButton}
       onPress={onComplete}
-      activeOpacity={0.8}
       accessibilityRole="button"
       disabled={isLocked}
       accessibilityLabel={isSaving ? '저장하는 중' : '편집 완료'}
@@ -1122,7 +1121,7 @@ export default function ItineraryEditorScreenView({
           style={styles.doneSpinner}
         />
       )}
-    </TouchableOpacity>
+    </Touch>
   );
 
   return (
@@ -1134,15 +1133,14 @@ export default function ItineraryEditorScreenView({
           상관없이 두 줄로 고정해서 줄이 바뀌며 화면이 움직이지 않는다. */}
       <View style={styles.topToolbar}>
         <View style={styles.toolbarTitleRow}>
-          <TouchableOpacity
+          <Touch
             style={styles.toolbarBackButton}
             onPress={() => onGoBack?.()}
-            activeOpacity={0.6}
             accessibilityRole="button"
             accessibilityLabel="뒤로 가기"
           >
             <ChevronLeft size={24} color={COLORS.text} />
-          </TouchableOpacity>
+          </Touch>
           <View style={styles.toolbarLeftGroup}>
             {isEditingTripName ? (
               // 글자 폭을 재서 입력칸을 늘리면 칠 때마다 한 박자 늦게 따라온다.
@@ -1173,17 +1171,16 @@ export default function ItineraryEditorScreenView({
                 </Text>
               </View>
             ) : (
-              <TouchableOpacity
+              <Touch
                 accessibilityRole="button"
                 accessibilityLabel={`일정 이름 수정, ${tripName}`}
                 onPress={() => setIsEditingTripName(true)}
-                activeOpacity={0.8}
                 style={styles.toolbarTitleButton}
               >
                 <Text style={styles.toolbarTitleText} numberOfLines={1}>
                   {tripName}
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             )}
 
             {/* 이름을 고치는 동안에는 입력칸이 줄 끝까지 쓰므로 치운다. */}
@@ -1201,18 +1198,17 @@ export default function ItineraryEditorScreenView({
 
           {/* 키보드의 완료 말고도 끝낼 자리를 눈에 보이게 둔다. */}
           {isEditingTripName && (
-            <TouchableOpacity
+            <Touch
               style={styles.toolbarTitleConfirm}
               onPress={() => {
                 Keyboard.dismiss();
                 onSaveTripName();
               }}
-              activeOpacity={0.6}
               accessibilityRole="button"
               accessibilityLabel="일정 이름 저장"
             >
               <Text style={styles.toolbarTitleConfirmText}>확인</Text>
-            </TouchableOpacity>
+            </Touch>
           )}
         </View>
 
@@ -1250,7 +1246,7 @@ export default function ItineraryEditorScreenView({
             const isSelected = selectedDayIndex === index;
 
             return (
-              <TouchableOpacity
+              <Touch
                 key={index}
                 style={[styles.dayTab, isSelected && styles.dayTabSelected]}
                 onPress={() => setSelectedDayIndex(index)}
@@ -1259,7 +1255,6 @@ export default function ItineraryEditorScreenView({
                   dayTabLayoutsRef.current[index] = { x, width };
                   if (isSelected) moveUnderline(index, false);
                 }}
-                activeOpacity={0.7}
                 // 보이는 높이는 36이라 눌림 영역만 44로 넓힌다. 위는 도구 줄과
                 // 겹치지 않게 덜 넓힌다.
                 hitSlop={{ top: 2, bottom: 6, left: 2, right: 2 }}
@@ -1285,7 +1280,7 @@ export default function ItineraryEditorScreenView({
                 >
                   {formatDate(day.date)}
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             );
           })}
           <Animated.View
@@ -1346,11 +1341,10 @@ export default function ItineraryEditorScreenView({
                 시트에 잘려서 여기에 띄운다. */}
               <TutorialNudge nudge={tutorialNudge} />
               {/* 웹과 같은 토글이다 - 열려 있으면 같은 자리에서 X로 바뀐다. */}
-              <TouchableOpacity
+              <Touch
                 testID="btn-chatbot"
                 style={styles.floatingChatButton}
                 onPress={onOpenChatbot}
-                activeOpacity={0.85}
                 accessibilityRole="button"
                 accessibilityLabel="AI 여행 도우미"
                 hitSlop={6}
@@ -1364,7 +1358,7 @@ export default function ItineraryEditorScreenView({
                     AI
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Touch>
             </Animated.View>
           )}
 
@@ -1385,23 +1379,21 @@ export default function ItineraryEditorScreenView({
             {/* 머릿줄 양 끝의 단추. 막대 잡는 자리 위에 따로 얹는다. 가운데 막대와
               떨어져 있고, 시간표를 가리지도 완료 버튼 옆에 붙지도 않는다. */}
             <View style={styles.sheetHeaderLeft}>
-              <TouchableOpacity
+              <Touch
                 ref={undoTarget}
                 testID="btn-undo"
                 style={styles.sheetHeaderButton}
                 onPress={onUndo}
-                activeOpacity={0.6}
                 accessibilityRole="button"
                 accessibilityLabel="실행 취소"
               >
                 <Undo2 color={COLORS.textLabel} size={24} strokeWidth={1.75} />
-              </TouchableOpacity>
+              </Touch>
               {!!onRedo && (
-                <TouchableOpacity
+                <Touch
                   testID="btn-redo"
                   style={styles.sheetHeaderButton}
                   onPress={onRedo}
-                  activeOpacity={0.6}
                   accessibilityRole="button"
                   accessibilityLabel="다시 실행"
                 >
@@ -1410,7 +1402,7 @@ export default function ItineraryEditorScreenView({
                     size={24}
                     strokeWidth={1.75}
                   />
-                </TouchableOpacity>
+                </Touch>
               )}
             </View>
             <View style={styles.sheetHeaderRight}>

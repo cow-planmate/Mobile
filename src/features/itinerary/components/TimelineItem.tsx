@@ -4,7 +4,8 @@ import Info from 'lucide-react-native/dist/esm/icons/info';
 import MapIcon from 'lucide-react-native/dist/esm/icons/map';
 import PenLine from 'lucide-react-native/dist/esm/icons/pen-line';
 import Trash2 from 'lucide-react-native/dist/esm/icons/trash-2';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 
 import { styles, CATEGORY_COLORS } from './TimelineItem.styles';
 import BlockActionSheet, { type BlockAction } from './BlockActionSheet';
@@ -204,7 +205,7 @@ const TimelineItem = React.memo(function TimelineItem({
         ]}
       >
         {/* 카드를 누르면 바로 수정 창이 열린다. 길게 누르면 끌어 옮긴다. */}
-        <TouchableOpacity
+        <Touch
           style={[
             styles.head,
             resizeTime && styles.headResizing,
@@ -212,7 +213,6 @@ const TimelineItem = React.memo(function TimelineItem({
           ]}
           onPress={isReadOnly ? undefined : onEditPlace}
           disabled={isReadOnly}
-          activeOpacity={0.7}
           accessibilityRole={isReadOnly ? undefined : 'button'}
           accessibilityLabel={isReadOnly ? undefined : `${item.name} 수정`}
         >
@@ -280,7 +280,7 @@ const TimelineItem = React.memo(function TimelineItem({
               </>
             )}
           </View>
-        </TouchableOpacity>
+        </Touch>
 
         {!isReadOnly && (
           <View
@@ -292,16 +292,15 @@ const TimelineItem = React.memo(function TimelineItem({
             ]}
             testID="timeline-item-actions"
           >
-            <TouchableOpacity
+            <Touch
               style={styles.moreButton}
               onPress={() => setMenuOpen(true)}
               accessibilityRole="button"
               accessibilityLabel="장소 옵션 열기"
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-              activeOpacity={0.6}
             >
               <Ellipsis size={20} color={'#6B7280'} />
-            </TouchableOpacity>
+            </Touch>
           </View>
         )}
       </View>

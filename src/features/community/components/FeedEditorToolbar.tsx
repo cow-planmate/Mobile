@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import type { BridgeState, EditorBridge } from '@10play/tentap-editor';
 import type { LucideIcon } from 'lucide-react-native';
 import Bold from 'lucide-react-native/dist/esm/icons/bold';
@@ -152,7 +147,7 @@ export default function FeedEditorToolbar({
         keyboardShouldPersistTaps="always"
         contentContainerStyle={styles.row}
       >
-        <TouchableOpacity
+        <Touch
           style={styles.photo}
           onPress={onPickImages}
           disabled={uploadingImages}
@@ -164,7 +159,7 @@ export default function FeedEditorToolbar({
           <Text style={styles.photoText}>
             {uploadingImages ? '불러오는 중' : '사진'}
           </Text>
-        </TouchableOpacity>
+        </Touch>
         {groups.map(tools => (
           <React.Fragment key={tools[0].label}>
             <View style={styles.divider} />
@@ -187,7 +182,7 @@ function ToolButton({
 }: Tool) {
   const color = active ? '#1344FF' : enabled ? '#1A1A1A' : '#B8BFC9';
   return (
-    <TouchableOpacity
+    <Touch
       style={[styles.tool, active && styles.toolActive]}
       onPress={onPress}
       disabled={!enabled}
@@ -200,7 +195,7 @@ function ToolButton({
       ) : (
         <Face size={normalize(18)} color={color} strokeWidth={2} />
       )}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

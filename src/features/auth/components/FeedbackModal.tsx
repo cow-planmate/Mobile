@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import Toast from 'react-native-toast-message';
 import { showToastAfterClose } from '../../../utils/toast';
@@ -88,11 +83,11 @@ export default function FeedbackModal({
       footerDivider
       onClose={handleClose}
       footer={
-        <TouchableOpacity
+        <Touch
+          big
           style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
           onPress={handleSend}
           disabled={!canSend}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="의견 보내기"
           accessibilityState={{ disabled: !canSend }}
@@ -109,7 +104,7 @@ export default function FeedbackModal({
               보내기
             </Text>
           )}
-        </TouchableOpacity>
+        </Touch>
       }
     >
       <View style={styles.group}>

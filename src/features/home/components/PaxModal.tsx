@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 
 import PopupModal from '../../../components/common/PopupModal';
 import { styles } from './PaxModal.styles';
@@ -34,14 +35,13 @@ const PaxCounter = ({
       {subtitle && <Text style={styles.counterSubLabel}>{subtitle}</Text>}
     </View>
     <View style={styles.counterControls}>
-      <TouchableOpacity
+      <Touch
         style={[
           styles.counterButton,
           count <= minValue && styles.counterButtonDisabled,
         ]}
         onPress={onDecrease}
         disabled={count <= minValue}
-        activeOpacity={0.7}
         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         accessibilityRole="button"
         accessibilityLabel={`${label} 줄이기`}
@@ -55,20 +55,19 @@ const PaxCounter = ({
         >
           −
         </Text>
-      </TouchableOpacity>
+      </Touch>
       <Text style={styles.counterValue} accessibilityLabel={`${count}명`}>
         {count}
       </Text>
-      <TouchableOpacity
+      <Touch
         style={styles.counterButton}
         onPress={onIncrease}
-        activeOpacity={0.7}
         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         accessibilityRole="button"
         accessibilityLabel={`${label} 늘리기`}
       >
         <Text style={styles.counterGlyph}>+</Text>
-      </TouchableOpacity>
+      </Touch>
     </View>
   </View>
 );

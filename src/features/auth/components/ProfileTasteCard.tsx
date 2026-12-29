@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Landmark from 'lucide-react-native/dist/esm/icons/landmark';
 import BedDouble from 'lucide-react-native/dist/esm/icons/bed-double';
 import Utensils from 'lucide-react-native/dist/esm/icons/utensils';
@@ -40,16 +41,15 @@ export default function ProfileTasteCard({
           <Text style={styles.title}>내가 좋아하는 여행</Text>
           <Text style={styles.subtitle}>{`선택한 취향 ${total}개`}</Text>
         </View>
-        <TouchableOpacity
+        <Touch
           style={styles.editButton}
           onPress={() => onEdit()}
-          activeOpacity={0.7}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="여행 취향 편집"
         >
           <Text style={styles.editText}>편집</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       <View style={styles.rows}>
@@ -88,12 +88,11 @@ export default function ProfileTasteCard({
                     ))}
                   </View>
                 ) : (
-                  <TouchableOpacity
+                  <Touch
                     style={styles.addPillButton}
                     onPress={() =>
                       onEdit(group.label as '관광지' | '숙소' | '식당')
                     }
-                    activeOpacity={0.7}
                     hitSlop={6}
                     accessibilityRole="button"
                     accessibilityLabel={`${group.label} 취향 추가`}
@@ -104,7 +103,7 @@ export default function ProfileTasteCard({
                       strokeWidth={2.2}
                     />
                     <Text style={styles.addPillText}>취향 추가</Text>
-                  </TouchableOpacity>
+                  </Touch>
                 )}
               </View>
             </View>

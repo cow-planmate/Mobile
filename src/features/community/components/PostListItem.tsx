@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import MessageCircle from 'lucide-react-native/dist/esm/icons/message-circle';
 import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
 import FallbackImage from '../../../components/common/FallbackImage';
@@ -44,8 +45,8 @@ const PostListItem = React.memo(function PostListItem({
   };
 
   return (
-    <Pressable
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    <Touch
+      style={styles.row}
       onPress={handlePress}
       accessibilityRole="button"
       accessibilityLabel={item.title}
@@ -98,7 +99,7 @@ const PostListItem = React.memo(function PostListItem({
           }
         />
       ) : null}
-    </Pressable>
+    </Touch>
   );
 });
 
@@ -121,9 +122,6 @@ const styles = StyleSheet.create({
     height: 1,
     marginHorizontal: normalize(16),
     backgroundColor: '#E5E7EB',
-  },
-  rowPressed: {
-    backgroundColor: '#F8F9FA',
   },
   left: {
     flex: 1,

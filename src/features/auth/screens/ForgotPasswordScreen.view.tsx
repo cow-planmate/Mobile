@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
+import { View, Text, TextInput, ScrollView } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, {
   FadeOut,
   FadeInRight,
@@ -113,14 +114,14 @@ export const ForgotPasswordScreenView = ({
   return (
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: sf(40) + insets.top }]}>
-        <Pressable
+        <Touch
           style={styles.headerBackButton}
           onPress={onPrevStep}
           accessibilityRole="button"
           accessibilityLabel={step > 1 ? '이전 단계' : '뒤로 가기'}
         >
           <ChevronLeft size={sf(24)} color={AUTH_A.text} />
-        </Pressable>
+        </Touch>
 
         <AuthProgressBar step={step} totalSteps={totalSteps} />
 

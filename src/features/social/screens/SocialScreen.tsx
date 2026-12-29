@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ScrollView,
-  StatusBar,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Check from 'lucide-react-native/dist/esm/icons/check';
@@ -249,7 +243,7 @@ export default function SocialScreen() {
     sub?: string,
   ) => (
     <View key={user.userId} style={styles.userRow}>
-      <TouchableOpacity
+      <Touch
         style={styles.userInfo}
         onPress={() => setProfileUser(user)}
         accessibilityRole="button"
@@ -271,7 +265,7 @@ export default function SocialScreen() {
             </Text>
           )}
         </View>
-      </TouchableOpacity>
+      </Touch>
       <View style={styles.rowActions}>{right}</View>
     </View>
   );
@@ -282,7 +276,7 @@ export default function SocialScreen() {
     variant: 'primary' | 'soft' | 'muted' | 'neutral' = 'soft',
     icon?: React.ReactNode,
   ) => (
-    <TouchableOpacity
+    <Touch
       style={[styles.chip, styles[`chip_${variant}`]]}
       onPress={onPress}
       disabled={sendRequest.isPending || respond.isPending || remove.isPending}
@@ -292,7 +286,7 @@ export default function SocialScreen() {
       <Text style={[styles.chipText, styles[`chipText_${variant}`]]}>
         {label}
       </Text>
-    </TouchableOpacity>
+    </Touch>
   );
 
   return (
@@ -358,7 +352,7 @@ export default function SocialScreen() {
                 accessibilityLabel="닉네임 검색"
               />
               {input.length > 0 && (
-                <TouchableOpacity
+                <Touch
                   style={styles.clearButton}
                   onPress={clearSearch}
                   accessibilityRole="button"
@@ -369,7 +363,7 @@ export default function SocialScreen() {
                     color="#6B7280"
                     strokeWidth={2}
                   />
-                </TouchableOpacity>
+                </Touch>
               )}
             </View>
 
@@ -477,7 +471,7 @@ export default function SocialScreen() {
                           'neutral',
                           <Mail size={normalize(14)} color={'#4B5563'} />,
                         )}
-                        <TouchableOpacity
+                        <Touch
                           style={styles.menuButton}
                           onPress={() => {
                             setMenuUser(friend);
@@ -491,7 +485,7 @@ export default function SocialScreen() {
                             color="#4B5563"
                             strokeWidth={2.4}
                           />
-                        </TouchableOpacity>
+                        </Touch>
                       </>,
                     ),
                   )
@@ -521,7 +515,7 @@ export default function SocialScreen() {
         ) : (
           <View style={[styles.card, styles.roomCard]}>
             {rooms.map((room, index) => (
-              <TouchableOpacity
+              <Touch
                 key={room.roomId}
                 style={[styles.roomRow, index > 0 && styles.roomLine]}
                 onPress={() => openChat(room.partner)}
@@ -575,7 +569,7 @@ export default function SocialScreen() {
                 {room.unreadCount > 0 && (
                   <CountBadge count={room.unreadCount} size={22} />
                 )}
-              </TouchableOpacity>
+              </Touch>
             ))}
           </View>
         )}
@@ -590,33 +584,31 @@ export default function SocialScreen() {
         footer={null}
       >
         <View style={styles.menuList}>
-          <TouchableOpacity
+          <Touch
             style={styles.menuRow}
             onPress={() => {
               setMenuVisible(false);
               setProfileUser(menuUser);
             }}
-            activeOpacity={0.6}
             accessibilityRole="button"
           >
             <User size={normalize(20)} color="#4B5563" strokeWidth={2} />
             <Text style={styles.menuText}>프로필 보기</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
             style={styles.menuRow}
             onPress={() => {
               setMenuVisible(false);
               if (menuUser) handleRemove(menuUser);
             }}
             disabled={remove.isPending}
-            activeOpacity={0.6}
             accessibilityRole="button"
           >
             <Trash2 size={normalize(20)} color="#DC2626" strokeWidth={1.8} />
             <Text style={[styles.menuText, styles.menuTextDanger]}>
               친구 삭제
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       </PopupModal>
 

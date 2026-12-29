@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
-import PressableScale from './PressableScale';
 import { AUTH_A, FONTS } from '../authTokens';
 import { sf, sp } from '../../../utils/normalize';
 
@@ -26,11 +26,9 @@ export default function AuthPrimaryButton({
 }: AuthPrimaryButtonProps) {
   const background = muted ? AUTH_A.line : AUTH_A.primary;
   return (
-    <PressableScale
+    <Touch
+      big={!muted}
       style={[styles.button, { backgroundColor: background }]}
-      baseColor={background}
-      pressedColor={background}
-      scaleTo={0.985}
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityRole="button"
@@ -52,7 +50,7 @@ export default function AuthPrimaryButton({
           {label}
         </Text>
       )}
-    </PressableScale>
+    </Touch>
   );
 }
 

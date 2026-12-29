@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Check from 'lucide-react-native/dist/esm/icons/check';
-import PressableScale from './PressableScale';
 import { AUTH_A, FONTS } from '../authTokens';
 import { sf, sp } from '../../../utils/normalize';
 
@@ -31,16 +31,13 @@ export default function GenderButtons({
         const selected = value === option.key;
         const background = selected ? AUTH_A.text : AUTH_A.fill;
         return (
-          <PressableScale
+          <Touch
             key={option.key}
             style={[
               styles.button,
               invalid && styles.buttonError,
               { backgroundColor: background },
             ]}
-            baseColor={background}
-            pressedColor={background}
-            scaleTo={0.96}
             onPress={() => onChange(option.key)}
             disabled={disabled}
             accessibilityRole="radio"
@@ -53,7 +50,7 @@ export default function GenderButtons({
             <Text style={[styles.text, selected && styles.textSelected]}>
               {option.label}
             </Text>
-          </PressableScale>
+          </Touch>
         );
       })}
     </View>

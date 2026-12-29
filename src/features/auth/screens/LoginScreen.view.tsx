@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, ScrollView, Pressable } from 'react-native';
+import { View, Text, TextInput, ScrollView } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
 import EyeOff from 'lucide-react-native/dist/esm/icons/eye-off';
@@ -10,7 +11,6 @@ import { AUTH_A } from '../authTokens';
 import { sf } from '../../../utils/normalize';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { revealStep } from '../motion';
-import PressableScale from '../components/PressableScale';
 import AuthPrimaryButton from '../components/AuthPrimaryButton';
 import AuthFilledField, {
   FilledFieldState,
@@ -128,14 +128,14 @@ export const LoginScreenView = ({
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <Pressable
+        <Touch
           style={styles.backButton}
           onPress={onBack}
           accessibilityRole="button"
           accessibilityLabel="뒤로 가기"
         >
           <ChevronLeft size={sf(24)} color={AUTH_A.text} />
-        </Pressable>
+        </Touch>
 
         {/* 제목 대신 로고. 흰 바탕에 카드 없이 입력칸만 둔다. */}
         <Animated.View style={styles.logo} entering={revealStep(0)}>
@@ -200,7 +200,7 @@ export const LoginScreenView = ({
                 placeholderTextColor={AUTH_A.textMuted}
                 accessibilityLabel="비밀번호"
               />
-              <Pressable
+              <Touch
                 style={styles.eyeButton}
                 onPress={() => setPasswordVisible(v => !v)}
                 accessibilityRole="button"
@@ -213,13 +213,13 @@ export const LoginScreenView = ({
                 ) : (
                   <Eye size={sf(20)} color={AUTH_A.eye} />
                 )}
-              </Pressable>
+              </Touch>
             </AuthFilledField>
             {!!errors.password && <InlineError message={errors.password} />}
           </View>
 
           <View style={styles.fieldAssistRow}>
-            <Pressable
+            <Touch
               style={styles.forgotButton}
               onPress={onNavigateToForgotPassword}
               disabled={isLoading}
@@ -227,7 +227,7 @@ export const LoginScreenView = ({
               accessibilityState={{ disabled: isLoading }}
             >
               <Text style={styles.forgotText}>비밀번호를 잊으셨나요?</Text>
-            </Pressable>
+            </Touch>
           </View>
         </Animated.View>
 
@@ -247,12 +247,9 @@ export const LoginScreenView = ({
           </View>
 
           {socialOptions.map(option => (
-            <PressableScale
+            <Touch
               key={option.method}
               style={styles.socialButton}
-              baseColor={AUTH_A.white}
-              pressedColor={AUTH_A.panel}
-              scaleTo={0.98}
               onPress={option.onPress}
               disabled={isLoading}
               accessibilityRole="button"
@@ -260,12 +257,12 @@ export const LoginScreenView = ({
             >
               {option.icon}
               <Text style={styles.socialButtonText}>{option.label}</Text>
-            </PressableScale>
+            </Touch>
           ))}
 
           <View style={styles.signupRow}>
             <Text style={styles.signupHint}>계정이 없으신가요?</Text>
-            <Pressable
+            <Touch
               style={styles.signupButton}
               onPress={onNavigateToSignup}
               disabled={isLoading}
@@ -274,7 +271,7 @@ export const LoginScreenView = ({
               accessibilityState={{ disabled: isLoading }}
             >
               <Text style={styles.signupButtonText}>회원가입</Text>
-            </Pressable>
+            </Touch>
           </View>
         </Animated.View>
       </ScrollView>

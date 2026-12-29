@@ -1,11 +1,6 @@
 import React, { useRef } from 'react';
-import {
-  Modal,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import XIcon from 'lucide-react-native/dist/esm/icons/x';
@@ -66,7 +61,7 @@ export default function PlanMapModal({
         />
 
         <View style={[styles.topBar, { top: insets.top + normalize(12) }]}>
-          <TouchableOpacity
+          <Touch
             onPress={onPrevDay}
             disabled={!onPrevDay}
             style={styles.iconButton}
@@ -78,7 +73,7 @@ export default function PlanMapModal({
               color={onPrevDay ? '#4B5563' : '#D1D5DB'}
               size={normalize(20)}
             />
-          </TouchableOpacity>
+          </Touch>
           <View style={styles.heading}>
             <Text style={styles.title} numberOfLines={1}>
               {dayLabel ? `${dayLabel} 여행 동선` : '여행 동선'}
@@ -88,7 +83,7 @@ export default function PlanMapModal({
               {places.length}곳
             </Text>
           </View>
-          <TouchableOpacity
+          <Touch
             onPress={onNextDay}
             disabled={!onNextDay}
             style={styles.iconButton}
@@ -100,16 +95,16 @@ export default function PlanMapModal({
               color={onNextDay ? '#4B5563' : '#D1D5DB'}
               size={normalize(20)}
             />
-          </TouchableOpacity>
+          </Touch>
           <View style={styles.divider} />
-          <TouchableOpacity
+          <Touch
             onPress={onClose}
             style={styles.iconButton}
             accessibilityRole="button"
             accessibilityLabel="여행 동선 닫기"
           >
             <XIcon color={'#4B5563'} size={normalize(22)} />
-          </TouchableOpacity>
+          </Touch>
         </View>
 
         {/* 앱 맨 위의 알림은 이 창에 가려서 안 보이므로 창 안에 따로 둔다 */}

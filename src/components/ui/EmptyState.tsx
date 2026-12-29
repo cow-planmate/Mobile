@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import Touch from './Touch';
 import { Spinner } from '../common/LoadingSpinner';
 import { normalize } from '../../utils/normalize';
 
@@ -45,20 +39,19 @@ export default function EmptyState({
         <Text style={styles.description}>{description}</Text>
       ) : null}
       {actionLabel && onAction ? (
-        <TouchableOpacity
+        <Touch
           style={[
             styles.action,
             actionTone === 'surface' && styles.actionSurface,
           ]}
           onPress={onAction}
           disabled={actionDisabled}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
           accessibilityState={{ disabled: actionDisabled }}
         >
           <Text style={styles.actionText}>{actionLabel}</Text>
-        </TouchableOpacity>
+        </Touch>
       ) : null}
     </View>
   );

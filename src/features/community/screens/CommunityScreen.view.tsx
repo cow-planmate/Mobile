@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   FlatList,
   StatusBar,
   RefreshControl,
@@ -12,6 +11,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
 import RotateCcw from 'lucide-react-native/dist/esm/icons/rotate-ccw';
@@ -283,14 +283,14 @@ export default function CommunityScreenView({
               returnKeyType="search"
               autoFocus
             />
-            <TouchableOpacity
+            <Touch
               onPress={closeSearch}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel="검색 닫기"
             >
               <X size={normalize(16)} color={'#4B5563'} strokeWidth={2} />
-            </TouchableOpacity>
+            </Touch>
           </View>
         ) : (
           <>
@@ -298,13 +298,12 @@ export default function CommunityScreenView({
               {boards.map(board => {
                 const on = board.key === selectedCategory;
                 return (
-                  <TouchableOpacity
+                  <Touch
                     key={board.key}
                     style={[styles.toggleTab, on && styles.toggleTabOn]}
                     onPress={() => onSelectCategory(board.key)}
                     // 보이는 높이는 32, 누르는 영역은 위아래 6씩 넓혀 44를 맞춘다.
                     hitSlop={{ top: 6, bottom: 6 }}
-                    activeOpacity={0.8}
                     accessibilityRole="tab"
                     accessibilityLabel={board.label}
                     accessibilityState={{ selected: on }}
@@ -314,27 +313,25 @@ export default function CommunityScreenView({
                     >
                       {board.label.replace(/게시판$/, '')}
                     </Text>
-                  </TouchableOpacity>
+                  </Touch>
                 );
               })}
             </View>
             <View style={styles.topBarSpacer} />
-            <TouchableOpacity
+            <Touch
               style={styles.searchPill}
               onPress={openSearch}
               hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel="검색"
             >
               <Search size={normalize(18)} color={'#1A1A1A'} strokeWidth={2} />
-            </TouchableOpacity>
+            </Touch>
           </>
         )}
-        <TouchableOpacity
+        <Touch
           style={styles.filterButton}
           onPress={openFilter}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={
             activeFilterCount > 0
@@ -358,7 +355,7 @@ export default function CommunityScreenView({
               </Text>
             </View>
           )}
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       <FlatList
@@ -402,7 +399,7 @@ export default function CommunityScreenView({
         accessibilityLabel="필터"
         onClose={() => setFilterVisible(false)}
         headerAction={
-          <TouchableOpacity
+          <Touch
             style={styles.resetLink}
             onPress={resetFilters}
             hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}
@@ -415,20 +412,20 @@ export default function CommunityScreenView({
               strokeWidth={1.8}
             />
             <Text style={styles.resetLinkText}>초기화</Text>
-          </TouchableOpacity>
+          </Touch>
         }
         footer={
           <>
             <View style={styles.footerDivider} />
-            <TouchableOpacity
+            <Touch
+              big
               style={styles.applyButton}
               onPress={applyFilters}
-              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel="필터 적용"
             >
               <Text style={styles.applyButtonText}>게시글 보기</Text>
-            </TouchableOpacity>
+            </Touch>
           </>
         }
       >

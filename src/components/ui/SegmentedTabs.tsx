@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  StyleProp,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import Touch from './Touch';
 import { normalize } from '../../utils/normalize';
 
 export interface SegmentedTabItem {
@@ -47,7 +41,7 @@ export default function SegmentedTabs({
       {items.map(item => {
         const isActive = item.key === selectedKey;
         return (
-          <TouchableOpacity
+          <Touch
             key={item.key}
             style={[
               styles.tab,
@@ -57,7 +51,6 @@ export default function SegmentedTabs({
             onPress={() => onSelect(item.key)}
             // 보이는 높이는 32이지만 누르는 영역은 위아래 6씩 넓혀 44로 맞춘다.
             hitSlop={isLarge ? undefined : { top: 6, bottom: 6 }}
-            activeOpacity={0.8}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
           >
@@ -80,7 +73,7 @@ export default function SegmentedTabs({
                 {item.meta}
               </Text>
             ) : null}
-          </TouchableOpacity>
+          </Touch>
         );
       })}
     </View>

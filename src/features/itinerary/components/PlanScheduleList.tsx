@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import BedDouble from 'lucide-react-native/dist/esm/icons/bed-double';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
@@ -128,10 +129,9 @@ const ScheduleRow = React.memo(
     const canShowDetail = !!entry.contentId && !!onShowDetail;
 
     return (
-      <TouchableOpacity
+      <Touch
         style={styles.row}
         onPress={onPress}
-        activeOpacity={onPress ? 0.7 : 1}
         disabled={!onPress}
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${entry.startTime} ${entry.name}`}
@@ -189,10 +189,9 @@ const ScheduleRow = React.memo(
                 {entry.name}
               </Text>
               {canShowDetail && (
-                <TouchableOpacity
+                <Touch
                   style={styles.infoButton}
                   onPress={onShowDetail}
-                  activeOpacity={0.7}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   accessibilityRole="button"
                   accessibilityLabel={`${entry.name} 장소 상세 정보 보기`}
@@ -202,7 +201,7 @@ const ScheduleRow = React.memo(
                   ) : (
                     <Info size={normalize(18)} color="#666666" />
                   )}
-                </TouchableOpacity>
+                </Touch>
               )}
             </View>
             {!!entry.subtitle && (
@@ -225,10 +224,9 @@ const ScheduleRow = React.memo(
               </View>
             )}
             {canOpenMap && (
-              <TouchableOpacity
+              <Touch
                 style={[styles.mapLink, plain && styles.mapLinkPlain]}
                 onPress={() => openExternalUrl(entry.mapUrl)}
-                activeOpacity={0.7}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="link"
                 accessibilityLabel={`${entry.name} 지도에서 보기`}
@@ -245,7 +243,7 @@ const ScheduleRow = React.memo(
                 >
                   지도에서 보기
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             )}
           </View>
 
@@ -257,7 +255,7 @@ const ScheduleRow = React.memo(
             />
           )}
         </View>
-      </TouchableOpacity>
+      </Touch>
     );
   },
 );

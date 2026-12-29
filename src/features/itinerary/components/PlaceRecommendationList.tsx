@@ -18,13 +18,13 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   FlatList,
   ScrollView,
   StyleSheet,
   Modal,
   RefreshControl,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import { Bone, EmptyState, Skeleton } from '../../../components/ui';
 import X from 'lucide-react-native/dist/esm/icons/x';
@@ -75,14 +75,14 @@ const TAB_TO_PLACES_FIELD: Partial<
 /** 입력칸 오른쪽 끝의 지우기. */
 function ClearButton({ onPress }: { onPress: () => void }) {
   return (
-    <TouchableOpacity
+    <Touch
       style={plStyles.clearButton}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="입력 지우기"
     >
       <X size={18} color={'#4B5563'} strokeWidth={2} />
-    </TouchableOpacity>
+    </Touch>
   );
 }
 
@@ -192,7 +192,7 @@ const PlaceMapModal = React.memo(
             <Text style={plStyles.mapModalTitle} numberOfLines={1}>
               {place.name}
             </Text>
-            <TouchableOpacity
+            <Touch
               onPress={onClose}
               style={plStyles.mapModalClose}
               accessibilityRole="button"
@@ -200,7 +200,7 @@ const PlaceMapModal = React.memo(
               hitSlop={8}
             >
               <X size={16} color={'#6B7280'} strokeWidth={1.5} />
-            </TouchableOpacity>
+            </Touch>
           </View>
           <KakaoMapView places={mapPlaces} style={plStyles.mapModalMap} />
         </View>
@@ -660,7 +660,7 @@ export default function PlaceRecommendationList({
 
         <View style={plStyles.actionGroup}>
           {!!onShowDetail && (
-            <TouchableOpacity
+            <Touch
               style={plStyles.mapButton}
               onPress={e => {
                 e.stopPropagation?.();
@@ -680,9 +680,9 @@ export default function PlaceRecommendationList({
             >
               <InfoIcon size={20} color={'#4B5563'} strokeWidth={1.8} />
               <Text style={plStyles.mapButtonText}>상세</Text>
-            </TouchableOpacity>
+            </Touch>
           )}
-          <TouchableOpacity
+          <Touch
             style={plStyles.mapButton}
             onPress={e => {
               e.stopPropagation?.();
@@ -694,7 +694,7 @@ export default function PlaceRecommendationList({
           >
             <ExternalLink size={20} color={'#4B5563'} strokeWidth={1.8} />
             <Text style={plStyles.mapButtonText}>지도</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       </>
     ),
@@ -708,15 +708,14 @@ export default function PlaceRecommendationList({
       // 꾹 누르기를 쓰지 않는 자리에서는 예전처럼 누르면 바로 담긴다.
       if (!onPickUpPlace) {
         return (
-          <TouchableOpacity
+          <Touch
             accessibilityRole="button"
             accessibilityLabel={`${item.name} 일정에 추가`}
             style={plStyles.placeCard}
-            activeOpacity={0.7}
             onPress={() => onAddPlace(place)}
           >
             {renderPlaceBody(item)}
-          </TouchableOpacity>
+          </Touch>
         );
       }
 
@@ -756,13 +755,13 @@ export default function PlaceRecommendationList({
     }
     if (hasMoreData) {
       return (
-        <TouchableOpacity
+        <Touch
           accessibilityRole="button"
           style={plStyles.loadMoreButton}
           onPress={handleLoadMore}
         >
           <Text style={plStyles.loadMoreText}>더 불러오기</Text>
-        </TouchableOpacity>
+        </Touch>
       );
     }
     return null;
@@ -913,7 +912,7 @@ export default function PlaceRecommendationList({
               <ClearButton onPress={() => setCustomPlaceName('')} />
             ) : null}
           </View>
-          <TouchableOpacity
+          <Touch
             style={[
               plStyles.searchActionButton,
               !customPlaceName.trim()
@@ -922,7 +921,6 @@ export default function PlaceRecommendationList({
             ]}
             onPress={handleDirectAdd}
             disabled={!customPlaceName.trim()}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityState={{ disabled: !customPlaceName.trim() }}
           >
@@ -935,7 +933,7 @@ export default function PlaceRecommendationList({
             >
               추가
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       );
     }
@@ -965,7 +963,7 @@ export default function PlaceRecommendationList({
             {PLACE_TABS.map(tab => {
               const isSelected = selectedTab === tab;
               return (
-                <TouchableOpacity
+                <Touch
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isSelected }}
                   key={tab}
@@ -980,7 +978,7 @@ export default function PlaceRecommendationList({
                   >
                     {tab}
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               );
             })}
           </ScrollView>

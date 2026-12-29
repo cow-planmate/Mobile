@@ -9,6 +9,8 @@ import {
   Text,
   View,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useDialogMotion } from '../../../../hooks/useDialogMotion';
 import { normalize } from '../../../../utils/normalize';
 import SheetButton from './SheetButton';
 
@@ -194,17 +196,25 @@ function TimeWheelContent({
 type Props = ContentProps & { visible: boolean };
 
 export default function TimeWheelModal({ visible, ...content }: Props) {
+  const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
+  // 닫히는 동안에는 부르는 쪽 값이 이미 비어 있어, 마지막에 보이던 시각을 그대로 둔다.
+  const shown = useRef(content);
+  if (visible) shown.current = content;
+
   return (
     <Modal
-      visible={visible}
+      visible={mounted}
       transparent
-      animationType="fade"
+      animationType="none"
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={content.onCancel}
     >
       <View style={styles.root}>
-        <TimeWheelContent key={content.title} {...content} />
+        <Animated.View style={[styles.backdrop, backdropStyle]} />
+        <Animated.View style={[styles.frame, cardStyle]}>
+          <TimeWheelContent key={shown.current.title} {...shown.current} />
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -216,7 +226,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: normalize(28),
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(12, 15, 20, 0.28)',
+  },
+  frame: {
+    width: '100%',
+    alignItems: 'center',
   },
   card: {
     width: '100%',

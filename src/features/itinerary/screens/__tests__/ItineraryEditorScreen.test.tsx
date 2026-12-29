@@ -70,6 +70,7 @@ jest.mock('react-native-reanimated', () => {
       linear: () => 0,
     },
     runOnJS: (fn: any) => fn,
+    useReducedMotion: () => false,
   };
 });
 

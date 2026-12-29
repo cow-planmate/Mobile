@@ -5,12 +5,12 @@ import {
   Text,
   StyleSheet,
   RefreshControl,
-  Pressable,
   StyleProp,
   NativeScrollEvent,
   NativeSyntheticEvent,
   useWindowDimensions,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import { FlashList } from '@shopify/flash-list';
 import Copy from 'lucide-react-native/dist/esm/icons/copy';
@@ -214,8 +214,8 @@ const FeedCard = ({
   const description = item.description.replace(/\s+/g, ' ').trim();
 
   return (
-    <Pressable
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+    <Touch
+      style={styles.card}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={item.title}
@@ -298,7 +298,7 @@ const FeedCard = ({
           </View>
         </View>
       </View>
-    </Pressable>
+    </Touch>
   );
 };
 
@@ -318,8 +318,8 @@ const FeedListItem = React.memo(function FeedListItem({
   // 격자 모드는 사진 위에 아무것도 얹지 않고 글자를 아래에 쌓는다.
   if (isGrid) {
     return (
-      <Pressable
-        style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
+      <Touch
+        style={styles.item}
         onPress={handlePress}
         accessibilityRole="button"
         accessibilityLabel={item.title}
@@ -338,7 +338,7 @@ const FeedListItem = React.memo(function FeedListItem({
           <FeedRoute item={item} />
           <FeedByline item={item} />
         </View>
-      </Pressable>
+      </Touch>
     );
   }
 
@@ -502,9 +502,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
   },
-  cardPressed: {
-    backgroundColor: '#F8F9FA',
-  },
   cardPhoto: {
     width: '100%',
     height: normalize(180),
@@ -642,9 +639,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
     backgroundColor: '#FFFFFF',
-  },
-  itemPressed: {
-    backgroundColor: '#F8F9FA',
   },
 
   hero: {

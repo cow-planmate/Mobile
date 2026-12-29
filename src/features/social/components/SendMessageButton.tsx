@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Mail from 'lucide-react-native/dist/esm/icons/mail';
@@ -39,24 +40,23 @@ export default function SendMessageButton({
     });
 
   return compact ? (
-    <TouchableOpacity
+    <Touch
       onPress={open}
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={`${target.author}님에게 쪽지 보내기`}
     >
       <Text style={styles.compactText}>쪽지</Text>
-    </TouchableOpacity>
+    </Touch>
   ) : (
-    <TouchableOpacity
+    <Touch
       style={styles.trigger}
       onPress={open}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel="작성자에게 쪽지 보내기"
     >
       <Mail size={normalize(22)} color={'#1A1A1A'} strokeWidth={2} />
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

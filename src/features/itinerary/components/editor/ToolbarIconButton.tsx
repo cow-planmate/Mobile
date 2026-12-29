@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import { FIXED_SLOT_TEXT_SCALE } from '../../../../utils/textScale';
 import { styles } from '../../screens/ItineraryEditorScreen.styles';
 
@@ -23,11 +24,10 @@ const ToolbarIconButton = ({
   /** 첫 진입 안내가 이 버튼을 짚을 수 있게 다는 ref. */
   targetRef?: (node: unknown) => void;
 }) => (
-  <TouchableOpacity
+  <Touch
     ref={targetRef}
     onPress={onPress}
     disabled={disabled}
-    activeOpacity={0.6}
     hitSlop={4}
     style={[
       styles.toolbarIconButton,
@@ -58,7 +58,7 @@ const ToolbarIconButton = ({
         </Text>
       </View>
     )}
-  </TouchableOpacity>
+  </Touch>
 );
 
 export default ToolbarIconButton;

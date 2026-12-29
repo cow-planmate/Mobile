@@ -24,6 +24,9 @@ import { timeToMinutes, toExactTime } from '../../../../utils/timeUtils';
 import { useCoachmarkTarget } from '../../coachmark/CoachmarkContext';
 import { AUTO_SCROLL_TICK_MS } from './editorConstants';
 
+// 끌던 장소가 시간 칸에 붙을 때. 0.3초쯤에 멈추고 아주 조금만 지나쳤다 돌아온다.
+const SNAP_SPRING = { duration: 200, dampingRatio: 0.8 };
+
 const DraggableTimelineItem = React.memo(
   ({
     place,
@@ -382,10 +385,10 @@ const DraggableTimelineItem = React.memo(
       }
 
       if (top.value !== newTop) {
-        top.value = withSpring(newTop);
+        top.value = withSpring(newTop, SNAP_SPRING);
       }
       if (height.value !== newHeight) {
-        height.value = withSpring(newHeight);
+        height.value = withSpring(newHeight, SNAP_SPRING);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
@@ -549,7 +552,7 @@ const DraggableTimelineItem = React.memo(
 
         const finalTop =
           (newStartMinutes - offsetMinutes) * MINUTE_HEIGHT + GRID_TOP_OFFSET;
-        top.value = withSpring(finalTop);
+        top.value = withSpring(finalTop, SNAP_SPRING);
 
         runOnJS(onDragEnd)(place.id, newStartMinutes, newEndMinutes);
         if (onItemDragEnd) runOnJS(onItemDragEnd)();
@@ -602,8 +605,8 @@ const DraggableTimelineItem = React.memo(
         const finalTop = snapTop(top.value, bottom);
         const finalHeight = bottom - finalTop;
 
-        top.value = withSpring(finalTop);
-        height.value = withSpring(finalHeight);
+        top.value = withSpring(finalTop, SNAP_SPRING);
+        height.value = withSpring(finalHeight, SNAP_SPRING);
 
         const newStartMinutes =
           (finalTop - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;
@@ -677,7 +680,7 @@ const DraggableTimelineItem = React.memo(
           if (onOverflow) runOnJS(onOverflow)();
         }
 
-        height.value = withSpring(finalHeight);
+        height.value = withSpring(finalHeight, SNAP_SPRING);
 
         const newStartMinutes =
           (top.value - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;

@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { EmptyState } from '../../../components/ui';
 import type { ResourceLoadError } from '../../../utils/errorHandler';
 import { normalize } from '../../../utils/normalize';
@@ -43,14 +44,13 @@ export default function DetailLoadFailure({
         actionDisabled={isFetching}
         onAction={onRetry}
       />
-      <TouchableOpacity
+      <Touch
         style={styles.backLink}
         onPress={onBack}
-        activeOpacity={0.7}
         accessibilityRole="button"
       >
         <Text style={styles.backLinkText}>목록으로 돌아가기</Text>
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 }

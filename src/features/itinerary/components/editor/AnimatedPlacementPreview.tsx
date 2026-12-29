@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -176,13 +177,12 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
                   </Text>
                 </View>
               )}
-              <TouchableOpacity
+              <Touch
                 onPress={onConfirm}
                 style={[
                   styles.previewBannerActionButton,
                   isCompact && styles.previewBannerActionButtonCompact,
                 ]}
-                activeOpacity={0.85}
                 accessibilityRole="button"
                 accessibilityLabel="여기에 놓기"
                 hitSlop={isCompact ? 10 : 8}
@@ -196,7 +196,7 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
                 >
                   여기에 놓기
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             </>
           )}
         </Animated.View>

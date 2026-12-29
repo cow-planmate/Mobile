@@ -1,11 +1,6 @@
 import React, { useRef, useState } from 'react';
-import {
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
 import Flag from 'lucide-react-native/dist/esm/icons/flag';
 import { normalize } from '../../../utils/normalize';
@@ -89,17 +84,16 @@ export default function ReportPostButton({
   };
 
   const footer = submitted ? (
-    <TouchableOpacity
+    <Touch
       style={[styles.footerButton, styles.footerSubmit]}
       onPress={() => setOpen(false)}
-      activeOpacity={0.8}
       accessibilityRole="button"
     >
       <Text style={styles.footerSubmitText}>확인</Text>
-    </TouchableOpacity>
+    </Touch>
   ) : (
     <View style={styles.footerRow}>
-      <TouchableOpacity
+      <Touch
         style={[
           styles.footerButton,
           styles.footerCancel,
@@ -107,12 +101,11 @@ export default function ReportPostButton({
         ]}
         onPress={handleClose}
         disabled={submitLock.isSubmitting}
-        activeOpacity={0.8}
         accessibilityRole="button"
       >
         <Text style={styles.footerCancelText}>취소</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
+      </Touch>
+      <Touch
         style={[
           styles.footerButton,
           styles.footerSubmit,
@@ -120,7 +113,6 @@ export default function ReportPostButton({
         ]}
         onPress={handleSubmit}
         disabled={!canSubmit}
-        activeOpacity={0.8}
         accessibilityRole="button"
         accessibilityState={{
           disabled: !canSubmit,
@@ -138,21 +130,20 @@ export default function ReportPostButton({
         >
           {submitLock.isSubmitting ? '접수 중…' : '신고 접수'}
         </Text>
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 
   return (
     <>
-      <TouchableOpacity
+      <Touch
         style={styles.trigger}
         onPress={handleOpen}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={feed ? '여행기 신고' : '게시글 신고'}
       >
         <Flag size={normalize(22)} color={'#1A1A1A'} strokeWidth={2} />
-      </TouchableOpacity>
+      </Touch>
 
       <PopupModal
         visible={open}
@@ -195,12 +186,11 @@ export default function ReportPostButton({
               {REPORT_REASONS.map(item => {
                 const selected = reason === item.value;
                 return (
-                  <TouchableOpacity
+                  <Touch
                     key={item.value}
                     style={styles.reasonItem}
                     onPress={() => setReason(item.value)}
                     disabled={submitLock.isSubmitting}
-                    activeOpacity={0.8}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: selected }}
                     accessibilityHint={item.description}
@@ -216,7 +206,7 @@ export default function ReportPostButton({
                     >
                       {item.label}
                     </Text>
-                  </TouchableOpacity>
+                  </Touch>
                 );
               })}
             </View>

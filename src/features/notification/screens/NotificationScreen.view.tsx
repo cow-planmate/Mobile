@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StatusBar, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import BellOff from 'lucide-react-native/dist/esm/icons/bell-off';
 import CalendarPlus from 'lucide-react-native/dist/esm/icons/calendar-plus';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
@@ -142,11 +137,10 @@ export default function NotificationScreenView({
   const renderItem = (item: NotificationItem) => {
     const Icon = ICONS[item.kind];
     return (
-      <TouchableOpacity
+      <Touch
         key={item.key}
         style={styles.row}
         onPress={() => onPressItem(item)}
-        activeOpacity={0.6}
         accessibilityRole="button"
         accessibilityHint="거절하거나 수락할 수 있는 창을 열어요"
       >
@@ -176,7 +170,7 @@ export default function NotificationScreenView({
         <View style={styles.chevron}>
           <ChevronRight size={normalize(18)} color="#6B7280" strokeWidth={2} />
         </View>
-      </TouchableOpacity>
+      </Touch>
     );
   };
 
@@ -230,14 +224,13 @@ export default function NotificationScreenView({
                 켜면 일정 초대를 바로 알 수 있어요
               </Text>
             </View>
-            <TouchableOpacity
+            <Touch
               style={styles.turnOn}
               onPress={onTurnOnNotifications}
-              activeOpacity={0.6}
               accessibilityRole="button"
             >
               <Text style={styles.turnOnText}>알림 켜기</Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         )}
         {renderContent()}

@@ -1,11 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  StatusBar,
-} from 'react-native';
+import { View, Text, ScrollView, StatusBar } from 'react-native';
+import Touch from '../../../components/ui/Touch';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import CheckCircle2 from 'lucide-react-native/dist/esm/icons/circle-check';
@@ -33,7 +29,10 @@ import PostContentView from '../components/PostContentView';
 import PostListItem, { PostListDivider } from '../components/PostListItem';
 import PostTypeBadges from '../components/PostTypeBadges';
 import DetailLoadFailure from '../components/DetailLoadFailure';
-import { DetailSkeleton } from '../components/CommunitySkeletons';
+import {
+  DetailBodySkeleton,
+  DetailSkeleton,
+} from '../components/CommunitySkeletons';
 import CommentSection from '../components/CommentSection';
 import UserAvatar from '../components/UserAvatar';
 import PublicProfileModal from '../components/PublicProfileModal';
@@ -45,7 +44,6 @@ import { BoardKey, boardLabel } from '../constants/board';
 import { styles, COLORS } from './PostDetailScreen.styles';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import BackTopBar from '../../../components/common/BackTopBar';
-import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
 
 type DetailRoute = RouteProp<CommunityStackParamList, 'CommunityDetail'>;
 
@@ -62,11 +60,12 @@ export default function PostDetailScreen() {
   const {
     data: post,
     isLoading,
+    isPlaceholderData,
     isError,
     error,
     refetch,
     isFetching,
-  } = usePost(postId);
+  } = usePost(postId, false, true);
   const react = useReactToPost(postId ?? '');
   const updateAnswered = useUpdateAnswered(postId ?? '');
   const deletePost = useDeletePost();
@@ -234,14 +233,13 @@ export default function PostDetailScreen() {
             <Text style={styles.title}>{post.title}</Text>
 
             <View style={styles.metaRow}>
-              <TouchableOpacity
+              <Touch
                 accessibilityRole="button"
                 accessibilityLabel={`${post.author} 프로필 보기`}
                 style={styles.authorTouchable}
                 onPress={() =>
                   requireLogin('profile', () => setAuthorProfileVisible(true))
                 }
-                activeOpacity={0.7}
                 hitSlop={6}
               >
                 <UserAvatar
@@ -251,7 +249,7 @@ export default function PostDetailScreen() {
                   size={normalize(28)}
                 />
                 <Text style={styles.metaAuthor}>{post.author}</Text>
-              </TouchableOpacity>
+              </Touch>
               <Text style={styles.metaText}>· {post.createdAt}</Text>
               <View style={styles.metaViews}>
                 <Eye size={normalize(13)} color="#6B7280" />
@@ -264,7 +262,7 @@ export default function PostDetailScreen() {
             {isAuthor && (
               <View style={styles.authorActions}>
                 {post.category === 'qna' && (
-                  <TouchableOpacity
+                  <Touch
                     accessibilityRole="button"
                     style={[
                       styles.authorActionButton,
@@ -282,7 +280,6 @@ export default function PostDetailScreen() {
                       disabled:
                         updateAnswered.isPending || postActionLock.isSubmitting,
                     }}
-                    activeOpacity={0.8}
                   >
                     <CheckCircle2 size={normalize(15)} color={'#1344FF'} />
                     <Text
@@ -293,21 +290,19 @@ export default function PostDetailScreen() {
                     >
                       {post.isAnswered ? '답변대기로 변경' : '답변완료로 표시'}
                     </Text>
-                  </TouchableOpacity>
+                  </Touch>
                 )}
-                <TouchableOpacity
+                <Touch
                   accessibilityRole="button"
                   style={styles.authorActionButton}
                   onPress={handleEdit}
-                  activeOpacity={0.8}
                 >
                   <Text style={styles.authorActionText}>수정</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
+                </Touch>
+                <Touch
                   accessibilityRole="button"
                   style={[styles.authorActionButton, styles.authorActionDanger]}
                   onPress={handleDelete}
-                  activeOpacity={0.8}
                 >
                   <Text
                     style={[
@@ -317,139 +312,154 @@ export default function PostDetailScreen() {
                   >
                     삭제
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               </View>
             )}
           </View>
         </View>
 
-        <View style={styles.band} />
-
-        <View style={styles.block}>
-          <View style={styles.body}>
-            <PostContentView
-              content={post.content}
-              contentText={post.contentText}
-            />
-          </View>
-
-          <View style={styles.reactionRow}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={[
-                styles.reactionButton,
-                post.myReaction === 'like' && styles.reactionButtonActive,
-              ]}
-              onPress={() => handleReact('like')}
-              activeOpacity={0.85}
-              disabled={react.isPending || reactLock.isSubmitting}
-              accessibilityState={{
-                selected: post.myReaction === 'like',
-                disabled: react.isPending || reactLock.isSubmitting,
-              }}
-            >
-              <ThumbsUp
-                size={normalize(14)}
-                color={
-                  post.myReaction === 'like' ? '#1344FF' : COLORS.textSecondary
-                }
-              />
-              <Text
-                style={[
-                  styles.reactionText,
-                  post.myReaction === 'like' && styles.reactionTextActive,
-                ]}
-              >
-                추천 {post.likes.toLocaleString()}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              style={[
-                styles.reactionButton,
-                post.myReaction === 'dislike' &&
-                  styles.reactionButtonActiveDislike,
-              ]}
-              onPress={() => handleReact('dislike')}
-              activeOpacity={0.85}
-              disabled={react.isPending || reactLock.isSubmitting}
-              accessibilityState={{
-                selected: post.myReaction === 'dislike',
-                disabled: react.isPending || reactLock.isSubmitting,
-              }}
-            >
-              <ThumbsDown
-                size={normalize(14)}
-                color={
-                  post.myReaction === 'dislike'
-                    ? COLORS.text
-                    : COLORS.textSecondary
-                }
-              />
-              <Text
-                style={[
-                  styles.reactionText,
-                  post.myReaction === 'dislike' &&
-                    styles.reactionTextActiveDislike,
-                ]}
-              >
-                비추천 {post.dislikes}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <View style={styles.band} />
-
-        <View
-          style={[styles.block, otherPosts.length === 0 && styles.blockFill]}
-        >
-          <CommentSection postId={post.id} commentCount={post.comments} />
-        </View>
-
-        {otherPosts.length > 0 && (
+        {isPlaceholderData ? (
           <>
             <View style={styles.band} />
-
-            <View style={[styles.block, styles.blockFill]}>
-              <Text style={styles.otherHeading}>
-                {boardLabel(boardCategory)}의 다른 글
-              </Text>
-              {otherPosts.map((item, index) => (
-                <React.Fragment key={item.id}>
-                  {index > 0 && <PostListDivider />}
-                  <PostListItem
-                    item={item}
-                    category={boardCategory}
-                    onPress={openPost}
-                  />
-                </React.Fragment>
-              ))}
-              <TouchableOpacity
-                style={styles.otherMore}
-                onPress={() =>
-                  navigation.navigate('CommunityMain', {
-                    category: boardCategory,
-                  })
-                }
-                activeOpacity={0.7}
-                accessibilityRole="button"
-              >
-                <Text style={styles.otherMoreText}>
-                  {boardLabel(boardCategory)} 전체 보기
-                </Text>
-                <ChevronRight
-                  size={normalize(15)}
-                  color={COLORS.textTertiary}
-                  strokeWidth={2}
-                />
-              </TouchableOpacity>
+            <View style={styles.block}>
+              <DetailBodySkeleton label="게시글을 불러오는 중" />
             </View>
           </>
+        ) : (
+          <Animated.View
+            entering={FadeIn.duration(150)}
+            style={styles.loadedBody}
+          >
+            <View style={styles.band} />
+
+            <View style={styles.block}>
+              <View style={styles.body}>
+                <PostContentView
+                  content={post.content}
+                  contentText={post.contentText}
+                />
+              </View>
+
+              <View style={styles.reactionRow}>
+                <Touch
+                  accessibilityRole="button"
+                  style={[
+                    styles.reactionButton,
+                    post.myReaction === 'like' && styles.reactionButtonActive,
+                  ]}
+                  onPress={() => handleReact('like')}
+                  disabled={react.isPending || reactLock.isSubmitting}
+                  accessibilityState={{
+                    selected: post.myReaction === 'like',
+                    disabled: react.isPending || reactLock.isSubmitting,
+                  }}
+                >
+                  <ThumbsUp
+                    size={normalize(14)}
+                    color={
+                      post.myReaction === 'like'
+                        ? '#1344FF'
+                        : COLORS.textSecondary
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.reactionText,
+                      post.myReaction === 'like' && styles.reactionTextActive,
+                    ]}
+                  >
+                    추천 {post.likes.toLocaleString()}
+                  </Text>
+                </Touch>
+
+                <Touch
+                  accessibilityRole="button"
+                  style={[
+                    styles.reactionButton,
+                    post.myReaction === 'dislike' &&
+                      styles.reactionButtonActiveDislike,
+                  ]}
+                  onPress={() => handleReact('dislike')}
+                  disabled={react.isPending || reactLock.isSubmitting}
+                  accessibilityState={{
+                    selected: post.myReaction === 'dislike',
+                    disabled: react.isPending || reactLock.isSubmitting,
+                  }}
+                >
+                  <ThumbsDown
+                    size={normalize(14)}
+                    color={
+                      post.myReaction === 'dislike'
+                        ? COLORS.text
+                        : COLORS.textSecondary
+                    }
+                  />
+                  <Text
+                    style={[
+                      styles.reactionText,
+                      post.myReaction === 'dislike' &&
+                        styles.reactionTextActiveDislike,
+                    ]}
+                  >
+                    비추천 {post.dislikes}
+                  </Text>
+                </Touch>
+              </View>
+            </View>
+
+            <View style={styles.band} />
+
+            <View
+              style={[
+                styles.block,
+                otherPosts.length === 0 && styles.blockFill,
+              ]}
+            >
+              <CommentSection postId={post.id} commentCount={post.comments} />
+            </View>
+
+            {otherPosts.length > 0 && (
+              <>
+                <View style={styles.band} />
+
+                <View style={[styles.block, styles.blockFill]}>
+                  <Text style={styles.otherHeading}>
+                    {boardLabel(boardCategory)}의 다른 글
+                  </Text>
+                  {otherPosts.map((item, index) => (
+                    <React.Fragment key={item.id}>
+                      {index > 0 && <PostListDivider />}
+                      <PostListItem
+                        item={item}
+                        category={boardCategory}
+                        onPress={openPost}
+                      />
+                    </React.Fragment>
+                  ))}
+                  <Touch
+                    style={styles.otherMore}
+                    onPress={() =>
+                      navigation.navigate('CommunityMain', {
+                        category: boardCategory,
+                      })
+                    }
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.otherMoreText}>
+                      {boardLabel(boardCategory)} 전체 보기
+                    </Text>
+                    <ChevronRight
+                      size={normalize(15)}
+                      color={COLORS.textTertiary}
+                      strokeWidth={2}
+                    />
+                  </Touch>
+                </View>
+              </>
+            )}
+          </Animated.View>
         )}
       </ScrollView>
-      <BottomInsetFiller />
 
       <PublicProfileModal
         visible={isAuthorProfileVisible}

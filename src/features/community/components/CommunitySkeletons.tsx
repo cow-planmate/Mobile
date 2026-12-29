@@ -137,6 +137,22 @@ export function DetailSkeleton({ label }: { label: string }) {
   );
 }
 
+/** 제목과 글쓴이는 이미 보이고 본문만 기다릴 때의 본문 자리. */
+export function DetailBodySkeleton({ label }: { label: string }) {
+  return (
+    <Skeleton
+      label={label}
+      delayMs={0}
+      style={styles.detailText}
+      contentStyle={styles.detailBody}
+    >
+      {BODY_LINES.map((width, index) => (
+        <Bone key={index} width={`${width}%`} height={14} />
+      ))}
+    </Skeleton>
+  );
+}
+
 /** 여행기 카드 모양. 위에 사진 자리, 아래에 제목·설명·코스 줄과 작성자 줄이 있다. */
 function FeedCardSkeleton({ delayMs }: { delayMs?: number }) {
   return (
@@ -306,6 +322,9 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: normalize(16),
     backgroundColor: '#FFFFFF',
+  },
+  detailText: {
+    padding: normalize(16),
   },
   detailBody: {
     gap: normalize(10),

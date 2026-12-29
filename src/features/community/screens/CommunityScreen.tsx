@@ -14,7 +14,7 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { onlineManager, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNotificationCount } from '../../notification';
 import { AnswerFilterKey, BOARDS, BoardKey, SortKey } from '../constants/board';
 import { CommunityStackParamList } from '../../../navigation/types';
@@ -22,10 +22,6 @@ import { postsQueryKey, useHotPosts, usePosts } from '../hooks/queries';
 import CommunityScreenView from './CommunityScreen.view';
 
 const SEARCH_DEBOUNCE_MS = 350;
-// 돌아와서 목록을 새로 받을 때 뼈대를 최소로 보여 주는 시간과, 화면을 떠난 뒤 목록을
-// 뼈대로 바꿔 두기까지 기다리는 시간(떠나는 화면 전환이 끝나기를 기다린다).
-const SKELETON_MIN_MS = 700;
-const LEAVE_TRANSITION_MS = 500;
 // 답변 상태로 거른 목록이 이보다 짧으면 다음 쪽을 이어 받는다.
 const FILTERED_MIN_ITEMS = 8;
 
@@ -66,13 +62,7 @@ export default function CommunityScreen() {
     setDebouncedQuery('');
   }, []);
 
-  const [holdSkeleton, setHoldSkeleton] = useState(false);
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  useEffect(() => () => clearTimeout(holdTimer.current), []);
-
-  // 화면으로 돌아올 때마다 목록을 비우고 처음부터 새로 받는다. 비우는 동안 뼈대가 보인다.
+  // 화면으로 돌아오면 보던 목록과 자리를 그대로 두고, 새 글은 뒤에서 받아 바꿔 넣는다.
   // 처음 열 때는 위 쿼리가 이미 받으므로 건너뛴다.
   const postsKeyRef = useRef<readonly unknown[]>([]);
   postsKeyRef.current = postsQueryKey(category, sort, debouncedQuery);
@@ -82,41 +72,27 @@ export default function CommunityScreen() {
   useFocusEffect(
     useCallback(() => {
       if (hasFocusedOnce.current) {
-        clearTimeout(holdTimer.current);
-        holdTimer.current = setTimeout(
-          () => setHoldSkeleton(false),
-          SKELETON_MIN_MS,
-        );
-        // 인터넷이 없으면 새로 받을 수 없으니 받아 둔 목록을 비우지 않는다.
-        const target = { queryKey: postsKeyRef.current, exact: true };
-        if (onlineManager.isOnline()) void queryClient.resetQueries(target);
-        else void queryClient.invalidateQueries(target);
+        void queryClient.invalidateQueries({
+          queryKey: postsKeyRef.current,
+          exact: true,
+        });
         void refetchHot.current();
       }
       hasFocusedOnce.current = true;
-      // 화면을 떠난 뒤 목록을 뼈대로 바꿔 둔다. 전환이 끝나 가려진 다음에 바꿔야 번쩍이지 않는다.
-      return () => {
-        clearTimeout(holdTimer.current);
-        holdTimer.current = setTimeout(
-          () => setHoldSkeleton(true),
-          LEAVE_TRANSITION_MS,
-        );
-      };
     }, [queryClient]),
   );
 
   // 서버에 답변 상태 조건이 없어, 받아 온 글에서 거른다.
   const posts = useMemo(() => {
-    if (holdSkeleton) return [];
     const all = postsQuery.data?.pages.flatMap(page => page.items) ?? [];
     if (answerFilter === 'all') return all;
     return all.filter(post =>
       answerFilter === 'done' ? !!post.isAnswered : !post.isAnswered,
     );
-  }, [postsQuery.data, holdSkeleton, answerFilter]);
+  }, [postsQuery.data, answerFilter]);
 
   // 거르고 나면 한 화면을 못 채울 수 있어, 조건이 있으면 다음 쪽을 이어 받아 채운다.
-  // 화면을 떠나 목록을 비워 둔 동안이나 다음 쪽을 못 받은 뒤에는 이어 받지 않는다.
+  // 다음 쪽을 못 받은 뒤에는 이어 받지 않는다.
   const {
     hasNextPage,
     isFetchingNextPage,
@@ -126,7 +102,6 @@ export default function CommunityScreen() {
   useEffect(() => {
     if (
       answerFilter !== 'all' &&
-      !holdSkeleton &&
       !isFetchNextPageError &&
       posts.length < FILTERED_MIN_ITEMS &&
       hasNextPage &&
@@ -136,7 +111,6 @@ export default function CommunityScreen() {
     }
   }, [
     answerFilter,
-    holdSkeleton,
     isFetchNextPageError,
     posts.length,
     hasNextPage,
@@ -173,7 +147,7 @@ export default function CommunityScreen() {
     }
   }, [postsQuery]);
 
-  // 위쪽 당김 표시는 사용자가 직접 당겼을 때만 돈다. 돌아와서 새로 받는 동안에는 뼈대가 대신한다.
+  // 위쪽 당김 표시는 사용자가 직접 당겼을 때만 돈다. 돌아와서 뒤에서 받을 때는 돌지 않는다.
   const [isPulling, setPulling] = useState(false);
   const handleRefresh = useCallback(async () => {
     setPulling(true);
@@ -198,7 +172,7 @@ export default function CommunityScreen() {
       onSearchChange={setSearchQuery}
       onWritePost={handleWritePost}
       onPostPress={handlePostPress}
-      isLoading={postsQuery.isLoading || holdSkeleton}
+      isLoading={postsQuery.isLoading}
       isRefreshing={isPulling}
       isFetchingNextPage={postsQuery.isFetchingNextPage}
       isError={postsQuery.isError}

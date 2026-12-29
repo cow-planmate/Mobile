@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
 import { styles } from './MenuModal.styles';
@@ -51,11 +52,10 @@ export default function MenuModal({
     >
       <View style={styles.list}>
         {options.map(option => (
-          <TouchableOpacity
+          <Touch
             key={option.label}
             style={styles.row}
             onPress={() => onSelect(option.action)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={option.label}
           >
@@ -69,7 +69,7 @@ export default function MenuModal({
             >
               {option.label}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         ))}
       </View>
     </PopupModal>

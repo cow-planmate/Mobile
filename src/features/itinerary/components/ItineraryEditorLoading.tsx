@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import { Bone, EmptyState } from '../../../components/ui';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
@@ -23,15 +24,14 @@ export default function ItineraryEditorLoading({
   return (
     <View style={[styles.container, screenInsets]}>
       <View style={styles.header}>
-        <TouchableOpacity
+        <Touch
           style={styles.backButton}
           onPress={onBack}
-          activeOpacity={0.6}
           accessibilityRole="button"
           accessibilityLabel="뒤로 가기"
         >
           <ChevronLeft size={24} color="#1A1A1A" />
-        </TouchableOpacity>
+        </Touch>
         {!failed && <Bone width={88} height={20} />}
       </View>
       {failed ? (

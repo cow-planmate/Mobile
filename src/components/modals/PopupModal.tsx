@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -7,19 +7,14 @@ import {
   StatusBar,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
-import Animated, {
-  Easing,
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Touch from '../ui/Touch';
+import Animated from 'react-native-reanimated';
 
 import X from 'lucide-react-native/dist/esm/icons/x';
 
+import { useDialogMotion } from '../../hooks/useDialogMotion';
 import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { normalize } from '../../utils/normalize';
 import { keepWords } from '../../utils/keepWords';
@@ -95,9 +90,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-const ENTER_MS = 200;
-const EXIT_MS = 160;
-
 /**
  * 여행지·기간·인원이 공유하는 팝업 껍데기.
  *
@@ -132,37 +124,8 @@ export default function PopupModal({
   bottomGap,
   children,
 }: Props) {
-  const [mounted, setMounted] = useState(visible);
+  const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
   const isKeyboardVisible = useKeyboardVisible();
-  const progress = useSharedValue(0);
-
-  useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      progress.value = withTiming(1, {
-        duration: ENTER_MS,
-        easing: Easing.out(Easing.cubic),
-      });
-      return;
-    }
-    progress.value = withTiming(
-      0,
-      { duration: EXIT_MS, easing: Easing.in(Easing.cubic) },
-      finished => {
-        if (finished) runOnJS(setMounted)(false);
-      },
-    );
-  }, [visible, progress]);
-
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-  }));
-
-  const cardStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    // 0.96에서 1로. 더 크게 잡으면 튀어나오는 느낌이라 절제한다.
-    transform: [{ scale: 0.96 + progress.value * 0.04 }],
-  }));
 
   const isNext = doneAction === 'next';
 
@@ -178,7 +141,7 @@ export default function PopupModal({
     : {};
 
   const closeButton = (
-    <TouchableOpacity
+    <Touch
       style={overlayClose && styles.closeOverlay}
       onPress={onClose}
       hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
@@ -190,7 +153,7 @@ export default function PopupModal({
           <X size={normalize(22)} color="#4B5563" strokeWidth={2} />
         </View>
       </View>
-    </TouchableOpacity>
+    </Touch>
   );
 
   const handleDone = () => {
@@ -295,14 +258,14 @@ export default function PopupModal({
               {footer !== undefined ? (
                 footer
               ) : (
-                <TouchableOpacity
+                <Touch
+                  big
                   style={[
                     styles.doneButton,
                     doneDisabled && styles.doneButtonDisabled,
                   ]}
                   onPress={handleDone}
                   disabled={doneDisabled}
-                  activeOpacity={0.85}
                   accessibilityRole="button"
                   accessibilityLabel={
                     doneLabel ?? (isNext ? '다음 단계로' : '선택 완료')
@@ -317,7 +280,7 @@ export default function PopupModal({
                   >
                     {doneLabel ?? (isNext ? '다음' : '완료')}
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               )}
             </View>
           )}

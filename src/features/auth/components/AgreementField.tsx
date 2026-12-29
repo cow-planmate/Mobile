@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import Check from 'lucide-react-native/dist/esm/icons/check';
@@ -31,7 +32,7 @@ export default function AgreementField({
   return (
     <>
       <View style={styles.row}>
-        <Pressable
+        <Touch
           testID="agreement-checkbox"
           style={styles.checkboxHit}
           onPress={() => onChange(!checked)}
@@ -49,9 +50,9 @@ export default function AgreementField({
             <Text style={styles.required}>(필수) </Text>
             {keepWords('개인정보 수집 및 이용 동의')}
           </Text>
-        </Pressable>
+        </Touch>
 
-        <Pressable
+        <Touch
           style={styles.viewButton}
           onPress={() => setDialogVisible(true)}
           accessibilityRole="button"
@@ -59,7 +60,7 @@ export default function AgreementField({
         >
           <Text style={styles.viewText}>보기</Text>
           <ChevronRight size={sf(14)} color={AUTH_A.textMuted} />
-        </Pressable>
+        </Touch>
       </View>
 
       {!!error && (

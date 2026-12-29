@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Touch from '../ui/Touch';
 import { Spinner } from './LoadingSpinner';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import { PreferredThemeVO, getPreferredThemes } from '../../api/themes';
@@ -241,7 +242,7 @@ export default function ThemeSelector({
           {!single && (
             <>
               {/* 고르지 않고 넘어가는 길은 눈에 띄되 손이 먼저 가지는 않게 글자만 둔다. */}
-              <TouchableOpacity
+              <Touch
                 style={styles.skipButton}
                 onPress={handleNext}
                 disabled={isLoading}
@@ -250,25 +251,24 @@ export default function ThemeSelector({
                 accessibilityState={{ disabled: isLoading }}
               >
                 <Text style={styles.skipButtonText}>건너뛰기</Text>
-              </TouchableOpacity>
+              </Touch>
               {currentStep > 0 && (
-                <TouchableOpacity
+                <Touch
                   style={styles.prevButton}
                   onPress={handlePrev}
-                  activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityLabel="이전 갈래로"
                 >
                   <Text style={styles.prevButtonText}>이전</Text>
-                </TouchableOpacity>
+                </Touch>
               )}
             </>
           )}
-          <TouchableOpacity
+          <Touch
+            big
             style={[styles.nextButton, isBlocked && styles.nextButtonOff]}
             onPress={handleNext}
             disabled={isBlocked || saving}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={nextLabel}
             accessibilityState={{ disabled: isBlocked || saving, busy: saving }}
@@ -282,7 +282,7 @@ export default function ThemeSelector({
                 {single ? '저장' : isLastStep ? '완료' : '다음'}
               </Text>
             )}
-          </TouchableOpacity>
+          </Touch>
         </View>
       }
     >
@@ -321,12 +321,11 @@ export default function ThemeSelector({
             {currentThemes.map(theme => {
               const isSelected = currentSelected.has(theme.preferredThemeId);
               return (
-                <TouchableOpacity
+                <Touch
                   key={theme.preferredThemeId}
                   style={[styles.chip, isSelected && styles.chipOn]}
                   onPress={() => handleToggle(theme.preferredThemeId)}
                   disabled={saving}
-                  activeOpacity={0.8}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: isSelected }}
                   accessibilityLabel={theme.preferredThemeName}
@@ -343,7 +342,7 @@ export default function ThemeSelector({
                   >
                     {theme.preferredThemeName}
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               );
             })}
           </EdgeScrollView>

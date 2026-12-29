@@ -2,7 +2,6 @@ import React, { useCallback, useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   TextInput,
   StyleSheet,
   Share,
@@ -11,6 +10,7 @@ import {
   Pressable,
   Animated,
 } from 'react-native';
+import Touch from '../ui/Touch';
 import { useReducedMotion } from 'react-native-reanimated';
 import { Spinner } from '../common/LoadingSpinner';
 import Toast from 'react-native-toast-message';
@@ -397,10 +397,9 @@ export default function ShareModal({
                 </View>
 
                 <View style={styles.actionRow}>
-                  <TouchableOpacity
+                  <Touch
                     style={styles.actionButton}
                     onPress={handleCopyLink}
-                    activeOpacity={0.85}
                     accessibilityRole="button"
                     accessibilityLabel="공유 링크 복사"
                   >
@@ -410,11 +409,10 @@ export default function ShareModal({
                       strokeWidth={1.9}
                     />
                     <Text style={styles.actionText}>링크 복사</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </Touch>
+                  <Touch
                     style={styles.actionButton}
                     onPress={handleShareLink}
-                    activeOpacity={0.85}
                     accessibilityRole="button"
                     accessibilityLabel="공유 링크 보내기"
                   >
@@ -424,7 +422,7 @@ export default function ShareModal({
                       strokeWidth={1.9}
                     />
                     <Text style={styles.actionText}>링크 보내기</Text>
-                  </TouchableOpacity>
+                  </Touch>
                 </View>
               </>
             )}
@@ -462,14 +460,13 @@ export default function ShareModal({
               onBlur={() => setNicknameFocused(false)}
               autoCapitalize="none"
             />
-            <TouchableOpacity
+            <Touch
               style={[
                 styles.inviteButton,
                 !canInvite && styles.inviteButtonDisabled,
               ]}
               onPress={handleInvite}
               disabled={!canInvite}
-              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityState={{ disabled: !canInvite }}
             >
@@ -485,7 +482,7 @@ export default function ShareModal({
                   초대
                 </Text>
               )}
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
 
@@ -514,14 +511,14 @@ export default function ShareModal({
                     {editor.nickname}
                   </Text>
                   {isOwner && (
-                    <TouchableOpacity
+                    <Touch
                       onPress={() => handleRemoveEditor(editor.userId)}
                       style={styles.removeButton}
                       accessibilityRole="button"
                       accessibilityLabel={`${editor.nickname} 편집 권한 삭제`}
                     >
                       <Text style={styles.removeText}>삭제</Text>
-                    </TouchableOpacity>
+                    </Touch>
                   )}
                 </View>
               ))}

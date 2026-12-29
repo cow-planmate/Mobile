@@ -106,3 +106,30 @@ it('지도를 받지 못한 채 인터넷이 돌아오면 새로 열고, 이미 
   expect(webView().instance ?? webView()).toBe(second);
   act(() => tree.unmount());
 });
+
+it('여행지가 그려질 때까지 지도를 가리고, 처음 장소는 지도를 만들 때부터 넣는다', () => {
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(
+      <KakaoMapView
+        places={[{ id: '1', name: '죽녹원', latitude: 35.3, longitude: 127 } as any]}
+      />,
+    );
+  });
+  const webView = () => tree.root.findAll(n => !!n.props.source?.html)[0];
+  const waiting = () =>
+    tree.root.findAll(n => n.props.children === '지도를 불러오고 있어요').length > 0;
+  expect(webView().props.source.html).toMatch(/__pending = \{ places: \[\{[^\n]*죽녹원/);
+  expect(waiting()).toBe(true);
+  const send = (type: string) =>
+    act(() =>
+      webView().props.onMessage({
+        nativeEvent: { data: JSON.stringify({ type }) },
+      }),
+    );
+  send('ready');
+  expect(waiting()).toBe(true);
+  send('drawn');
+  expect(waiting()).toBe(false);
+  act(() => tree.unmount());
+});

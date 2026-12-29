@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import { normalize } from '../../../utils/normalize';
@@ -114,15 +115,14 @@ export function ProfileMenuRow({
   }
 
   return (
-    <TouchableOpacity
+    <Touch
       style={styles.row}
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
     >
       {content}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 
@@ -144,11 +144,10 @@ export function ProfileSwitchRow({
   showDivider?: boolean;
 }) {
   return (
-    <TouchableOpacity
+    <Touch
       style={[styles.row, styles.switchRow]}
       onPress={onToggle}
       disabled={disabled}
-      activeOpacity={0.7}
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityHint={description}
@@ -162,7 +161,7 @@ export function ProfileSwitchRow({
         <View style={styles.switchThumb} />
       </View>
       {showDivider ? <View style={styles.divider} /> : null}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

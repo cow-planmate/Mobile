@@ -1,10 +1,6 @@
 import React from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import UserPlusIcon from 'lucide-react-native/dist/esm/icons/user-plus';
 import { normalize } from '../../../utils/normalize';
 import { EdgeScrollView } from '../../../components/ui';
@@ -62,10 +58,10 @@ export default function ParticipantsModal({
       footerDivider={!!onInvite}
       footer={
         onInvite ? (
-          <TouchableOpacity
+          <Touch
+            big
             style={[styles.inviteButton, !isAlone && styles.inviteButtonQuiet]}
             onPress={onInvite}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="친구 초대하기"
           >
@@ -82,7 +78,7 @@ export default function ParticipantsModal({
             >
               친구 초대하기
             </Text>
-          </TouchableOpacity>
+          </Touch>
         ) : null
       }
     >

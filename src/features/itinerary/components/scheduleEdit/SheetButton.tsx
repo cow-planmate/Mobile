@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import { normalize } from '../../../../utils/normalize';
 
 type Props = {
@@ -21,7 +22,8 @@ export default function SheetButton({
 }: Props) {
   const secondary = variant === 'secondary';
   return (
-    <TouchableOpacity
+    <Touch
+      big={!secondary}
       style={[
         styles.button,
         secondary && styles.secondary,
@@ -30,7 +32,6 @@ export default function SheetButton({
       ]}
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
@@ -44,7 +45,7 @@ export default function SheetButton({
       >
         {label}
       </Text>
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

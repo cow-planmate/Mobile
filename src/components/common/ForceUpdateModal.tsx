@@ -1,5 +1,8 @@
 import React from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import Touch from '../ui/Touch';
+import Animated from 'react-native-reanimated';
+import { useDialogMotion } from '../../hooks/useDialogMotion';
 import { sf, sp } from '../../utils/normalize';
 
 /**
@@ -14,31 +17,34 @@ export default function ForceUpdateModal({
   visible: boolean;
   onUpdate: () => void;
 }) {
+  const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
+
   return (
     <Modal
-      visible={visible}
+      visible={mounted}
       transparent
-      animationType="fade"
+      animationType="none"
       statusBarTranslucent
       onRequestClose={() => undefined}
     >
       <View style={styles.container}>
-        <View style={styles.card}>
+        <Animated.View style={[styles.backdrop, backdropStyle]} />
+        <Animated.View style={[styles.card, cardStyle]}>
           <Text style={styles.title}>새 버전으로 업데이트해 주세요</Text>
           <Text style={styles.message}>
             더 안정적이고 새로워진 버전이 나왔어요. 업데이트한 뒤에 계속 쓸 수
             있어요.
           </Text>
-          <TouchableOpacity
+          <Touch
+            big
             style={styles.button}
             onPress={onUpdate}
-            activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel="업데이트"
           >
             <Text style={styles.buttonText}>업데이트</Text>
-          </TouchableOpacity>
-        </View>
+          </Touch>
+        </Animated.View>
       </View>
     </Modal>
   );
@@ -48,9 +54,12 @@ const styles = StyleSheet.create({
   // 닫을 수 없는 창이라 어둡게 덮은 바탕 위에 카드 하나만 둔다.
   container: {
     flex: 1,
-    backgroundColor: 'rgba(26, 26, 26, 0.32)',
     paddingHorizontal: sf(28),
     justifyContent: 'center',
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(26, 26, 26, 0.32)',
   },
   card: {
     paddingTop: sf(26),

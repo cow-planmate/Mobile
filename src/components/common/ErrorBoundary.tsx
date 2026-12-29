@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import Touch from '../ui/Touch';
 import { normalize } from '../../utils/normalize';
 
 interface ErrorBoundaryProps {
@@ -46,15 +47,14 @@ export default class ErrorBoundary extends React.Component<
           화면을 그리는 중 오류가 났어요.{'\n'}다시 시도해도 같으면 앱을 다시 켜
           주세요.
         </Text>
-        <TouchableOpacity
+        <Touch
           style={styles.retryButton}
           onPress={this.handleRetry}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="다시 시도"
         >
           <Text style={styles.retryText}>다시 시도</Text>
-        </TouchableOpacity>
+        </Touch>
       </View>
     );
   }

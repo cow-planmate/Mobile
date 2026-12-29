@@ -3,11 +3,11 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
-  Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Flame from 'lucide-react-native/dist/esm/icons/flame';
 import { normalize } from '../../../utils/normalize';
@@ -115,8 +115,8 @@ export default function HotPostTicker({
     .join(', ');
 
   return (
-    <Pressable
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    <Touch
+      style={styles.row}
       onPress={() => onPress(String(posts[indexRef.current].id))}
       accessibilityRole="button"
       accessibilityLabel={`지금 뜨는 글: ${label}`}
@@ -138,7 +138,7 @@ export default function HotPostTicker({
         </Animated.View>
       </View>
       <ChevronRight size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
-    </Pressable>
+    </Touch>
   );
 }
 
@@ -152,9 +152,6 @@ const styles = StyleSheet.create({
     paddingRight: normalize(12),
     borderRadius: 24,
     backgroundColor: '#FFFFFF',
-  },
-  rowPressed: {
-    backgroundColor: '#F8F9FA',
   },
   // 순위는 회색 면 위 14 굵은 숫자. 앞머리는 빨간 불꽃 아이콘과 '인기' 글자.
   badge: {

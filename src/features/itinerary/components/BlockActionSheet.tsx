@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
 import PopupModal from '../../../components/modals/PopupModal';
@@ -88,12 +89,11 @@ export default function BlockActionSheet({
           const EndIcon =
             action.opens === 'outside' ? ExternalLink : ChevronRight;
           return (
-            <TouchableOpacity
+            <Touch
               key={action.key}
               style={styles.row}
               onPress={action.disabled ? undefined : action.onPress}
               disabled={action.disabled}
-              activeOpacity={0.6}
               accessibilityRole="button"
               accessibilityLabel={action.accessibilityLabel}
               accessibilityHint={
@@ -130,7 +130,7 @@ export default function BlockActionSheet({
               {index < actions.length - 1 ? (
                 <View style={styles.divider} />
               ) : null}
-            </TouchableOpacity>
+            </Touch>
           );
         })}
       </View>

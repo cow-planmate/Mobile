@@ -220,7 +220,6 @@ describe('Adversarial & Contract Stress Test: HomeScreenView Variants', () => {
         expect(submitBtn!.props.accessibilityState).toEqual({
           disabled: false,
         });
-        expect(submitBtn!.props.activeOpacity).toBe(0.8);
 
         ReactTestRenderer.act(() => {
           submitBtn!.props.onPress();

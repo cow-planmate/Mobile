@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
+import { View, Text, TextInput, ScrollView } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
@@ -87,7 +88,7 @@ export const OAuthAdditionalInfoScreenView = ({
   return (
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: sf(40) + insets.top }]}>
-        <Pressable
+        <Touch
           style={styles.headerBackButton}
           onPress={onBack}
           disabled={isSubmitting}
@@ -96,7 +97,7 @@ export const OAuthAdditionalInfoScreenView = ({
           accessibilityState={{ disabled: isSubmitting }}
         >
           <ChevronLeft size={sf(24)} color={AUTH_A.text} />
-        </Pressable>
+        </Touch>
       </View>
 
       <ScrollView

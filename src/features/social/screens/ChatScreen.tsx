@@ -6,9 +6,9 @@ import {
   StatusBar,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import ArrowDown from 'lucide-react-native/dist/esm/icons/arrow-down';
@@ -203,14 +203,14 @@ export default function ChatScreen() {
                   <Text style={styles.olderErrorText} accessibilityRole="alert">
                     이전 쪽지를 불러오지 못했어요
                   </Text>
-                  <TouchableOpacity
+                  <Touch
                     style={styles.olderRetry}
                     onPress={loadOlder}
                     accessibilityRole="button"
                     accessibilityLabel="이전 쪽지 다시 시도"
                   >
                     <Text style={styles.olderRetryText}>다시 시도</Text>
-                  </TouchableOpacity>
+                  </Touch>
                 </View>
               ) : (
                 // 맨 위에서 불러오기 시작해도 화면 밖에 생기지 않게 자리를 늘 비워 둔다.
@@ -275,12 +275,11 @@ export default function ChatScreen() {
             }}
           />
           {awayFromLatest && (
-            <TouchableOpacity
+            <Touch
               style={styles.jumpButton}
               onPress={() =>
                 listRef.current?.scrollToOffset({ offset: 0, animated: true })
               }
-              activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel="최근 쪽지로 내려가기"
             >
@@ -289,7 +288,7 @@ export default function ChatScreen() {
                 color={'#1A1A1A'}
                 strokeWidth={2}
               />
-            </TouchableOpacity>
+            </Touch>
           )}
         </View>
       )}
@@ -306,7 +305,7 @@ export default function ChatScreen() {
           editable={roomId != null}
           accessibilityLabel="쪽지 내용"
         />
-        <TouchableOpacity
+        <Touch
           style={[
             styles.sendButton,
             (!text.trim() || send.isPending) && styles.sendButtonDisabled,
@@ -328,7 +327,7 @@ export default function ChatScreen() {
               color={!text.trim() ? '#6B7280' : '#FFFFFF'}
             />
           )}
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       <PublicProfileModal

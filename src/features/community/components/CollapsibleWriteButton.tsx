@@ -1,10 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  LayoutChangeEvent,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { AccessibilityInfo, LayoutChangeEvent, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, {
   Easing,
   interpolate,
@@ -17,7 +13,7 @@ import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { normalize } from '../../../utils/normalize';
 import { CREATE_BUTTON_COLLAPSED } from '../../itinerary/utils/createButtonCollapse';
 
-const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
+const AnimatedTouchable = Animated.createAnimatedComponent(Touch);
 
 // 접고 펼치는 데 걸리는 시간. 단추 하나가 움직이는 것이라 길게 잡으면 굼뜬다.
 const MOTION_MS = 240;
@@ -112,7 +108,6 @@ export default function CollapsibleWriteButton({
       style={[styles.button, buttonStyle]}
       onLayout={handleLayout}
       onPress={onPress}
-      activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
     >

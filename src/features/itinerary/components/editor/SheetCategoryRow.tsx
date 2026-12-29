@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import { useTextScale } from '../../../../utils/textScale';
@@ -31,7 +32,7 @@ const SheetCategoryRow = React.memo(function SheetCategoryRow({
       {categories.map(tab => {
         const isOn = tab === selected;
         return (
-          <TouchableOpacity
+          <Touch
             key={tab}
             style={[
               styles.sheetCat,
@@ -39,14 +40,13 @@ const SheetCategoryRow = React.memo(function SheetCategoryRow({
               isOn && { backgroundColor: TAB_FILL[tab] ?? COLORS.primary },
             ]}
             onPress={() => onSelect(tab)}
-            activeOpacity={0.8}
             accessibilityRole="tab"
             accessibilityState={{ selected: isOn }}
           >
             <Text style={[styles.sheetCatText, isOn && styles.sheetCatTextOn]}>
               {tab}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         );
       })}
       <View style={styles.sheetCatsSpacer} />
@@ -55,7 +55,7 @@ const SheetCategoryRow = React.memo(function SheetCategoryRow({
         const color = isOn ? COLORS.white : COLORS.text;
         const Icon = tab === '검색' ? Search : Plus;
         return (
-          <TouchableOpacity
+          <Touch
             key={tab}
             style={[
               styles.sheetAct,
@@ -64,7 +64,6 @@ const SheetCategoryRow = React.memo(function SheetCategoryRow({
               isOn && styles.sheetActOn,
             ]}
             onPress={() => onSelect(tab)}
-            activeOpacity={0.8}
             accessibilityRole="tab"
             accessibilityState={{ selected: isOn }}
           >
@@ -74,7 +73,7 @@ const SheetCategoryRow = React.memo(function SheetCategoryRow({
             <Text style={[styles.sheetActText, isOn && styles.sheetCatTextOn]}>
               {tab}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         );
       })}
     </View>

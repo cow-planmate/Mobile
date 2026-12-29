@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import { normalize } from '../../../utils/normalize';
 
@@ -21,10 +22,9 @@ export default function FilterOption({
   showCheck?: boolean;
 }) {
   return (
-    <TouchableOpacity
+    <Touch
       style={[styles.option, selected && styles.optionSelected]}
       onPress={onPress}
-      activeOpacity={0.8}
       // 칩 높이(36)는 보이는 대로 두고, 위아래 터치 영역만 넓혀 44를 맞춘다. 칩 사이 간격이 8이라 겹치지 않는다.
       hitSlop={{ top: 4, bottom: 4 }}
       accessibilityRole="button"
@@ -36,7 +36,7 @@ export default function FilterOption({
       <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
         {label}
       </Text>
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

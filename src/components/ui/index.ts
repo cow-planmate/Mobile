@@ -19,3 +19,5 @@ export * from './UnderlineTabs';
 export { default as SearchField } from './SearchField';
 export * from './SearchField';
 export { default as EdgeScrollView } from './EdgeScrollView';
+export { default as Touch } from './Touch';
+export { default as Collapsible } from './Collapsible';

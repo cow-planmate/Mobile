@@ -1,11 +1,6 @@
 import React, { useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import Eye from 'lucide-react-native/dist/esm/icons/eye';
@@ -55,7 +50,7 @@ const PasswordInput = ({
       secureTextEntry={!isPasswordVisible}
       maxLength={PASSWORD_MAX_LENGTH}
       action={
-        <TouchableOpacity
+        <Touch
           style={styles.eyeButton}
           onPress={() => setIsPasswordVisible(!isPasswordVisible)}
           accessibilityRole="button"
@@ -68,7 +63,7 @@ const PasswordInput = ({
           ) : (
             <Eye size={normalize(20)} color="#6B7280" />
           )}
-        </TouchableOpacity>
+        </Touch>
       }
     />
   );
@@ -168,19 +163,19 @@ export default function UpdatePasswordModal({
       onClose={handleClose}
       footer={
         <View style={styles.footerActions}>
-          <TouchableOpacity
+          <Touch
             style={styles.cancelButton}
             onPress={handleClose}
             disabled={isSubmitting}
             accessibilityRole="button"
           >
             <Text style={styles.cancelText}>취소</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
+            big
             style={[styles.confirmButton, isOff && styles.confirmButtonOff]}
             onPress={handleConfirm}
             disabled={isOff}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="비밀번호 변경 완료"
             accessibilityState={{ disabled: isOff, busy: isSubmitting }}
@@ -189,7 +184,7 @@ export default function UpdatePasswordModal({
             <Text style={[styles.confirmText, isOff && styles.confirmTextOff]}>
               {isSubmitting ? '변경 중…' : '비밀번호 변경 완료'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       }
     >

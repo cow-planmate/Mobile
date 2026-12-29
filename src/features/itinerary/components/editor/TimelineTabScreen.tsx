@@ -1,5 +1,6 @@
 import React, { useContext, useLayoutEffect, useRef } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -121,14 +122,14 @@ const TimelineTabScreen = React.memo(() => {
             <Text style={styles.pendingPlaceBannerText}>
               '{pendingPlace.name}' 놓을 자리를 눌러 주세요
             </Text>
-            <TouchableOpacity
+            <Touch
               accessibilityRole="button"
               accessibilityLabel="장소 놓기 취소"
               onPress={onCancelPlacement}
               style={styles.pendingPlaceBannerCancelButton}
             >
               <Text style={styles.pendingPlaceBannerCancelText}>취소</Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
       )}

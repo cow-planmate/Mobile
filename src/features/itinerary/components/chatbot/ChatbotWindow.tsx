@@ -7,9 +7,9 @@ import {
   ScrollView,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Touch from '../../../../components/ui/Touch';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spinner } from '../../../../components/common/LoadingSpinner';
 import Check from 'lucide-react-native/dist/esm/icons/check';
@@ -251,7 +251,7 @@ function ChangeRow({
         </Text>
       </View>
       {!!onShowPlace && !!change.placeId && (
-        <TouchableOpacity
+        <Touch
           style={styles.info}
           onPress={() =>
             onShowPlace({
@@ -260,12 +260,11 @@ function ChangeRow({
               addr1: change.address,
             })
           }
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={`${change.name} 상세 정보 보기`}
         >
           <Info size={normalize(19)} color={COLORS.textLabel} />
-        </TouchableOpacity>
+        </Touch>
       )}
     </View>
   );
@@ -326,13 +325,12 @@ function FoldedPlan({
 
   return (
     <View style={styles.folded}>
-      <TouchableOpacity
+      <Touch
         style={styles.foldedHead}
         onPress={() => {
           onToggle();
           setOpen(current => !current);
         }}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${diffSummary(diff)}`}
         accessibilityState={{ expanded: isOpen }}
@@ -340,7 +338,7 @@ function FoldedPlan({
         <Text style={styles.foldedTitle}>{title}</Text>
         <Text style={styles.foldedSummary}>{diffSummary(diff)}</Text>
         <Chevron size={normalize(16)} color={COLORS.textTertiary} />
-      </TouchableOpacity>
+      </Touch>
       {isOpen && (
         <View style={styles.foldedBody}>
           <ChangeList diff={diff} onShowPlace={onShowPlace} />
@@ -381,11 +379,10 @@ function PendingPlan({
         </View>
       )}
       <View style={styles.planFoot}>
-        <TouchableOpacity
+        <Touch
           style={styles.discard}
           onPress={onDiscard}
           disabled={isApplying}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="제안 취소"
           accessibilityState={{ disabled: isApplying }}
@@ -393,13 +390,13 @@ function PendingPlan({
           <Text style={[styles.discardText, isApplying && styles.discardOff]}>
             제안 취소
           </Text>
-        </TouchableOpacity>
+        </Touch>
         {diff.days.length > 0 && (
-          <TouchableOpacity
+          <Touch
+            big
             style={[styles.apply, isApplying && styles.applyBusy]}
             onPress={onApply}
             disabled={isApplying}
-            activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={applyLabel}
             accessibilityState={{ disabled: isApplying, busy: isApplying }}
@@ -412,7 +409,7 @@ function PendingPlan({
             >
               {isApplying ? '반영하는 중' : applyLabel}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         )}
       </View>
     </View>
@@ -453,15 +450,14 @@ function AppliedPlan({
           </Text>
         </View>
       )}
-      <TouchableOpacity
+      <Touch
         style={styles.showTimetable}
         onPress={onShowTimetable}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="시간표에서 보기"
       >
         <Text style={styles.discardText}>시간표에서 보기</Text>
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 }
@@ -832,16 +828,15 @@ export default function ChatbotWindow({
       <View style={styles.head}>
         {/* 웹은 진입 단추만으로 여닫지만, 앱은 그 단추가 추천 장소 시트를
             올리면 가려진다. 닫을 자리가 사라지지 않게 여기에도 둔다. */}
-        <TouchableOpacity
+        <Touch
           style={styles.headClose}
           onPress={onClose}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="AI 여행 도우미 닫기"
           hitSlop={6}
         >
           <X size={normalize(22)} color={COLORS.textLabel} />
-        </TouchableOpacity>
+        </Touch>
       </View>
 
       {!canUse ? (
@@ -923,10 +918,9 @@ export default function ChatbotWindow({
                               </Text>
                             </View>
                             {!!onShowPlace && !!segment.place.contentId && (
-                              <TouchableOpacity
+                              <Touch
                                 style={styles.info}
                                 onPress={() => onShowPlace(segment.place)}
-                                activeOpacity={0.7}
                                 accessibilityRole="button"
                                 accessibilityLabel={`${
                                   segment.place.title ?? '장소'
@@ -936,11 +930,11 @@ export default function ChatbotWindow({
                                   size={normalize(19)}
                                   color={COLORS.textLabel}
                                 />
-                              </TouchableOpacity>
+                              </Touch>
                             )}
                           </View>
                           {!!segment.place.title && (
-                            <TouchableOpacity
+                            <Touch
                               style={styles.placeAdd}
                               onPress={() =>
                                 void send(
@@ -948,7 +942,6 @@ export default function ChatbotWindow({
                                 )
                               }
                               disabled={isBusy}
-                              activeOpacity={0.7}
                               accessibilityRole="button"
                               accessibilityLabel={`${segment.place.title} 일정에 넣어 줘`}
                               accessibilityState={{ disabled: isBusy }}
@@ -956,7 +949,7 @@ export default function ChatbotWindow({
                               <Text style={styles.placeAddText}>
                                 일정에 넣어 줘
                               </Text>
-                            </TouchableOpacity>
+                            </Touch>
                           )}
                         </View>
                       ),
@@ -966,15 +959,14 @@ export default function ChatbotWindow({
                 {renderPlan(message)}
                 {!!message.retryText &&
                   messageIndex === messages.length - 1 && (
-                    <TouchableOpacity
+                    <Touch
                       style={styles.outline}
                       onPress={() => void retry(message)}
-                      activeOpacity={0.7}
                       accessibilityRole="button"
                       accessibilityLabel="다시 시도"
                     >
                       <Text style={styles.outlineText}>다시 시도</Text>
-                    </TouchableOpacity>
+                    </Touch>
                   )}
               </React.Fragment>
             );
@@ -984,11 +976,10 @@ export default function ChatbotWindow({
           {messages.length === 1 &&
             !input.trim() &&
             quickPrompts(dayNumber).map(prompt => (
-              <TouchableOpacity
+              <Touch
                 key={prompt}
                 style={styles.prompt}
                 onPress={() => void send(prompt)}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={prompt}
               >
@@ -999,7 +990,7 @@ export default function ChatbotWindow({
                   size={normalize(14)}
                   color={COLORS.textTertiary}
                 />
-              </TouchableOpacity>
+              </Touch>
             ))}
 
           {isSending && (
@@ -1011,15 +1002,14 @@ export default function ChatbotWindow({
                 </View>
                 <Text style={styles.pendingSub}>최대 40초 정도 걸려요.</Text>
               </View>
-              <TouchableOpacity
+              <Touch
                 style={styles.outline}
                 onPress={stop}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel="그만두기"
               >
                 <Text style={styles.outlineText}>그만두기</Text>
-              </TouchableOpacity>
+              </Touch>
             </>
           )}
         </EdgeScrollView>
@@ -1044,11 +1034,10 @@ export default function ChatbotWindow({
               maxLength={CHATBOT_MESSAGE_MAX_LENGTH}
               accessibilityLabel="AI 도우미에게 보낼 말"
             />
-            <TouchableOpacity
+            <Touch
               style={[styles.send, !canSend && styles.sendOff]}
               onPress={() => void send()}
               disabled={!canSend}
-              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel="메시지 보내기"
               accessibilityState={{ disabled: !canSend }}
@@ -1057,7 +1046,7 @@ export default function ChatbotWindow({
                 size={normalize(19)}
                 color={canSend ? COLORS.white : COLORS.textMuted}
               />
-            </TouchableOpacity>
+            </Touch>
           </View>
           <Text style={styles.disclaimer}>
             AI 제안은 반영 전 미리 확인해 주세요.

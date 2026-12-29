@@ -1,6 +1,7 @@
 import {
   keepPreviousData,
   type InfiniteData,
+  type QueryClient,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -31,6 +32,7 @@ import { forkItinerary } from '../services/forkItinerary';
 import { invalidatePlanCaches } from '../../../hooks/planCache';
 import { FAIL_WHEN_OFFLINE } from '../../../api/queryOptions';
 import {
+  CommunityPostDetail,
   CommunityPostSummary,
   CreatePostPayload,
   FeedFilterParams,
@@ -166,14 +168,55 @@ export const useHotPosts = (category: string) =>
     staleTime: 60_000,
   });
 
-export const usePost = (postId: number | string | undefined, feed = false) =>
-  useQuery({
+/**
+ * 목록에서 이미 받아 둔 같은 글. 상세가 오기 전에 제목과 글쓴이를 먼저 보여 주는 데 쓴다.
+ * 본문은 목록에 없으므로 비어 있다.
+ */
+const findListedPost = (
+  queryClient: QueryClient,
+  postId: number | string | undefined,
+  feed: boolean,
+): CommunityPostDetail | undefined => {
+  type Page = Partial<PageData<CommunityPostSummary>>;
+  const cached = queryClient.getQueriesData<Page | InfiniteData<Page>>({
+    queryKey: ['community'],
+  });
+  for (const [, data] of cached) {
+    if (!data || typeof data !== 'object') continue;
+    const pages = 'pages' in data ? data.pages : [data as Page];
+    for (const page of pages) {
+      const found = page.items?.find?.(
+        item =>
+          String(item.id) === String(postId) &&
+          (item.category === 'feed') === feed &&
+          !!item.title,
+      );
+      if (found) return { ...found, content: null, contentText: '' };
+    }
+  }
+  return undefined;
+};
+
+/**
+ * preview를 켜면 본문이 오기 전까지 목록에 있던 제목·글쓴이를 먼저 준다(isPlaceholderData).
+ * 본문이 비어 있으므로 읽는 화면에서만 켠다. 수정 화면에서 켜면 빈 본문이 편집기에 들어간다.
+ */
+export const usePost = (
+  postId: number | string | undefined,
+  feed = false,
+  preview = false,
+) => {
+  const queryClient = useQueryClient();
+  return useQuery<CommunityPostDetail>({
     ...FAIL_WHEN_OFFLINE,
     queryKey: KEYS.post(postId ?? '', feed),
     refetchOnWindowFocus: 'always',
     queryFn: ({ signal }) => fetchPost(postId as number | string, signal, feed),
     enabled: postId !== undefined && postId !== null && postId !== '',
+    placeholderData: () =>
+      preview ? findListedPost(queryClient, postId, feed) : undefined,
   });
+};
 
 export const useComments = (
   postId: number | string | undefined,

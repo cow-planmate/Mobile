@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  StyleProp,
-  ViewStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import Touch from './Touch';
 import { normalize } from '../../utils/normalize';
 
 export interface StatItemProps {
@@ -42,17 +36,16 @@ export function StatItem({
   }
 
   return (
-    <TouchableOpacity
+    <Touch
       style={styles.item}
       onPress={onPress}
-      activeOpacity={0.7}
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
     >
       {content}
-    </TouchableOpacity>
+    </Touch>
   );
 }
 

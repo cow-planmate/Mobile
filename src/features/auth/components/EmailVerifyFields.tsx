@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import Check from 'lucide-react-native/dist/esm/icons/check';
@@ -108,14 +109,14 @@ export default function EmailVerifyFields({
             />
           )}
           {emailLocked && !isVerified && (
-            <Pressable
+            <Touch
               style={styles.editButton}
               onPress={onEditEmail}
               accessibilityRole="button"
               accessibilityLabel="이메일 수정"
             >
               <Text style={styles.editText}>수정</Text>
-            </Pressable>
+            </Touch>
           )}
         </AuthFilledField>
         {!!emailError && <InlineError message={emailError} />}
@@ -179,7 +180,7 @@ export default function EmailVerifyFields({
               </Text>
               {/* 시간이 지나면 아래 큰 버튼이 다시 받기를 맡는다. */}
               {!isExpired && (
-                <Pressable
+                <Touch
                   onPress={onSend}
                   disabled={resendDisabled}
                   style={styles.resendButton}
@@ -199,7 +200,7 @@ export default function EmailVerifyFields({
                       ? `다시 받기 (${resendCooldown}초)`
                       : '인증번호 다시 받기'}
                   </Text>
-                </Pressable>
+                </Touch>
               )}
             </View>
           )}

@@ -1,11 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Svg, { Path } from 'react-native-svg';
 import XIcon from 'lucide-react-native/dist/esm/icons/x';
 import CoachmarkGesture from './CoachmarkGesture';
@@ -399,14 +394,14 @@ export default function CoachmarkOverlay({
         <View style={styles.tipHead}>
           <Text style={styles.tipTitle}>{step.title}</Text>
           {/* 닫기는 글자 대신 X로 둔다 - 말풍선 어디에 있든 같은 자리에 있다. */}
-          <TouchableOpacity
+          <Touch
             onPress={onSkip}
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel="안내 건너뛰기"
           >
             <XIcon color={COLORS.textTertiary} size={16} />
-          </TouchableOpacity>
+          </Touch>
         </View>
         <Text style={styles.tipBody}>{step.body}</Text>
         {!!step.note && (
@@ -432,25 +427,23 @@ export default function CoachmarkOverlay({
           </Text>
           <View style={styles.tipButtons}>
             {!!onPrev && (
-              <TouchableOpacity
+              <Touch
                 onPress={onPrev}
                 style={styles.tipPrev}
-                activeOpacity={0.85}
                 accessibilityRole="button"
                 accessibilityLabel="이전 안내"
               >
                 <Text style={styles.tipPrevText}>이전</Text>
-              </TouchableOpacity>
+              </Touch>
             )}
-            <TouchableOpacity
+            <Touch
               onPress={onNext}
               style={styles.tipNext}
-              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={isLast ? '안내 완료' : '다음 안내'}
             >
               <Text style={styles.tipNextText}>{isLast ? '완료' : '다음'}</Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
       </View>

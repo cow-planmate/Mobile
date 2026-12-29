@@ -1,10 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  useWindowDimensions,
-} from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Bus from 'lucide-react-native/dist/esm/icons/bus';
 import Car from 'lucide-react-native/dist/esm/icons/car';
@@ -21,7 +17,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Chip, EdgeScrollView } from '../../../components/ui';
+import { Chip, Collapsible, EdgeScrollView } from '../../../components/ui';
 import {
   RouteAlternative,
   TransitRouteOption,
@@ -157,11 +153,10 @@ const ModeTabs = ({
       const time =
         formatMinutes(minutes) ?? (failed ? '조회 실패' : '경로 없음');
       return (
-        <TouchableOpacity
+        <Touch
           key={key}
           style={[styles.tab, selected && styles.tabActive]}
           onPress={() => onChange(key)}
-          activeOpacity={0.7}
           accessibilityRole="tab"
           accessibilityLabel={`${segmentIndex + 1}구간 ${label} ${time}`}
           accessibilityState={{ selected }}
@@ -183,7 +178,7 @@ const ModeTabs = ({
               {label}
             </Text>
           </View>
-        </TouchableOpacity>
+        </Touch>
       );
     })}
   </View>
@@ -202,10 +197,9 @@ const RouteOption = ({
   selected: boolean;
   onPress: () => void;
 }) => (
-  <TouchableOpacity
+  <Touch
     style={[styles.option, selected && styles.optionSelected]}
     onPress={onPress}
-    activeOpacity={0.75}
     accessibilityRole="radio"
     accessibilityLabel={title}
     accessibilityState={{ checked: selected }}
@@ -219,7 +213,7 @@ const RouteOption = ({
     {selected && (
       <Check size={normalize(18)} color={COLORS.primary} strokeWidth={2.4} />
     )}
-  </TouchableOpacity>
+  </Touch>
 );
 
 const RoadOptions = ({
@@ -333,11 +327,10 @@ const StepRow = ({ step }: { step: TransitStep }) => {
           )}
         </Text>
         {!!meta && (
-          <TouchableOpacity
+          <Touch
             style={styles.stepMetaRow}
             onPress={() => setOpen(prev => !prev)}
             disabled={stops.length === 0}
-            activeOpacity={0.7}
             hitSlop={{ top: 10, bottom: 10 }}
             accessibilityRole={stops.length > 0 ? 'button' : undefined}
             accessibilityState={
@@ -348,7 +341,7 @@ const StepRow = ({ step }: { step: TransitStep }) => {
             {stops.length > 0 && (
               <StopsIcon size={normalize(14)} color={COLORS.textMuted} />
             )}
-          </TouchableOpacity>
+          </Touch>
         )}
         {open &&
           stops.map((stop, i) => (
@@ -396,10 +389,9 @@ const TransitRouteCard = ({
 
       {!!route.mapObj && (
         <>
-          <TouchableOpacity
+          <Touch
             style={[styles.mapToggle, isLaneActive && styles.mapToggleActive]}
             onPress={onToggleLane}
-            activeOpacity={0.8}
             accessibilityRole="button"
           >
             <Text
@@ -411,10 +403,10 @@ const TransitRouteCard = ({
               {isLaneActive && laneStatus === 'loading'
                 ? '경로 불러오는 중'
                 : isLaneActive
-                  ? '지도에서 숨기기'
-                  : '지도에서 보기'}
+                ? '지도에서 숨기기'
+                : '지도에서 보기'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
           {isLaneActive && laneStatus === 'unavailable' && (
             <Text style={[styles.cardMeta, styles.mapUnavailable]}>
               대중교통 경로선을 불러오지 못했어요
@@ -572,10 +564,9 @@ const SegmentDetail = ({
       <View style={styles.detailRow}>
         <Text style={styles.detailText}>{text}</Text>
         {canExpand && (
-          <TouchableOpacity
+          <Touch
             style={styles.detailButton}
             onPress={() => setExpanded(prev => !prev)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`${segmentIndex + 1}구간 ${
               expanded ? '경로 접기' : '경로 자세히'
@@ -586,12 +577,11 @@ const SegmentDetail = ({
               {expanded ? '접기' : '경로 자세히'}
             </Text>
             <ToggleIcon size={normalize(16)} color={COLORS.textLabel} />
-          </TouchableOpacity>
+          </Touch>
         )}
       </View>
-      {expanded &&
-        canExpand &&
-        (mode === 'transit' ? (
+      <Collapsible open={expanded && canExpand}>
+        {mode === 'transit' ? (
           <TransitRoutes
             routes={routes}
             segmentIndex={segmentIndex}
@@ -608,7 +598,8 @@ const SegmentDetail = ({
             alternativeIndex={alternativeIndex}
             onSelect={onSelectAlternative}
           />
-        ))}
+        )}
+      </Collapsible>
     </>
   );
 };
@@ -787,14 +778,13 @@ export default function RouteSegmentSheet({
             장소를 2곳 이상 넣으면 이동 시간을 볼 수 있어요.
           </Text>
           {onAddPlace && (
-            <TouchableOpacity
+            <Touch
               style={styles.stateButton}
               onPress={onAddPlace}
-              activeOpacity={0.8}
               accessibilityRole="button"
             >
               <Text style={styles.stateButtonText}>장소 추가하기</Text>
-            </TouchableOpacity>
+            </Touch>
           )}
         </View>
       );
@@ -806,14 +796,13 @@ export default function RouteSegmentSheet({
           <Text style={styles.stateText}>
             인터넷 연결을 확인하고 다시 시도해 주세요.
           </Text>
-          <TouchableOpacity
+          <Touch
             style={styles.stateButton}
             onPress={onRetry}
-            activeOpacity={0.8}
             accessibilityRole="button"
           >
             <Text style={styles.stateButtonText}>다시 시도</Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       );
     }
@@ -824,7 +813,7 @@ export default function RouteSegmentSheet({
             <Text style={styles.bannerText}>
               일부 이동 정보를 불러오지 못했어요
             </Text>
-            <TouchableOpacity
+            <Touch
               style={styles.bannerButton}
               onPress={onRetry}
               disabled={isLoading}
@@ -834,7 +823,7 @@ export default function RouteSegmentSheet({
               <Text style={styles.bannerButtonText}>
                 {isLoading ? '불러오는 중…' : '다시 시도'}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         )}
         <EdgeScrollView
@@ -927,7 +916,7 @@ export default function RouteSegmentSheet({
           </View>
         </GestureDetector>
         {!isEmpty && (
-          <TouchableOpacity
+          <Touch
             style={styles.collapseButton}
             onPress={() => onChangeCollapsed(!collapsed)}
             accessibilityRole="button"
@@ -937,7 +926,7 @@ export default function RouteSegmentSheet({
             accessibilityState={{ expanded: !collapsed }}
           >
             <CollapseIcon size={normalize(20)} color={COLORS.textLabel} />
-          </TouchableOpacity>
+          </Touch>
         )}
       </View>
       <View

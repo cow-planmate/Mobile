@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  View,
-  StatusBar,
-  TouchableOpacity,
-  ScrollView,
-  Text,
-  TextInput,
-} from 'react-native';
+import { View, StatusBar, ScrollView, Text, TextInput } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
 import X from 'lucide-react-native/dist/esm/icons/x';
@@ -151,20 +145,19 @@ export default function TravelFeedScreenView({
               returnKeyType="search"
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity
+              <Touch
                 onPress={() => onChangeSearchQuery('')}
                 hitSlop={{ top: 14, bottom: 14, left: 14, right: 12 }}
                 accessibilityRole="button"
                 accessibilityLabel="여행기 검색어 지우기"
               >
                 <X size={normalize(16)} color={'#4B5563'} strokeWidth={2} />
-              </TouchableOpacity>
+              </Touch>
             )}
           </View>
-          <TouchableOpacity
+          <Touch
             style={styles.filterButton}
             onPress={onOpenFilter}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={
               activeFilterCount > 0
@@ -188,7 +181,7 @@ export default function TravelFeedScreenView({
                 </Text>
               </View>
             )}
-          </TouchableOpacity>
+          </Touch>
         </View>
 
         <View style={styles.content}>
@@ -222,7 +215,7 @@ export default function TravelFeedScreenView({
         size="fixed"
         fixedHeightRatio={0.7}
         headerAction={
-          <TouchableOpacity
+          <Touch
             style={styles.resetLink}
             onPress={onResetFilters}
             hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}
@@ -235,15 +228,15 @@ export default function TravelFeedScreenView({
               strokeWidth={1.8}
             />
             <Text style={styles.resetLinkText}>초기화</Text>
-          </TouchableOpacity>
+          </Touch>
         }
         footer={
           <>
             <View style={styles.footerDivider} />
-            <TouchableOpacity
+            <Touch
+              big
               style={styles.applyButton}
               onPress={onApplyFilters}
-              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel="필터 적용"
             >
@@ -252,7 +245,7 @@ export default function TravelFeedScreenView({
                   ? `여행기 ${resultCount.toLocaleString()}개 보기`
                   : '여행기 보기'}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           </>
         }
       >

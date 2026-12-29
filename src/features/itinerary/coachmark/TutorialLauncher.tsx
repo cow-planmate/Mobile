@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CircleQuestionMark from 'lucide-react-native/dist/esm/icons/circle-question-mark';
 import X from 'lucide-react-native/dist/esm/icons/x';
@@ -64,24 +65,22 @@ export function TutorialNudge({ nudge }: { nudge: Nudge }) {
   return (
     <View style={styles.nudge}>
       <Text style={styles.nudgeTitle}>일정 만들기가 처음인가요?</Text>
-      <TouchableOpacity
+      <Touch
         onPress={nudge.openTour}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="핵심만 빠르게 보기"
       >
         <Text style={styles.nudgeLink}>핵심만 빠르게 보기</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
+      </Touch>
+      <Touch
         style={styles.nudgeClose}
         onPress={nudge.dismissNudge}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="사용법 안내 닫기"
         hitSlop={10}
       >
         <X size={normalize(14)} color={'#6B7280'} />
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 }
@@ -107,16 +106,15 @@ export function TutorialButton({ nudge }: { nudge: Nudge }) {
       pointerEvents={isRunning ? 'none' : 'auto'}
       style={isRunning && !isTourStep ? styles.hidden : null}
     >
-      <TouchableOpacity
+      <Touch
         style={styles.button}
         onPress={nudge.openTour}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel="사용법 보기"
         hitSlop={6}
       >
         <CircleQuestionMark size={normalize(24)} color={'#6B7280'} />
-      </TouchableOpacity>
+      </Touch>
     </View>
   );
 }

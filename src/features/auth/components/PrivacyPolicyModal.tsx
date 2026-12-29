@@ -6,9 +6,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import Animated, {
   Easing,
   runOnJS,
@@ -183,14 +183,14 @@ export default function PrivacyPolicyModal({
                 <Text style={styles.subtitle}>{content.subtitle}</Text>
               ) : null}
             </View>
-            <TouchableOpacity
+            <Touch
               onPress={onClose}
               style={styles.closeIcon}
               accessibilityRole="button"
               accessibilityLabel={`${content.title} 닫기`}
             >
               <X size={sf(20)} color={COLORS.textSecondary} />
-            </TouchableOpacity>
+            </Touch>
           </View>
 
           <View style={styles.scrollBox}>
@@ -216,13 +216,14 @@ export default function PrivacyPolicyModal({
             </ScrollView>
           </View>
 
-          <TouchableOpacity
+          <Touch
+            big
             style={styles.closeButton}
             onPress={onClose}
             accessibilityRole="button"
           >
             <Text style={styles.closeButtonText}>{content.closeLabel}</Text>
-          </TouchableOpacity>
+          </Touch>
         </Animated.View>
       </View>
     </Modal>

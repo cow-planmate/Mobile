@@ -10,7 +10,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthStore } from '../../../store/useAuthStore';
 import { useRequireLogin } from '../../../hooks/useRequireLogin';
 import { TravelFeedItem } from '../components/TravelFeedList';
-import { onlineManager, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNotificationCount } from '../../notification';
 import {
   useFeedPosts,
@@ -30,12 +30,6 @@ import {
   DEFAULT_SORT_BY,
 } from '../constants/travelFeed';
 import TravelFeedScreenView from './TravelFeedScreen.view';
-
-// 돌아와서 목록을 새로 받을 때 뼈대 카드를 최소로 보여 주는 시간.
-const SKELETON_MIN_MS = 700;
-
-// 화면을 떠나는 전환이 끝나기를 기다리는 시간. 이 뒤에 목록을 뼈대로 바꿔 둔다.
-const LEAVE_TRANSITION_MS = 500;
 
 export default function TravelFeedScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
@@ -121,45 +115,23 @@ export default function TravelFeedScreen() {
 
   const feedQuery = useFeedPosts(feedFilters);
 
-  // 화면으로 돌아올 때마다 목록을 비우고 처음부터 새로 받는다. 비우는 동안 불러오는 중
-  // 화면(뼈대 카드)이 보인다. 처음 열 때는 위 쿼리가 이미 받으므로 건너뛴다.
+  // 화면으로 돌아오면 보던 목록과 자리를 그대로 두고, 새 글은 뒤에서 받아 바꿔 넣는다.
+  // 처음 열 때는 위 쿼리가 이미 받으므로 건너뛴다.
   const feedQueryKey = useRef<readonly unknown[]>([]);
   feedQueryKey.current = ['community', 'posts', 'feed', feedFilters, 12];
   const refetchRegions = useRef(regionCountsQuery.refetch);
   refetchRegions.current = regionCountsQuery.refetch;
   const hasFocusedOnce = useRef(false);
-  // 응답이 빨라도 뼈대 카드가 눈에 띄도록 돌아올 때는 최소 이 시간만큼 보여 준다.
-  const [holdSkeleton, setHoldSkeleton] = useState(false);
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  useEffect(() => () => clearTimeout(holdTimer.current), []);
   useFocusEffect(
     useCallback(() => {
       if (hasFocusedOnce.current) {
-        // 떠날 때 이미 뼈대로 바꿔 두었으므로, 돌아오는 화면 전환 중에 이전 목록이 보였다가
-        // 뼈대로 바뀌는 일이 없다. 여기서는 새로 받고 최소 시간만 채운다.
-        clearTimeout(holdTimer.current);
-        holdTimer.current = setTimeout(
-          () => setHoldSkeleton(false),
-          SKELETON_MIN_MS,
-        );
-        // 인터넷이 없으면 새로 받을 수 없으니 받아 둔 목록을 비우지 않는다.
-        const target = { queryKey: feedQueryKey.current, exact: true };
-        if (onlineManager.isOnline()) void queryClient.resetQueries(target);
-        else void queryClient.invalidateQueries(target);
+        void queryClient.invalidateQueries({
+          queryKey: feedQueryKey.current,
+          exact: true,
+        });
         void refetchRegions.current();
       }
       hasFocusedOnce.current = true;
-      // 화면을 떠난 뒤(상세로 들어가거나 다른 탭으로 간 뒤) 목록을 뼈대로 바꿔 둔다.
-      // 떠나는 화면 전환이 끝나 목록이 가려진 다음에 바꿔야 전환 중에 번쩍이지 않는다.
-      return () => {
-        clearTimeout(holdTimer.current);
-        holdTimer.current = setTimeout(
-          () => setHoldSkeleton(true),
-          LEAVE_TRANSITION_MS,
-        );
-      };
     }, [queryClient]),
   );
 
@@ -293,9 +265,9 @@ export default function TravelFeedScreen() {
       onOpenFilter={openFilterModal}
       resultCount={resultCountQuery.data}
       onClearFilters={clearAllConditions}
-      feedItems={holdSkeleton ? [] : feedItems}
+      feedItems={feedItems}
       onItemPress={handleFeedItemPress}
-      isLoading={feedQuery.isLoading || holdSkeleton}
+      isLoading={feedQuery.isLoading}
       isError={feedQuery.isError}
       isLoadingMore={feedQuery.isFetchingNextPage}
       isRefreshing={isPulling}

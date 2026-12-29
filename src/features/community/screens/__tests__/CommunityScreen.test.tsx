@@ -10,13 +10,9 @@ jest.mock('../../hooks/queries', () => ({
   useHotPosts: () => ({ data: [], refetch: jest.fn() }),
   postsQueryKey: () => ['posts'],
 }));
-let mockBlur: () => void;
 let mockFocus: () => void;
-let mockIsOnline = true;
-const mockResetQueries = jest.fn();
 const mockInvalidateQueries = jest.fn();
 const mockQueryClient = {
-  resetQueries: mockResetQueries,
   invalidateQueries: mockInvalidateQueries,
 };
 jest.mock('@react-navigation/native', () => ({
@@ -25,11 +21,10 @@ jest.mock('@react-navigation/native', () => ({
   useFocusEffect: (effect: () => () => void) =>
     require('react').useEffect(() => {
       mockFocus = effect;
-      mockBlur = effect();
+      effect();
     }, [effect]),
 }));
 jest.mock('@tanstack/react-query', () => ({
-  onlineManager: { isOnline: () => mockIsOnline },
   useQueryClient: () => mockQueryClient,
 }));
 jest.mock('../../../notification', () => ({ useNotificationCount: () => 0 }));
@@ -59,6 +54,7 @@ const render = () =>
 beforeEach(() => {
   jest.useFakeTimers();
   mockFetchNextPage.mockClear();
+  mockInvalidateQueries.mockClear();
   mockPosts = {
     data: { pages: [{ items: [] }] },
     hasNextPage: true,
@@ -73,16 +69,18 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-it('화면으로 돌아올 때 인터넷이 없으면 받아 둔 목록을 비우지 않는다', () => {
+it('다른 화면에 다녀와도 보던 목록을 비우지 않고 뒤에서 새로 받는다', () => {
+  mockPosts.data = { pages: [{ items: [{ id: 1 }] }] };
   render();
-  act(() => mockFocus());
-  expect(mockResetQueries).toHaveBeenCalledTimes(1);
-
-  mockIsOnline = false;
-  act(() => mockFocus());
-  expect(mockResetQueries).toHaveBeenCalledTimes(1);
+  const view = () => tree.root.findByType(CommunityScreenView as any).props;
+  expect(mockInvalidateQueries).not.toHaveBeenCalled();
+  act(() => {
+    mockFocus();
+    jest.advanceTimersByTime(5000);
+  });
   expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);
-  mockIsOnline = true;
+  expect(view().posts).toEqual([{ id: 1 }]);
+  expect(view().isLoading).toBeFalsy();
 });
 
 describe('답변 상태로 거른 목록 이어 받기', () => {
@@ -97,21 +95,6 @@ describe('답변 상태로 거른 목록 이어 받기', () => {
     mockPosts.isFetchNextPageError = true;
     render();
     filterWaiting();
-    expect(mockFetchNextPage).not.toHaveBeenCalled();
-  });
-
-  it('화면을 떠나 목록을 비운 동안에는 받지 않는다', () => {
-    const items = Array.from({ length: 20 }, (_, id) => ({ id }));
-    mockPosts.data = { pages: [{ items }] };
-    render();
-    filterWaiting();
-    act(() => {
-      mockBlur();
-      jest.advanceTimersByTime(5000);
-    });
-    expect(
-      tree.root.findByType(CommunityScreenView as any).props.posts,
-    ).toEqual([]);
     expect(mockFetchNextPage).not.toHaveBeenCalled();
   });
 });

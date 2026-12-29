@@ -525,7 +525,7 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
     expect(view().props.isPaxModalVisible).toBe(true);
   });
 
-  it('renders InputRow with isLast on Pax Count and sets activeOpacity on submit button', async () => {
+  it('renders InputRow with isLast on Pax Count', async () => {
     const { TouchableOpacity } = require('react-native');
     let renderer: ReactTestRenderer.ReactTestRenderer | undefined;
     await ReactTestRenderer.act(async () => {
@@ -542,7 +542,6 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
       t => t.props.accessibilityLabel === '나만의 일정 만들기',
     );
     expect(submitBtn).toBeDefined();
-    expect(submitBtn!.props.activeOpacity).toBe(0.8);
 
     const paxRow = touchables.find(
       t =>

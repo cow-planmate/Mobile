@@ -8,6 +8,11 @@ import React, {
   useState,
 } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { WebView, WebViewMessageEvent } from 'react-native-webview';
 import { onlineManager } from '@tanstack/react-query';
 import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
@@ -16,6 +21,8 @@ import { RoutePoint } from '../../../api/route';
 
 /** WebView로 주입되는 SVG 문자열 안에서 쓰는 색 — JSX가 아니라 문자열이라 토큰을 직접 넣는다 */
 const ROUTE_COLOR = '#1344FF';
+
+const COVER_FADE_MS = 200;
 
 export interface MapPlace {
   id: string;
@@ -83,6 +90,14 @@ function KakaoMapView(
   // 카카오 지도를 받지 못하면 빈 바탕으로 멈춰 있어서, 인터넷이 돌아오면 새로 연다.
   const isMapReadyRef = useRef(false);
   const [loadCount, setLoadCount] = useState(0);
+  // 여행지가 다 그려질 때까지 지도를 가려, 하얀 바탕이나 다른 지역이 보이지 않게 한다.
+  const [cover, setCover] = useState<'loading' | 'shown' | 'failed'>('loading');
+  const coverOpacity = useSharedValue(1);
+  useEffect(() => {
+    coverOpacity.value =
+      cover === 'shown' ? withTiming(0, { duration: COVER_FADE_MS }) : 1;
+  }, [cover, coverOpacity]);
+  const coverStyle = useAnimatedStyle(() => ({ opacity: coverOpacity.value }));
   const reloadIfFailed = useCallback(() => {
     if (!isMapReadyRef.current) setLoadCount(count => count + 1);
   }, []);
@@ -174,6 +189,7 @@ function KakaoMapView(
   const handleLoadStart = useCallback(() => {
     isLoadedRef.current = false;
     isMapReadyRef.current = false;
+    setCover('loading');
   }, []);
 
   const handleLoadEnd = useCallback(() => {
@@ -214,6 +230,10 @@ function KakaoMapView(
         const payload = JSON.parse(event.nativeEvent.data);
         if (payload?.type === 'ready') {
           isMapReadyRef.current = true;
+        } else if (payload?.type === 'drawn') {
+          setCover('shown');
+        } else if (payload?.type === 'failed') {
+          setCover('failed');
         } else if (payload?.type === 'locate') {
           onLocateResult?.(payload.ok === true);
         }
@@ -223,6 +243,11 @@ function KakaoMapView(
     },
     [onLocateResult],
   );
+
+  // 처음 장소는 지도를 만들 때부터 넣어 둔다. 나중에 보내면 엉뚱한 곳이 먼저 보인다.
+  // 지도를 새로 열 때도 그때의 장소로 시작한다.
+  const initialPlacesRef = useRef(placesJson);
+  initialPlacesRef.current = placesJson;
 
   const html = useMemo(() => {
     return `
@@ -369,7 +394,7 @@ function KakaoMapView(
 <body>
   <div id="map"></div>
   <script>
-    var __pending = { places: null, segments: null, padding: null };
+    var __pending = { places: ${initialPlacesRef.current}, segments: null, padding: null };
     window.__setPlaces = function(places) { __pending.places = places; };
     window.__setSegments = function(segments) { __pending.segments = segments; };
     window.__setPadding = function(top, bottom) {
@@ -393,6 +418,12 @@ function KakaoMapView(
   </script>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_APP_KEY}&libraries=services&autoload=false"></script>
   <script>
+    window.__post = function(message) {
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify(message));
+      }
+    };
+    if (!window.kakao || !window.kakao.maps) window.__post({ type: 'failed' });
     kakao.maps.load(function() {
       var container = document.getElementById('map');
       var options = {
@@ -600,14 +631,24 @@ function KakaoMapView(
       if (__pending.places) window.__setPlaces(__pending.places);
       if (__pending.segments) window.__setSegments(__pending.segments);
       __pending = { places: null, segments: null, padding: null };
-      if (window.ReactNativeWebView) {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ready' }));
+      window.__post({ type: 'ready' });
+
+      // 장소에 맞춘 자리의 지도 조각까지 받은 뒤에 보여 준다. 늦으면 그냥 보여 준다.
+      var isDrawn = false;
+      function reportDrawn() {
+        if (isDrawn) return;
+        isDrawn = true;
+        window.__post({ type: 'drawn' });
       }
+      kakao.maps.event.addListener(map, 'tilesloaded', reportDrawn);
+      setTimeout(reportDrawn, 4000);
     });
   </script>
 </body>
 </html>`;
-  }, []);
+    // 화면이 떠 있는 동안에는 다시 만들지 않고, 지도를 새로 열 때만 만든다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadCount]);
 
   if (!hasKakaoAppKey) {
     return (
@@ -652,6 +693,22 @@ function KakaoMapView(
         onLoadStart={handleLoadStart}
         onLoadEnd={handleLoadEnd}
       />
+      <Animated.View
+        // 안내 글도 겹쳐 뜬 막대와 시트를 피해 보이는 자리 가운데에 둔다.
+        style={[
+          mapStyles.cover,
+          { paddingTop, paddingBottom },
+          coverStyle,
+        ]}
+        pointerEvents={cover === 'shown' ? 'none' : 'auto'}
+        importantForAccessibility={
+          cover === 'loading' ? 'auto' : 'no-hide-descendants'
+        }
+      >
+        {cover === 'loading' && (
+          <Text style={mapStyles.coverText}>지도를 불러오고 있어요</Text>
+        )}
+      </Animated.View>
     </View>
   );
 }
@@ -667,6 +724,17 @@ const mapStyles = StyleSheet.create({
   webview: {
     flex: 1,
     backgroundColor: 'transparent',
+  },
+  cover: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E9ECEF',
+  },
+  coverText: {
+    fontSize: 14,
+    color: '#4B5563',
+    fontFamily: 'Pretendard-Medium',
   },
   emptyContainer: {
     flex: 1,

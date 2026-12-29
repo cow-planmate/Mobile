@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { EdgeScrollView } from '../../../../components/ui';
+import { Collapsible, EdgeScrollView } from '../../../../components/ui';
 import { ChecklistItem } from '../../../../api/checklist';
 import { normalize } from '../../../../utils/normalize';
 import { COLORS, styles } from './ChecklistSheet.styles';
@@ -27,6 +27,8 @@ interface Props {
   onReorder: (ids: number[]) => void;
   /** 고치는 중인 항목. 키보드가 올라와도 이 줄이 가려지지 않게 목록을 민다. */
   revealId?: number | null;
+  /** 방금 지운 항목. 줄이 접히며 사라지고 아래 줄이 따라 올라온다. */
+  leavingId?: number | null;
   renderItem: (
     item: ChecklistItem,
     handle: React.ReactNode,
@@ -110,8 +112,15 @@ type Drag = {
 };
 
 export default function ChecklistDragList(props: Props) {
-  const { items, disabled, refreshing, onRefresh, renderItem, revealId } =
-    props;
+  const {
+    items,
+    disabled,
+    refreshing,
+    onRefresh,
+    renderItem,
+    revealId,
+    leavingId,
+  } = props;
   const latest = useRef(props);
   latest.current = props;
   const scroll = useRef<ScrollView>(null);
@@ -346,7 +355,9 @@ export default function ChecklistDragList(props: Props) {
                 active && styles.draggedItem,
               ]}
             >
-              {renderItem(item, handle, active)}
+              <Collapsible open={item.itemId !== leavingId} duration={200}>
+                {renderItem(item, handle, active)}
+              </Collapsible>
             </Animated.View>
           );
         })}
