@@ -488,6 +488,7 @@ export function FeedCreateScreenView({
         visible={isPlanModalOpen}
         accessibilityLabel="내 일정 선택"
         onClose={onClosePlanModal}
+        avoidKeyboard
         footer={null}
       >
         <View style={styles.searchBar}>
@@ -514,6 +515,7 @@ export function FeedCreateScreenView({
         <ScrollView
           style={styles.modalList}
           contentContainerStyle={styles.modalListContent}
+          keyboardShouldPersistTaps="handled"
         >
           {isProfileLoading ? (
             <Spinner

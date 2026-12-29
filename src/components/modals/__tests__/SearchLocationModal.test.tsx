@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { TextInput } from 'react-native';
+import { Dimensions, Keyboard, TextInput } from 'react-native';
 import axios from 'axios';
 
 import SearchLocationModal from '../SearchLocationModal';
@@ -229,6 +229,37 @@ describe('SearchLocationModal 검색', () => {
     expect(onSelect).toHaveBeenCalledWith('목포', 202, '전남광주');
     const next = tree.root.findByProps({ accessibilityLabel: '다음 단계로' });
     expect(next.props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('작은 화면에서는 글을 쓰는 동안 아래 버튼을 접고, 고르면 자판을 내린다', async () => {
+    const original = Dimensions.get('window');
+    const listeners: Record<string, Array<() => void>> = {};
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((
+      name: string,
+      listener: () => void,
+    ) => {
+      (listeners[name] ??= []).push(listener);
+      return { remove: () => {} };
+    }) as never);
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+    const emit = (name: string) =>
+      act(() => listeners[name].forEach(listener => listener()));
+    Dimensions.set({ window: { ...original, height: 800 } });
+    const tree = await mount();
+    const nextButtons = () =>
+      tree.root.findAllByProps({ accessibilityLabel: '다음 단계로' }).length;
+
+    expect(nextButtons()).toBeGreaterThan(0);
+    emit('keyboardDidShow');
+    expect(nextButtons()).toBe(0);
+    type(tree, '목포');
+    press(tree, '목포');
+    expect(dismiss).toHaveBeenCalled();
+    emit('keyboardDidHide');
+    expect(nextButtons()).toBeGreaterThan(0);
+
+    act(() => tree.unmount());
+    Dimensions.set({ window: original });
   });
 
   it('맞는 곳이 없으면 검색어를 넣은 안내를 보여준다', async () => {

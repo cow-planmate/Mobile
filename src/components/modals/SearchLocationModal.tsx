@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Keyboard,
+  useWindowDimensions,
 } from 'react-native';
 import { Bone, EmptyState, Skeleton } from '../ui';
 import axios from 'axios';
@@ -16,6 +18,7 @@ import Search from 'lucide-react-native/dist/esm/icons/search';
 
 import PopupModal from './PopupModal';
 import { styles, COLORS } from './SearchLocationModal.styles';
+import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { getRegionBase, isRegionMatch } from '../../utils/regionMatcher';
 import { resolveApiUrl } from '../../utils/apiUrl';
 import { normalize } from '../../utils/normalize';
@@ -125,6 +128,11 @@ export default function SearchLocationModal({
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const isLargeText = useTextScale() > 1;
+  // 작은 화면에서는 자판이 뜨면 검색 결과가 한 줄도 다 안 보인다. 글을 쓰는 동안만
+  // 아래 버튼을 접고, 결과를 고르면 자판을 내려 버튼이 다시 나오게 한다.
+  const { height: winHeight } = useWindowDimensions();
+  const isTyping = useKeyboardVisible();
+  const isFooterFolded = isTyping && winHeight < normalize(700);
 
   const { data, isLoading, isError, refetch } = useDestinationTree(visible);
   const sidos = useMemo(() => data ?? [], [data]);
@@ -186,6 +194,7 @@ export default function SearchLocationModal({
     setSelectedSido(sido);
     setSelected(node);
     onSelect(node.name, node.id, sido.name);
+    if (isFooterFolded) Keyboard.dismiss();
   };
 
   // 아무것도 고르지 않고 닫으면 다음 단계로 넘기지 않는다.
@@ -389,6 +398,8 @@ export default function SearchLocationModal({
       doneAction={doneAction}
       doneDisabled={!selected}
       footerDivider
+      // 버튼만 빼고 구분선과 아래 여백은 남긴다.
+      footer={isFooterFolded ? <View /> : undefined}
       avoidKeyboard
       size="fixed"
     >
