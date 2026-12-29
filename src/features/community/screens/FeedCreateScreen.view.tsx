@@ -495,6 +495,7 @@ export function FeedCreateScreenView({
             onChangeText={onChangePlanSearch}
             placeholder="일정 이름 검색"
             placeholderTextColor={'#6B7280'}
+            returnKeyType="search"
             style={styles.searchInput}
           />
           {planSearch.length > 0 && (

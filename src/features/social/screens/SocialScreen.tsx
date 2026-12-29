@@ -349,6 +349,7 @@ export default function SocialScreen() {
                 onBlur={() => setSearchFocused(false)}
                 placeholder="닉네임으로 친구 찾기"
                 placeholderTextColor="#6B7280"
+                returnKeyType="search"
                 accessibilityLabel="닉네임 검색"
               />
               {input.length > 0 && (
