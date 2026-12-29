@@ -58,7 +58,7 @@ const TimelineTabScreen = React.memo(() => {
     onOpenDetail,
     onShowPlaceDetail,
     weatherMap,
-    isOffline,
+    connectionNotice,
     pendingPlace,
     previewStartTime,
     previewEndTime,
@@ -79,7 +79,9 @@ const TimelineTabScreen = React.memo(() => {
   const localDateStr = selectedDay ? formatDateLocal(selectedDay.date) : '';
   const currentWeather = selectedDay ? weatherMap[localDateStr] : undefined;
   const topBandHeight =
-    isOffline || (selectedDay && currentWeather) ? WEATHER_BAND_HEIGHT : 0;
+    connectionNotice || (selectedDay && currentWeather)
+      ? WEATHER_BAND_HEIGHT
+      : 0;
   // 끄는 동안에는 띄우지 않는다. 이미 끌고 있는 손에 '눌러 주세요'는 맞지 않고,
   // 띠가 끼어들며 시간표가 밀려 놓이는 자리가 어긋난다.
   const showPlacementBand = !!pendingPlace && !isDragging;
@@ -87,12 +89,12 @@ const TimelineTabScreen = React.memo(() => {
   return (
     <View style={styles.timelineStage}>
       <View pointerEvents="none" style={styles.timelineSceneBackdrop} />
-      {isOffline && (
+      {connectionNotice && (
         <View pointerEvents="none" style={styles.timelineWeatherOverlay}>
-          <OfflineBand />
+          <OfflineBand notice={connectionNotice} />
         </View>
       )}
-      {!isOffline && selectedDay && currentWeather && (
+      {!connectionNotice && selectedDay && currentWeather && (
         <Animated.View
           pointerEvents="none"
           style={[styles.timelineWeatherOverlay, bandStyle]}

@@ -1,6 +1,7 @@
 import React, { createContext } from 'react';
 import { View } from 'react-native';
 import type { PlaceDetailTarget } from '../PlaceDetailSheet';
+import type { ConnectionNotice } from '../../hooks/useConnectionNotice';
 
 export const EditorStateContext = createContext<{
   timelineScrollRef: any;
@@ -11,8 +12,8 @@ export const EditorStateContext = createContext<{
   /** 블록의 ⓘ. 시간표는 화면 깊숙이 있어 맥락으로 내려보낸다. */
   onShowPlaceDetail?: (target: PlaceDetailTarget) => void;
   weatherMap: any;
-  /** 연결이 끊긴 채라 날씨 띠 자리에 안내를 띄운다. */
-  isOffline: boolean;
+  /** 연결이 이어지지 않은 채라 날씨 띠 자리에 안내를 띄운다. */
+  connectionNotice: ConnectionNotice;
   handleAddPlace: any;
   planId: any;
   destination: any;

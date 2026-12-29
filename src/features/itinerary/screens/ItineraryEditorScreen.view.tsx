@@ -89,6 +89,7 @@ import {
 } from '../components/editor/sheetSnap';
 import SheetCategoryRow from '../components/editor/SheetCategoryRow';
 import TimelineTabScreen from '../components/editor/TimelineTabScreen';
+import type { ConnectionNotice } from '../hooks/useConnectionNotice';
 
 /**
  * 덮어 둔 겹이 손가락을 먹게 한다. 그냥 얹어 두기만 하면 리액트 네이티브는
@@ -135,8 +136,8 @@ export interface ItineraryEditorScreenViewProps {
   onOpenChecklist: () => void;
   onOpenChatbot: () => void;
   isChatbotOpen?: boolean;
-  /** 연결이 끊긴 채일 때. 날씨 띠 자리에 안내를 띄운다. */
-  isOffline?: boolean;
+  /** 연결이 이어지지 않은 채일 때. 날씨 띠 자리에 안내를 띄운다. */
+  connectionNotice?: ConnectionNotice;
   onCloseChatbot?: () => void;
   onChatbotApplied?: () => void;
   onUndo: () => void;
@@ -194,7 +195,7 @@ export default function ItineraryEditorScreenView({
   onOpenChecklist,
   onOpenChatbot,
   isChatbotOpen = false,
-  isOffline = false,
+  connectionNotice = null,
   onCloseChatbot,
   onChatbotApplied,
   onUndo,
@@ -411,7 +412,7 @@ export default function ItineraryEditorScreenView({
       onOpenDetail,
       onShowPlaceDetail,
       weatherMap,
-      isOffline,
+      connectionNotice,
       handleAddPlace,
       planId,
       destination,
@@ -442,7 +443,7 @@ export default function ItineraryEditorScreenView({
     onOpenDetail,
     onShowPlaceDetail,
     weatherMap,
-    isOffline,
+    connectionNotice,
     handleAddPlace,
     planId,
     destination,
@@ -616,7 +617,7 @@ export default function ItineraryEditorScreenView({
     ? formatDateLocal(selectedDay.date)
     : '';
   const hasTopBand =
-    isOffline ||
+    !!connectionNotice ||
     Boolean(selectedDay && weatherMap && weatherMap[selectedDayDateStr]);
   const hasPlacementBand = !!pendingPlace && !draggingPlace;
   /**

@@ -518,7 +518,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   const hasInitialFetchedRef = useRef(false);
   // 일정 보기로 넘어가도 이 화면은 뒤에 남아 있다. 보이는 동안만 알린다.
   const isFocused = useIsFocused();
-  const isOffline = useConnectionNotice(
+  const connectionNotice = useConnectionNotice(
     isConnected,
     !!planId && !isAccessDenied && isFocused,
   );
@@ -1225,7 +1225,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         onCloseChatbot={() => setChatbotVisible(false)}
         // 반영은 서버에서 일정을 통째로 바꾼다. 지금 화면 것과 어긋나므로
         // 편집 중인 방의 최신 일정을 다시 받아 온다.
-        isOffline={isOffline}
+        connectionNotice={connectionNotice}
         onChatbotApplied={() => {
           noteServerEdit();
           void fetchPlanDetailsRef.current();

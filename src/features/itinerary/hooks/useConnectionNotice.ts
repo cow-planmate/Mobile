@@ -10,13 +10,19 @@ const subscribeOnline = (listener: () => void) =>
   onlineManager.subscribe(listener);
 const getIsOnline = () => onlineManager.isOnline();
 
-/** 편집 화면의 실시간 연결이 끊긴 채로 있는지. 다시 이어지면 토스트로 알린다. */
-export function useConnectionNotice(isConnected: boolean, enabled: boolean) {
+/** connecting은 처음 잇는 데 오래 걸리는 중, lost는 이어졌다 끊겼거나 인터넷이 없는 상태. */
+export type ConnectionNotice = 'connecting' | 'lost' | null;
+
+/** 편집 화면의 실시간 연결이 이어지지 않은 채로 있는지. 끊겼다 다시 이어지면 토스트로 알린다. */
+export function useConnectionNotice(
+  isConnected: boolean,
+  enabled: boolean,
+): ConnectionNotice {
   const isOnline = useSyncExternalStore(subscribeOnline, getIsOnline);
   const [isActive, setIsActive] = useState(
     AppState.currentState !== 'background',
   );
-  const [isOffline, setIsOffline] = useState(false);
+  const [notice, setNotice] = useState<ConnectionNotice>(null);
   const isOfflineRef = useRef(false);
   const wasLinkedRef = useRef(false);
 
@@ -35,7 +41,7 @@ export function useConnectionNotice(isConnected: boolean, enabled: boolean) {
     if (isLinked) {
       if (isOfflineRef.current) {
         isOfflineRef.current = false;
-        setIsOffline(false);
+        setNotice(null);
         // 처음 이어지는 데 오래 걸린 것은 끊겼다 이어진 것이 아니다.
         if (wasLinkedRef.current) {
           Toast.show({ type: 'success', text1: '다시 연결됐어요' });
@@ -49,10 +55,11 @@ export function useConnectionNotice(isConnected: boolean, enabled: boolean) {
     }
     const timer = setTimeout(() => {
       isOfflineRef.current = true;
-      setIsOffline(true);
+      setNotice(wasLinkedRef.current ? 'lost' : 'connecting');
     }, NOTICE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [enabled, isActive, isLinked]);
 
-  return enabled && isOffline;
+  if (!enabled || !notice) return null;
+  return isOnline ? notice : 'lost';
 }

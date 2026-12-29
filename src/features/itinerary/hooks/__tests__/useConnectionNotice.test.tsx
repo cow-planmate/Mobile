@@ -3,14 +3,14 @@ import { AppState } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import { onlineManager } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { useConnectionNotice } from '../useConnectionNotice';
+import { ConnectionNotice, useConnectionNotice } from '../useConnectionNotice';
 
 jest.mock('react-native-toast-message', () => ({
   __esModule: true,
   default: { show: jest.fn() },
 }));
 
-let isOffline = false;
+let notice: ConnectionNotice = null;
 let changeAppState: (state: string) => void;
 let tree: renderer.ReactTestRenderer;
 function Probe({
@@ -20,7 +20,7 @@ function Probe({
   connected: boolean;
   enabled?: boolean;
 }) {
-  isOffline = useConnectionNotice(connected, enabled);
+  notice = useConnectionNotice(connected, enabled);
   return null;
 }
 const render = (connected: boolean, enabled = true) =>
@@ -59,12 +59,12 @@ describe('useConnectionNotice', () => {
     wait(3100);
     render(false);
     wait(2900);
-    expect(isOffline).toBe(false);
+    expect(notice).toBeNull();
     wait(200);
-    expect(isOffline).toBe(true);
+    expect(notice).toBe('lost');
 
     render(true);
-    expect(isOffline).toBe(false);
+    expect(notice).toBeNull();
     expect(Toast.show).toHaveBeenCalledWith(
       expect.objectContaining({ text1: '다시 연결됐어요' }),
     );
@@ -76,9 +76,9 @@ describe('useConnectionNotice', () => {
     wait(500);
     render(false);
     wait(3100);
-    expect(isOffline).toBe(true);
+    expect(notice).toBe('connecting');
     render(true);
-    expect(isOffline).toBe(false);
+    expect(notice).toBeNull();
     expect(Toast.show).not.toHaveBeenCalled();
 
     wait(3100);
@@ -110,14 +110,21 @@ describe('useConnectionNotice', () => {
     act(() => changeAppState('active'));
     render(true);
 
-    expect(isOffline).toBe(false);
+    expect(notice).toBeNull();
     expect(Toast.show).not.toHaveBeenCalled();
+  });
+
+  it('처음부터 인터넷이 없으면 연결 중이 아니라 끊겼다고 알린다', () => {
+    act(() => onlineManager.setOnline(false));
+    render(false);
+    wait(3100);
+    expect(notice).toBe('lost');
   });
 
   it('실시간 연결이 아직 끊긴 줄 모를 때도 인터넷이 없으면 알린다', () => {
     render(true);
     act(() => onlineManager.setOnline(false));
     wait(3100);
-    expect(isOffline).toBe(true);
+    expect(notice).toBe('lost');
   });
 });
