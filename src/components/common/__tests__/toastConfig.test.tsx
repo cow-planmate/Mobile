@@ -1,6 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, TouchableOpacity } from 'react-native';
+import { Animated, Text, TouchableOpacity } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { toastConfig } from '../toastConfig';
 import PopupModal from '../../modals/PopupModal';
@@ -28,6 +29,15 @@ describe('토스트', () => {
   it('제목과 설명을 함께 보여준다', () => {
     const tree = card('error', { text1: '저장하지 못했어요', text2: '다시' });
     expect(texts(tree)).toEqual(['저장하지 못했어요', '다시']);
+  });
+
+  it('애니메이션 줄이기를 켜면 움직임 없이 바로 보여준다', () => {
+    jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+    const timing = jest.spyOn(Animated, 'timing');
+    const tree = card('success', { text1: '저장했어요' });
+    expect(timing).not.toHaveBeenCalled();
+    expect(texts(tree)).toEqual(['저장했어요']);
+    jest.restoreAllMocks();
   });
 
   // 라이브러리는 onPress를 안 넘겨도 빈 함수를 채워 준다.

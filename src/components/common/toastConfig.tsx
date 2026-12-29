@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import type { ToastConfig } from 'react-native-toast-message';
 import Svg, { Circle, Path } from 'react-native-svg';
 import Bell from 'lucide-react-native/dist/esm/icons/bell';
@@ -111,15 +112,18 @@ const ToastCard = ({
 }: ToastCardProps) => {
   // 라이브러리의 슬라이드(스프링, 튕김)는 props로 못 바꾸므로, 본체를 부드럽게 나타나게 해
   // 튕김이 도드라지지 않게 한다. 네이티브 드라이버라 JS 스레드가 바빠도 끊기지 않는다.
-  const enter = useRef(new Animated.Value(0)).current;
+  // 애니메이션 줄이기를 켠 휴대폰에서는 처음부터 다 나타난 모습으로 둔다.
+  const reduceMotion = useReducedMotion();
+  const enter = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
   useEffect(() => {
+    if (reduceMotion) return;
     Animated.timing(enter, {
       toValue: 1,
       duration: 360,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
-  }, [enter]);
+  }, [enter, reduceMotion]);
 
   const enterStyle = {
     opacity: enter,

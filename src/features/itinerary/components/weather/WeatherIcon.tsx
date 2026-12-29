@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import Svg, {
   Circle,
   Line,
@@ -14,10 +15,13 @@ const AnimatedG = Animated.createAnimatedComponent(G) as React.ComponentType<
   React.ComponentProps<typeof G> & { style?: StyleProp<ViewStyle> }
 >;
 
+// 애니메이션 줄이기를 켠 휴대폰에서는 반복을 시작하지 않고, 각 그림이 온전히 보이는 값에 멈춰 둔다.
 const SunRays = ({ stroke = '#ffa500' }: { stroke?: string }) => {
+  const reduceMotion = useReducedMotion();
   const rotation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (reduceMotion) return;
     Animated.loop(
       Animated.timing(rotation, {
         toValue: 1,
@@ -26,7 +30,7 @@ const SunRays = ({ stroke = '#ffa500' }: { stroke?: string }) => {
         useNativeDriver: true,
       }),
     ).start();
-  }, [rotation]);
+  }, [reduceMotion, rotation]);
 
   const spin = rotation.interpolate({
     inputRange: [0, 1],
@@ -71,10 +75,11 @@ const Cloud = ({
   scaleVal?: number;
   animated?: boolean;
 }) => {
-  const drift = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useReducedMotion();
+  const drift = useRef(new Animated.Value(reduceMotion ? 0.5 : 0)).current;
 
   useEffect(() => {
-    if (!animated) return;
+    if (!animated || reduceMotion) return;
     Animated.loop(
       Animated.sequence([
         Animated.timing(drift, {
@@ -91,7 +96,7 @@ const Cloud = ({
         }),
       ]),
     ).start();
-  }, [animated, drift]);
+  }, [animated, drift, reduceMotion]);
 
   const translateX = drift.interpolate({
     inputRange: [0, 1],
@@ -122,9 +127,11 @@ const RainLines = ({
   count?: number;
   stroke?: string;
 }) => {
+  const reduceMotion = useReducedMotion();
   const rainAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (reduceMotion) return;
     Animated.loop(
       Animated.timing(rainAnim, {
         toValue: 1,
@@ -133,7 +140,7 @@ const RainLines = ({
         useNativeDriver: true,
       }),
     ).start();
-  }, [rainAnim]);
+  }, [rainAnim, reduceMotion]);
 
   const translateY = rainAnim.interpolate({
     inputRange: [0, 1],
@@ -170,10 +177,12 @@ const RainLines = ({
 };
 
 const SnowFlake = ({ cx, cy }: { cx: number; cy: number }) => {
+  const reduceMotion = useReducedMotion();
   const rotation = useRef(new Animated.Value(0)).current;
-  const fall = useRef(new Animated.Value(0)).current;
+  const fall = useRef(new Animated.Value(reduceMotion ? 0.5 : 0)).current;
 
   useEffect(() => {
+    if (reduceMotion) return;
     Animated.loop(
       Animated.parallel([
         Animated.timing(rotation, {
@@ -190,7 +199,7 @@ const SnowFlake = ({ cx, cy }: { cx: number; cy: number }) => {
         }),
       ]),
     ).start();
-  }, [rotation, fall]);
+  }, [rotation, fall, reduceMotion]);
 
   const spin = rotation.interpolate({
     inputRange: [0, 1],
@@ -239,9 +248,11 @@ const SnowFlake = ({ cx, cy }: { cx: number; cy: number }) => {
 };
 
 const Lightning = ({ tx = 4, ty = 28 }: { tx?: number; ty?: number }) => {
-  const flash = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useReducedMotion();
+  const flash = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
 
   useEffect(() => {
+    if (reduceMotion) return;
     Animated.loop(
       Animated.sequence([
         Animated.timing(flash, {
@@ -267,7 +278,7 @@ const Lightning = ({ tx = 4, ty = 28 }: { tx?: number; ty?: number }) => {
         Animated.delay(2000),
       ]),
     ).start();
-  }, [flash]);
+  }, [flash, reduceMotion]);
 
   return (
     <AnimatedG

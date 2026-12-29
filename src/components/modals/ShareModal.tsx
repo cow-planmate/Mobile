@@ -11,6 +11,7 @@ import {
   Pressable,
   Animated,
 } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Spinner } from '../common/LoadingSpinner';
 import Toast from 'react-native-toast-message';
 import Share2 from 'lucide-react-native/dist/esm/icons/share-2';
@@ -284,15 +285,16 @@ export default function ShareModal({
     });
   };
 
+  const reduceMotion = useReducedMotion();
   const thumbAnim = useRef(new Animated.Value(isShared ? 1 : 0)).current;
 
   useEffect(() => {
     Animated.timing(thumbAnim, {
       toValue: isShared ? 1 : 0,
-      duration: 160,
+      duration: reduceMotion ? 0 : 160,
       useNativeDriver: true,
     }).start();
-  }, [isShared, thumbAnim]);
+  }, [isShared, reduceMotion, thumbAnim]);
 
   return (
     <PopupModal

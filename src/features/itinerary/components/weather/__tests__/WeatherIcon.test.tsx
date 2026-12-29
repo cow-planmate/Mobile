@@ -1,5 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
+import { Animated } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import WeatherIcon from '../WeatherIcon';
 
 describe('WeatherIcon', () => {
@@ -13,4 +15,19 @@ describe('WeatherIcon', () => {
     }).not.toThrow();
     act(() => tree!.unmount());
   });
+
+  it.each(['맑음', '흐림', '비', '눈', '소나기', '뇌우'])(
+    '애니메이션 줄이기를 켜면 %s 그림이 움직이지 않는다',
+    description => {
+      jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+      const loop = jest.spyOn(Animated, 'loop');
+      let tree: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(<WeatherIcon description={description} />);
+      });
+      expect(loop).not.toHaveBeenCalled();
+      act(() => tree!.unmount());
+      jest.restoreAllMocks();
+    },
+  );
 });
