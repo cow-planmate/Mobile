@@ -53,6 +53,8 @@ export interface ProtoSyncClient {
   active: boolean;
   /** 보냈지만 서버가 받았는지 아직 모르는 것이 있는지. */
   readonly hasUnconfirmed?: boolean;
+  /** 그 receipt들. */
+  readonly unconfirmed?: readonly any[];
   /** receipt를 함께 주면, 서버가 받았는지 모른 채 끊겼을 때 onDisconnect로 돌려준다. */
   publish: (frame: {
     destination?: string;
@@ -76,6 +78,8 @@ interface ProtoSyncOptions {
   onConnect?: () => void;
   /** 보냈지만 서버가 받았는지 모르는 것들의 receipt를 보낸 순서대로 준다. */
   onDisconnect?: (unconfirmed: any[]) => void;
+  /** 보낸 것을 서버가 받은 것이 확인될 때마다 부른다. */
+  onConfirmed?: () => void;
   onLog?: (...args: unknown[]) => void;
 }
 
@@ -155,6 +159,7 @@ export function createProtoSyncClient({
   onPresence,
   onConnect,
   onDisconnect,
+  onConfirmed,
   onLog,
 }: ProtoSyncOptions): ProtoSyncClient {
   // resolveApiUrl('')는 끝에 슬래시를 남긴다. 그대로 두면 `//ws/...`가 되어 400이 난다.
@@ -179,6 +184,9 @@ export function createProtoSyncClient({
     active: true,
     get hasUnconfirmed() {
       return unconfirmed.length > 0;
+    },
+    get unconfirmed() {
+      return unconfirmed;
     },
     publish,
     deactivate,
@@ -283,7 +291,7 @@ export function createProtoSyncClient({
     if (!pongTimer) return;
     clearTimeout(pongTimer);
     pongTimer = null;
-    unconfirmed.splice(0, coveredByPing);
+    if (unconfirmed.splice(0, coveredByPing).length > 0) onConfirmed?.();
     if (unconfirmed.length > 0) checkAlive();
     else pingTimer = setTimeout(checkAlive, PING_INTERVAL_MS);
   }

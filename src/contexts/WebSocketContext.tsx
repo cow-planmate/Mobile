@@ -16,6 +16,10 @@ import { resolveApiUrl } from '../utils/apiUrl';
 import { ensureFreshAccessToken } from '../api/axiosConfig';
 import { createPlanChecklistSyncMessage } from '../api/checklist';
 import { createUndoGroups } from './undoGroups';
+import {
+  findUnsentPlanId,
+  loadUnsentEdits,
+} from '../utils/unsentEditsStorage';
 
 const ROOM_READY_FALLBACK_MS = 2000;
 
@@ -142,6 +146,12 @@ interface WebSocketContextType {
     edits: OutgoingMessage[],
     reverted?: RevertedEdit[],
   ) => boolean;
+  /** 앱이 꺼져도 남겨야 할 변경. 보냈지만 서버가 받았는지 모르는 것까지 준다. 들어간 방이 없으면 null. */
+  getEditsToKeep: () => { planId: string; messages: OutgoingMessage[] } | null;
+  /** 보내지 못한 변경이 늘거나 줄 때 부른다. 돌려준 함수를 부르면 그만 받는다. */
+  subscribeToUnsentChanges: (callback: () => void) => () => void;
+  /** 앱이 꺼지기 전에 보내지 못한 변경이 있으면 화면을 열지 않아도 마저 보낸다. */
+  resumeUnsentEdits: () => Promise<void>;
   /** 서버가 내 이름으로 일정을 바꿨을 때(AI 제안 반영) 부른다. 되돌리기 단위를 맞춘다. */
   noteServerEdit: () => void;
   subscribeToMessages: (callback: (msg: any) => void) => void;
@@ -170,6 +180,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
   const resentCreates = useRef(new Map<string, string | null>());
 
   const undoGroups = useRef(createUndoGroups()).current;
+
+  /** 기기에 적어 둔 변경을 이미 읽어 온 일정. */
+  const loadedPlanIdRef = useRef<string | null>(null);
+  const unsentListeners = useRef(new Set<() => void>());
+  const notifyUnsentChange = () =>
+    unsentListeners.current.forEach(listener => listener());
 
   /** 서버의 되돌리기 기록은 접속마다 새로 시작한다. 이번 접속에서 보낼 것만으로 다시 센다. */
   const recountUndoGroups = (messages: OutgoingMessage[]) => {
@@ -239,6 +255,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const flushQueue = useCallback((client: ProtoSyncClient, planId: string) => {
     isRoomReadyRef.current = true;
+    notifyUnsentChange();
     // 화면을 떠난 뒤였다면 지금 보낼 것이 나갈 틈만 두고 끊는다.
     if (leavingTimer.current) closeAfter(CLOSE_AFTER_FLUSH_MS);
 
@@ -543,6 +560,28 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     lastPlanIdRef.current = planId;
     setOnlineUsers([]);
 
+    if (loadedPlanIdRef.current !== planId) {
+      const saved = await loadUnsentEdits(planId);
+      if (generation !== connectGenerationRef.current) return;
+      loadedPlanIdRef.current = planId;
+      if (saved) {
+        messageQueue.current = [
+          // 적어 둔 뒤에 서버가 받았을 수도 있으니 이미 있는지 보고 보낸다.
+          ...saved.messages.map(msg => ({ ...msg, resent: true })),
+          ...messageQueue.current,
+        ];
+        hadGapRef.current = true;
+        recountUndoGroups(messageQueue.current);
+        notifyListeners({
+          type: 'restored',
+          target: 'offlineEdits',
+          planId,
+          blockSyncs: saved.blockSyncs,
+          placeCreates: saved.placeCreates,
+        });
+      }
+    }
+
     const token = await ensureFreshAccessToken();
 
     if (generation !== connectGenerationRef.current) {
@@ -650,6 +689,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         markRoomReady(client, planId);
       },
 
+      onConfirmed: notifyUnsentChange,
+
       onDisconnect: (unconfirmed: OutgoingMessage[] = []) => {
         if (generation !== connectGenerationRef.current) return;
         if (unconfirmed.length > 0) {
@@ -658,6 +699,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
             ...messageQueue.current,
           ];
           if (leavingTimer.current) closeAfter(MAX_LEAVING_MS);
+          notifyUnsentChange();
         }
         isConnectingRef.current = false;
         wsLog('WebSocket Connection Closed');
@@ -821,6 +863,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
       body: JSON.stringify(payload),
       receipt,
     });
+    notifyUnsentChange();
   };
 
   const sendOne = useCallback((
@@ -857,6 +900,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
         messageQueue.current = messageQueue.current.slice(dropped);
         console.warn(`[WS] Queue overflow — dropped ${dropped} oldest messages.`);
       }
+      notifyUnsentChange();
       return;
     }
 
@@ -918,9 +962,40 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     });
     // 다시 실행해 보낼 것으로 돌아온 변경은 되돌린 것이 아니다.
     edits.forEach(msg => revertedEdits.current.delete(msg.eventId ?? ''));
+    notifyUnsentChange();
     return true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const getEditsToKeep = useCallback(() => {
+    const planId = currentPlanId.current;
+    // 적어 둔 것을 읽기 전이면 빈 것으로 덮어쓰게 된다.
+    if (!planId || loadedPlanIdRef.current !== planId) return null;
+    return {
+      planId,
+      messages: [
+        ...(stompClient.current?.unconfirmed ?? []),
+        ...messageQueue.current,
+      ].filter((msg: OutgoingMessage) => msg.planId === planId),
+    };
+  }, []);
+
+  const subscribeToUnsentChanges = useCallback((callback: () => void) => {
+    unsentListeners.current.add(callback);
+    return () => {
+      unsentListeners.current.delete(callback);
+    };
+  }, []);
+
+  const resumeUnsentEdits = useCallback(async () => {
+    if (currentPlanId.current) return;
+    const planId = await findUnsentPlanId();
+    if (!planId || currentPlanId.current) return;
+    void connect(planId);
+    // 화면을 떠난 뒤 남은 것을 보내는 것과 같다. 그 일정을 열면 그대로 이어 쓴다.
+    closeAfter(MAX_LEAVING_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connect]);
 
   const noteServerEdit = undoGroups.serverEdited;
 
@@ -941,6 +1016,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     sendMessage,
     getUnsentEdits,
     setUnsentEdits,
+    getEditsToKeep,
+    subscribeToUnsentChanges,
+    resumeUnsentEdits,
     noteServerEdit,
     subscribeToMessages,
     unsubscribeFromMessages,
@@ -954,6 +1032,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     sendMessage,
     getUnsentEdits,
     setUnsentEdits,
+    getEditsToKeep,
+    subscribeToUnsentChanges,
+    resumeUnsentEdits,
     noteServerEdit,
     subscribeToMessages,
     unsubscribeFromMessages,

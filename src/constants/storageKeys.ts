@@ -35,7 +35,15 @@ export const EDITOR_TUTORIAL_NUDGE_KEY = 'editorTutorialNudgeDismissed';
 // 들이밀지 않으려고 읽기만 하고, 새로 쓰지는 않는다.
 export const EDITOR_COACHMARK_KEY = 'editorCoachmarkSeen';
 
-export const LOGOUT_CLEARED_KEYS = [...AUTH_STORAGE_KEYS, ...FCM_STORAGE_KEYS];
+// 인터넷이 끊겨 서버에 보내지 못한 일정 변경. 앱을 다시 켜면 마저 보낸다.
+// 계정에 속한 내용이라 로그아웃하면 지운다.
+export const UNSENT_EDITS_KEY = 'unsentPlanEdits';
+
+export const LOGOUT_CLEARED_KEYS = [
+  ...AUTH_STORAGE_KEYS,
+  ...FCM_STORAGE_KEYS,
+  UNSENT_EDITS_KEY,
+];
 
 // 탈퇴처럼 계정 흔적까지 지워야 하는 경우에만 추가로 비우는 키.
 export const IDENTITY_CLEARED_KEYS = [

@@ -11,6 +11,7 @@ import ErrorBoundary from '../components/common/ErrorBoundary';
 import { useAuthTransitions } from './useAuthTransitions';
 import BrandSplash from '../components/common/BrandSplash';
 import { useSplashGate } from '../hooks/useSplashGate';
+import { useResumeUnsentEdits } from '../features/itinerary';
 
 export default function AppNavigator() {
   useAuthTransitions();
@@ -18,6 +19,7 @@ export default function AppNavigator() {
   const closeProfileSheet = useProfileLoginSheetStore(state => state.close);
   const user = useAuthStore((state) => state.user);
   const isInitializing = useAuthStore((state) => state.isInitializing);
+  useResumeUnsentEdits(!!user);
   const { visible: splashVisible } = useSplashGate(isInitializing);
   const needsThemeSelection = useAuthStore((state) => state.needsThemeSelection);
   const setNeedsThemeSelection = useAuthStore((state) => state.setNeedsThemeSelection);

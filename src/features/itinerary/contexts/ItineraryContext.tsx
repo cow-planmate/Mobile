@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
+import { AppState } from 'react-native';
 import { Place } from '../components/TimelineItem';
 export type { Place };
 import {
@@ -134,6 +135,10 @@ import {
   resolveBlockId,
 } from '../utils/planSyncPayload';
 import { applyTimetableBroadcast } from '../utils/timetableBroadcast';
+import { saveUnsentEdits } from '../../../utils/unsentEditsStorage';
+
+/** 연결된 동안에는 이 안에 서버가 받은 것이 확인되어 기기에 적을 일이 거의 없다. */
+const KEEP_EDITS_DELAY_MS = 500;
 
 /** 끊긴 동안 기기에만 있는 변경의 한 시점. 화면에 보이는 것과 보내려고 쌓아 둔 것. */
 export interface LocalEdits {
@@ -152,7 +157,8 @@ interface ItineraryContextType {
   setDays: React.Dispatch<React.SetStateAction<Day[]>>;
   lastAddedPlaceId: string | null;
   setLastAddedPlaceId: React.Dispatch<React.SetStateAction<string | null>>;
-  resetItinerary: () => void;
+  /** 같은 일정을 다시 여는 것이면 아직 보내지 못한 변경은 남겨 둔다. */
+  resetItinerary: (planId?: string | null) => void;
   addPlaceToDay: (
     dayIndex: number,
     place: Omit<Place, 'startTime' | 'endTime'> & { startTime?: string; endTime?: string },
@@ -272,6 +278,8 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
     unsubscribeFromMessages,
     getUnsentEdits,
     setUnsentEdits,
+    getEditsToKeep,
+    subscribeToUnsentChanges,
   } = useWebSocket();
 
   const pendingBlockSyncRef = useRef<Map<string, PendingBlockSync>>(new Map());
@@ -279,12 +287,21 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
   /** 끊긴 동안 바꾸었다가 다시 연결되어 보낸 장소들. */
   const offlineEditedIdsRef = useRef<string[]>([]);
 
-  const resetItinerary = useCallback(() => {
+  /** 아직 보내지 못한 장소 변경이 어느 일정의 것인지. */
+  const pendingPlanIdRef = useRef<string | null>(null);
+
+  const resetItinerary = useCallback((planId: string | null = null) => {
     setDays([]);
     setLastAddedPlaceId(null);
-    pendingBlockSyncRef.current.clear();
-    pendingPlaceCreateRef.current = [];
+    if (planId === null || planId !== pendingPlanIdRef.current) {
+      pendingBlockSyncRef.current.clear();
+      pendingPlaceCreateRef.current = [];
+    }
+    pendingPlanIdRef.current = planId;
   }, [setDays]);
+
+  /** 기기에 적어 둔 것이 있을 수 있는지. 보낼 것이 없을 때마다 지우러 가지 않으려고 둔다. */
+  const hasKeptEditsRef = useRef(true);
 
   const flushPendingPlaceCreates = useCallback(
     (dateString: string, timetableId: number) => {
@@ -369,6 +386,22 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
 
       if (msg.type === 'flushed') {
         offlineEditedIdsRef.current.push(...msg.blockIds);
+        return;
+      }
+
+      if (msg.type === 'restored') {
+        // 앱이 꺼지기 전에 적어 둔 것이다. 그 뒤에 바꾼 것이 있으면 그것을 쓴다.
+        const isSamePlan = pendingPlanIdRef.current === msg.planId;
+        pendingPlanIdRef.current = msg.planId;
+        hasKeptEditsRef.current = true;
+        pendingBlockSyncRef.current = new Map([
+          ...msg.blockSyncs,
+          ...(isSamePlan ? pendingBlockSyncRef.current : []),
+        ]);
+        pendingPlaceCreateRef.current = [
+          ...msg.placeCreates,
+          ...(isSamePlan ? pendingPlaceCreateRef.current : []),
+        ];
         return;
       }
 
@@ -572,9 +605,21 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
           const result = applyTimetableBroadcast(prevDays, action, dataList);
           return result.changed ? result.days : prevDays;
         });
+        // 화면을 열지 않고 남은 변경만 보내는 중이면 날짜 목록이 비어 있다.
+        if (action === 'create') {
+          dataList.forEach((dto: any) => {
+            const timetableId = dto.timeTableId ?? dto.timetableId;
+            if (dto.date && hasTimetableId(timetableId)) {
+              flushPendingPlaceCreates(
+                String(dto.date).split('T')[0],
+                timetableId,
+              );
+            }
+          });
+        }
       }
     },
-    [setDays, flushPendingBlockSync],
+    [setDays, flushPendingBlockSync, flushPendingPlaceCreates],
   );
 
   useEffect(() => {
@@ -999,6 +1044,55 @@ export function ItineraryProvider({ children }: PropsWithChildren) {
       changedAt: changedAtRef.current,
     };
   }, [getUnsentEdits]);
+
+  const keepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** 보내지 못한 변경을 기기에 적어 둔다. 다 보냈으면 지운다. */
+  const keepUnsentEdits = useCallback(() => {
+    if (keepTimerRef.current) clearTimeout(keepTimerRef.current);
+    keepTimerRef.current = null;
+    const edits = getEditsToKeep?.();
+    if (!edits) return;
+    const { planId, messages } = edits;
+    const placeCreates = pendingPlaceCreateRef.current;
+    if (messages.length === 0 && placeCreates.length === 0) {
+      if (hasKeptEditsRef.current) void saveUnsentEdits(planId, null);
+      hasKeptEditsRef.current = false;
+      return;
+    }
+    hasKeptEditsRef.current = true;
+    void saveUnsentEdits(planId, {
+      messages,
+      blockSyncs: [...pendingBlockSyncRef.current],
+      placeCreates,
+      editedAt: messages[messages.length - 1]?.sentAt ?? Date.now(),
+    });
+  }, [getEditsToKeep]);
+
+  const keepUnsentEditsSoon = useCallback(() => {
+    if (keepTimerRef.current) clearTimeout(keepTimerRef.current);
+    keepTimerRef.current = setTimeout(keepUnsentEdits, KEEP_EDITS_DELAY_MS);
+  }, [keepUnsentEdits]);
+
+  useEffect(() => {
+    if (!subscribeToUnsentChanges) return;
+    const unsubscribe = subscribeToUnsentChanges(keepUnsentEditsSoon);
+    // 최근 앱 목록에서 밀어 끄기 전에 먼저 뒤로 간다. 그때 기다리지 않고 적어 둔다.
+    const subscription = AppState.addEventListener('change', state => {
+      if (state !== 'active') keepUnsentEdits();
+    });
+    return () => {
+      unsubscribe();
+      subscription.remove();
+      if (keepTimerRef.current) clearTimeout(keepTimerRef.current);
+    };
+  }, [subscribeToUnsentChanges, keepUnsentEdits, keepUnsentEditsSoon]);
+
+  // 새 날짜·새 장소의 번호를 기다리는 변경은 보낼 목록에 들어가지 않으므로 따로 살핀다.
+  useEffect(() => {
+    if (!subscribeToUnsentChanges || days.length === 0) return;
+    keepUnsentEditsSoon();
+  }, [days, subscribeToUnsentChanges, keepUnsentEditsSoon]);
 
   const restoreLocalEdits = useCallback(
     (edits: LocalEdits) => {
