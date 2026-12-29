@@ -7,7 +7,6 @@ import ItineraryEditorScreen from '../features/itinerary/screens/ItineraryEditor
 import ItineraryViewScreen from '../features/itinerary/screens/ItineraryViewScreen';
 import TravelFeedScreen from '../features/community/screens/TravelFeedScreen';
 import ProfileScreen from '../features/auth/screens/ProfileScreen';
-import ChangePasswordScreen from '../features/auth/screens/ChangePasswordScreen';
 import LoginScreen from '../features/auth/screens/LoginScreen';
 import SignupScreen from '../features/auth/screens/SignupScreen';
 import ForgotPasswordScreen from '../features/auth/screens/ForgotPasswordScreen';
@@ -317,7 +316,6 @@ export default function AppStack() {
     >
       <Stack.Screen name="MainTabs" component={MainTabs} />
       <Stack.Screen name="Profile" component={ProfileScreen} />
-      <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
       <Stack.Screen name="Social" component={SocialScreen} />
       <Stack.Screen name="Notification" component={NotificationScreen} />
       <Stack.Screen name="Chat" component={ChatScreen} />

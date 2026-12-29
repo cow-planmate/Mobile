@@ -63,7 +63,6 @@ export type ScheduleStackParamList = {
     endDate?: string;
   };
   Profile: { scrollToItinerary?: boolean } | undefined;
-  ChangePassword: undefined;
   Social: { tab?: 'friends' | 'chats' } | undefined;
   Notification: undefined;
   Chat: {
@@ -102,7 +101,6 @@ export type CommunityStackParamList = {
 
 export type ProfileStackParamList = {
   ProfileMain: undefined;
-  ChangePassword: undefined;
 };
 
 export type AuthStackParamList = Pick<
