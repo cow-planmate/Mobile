@@ -125,6 +125,24 @@ jest.mock('react-native-image-picker', () => ({
 const mockedLaunchImageLibrary = launchImageLibrary as jest.Mock;
 
 describe('FeedCreateScreen thumbnail', () => {
+  it('편집기가 빈 문단만 보내면 변경으로 보지 않는다', async () => {
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<FeedCreateScreen />);
+    });
+    const editor = tree!.root
+      .findAllByType(TextInput)
+      .find(node => node.props.accessibilityLabel === '여행기 설명')!;
+    act(() => editor.props.onChangeText('<p></p>'));
+    expect(mockUnsavedChanges).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasUnsavedChanges: false }),
+    );
+    act(() => editor.props.onChangeText('<p>첫날</p>'));
+    expect(mockUnsavedChanges).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasUnsavedChanges: true }),
+    );
+    act(() => tree!.unmount());
+  });
   it('기존 글을 수정하지 않고 닫으면 변경 경고를 표시하지 않는다', async () => {
     mockRouteParams.postId = '42';
     mockExistingPostData = {

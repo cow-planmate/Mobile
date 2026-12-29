@@ -37,6 +37,9 @@ import { FeedCreateScreenView } from './FeedCreateScreen.view';
 
 type FeedCreateRoute = RouteProp<FeedStackParamList, 'FeedCreate'>;
 
+/** 편집기는 열리면서 빈 문단을 넣는 등 HTML을 다듬는다. 내용이 같은지 견줄 모양으로 바꾼다. */
+const comparableHtml = (html: string) => blocksToHtml(htmlToBlocks(html));
+
 export default function FeedCreateScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<FeedStackParamList>>();
@@ -224,10 +227,17 @@ export default function FeedCreateScreen() {
     }
   };
 
+  const isContentChanged = useMemo(
+    () =>
+      contentHtml !== initialForm.current.content &&
+      comparableHtml(contentHtml) !==
+        comparableHtml(initialForm.current.content),
+    [contentHtml],
+  );
   const { allowLeave } = useUnsavedChangesPrompt({
     hasUnsavedChanges:
       title !== initialForm.current.title ||
-      contentHtml !== initialForm.current.content ||
+      isContentChanged ||
       thumbnailUrl !== initialForm.current.thumbnailUrl ||
       thumbnailFile !== null ||
       snapshot !== null ||
