@@ -235,7 +235,7 @@ export default function UpdatePasswordModal({
                 strokeWidth={2}
               />
               <Text style={styles.mismatch} accessibilityRole="alert">
-                비밀번호가 일치하지 않습니다.
+                비밀번호가 서로 달라요.
               </Text>
             </View>
           )}

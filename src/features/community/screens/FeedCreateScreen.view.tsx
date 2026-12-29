@@ -328,7 +328,7 @@ export function FeedCreateScreenView({
                 </Text>
               </View>
               <Text style={styles.fieldHint}>
-                일자만 입력하면 숙박 일수가 자동으로 계산됩니다.
+                며칠인지만 정하면 몇 박인지 계산해 드려요.
               </Text>
             </>
           )}
@@ -351,7 +351,7 @@ export function FeedCreateScreenView({
               <View style={styles.memoTextWrap}>
                 <Text style={styles.memoLabel}>일정의 개인 메모도 함께 공개</Text>
                 <Text style={styles.memoHint}>
-                  {keepWords('켜면 일정에 적은 메모가 여행기에 표시됩니다')}
+                  {keepWords('켜면 일정에 적은 메모가 여행기에 보여요')}
                 </Text>
               </View>
             </Touch>

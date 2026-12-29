@@ -382,7 +382,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     expect(texts).toContain('여행지 선택');
     expect(texts).toContain('여행 기간');
     expect(texts).toContain('상세 일정');
-    expect(texts).toContain('일자만 입력하면 숙박 일수가 자동으로 계산됩니다.');
+    expect(texts).toContain('며칠인지만 정하면 몇 박인지 계산해 드려요.');
     expect(texts).toContain('아직 일정이 없어요');
     expect(placeholders(tree)).toBeDefined();
 

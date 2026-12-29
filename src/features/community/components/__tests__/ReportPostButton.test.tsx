@@ -87,7 +87,7 @@ describe('ReportPostButton', () => {
     });
 
     expect(mockMutateAsync).toHaveBeenCalledWith({ reason: 'SPAM', details: '광고예요' });
-    expect(JSON.stringify(tree.toJSON())).toContain('신고가 접수되었습니다');
+    expect(JSON.stringify(tree.toJSON())).toContain('신고를 접수했어요');
   });
 
   it('기타는 상세 내용을 적어야 접수할 수 있다', () => {
@@ -113,7 +113,7 @@ describe('ReportPostButton', () => {
       await findButton(tree, '신고 접수').props.onPress();
     });
 
-    expect(JSON.stringify(tree.toJSON())).not.toContain('신고가 접수되었습니다');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('신고를 접수했어요');
     expect(mockShowAlert).toHaveBeenCalledWith({
       title: '신고를 접수하지 못했어요',
       message: '잠시 후 다시 시도해 주세요.',

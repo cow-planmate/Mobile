@@ -183,7 +183,7 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
   {
     target: 'undo',
     title: '되돌리기',
-    body: '방금 한 동작을 한 단계씩 취소해요. 잘못 옮겼을 때 바로 되돌립니다.',
+    body: '방금 한 동작을 한 단계씩 취소해요. 잘못 옮겼을 때 바로 되돌릴 수 있어요.',
     shape: 'circle',
     // 테두리 없는 아이콘이라 누르는 자리가 곧 구멍이다.
     padding: 0,

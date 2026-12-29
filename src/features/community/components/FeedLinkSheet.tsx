@@ -91,7 +91,7 @@ export default function FeedLinkSheet({
       }
     >
       <View style={styles.form}>
-        <Text style={styles.intro}>선택한 글자에 링크를 겁니다.</Text>
+        <Text style={styles.intro}>선택한 글자에 링크를 걸어요.</Text>
         <TextInput
           ref={inputRef}
           style={[

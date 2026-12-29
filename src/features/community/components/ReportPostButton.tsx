@@ -183,7 +183,7 @@ export default function ReportPostButton({
               color={'#15803D'}
               strokeWidth={1.8}
             />
-            <Text style={styles.doneTitle}>신고가 접수되었습니다</Text>
+            <Text style={styles.doneTitle}>신고를 접수했어요</Text>
             <Text style={styles.doneText}>
               신고 내용은 검토를 위해 저장되었어요.
             </Text>
