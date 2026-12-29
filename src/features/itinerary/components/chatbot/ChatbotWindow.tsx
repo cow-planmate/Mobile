@@ -22,6 +22,7 @@ import Send from 'lucide-react-native/dist/esm/icons/send';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import { EdgeScrollView } from '../../../../components/ui';
 import { keepWords } from '../../../../utils/keepWords';
+import { addKeyboardResizeListener } from '../../../../utils/keyboardResize';
 import { normalize } from '../../../../utils/normalize';
 import {
   applyChatbotPlan,
@@ -564,22 +565,33 @@ export default function ChatbotWindow({
   // 자판에 실제로 덮인 만큼만 창 바닥을 올려, 화면이 줄어든 기기에서는 그대로 둔다.
   useEffect(() => {
     const isIos = Platform.OS === 'ios';
+    // 자판이 없을 때 창 바닥이 놓이는 자리. 열려 있는 동안 높이만 바뀔 때 쓴다.
+    let restingBottom: number | null = null;
+    const avoid = (keyboardTop: number) => {
+      if (restingBottom === null) return;
+      const covered = restingBottom - keyboardTop;
+      setKeyboardHeight(covered > 0 ? covered + WINDOW_BOTTOM : 0);
+    };
     const show = Keyboard.addListener(
       isIos ? 'keyboardWillShow' : 'keyboardDidShow',
       event =>
         windowRef.current?.measureInWindow((_x, y, _width, height) => {
-          const restingBottom =
+          restingBottom =
             measureTopRef.current + y + height + keyboardHeightRef.current;
-          const covered = restingBottom - event.endCoordinates.screenY;
-          setKeyboardHeight(covered > 0 ? covered + WINDOW_BOTTOM : 0);
+          avoid(event.endCoordinates.screenY);
         }),
     );
+    const resize = addKeyboardResizeListener(avoid);
     const hide = Keyboard.addListener(
       isIos ? 'keyboardWillHide' : 'keyboardDidHide',
-      () => setKeyboardHeight(0),
+      () => {
+        restingBottom = null;
+        setKeyboardHeight(0);
+      },
     );
     return () => {
       show.remove();
+      resize.remove();
       hide.remove();
     };
   }, []);
