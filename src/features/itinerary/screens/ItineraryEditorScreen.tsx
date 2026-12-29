@@ -54,6 +54,7 @@ import ItineraryEditorScreenView from './ItineraryEditorScreen.view';
 import { ShareModal, AirplaneLoading } from '../../../components/common';
 import ItineraryEditorLoading from '../components/ItineraryEditorLoading';
 import PlanInfoModal from '../components/PlanInfoModal';
+import { afterDialogClose } from '../../../utils/afterDialogClose';
 import PlaceEditModal from '../components/PlaceEditModal';
 import PlaceDetailSheet, {
   type PlaceDetailTarget,
@@ -582,6 +583,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     };
   }, [isConnected, settleOfflineOverlaps]);
 
+  const cancelNameEditRef = useRef(() => {});
+  useEffect(() => () => cancelNameEditRef.current(), []);
   const isEditingTripNameRef = useRef(isEditingTripName);
   isEditingTripNameRef.current = isEditingTripName;
 
@@ -1328,7 +1331,10 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
           canEdit
             ? () => {
                 setPlanInfoVisible(false);
-                setIsEditingTripName(true);
+                cancelNameEditRef.current();
+                cancelNameEditRef.current = afterDialogClose(() =>
+                  setIsEditingTripName(true),
+                );
               }
             : undefined
         }

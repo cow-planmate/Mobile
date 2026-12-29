@@ -371,8 +371,19 @@ export const useItineraryEditor = (route: any, _navigation: any) => {
       // 옮길 때 45분으로 바뀐다.
       const newStartTime = toExactTime(newStartMinutes);
       const newEndTime = toExactTime(newEndMinutes);
+      const before = daysRef.current[selectedDayIndex]?.places.find(
+        place => place.id === placeId,
+      );
       updatePlaceTimes(selectedDayIndex, placeId, newStartTime, newEndTime);
       if (isTimeOverflowJustShown()) return;
+      // 끌었다가 제자리에 놓으면 바뀐 것이 없다.
+      if (
+        before &&
+        timeToMinutes(before.startTime) === newStartMinutes &&
+        timeToMinutes(before.endTime) === newEndMinutes
+      ) {
+        return;
+      }
       showToastAfterClose({
         type: 'success',
         text1: '시간을 수정했어요',

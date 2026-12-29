@@ -1,4 +1,5 @@
 import React from 'react';
+import Toast from 'react-native-toast-message';
 import renderer, { act } from 'react-test-renderer';
 import axios from 'axios';
 import { useItineraryEditor } from '../useItineraryEditor';
@@ -149,6 +150,17 @@ describe('장소 시간 바꾸기', () => {
     });
     act(() => hookResult.handleUpdatePlaceTimes('a', 615, 670));
     expect(mockUpdatePlaceTimes).toHaveBeenCalledWith(0, 'a', '10:15', '11:10');
+
+    // 끌었다가 제자리에 놓았을 때는 알리지 않고, 시간이 바뀌었을 때만 알린다.
+    jest.useFakeTimers();
+    (Toast.show as jest.Mock).mockClear();
+    act(() => hookResult.handleUpdatePlaceTimes('a', 605, 660));
+    jest.advanceTimersByTime(1000);
+    expect(Toast.show).not.toHaveBeenCalled();
+    act(() => hookResult.handleUpdatePlaceTimes('a', 615, 670));
+    jest.advanceTimersByTime(1000);
+    expect(Toast.show).toHaveBeenCalledTimes(1);
+    jest.useRealTimers();
     act(() => tree.unmount());
     mockDays = [];
   });
