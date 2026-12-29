@@ -19,14 +19,6 @@ jest.mock('../../../../../api/chatbot', () => {
   };
 });
 
-let mockKeyboardResize: (screenY: number) => void = () => {};
-jest.mock('../../../../../utils/keyboardResize', () => ({
-  addKeyboardResizeListener: (listener: (screenY: number) => void) => {
-    mockKeyboardResize = listener;
-    return { remove: () => {} };
-  },
-}));
-
 const mockAsk = askChatbot as jest.Mock;
 const mockApply = applyChatbotPlan as jest.Mock;
 
@@ -138,16 +130,8 @@ describe('AI 여행 도우미', () => {
     // 자판 높이만 바뀌어 다시 불려도 겹쳐 올리지 않는다.
     fire('Show', 480);
     expect(bottom()).toBe(resting + 220 + resting);
-    // 이모지 자판처럼 열린 채 높이만 바뀌어도 바닥이 따라간다.
-    act(() => mockKeyboardResize(400));
-    expect(bottom()).toBe(resting + 300 + resting);
-    act(() => mockKeyboardResize(520));
-    expect(bottom()).toBe(resting + 180 + resting);
-    // 닫힌 뒤에 늦게 온 알림으로 다시 올라가지 않는다.
-    fire('Hide');
-    act(() => mockKeyboardResize(400));
-    expect(bottom()).toBe(resting);
     // 화면이 함께 줄어 덮인 것이 없으면 그대로 둔다.
+    fire('Hide');
     fire('Show', 700);
     expect(bottom()).toBe(resting);
 

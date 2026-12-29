@@ -9,6 +9,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.ReactApplication
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 
@@ -47,17 +48,35 @@ class MainActivity : ReactActivity() {
   }
 
   /**
-   * React Native는 자판이 열리고 닫힐 때만 알려 준다. 열린 채 높이만 바뀌면(이모지 자판 등)
-   * 스스로 피하는 화면이 모르므로 자판 윗변의 자리를 따로 보낸다.
+   * React Native는 안드로이드에서 자판이 열리고 닫힐 때만 알려 준다. 열린 채 높이만 바뀌면
+   * (이모지 자판 등) 자판을 피하던 창이 다시 가려지므로, iOS처럼 바뀐 자리로 한 번 더 알린다.
    */
   private fun notifyKeyboardResize(height: Int) {
     val previous = lastKeyboardHeight
     lastKeyboardHeight = height
     if (previous == 0 || height == 0 || previous == height) return
-    val screenY = (window.decorView.height - height) / resources.displayMetrics.density
+    val density = resources.displayMetrics.density.toDouble()
+    val bars =
+        ViewCompat.getRootWindowInsets(window.decorView)
+            ?.getInsets(WindowInsetsCompat.Type.systemBars())
+            ?.bottom ?: 0
+    // React Native가 보내는 것과 같은 모양이다(ReactRootView.createKeyboardEventPayload).
+    val event =
+        Arguments.createMap().apply {
+          putMap(
+              "endCoordinates",
+              Arguments.createMap().apply {
+                putDouble("screenX", 0.0)
+                putDouble("screenY", (window.decorView.height - height) / density)
+                putDouble("width", window.decorView.width / density)
+                putDouble("height", (height - bars) / density)
+              })
+          putString("easing", "keyboard")
+          putDouble("duration", 0.0)
+        }
     (application as ReactApplication)
         .reactHost
         ?.currentReactContext
-        ?.emitDeviceEvent("keyboardResize", screenY.toDouble())
+        ?.emitDeviceEvent("keyboardDidShow", event)
   }
 }
