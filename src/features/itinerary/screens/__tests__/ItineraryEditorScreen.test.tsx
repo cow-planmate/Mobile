@@ -1,6 +1,13 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { View, Text, Button } from 'react-native';
+import {
+  View,
+  Text,
+  Button,
+  Dimensions,
+  Keyboard,
+  StyleSheet,
+} from 'react-native';
 import axios from 'axios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -566,6 +573,101 @@ describe('날짜 탭 스크롤', () => {
     dayNumber: i + 1,
     date: new Date(Date.UTC(2024, 7, 1 + i)),
   }));
+
+  it('작은 화면에서 AI 창에 글을 쓰는 동안만 도구 줄과 일차 탭을 접는다', async () => {
+    const original = Dimensions.get('window');
+    const listeners: Record<string, Array<(event: any) => void>> = {};
+    const spy = jest
+      .spyOn(Keyboard, 'addListener')
+      .mockImplementation((name, listener) => {
+        (listeners[name] ??= []).push(listener as (event: any) => void);
+        return { remove: () => {} } as any;
+      });
+    const emit = (name: string) =>
+      act(async () => {
+        listeners[name]?.forEach(listener =>
+          listener({ endCoordinates: { screenY: 500, height: 300 } }),
+        );
+      });
+    const isFolded = (tree: renderer.ReactTestRenderer) => {
+      let node: renderer.ReactTestInstance | null = tree.root.findAllByProps({
+        accessibilityLabel: '일정 기간 편집',
+      })[0];
+      while (node) {
+        if (StyleSheet.flatten(node.props.style)?.display === 'none') return true;
+        node = node.parent;
+      }
+      return false;
+    };
+    const open = async (height: number) => {
+      Object.keys(listeners).forEach(name => delete listeners[name]);
+      Dimensions.set({ window: { ...original, height } });
+      let tree!: renderer.ReactTestRenderer;
+      await act(async () => {
+        tree = renderer.create(
+          <ItineraryEditorScreenView
+            isChatbotOpen
+            days={manyDays}
+            selectedDayIndex={0}
+            setSelectedDayIndex={() => {}}
+            tripName="제주도 여행"
+            isEditingTripName={false}
+            setIsEditingTripName={() => {}}
+            setTripName={() => {}}
+            onSaveTripName={() => {}}
+            timelineScrollRef={{ current: null } as any}
+            formatDate={d => d.toISOString().split('T')[0]}
+            handleUpdatePlaceTimes={() => {}}
+            handleDeletePlace={() => {}}
+            handleAddPlace={() => {}}
+            selectedDay={manyDays[0]}
+            isScheduleEditVisible={false}
+            setScheduleEditVisible={() => {}}
+            onConfirmScheduleEdit={() => {}}
+            destination="제주도"
+            onComplete={() => {}}
+            onOpenParticipants={() => {}}
+            onOpenMap={() => {}}
+            onOpenShare={() => {}}
+            onOpenChecklist={() => {}}
+            onOpenChatbot={() => {}}
+            onUndo={() => {}}
+            onRedo={() => {}}
+            participantsCount={0}
+            planId={null}
+            onOpenDetail={() => {}}
+            weatherMap={{}}
+            onOpenPlanInfo={() => {}}
+            onGoBack={() => {}}
+            pendingPlace={null}
+            previewStartTime={null}
+            previewEndTime={null}
+            setPreviewStartTime={() => {}}
+            setPreviewEndTime={() => {}}
+            onConfirmPlacement={() => {}}
+            onCancelPlacement={() => {}}
+          />
+        );
+      });
+      return tree;
+    };
+
+    const small = await open(800);
+    expect(isFolded(small)).toBe(false);
+    await emit('keyboardDidShow');
+    expect(isFolded(small)).toBe(true);
+    await emit('keyboardDidHide');
+    expect(isFolded(small)).toBe(false);
+    await act(async () => small.unmount());
+
+    const usual = await open(1334);
+    await emit('keyboardDidShow');
+    expect(isFolded(usual)).toBe(false);
+    await act(async () => usual.unmount());
+
+    spy.mockRestore();
+    Dimensions.set({ window: original });
+  });
 
   it('AI 창이 열리면 화면 전체를 막으로 덮고 닫아도 창은 붙여 둔다', async () => {
     const screen = (isChatbotOpen: boolean) => (

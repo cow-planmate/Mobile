@@ -52,6 +52,9 @@ import { styles, COLORS } from './RouteSegmentSheet.styles';
 /** 위쪽 막대가 끝나는 자리(상태바 아래로 12 띄운 64 높이) */
 export const ROUTE_TOP_BAR_BOTTOM = normalize(76);
 
+/** 시트를 펴도 남겨 둘 지도 높이(지도 단추 줄과 이름표 여백을 뺀 자리가 100쯤 된다) */
+const MAP_ROOM = normalize(216);
+
 const MODES = [
   { key: 'transit', label: '대중교통', Icon: Bus },
   { key: 'driving', label: '자동차', Icon: Car },
@@ -668,7 +671,11 @@ export default function RouteSegmentSheet({
   const showLoading = isLoading && !data;
 
   const minHeight = normalize(76) + insets.bottom;
-  const midHeight = normalize(404) + insets.bottom;
+  // 작은 화면에서는 위쪽 지도에 장소를 맞춰 보여 줄 자리가 남게 시트를 낮춘다.
+  const midHeight = Math.min(
+    normalize(404) + insets.bottom,
+    winHeight - insets.top - ROUTE_TOP_BAR_BOTTOM - MAP_ROOM,
+  );
   const emptyHeight = normalize(212) + insets.bottom;
   const maxHeight = Math.max(
     midHeight,

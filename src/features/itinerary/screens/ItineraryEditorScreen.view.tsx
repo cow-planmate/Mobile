@@ -15,6 +15,7 @@ import {
   ScrollView,
   TextInput,
   Keyboard,
+  useWindowDimensions,
 } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -536,6 +537,8 @@ export default function ItineraryEditorScreenView({
    * 덮는다. 자판이 내려가면 보고 있던 높이로 되돌려 시간표가 다시 보이게 한다.
    */
   const sheetBeforeInput = useRef<number | null>(null);
+  /** 도구 줄을 접고 펴며 본문 크기가 바뀔 때 시트가 늘 끝까지 따라가야 하는가. */
+  const fillSheetRef = useRef(false);
   const handleSheetInputFocus = useCallback(() => {
     if (sheetBeforeInput.current === null) {
       sheetBeforeInput.current = sheetHeightRef.current;
@@ -548,9 +551,32 @@ export default function ItineraryEditorScreenView({
       if (sheetBeforeInput.current === null) return;
       setSheetHeight(sheetBeforeInput.current);
       sheetBeforeInput.current = null;
+      fillSheetRef.current = false;
     });
     return () => subscription.remove();
   }, [setSheetHeight]);
+
+  // 작은 화면에서는 자판이 뜨면 장소 시트나 AI 창에 남는 자리가 거의 없다.
+  // 거기에 글을 쓰는 동안만 도구 줄과 일차 탭을 접어 자리를 내준다.
+  const { height: winHeight } = useWindowDimensions();
+  const isShortScreen = winHeight < normalize(700);
+  const [isToolbarFolded, setToolbarFolded] = useState(false);
+  useEffect(() => {
+    if (!isShortScreen) return;
+    const show = Keyboard.addListener('keyboardDidShow', () => {
+      const isSheetInput = sheetBeforeInput.current !== null;
+      if (!isChatbotOpen && !isSheetInput) return;
+      fillSheetRef.current = isSheetInput;
+      setToolbarFolded(true);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setToolbarFolded(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [isShortScreen, isChatbotOpen]);
 
   // 검색을 시작하면 자판이 내려가도 시트를 그대로 두어 결과를 넓게 보여 준다.
   const handleSheetSearch = useCallback(() => {
@@ -565,6 +591,7 @@ export default function ItineraryEditorScreenView({
     (place: Omit<Place, 'startTime' | 'endTime'>) => {
       handleAddPlace(place);
       sheetBeforeInput.current = null;
+      fillSheetRef.current = false;
       Keyboard.dismiss();
       if (placeTab === '검색' || sheetHeightRef.current > snapPoints()[1]) {
         setSheetHeight(0);
@@ -621,9 +648,14 @@ export default function ItineraryEditorScreenView({
         // 스냅 자리와 같은 높이여야 첫 드래그가 안 튄다.
         setSheetHeight(getSheetSnaps(nextMax)[1]);
       }
+      if (fillSheetRef.current) {
+        setSheetHeight(nextMax);
+        // 검색한 뒤 자판이 내려가면 줄이 다시 펴진 크기에 한 번만 맞춘다.
+        if (!isToolbarFolded) fillSheetRef.current = false;
+      }
       measureGrid();
     },
-    [setSheetHeight, measureGrid, sheetTopGap, sheetMax],
+    [setSheetHeight, measureGrid, sheetTopGap, sheetMax, isToolbarFolded],
   );
 
   useEffect(() => {
@@ -1184,7 +1216,7 @@ export default function ItineraryEditorScreenView({
           )}
         </View>
 
-        <View style={styles.toolbarToolsRow}>
+        <View style={[styles.toolbarToolsRow, isToolbarFolded && styles.folded]}>
           {/* 기간 바꾸기는 일정 자체를 바꾸는 도구라 맨 앞에 두고 구분선으로 나눈다. */}
           <ToolbarIconButton
             onPress={() => setScheduleEditVisible(true)}
@@ -1198,7 +1230,7 @@ export default function ItineraryEditorScreenView({
         </View>
       </View>
 
-      <View style={styles.dayTabsWrapper}>
+      <View style={[styles.dayTabsWrapper, isToolbarFolded && styles.folded]}>
         <ScrollView
           ref={dayTabsScrollRef}
           horizontal

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import CalendarModal from '../CalendarModal';
 
@@ -52,6 +52,19 @@ describe('CalendarModal', () => {
     press(tree, '다음 달');
     expect(heightOf()).toBe('67%');
     act(() => tree.unmount());
+  });
+
+  it('작은 화면에서는 마지막 주가 보이게 창을 키운다', () => {
+    const original = Dimensions.get('window');
+    Dimensions.set({ window: { ...original, height: 800 } });
+    const tree = mount(jest.fn());
+    expect(
+      StyleSheet.flatten(
+        tree.root.findByProps({ testID: 'popup-card' }).props.style,
+      ).height,
+    ).toBe('80%');
+    act(() => tree.unmount());
+    Dimensions.set({ window: original });
   });
 
   it('고르기 전에는 달력 위에 보조 설명을 두지 않는다', () => {

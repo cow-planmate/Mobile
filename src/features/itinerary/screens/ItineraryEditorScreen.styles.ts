@@ -126,6 +126,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     marginTop: -normalize(6),
   },
+  folded: {
+    display: 'none',
+  },
   toolbarRightGroup: {
     flexDirection: 'row',
     alignItems: 'center',

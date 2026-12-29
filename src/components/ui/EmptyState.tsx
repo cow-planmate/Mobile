@@ -82,7 +82,9 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     backgroundColor: 'transparent',
   },
+  // 글자 폭에 딱 맞추면 화면에 따라 끝 글자가 다음 줄로 밀려서 폭을 다 쓴다.
   title: {
+    alignSelf: 'stretch',
     fontSize: normalize(16),
     lineHeight: normalize(24),
     fontFamily: 'Pretendard-Bold',
@@ -91,6 +93,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   description: {
+    alignSelf: 'stretch',
     fontSize: normalize(13),
     lineHeight: normalize(19),
     fontFamily: 'Pretendard-Regular',

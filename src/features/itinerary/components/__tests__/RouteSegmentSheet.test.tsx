@@ -1,9 +1,10 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, TouchableOpacity } from 'react-native';
+import { Dimensions, Text, TouchableOpacity } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { Chip } from '../../../../components/ui';
 import RouteSegmentSheet, {
+  ROUTE_TOP_BAR_BOTTOM,
   RouteSegmentSheetProps,
 } from '../RouteSegmentSheet';
 
@@ -108,6 +109,23 @@ const button = (tree: renderer.ReactTestRenderer, label: string) =>
     )!;
 
 describe('RouteSegmentSheet', () => {
+  it('작은 화면에서는 지도에 장소를 맞춰 보여 줄 자리를 남긴다', () => {
+    const original = Dimensions.get('window');
+    const settledAt = (height: number) => {
+      Dimensions.set({ window: { ...original, height } });
+      const onSettle = jest.fn();
+      const tree = render({ onSettle });
+      act(() => tree.unmount());
+      return onSettle.mock.calls.at(-1)[0];
+    };
+    const usual = settledAt(1334);
+    const small = settledAt(800);
+    Dimensions.set({ window: original });
+
+    expect(small).toBeLessThan(usual);
+    expect(800 - small - ROUTE_TOP_BAR_BOTTOM).toBeGreaterThan(200);
+  });
+
   it('이동 방법 탭에 시간을 함께 보여 주고 고른 방법을 알린다', () => {
     const onChangeMode = jest.fn();
     const tree = render({ onChangeMode });

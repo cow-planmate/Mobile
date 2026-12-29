@@ -1,9 +1,16 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  useWindowDimensions,
+} from 'react-native';
 
 import PopupModal from './PopupModal';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
+import { normalize } from '../../utils/normalize';
 import { useTextScale } from '../../utils/textScale';
 import { styles, COLORS } from './CalendarModal.styles';
 
@@ -50,6 +57,11 @@ export default function CalendarModal({
   doneLabel,
 }: CalendarModalProps) {
   const isLargeText = useTextScale() > 1;
+  const { height: winHeight } = useWindowDimensions();
+  // 작은 화면에서는 마지막 주가 잘리지 않게 창을 키운다.
+  const heightRatio = isLargeText
+    ? 0.79
+    : Math.min(0.8, Math.max(0.67, normalize(536) / winHeight));
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
 
@@ -243,7 +255,7 @@ export default function CalendarModal({
       }
       doneDisabled={!startDate}
       size="fixed"
-      fixedHeightRatio={isLargeText ? 0.79 : 0.67}
+      fixedHeightRatio={heightRatio}
     >
       <View style={styles.headerDivider} />
       {/* 글자 자리는 처음부터 잡아 둔다. 날짜를 고를 때 달력이 밀리지 않게 하기 위해서다.
