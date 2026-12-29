@@ -63,6 +63,25 @@ describe('profile editing modals', () => {
     act(() => tree!.unmount());
   });
 
+  it('비밀번호 칸은 키보드의 다음 키로 이어지고 마지막 칸에서 끝난다', () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <UpdatePasswordModal visible onConfirm={jest.fn()} onClose={jest.fn()} />,
+      );
+    });
+    const fields = tree!.root.findAllByType(TextInput);
+    expect(fields.map(field => field.props.returnKeyType)).toEqual([
+      'next',
+      'next',
+      'done',
+    ]);
+    const focus = jest.spyOn(fields[1].instance, 'focus');
+    act(() => fields[0].props.onSubmitEditing());
+    expect(focus).toHaveBeenCalledTimes(1);
+    act(() => tree!.unmount());
+  });
+
   it('새 비밀번호가 지금 것과 같으면 바꾸지 않고 이유를 알린다', () => {
     const onConfirm = jest.fn();
     let tree: renderer.ReactTestRenderer;

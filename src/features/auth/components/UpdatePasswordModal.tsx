@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TextInput, ScrollView, StyleSheet } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
@@ -31,12 +31,17 @@ const PasswordInput = ({
   onChangeText,
   placeholder,
   invalid = false,
+  fieldRef,
+  nextRef,
 }: {
   label: string;
   value: string;
   onChangeText: (text: string) => void;
   placeholder: string;
   invalid?: boolean;
+  fieldRef?: React.RefObject<TextInput | null>;
+  /** 키보드의 다음 키를 누르면 커서가 옮겨 갈 칸. 마지막 칸에는 주지 않는다. */
+  nextRef?: React.RefObject<TextInput | null>;
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -49,6 +54,10 @@ const PasswordInput = ({
       placeholder={placeholder}
       secureTextEntry={!isPasswordVisible}
       maxLength={PASSWORD_MAX_LENGTH}
+      fieldRef={fieldRef}
+      returnKeyType={nextRef ? 'next' : 'done'}
+      submitBehavior={nextRef ? 'submit' : 'blurAndSubmit'}
+      onSubmitEditing={() => nextRef?.current?.focus()}
       action={
         <Touch
           style={styles.eyeButton}
@@ -96,6 +105,8 @@ export default function UpdatePasswordModal({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const scrollRef = useRef<ScrollView>(null);
+  const newPasswordRef = useRef<TextInput>(null);
+  const confirmPasswordRef = useRef<TextInput>(null);
   const { isSubmitting, runExclusive } = useSubmitLock();
   const requirements = getPasswordRequirements(newPassword);
   const canSubmit =
@@ -199,6 +210,7 @@ export default function UpdatePasswordModal({
           value={currentPassword}
           onChangeText={setCurrentPassword}
           placeholder="현재 비밀번호 입력"
+          nextRef={newPasswordRef}
         />
         <View>
           <PasswordInput
@@ -206,6 +218,8 @@ export default function UpdatePasswordModal({
             value={newPassword}
             onChangeText={setNewPassword}
             placeholder="새로운 비밀번호 입력"
+            fieldRef={newPasswordRef}
+            nextRef={confirmPasswordRef}
           />
           <View style={styles.requirements}>
             <Requirement met={requirements.hasMinLength} label="최소 8자" />
@@ -221,6 +235,7 @@ export default function UpdatePasswordModal({
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             placeholder="비밀번호 다시 입력"
+            fieldRef={confirmPasswordRef}
             invalid={isMismatch}
           />
           {isMismatch && (

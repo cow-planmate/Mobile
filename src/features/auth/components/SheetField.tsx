@@ -15,6 +15,8 @@ type Props = TextInputProps & {
   invalid?: boolean;
   /** 입력칸 오른쪽 안에 놓는 단추. */
   action?: React.ReactNode;
+  /** 다른 칸에서 이 칸으로 커서를 옮길 때 쓴다. */
+  fieldRef?: React.RefObject<TextInput | null>;
 };
 
 /** 창 안의 입력칸. 이름표는 칸 위에 두고, 쓰는 칸은 파란 테두리, 틀린 칸은 빨간 테두리로 알린다. */
@@ -23,10 +25,12 @@ export default function SheetField({
   invalid = false,
   action,
   autoFocus = false,
+  fieldRef,
   ...inputProps
 }: Props) {
   const [focused, setFocused] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const ownRef = useRef<TextInput>(null);
+  const inputRef = fieldRef ?? ownRef;
 
   useDialogFocus(inputRef, autoFocus);
 
