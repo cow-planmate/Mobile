@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
 import PopupModal from '../../../components/modals/PopupModal';
+import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { normalize } from '../../../utils/normalize';
 import { normalizeLinkUrl } from '../utils/linkUrl';
 import { styles } from './FeedLinkSheet.styles';
@@ -37,12 +39,7 @@ export default function FeedLinkSheet({
     }
   }, [visible, initialUrl]);
 
-  // 창이 뜨는 도중에 초점을 주면 커서만 들어가고 키보드가 열리지 않아, 다 뜬 뒤에 준다.
-  useEffect(() => {
-    if (!visible) return;
-    const timer = setTimeout(() => inputRef.current?.focus(), 250);
-    return () => clearTimeout(timer);
-  }, [visible]);
+  useDialogFocus(inputRef, visible);
 
   const handleApply = () => {
     const normalized = normalizeLinkUrl(url);
@@ -63,15 +60,14 @@ export default function FeedLinkSheet({
       footerDivider
       footer={
         <View style={styles.footerRow}>
-          <TouchableOpacity
+          <Touch
             style={[styles.footerButton, styles.footerCancel]}
             onPress={onClose}
-            activeOpacity={0.8}
             accessibilityRole="button"
           >
             <Text style={styles.footerCancelText}>취소</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </Touch>
+          <Touch
             style={[
               styles.footerButton,
               styles.footerApply,
@@ -79,7 +75,6 @@ export default function FeedLinkSheet({
             ]}
             onPress={handleApply}
             disabled={!canApply}
-            activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canApply }}
           >
@@ -91,7 +86,7 @@ export default function FeedLinkSheet({
             >
               적용
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       }
     >
@@ -133,14 +128,14 @@ export default function FeedLinkSheet({
           </View>
         )}
         {!!onRemove && (
-          <TouchableOpacity
+          <Touch
             style={styles.removeButton}
             onPress={onRemove}
             accessibilityRole="button"
             accessibilityLabel="링크 삭제"
           >
             <Text style={styles.removeText}>링크 삭제</Text>
-          </TouchableOpacity>
+          </Touch>
         )}
       </View>
     </PopupModal>

@@ -4,11 +4,11 @@ import {
   Text,
   TextInput,
   ScrollView,
-  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   StatusBar,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Lightbulb from 'lucide-react-native/dist/esm/icons/lightbulb';
@@ -32,7 +32,6 @@ import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import BackTopBar from '../../../components/common/BackTopBar';
-import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
 
 type CreateRoute = RouteProp<CommunityStackParamList, 'CommunityCreate'>;
 
@@ -170,14 +169,13 @@ export default function PostCreateScreen() {
             {BOARDS.map(board => {
               const isActive = category === board.key;
               return (
-                <TouchableOpacity
+                <Touch
                   key={board.key}
                   style={[styles.boardTab, isActive && styles.boardTabActive]}
                   onPress={() => {
                     if (!isEditMode) setCategory(board.key);
                   }}
                   disabled={isEditMode}
-                  activeOpacity={0.85}
                   accessibilityRole="tab"
                   accessibilityState={{
                     selected: isActive,
@@ -192,7 +190,7 @@ export default function PostCreateScreen() {
                   >
                     {board.label}
                   </Text>
-                </TouchableOpacity>
+                </Touch>
               );
             })}
           </View>
@@ -245,7 +243,8 @@ export default function PostCreateScreen() {
       {!isKeyboardVisible && (
         <View style={styles.footer}>
           {missingHint && <Text style={styles.footerHint}>{missingHint}</Text>}
-          <TouchableOpacity
+          <Touch
+            big
             accessibilityRole="button"
             style={[
               styles.submitButton,
@@ -253,7 +252,6 @@ export default function PostCreateScreen() {
             ]}
             onPress={handleSubmit}
             disabled={!canSubmit}
-            activeOpacity={0.85}
             accessibilityLabel={isEditMode ? '수정 완료' : '게시글 등록하기'}
             accessibilityState={{ disabled: !canSubmit, busy: isPending }}
           >
@@ -272,10 +270,9 @@ export default function PostCreateScreen() {
                 ? '수정 완료'
                 : '게시글 등록하기'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       )}
-      <BottomInsetFiller />
     </KeyboardAvoidingView>
   );
 }

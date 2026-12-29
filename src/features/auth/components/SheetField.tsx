@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -6,6 +6,7 @@ import {
   TextInputProps,
   View,
 } from 'react-native';
+import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { normalize } from '../../../utils/normalize';
 import { AUTH_A, FONTS } from '../authTokens';
 
@@ -15,8 +16,6 @@ type Props = TextInputProps & {
   /** 입력칸 오른쪽 안에 놓는 단추. */
   action?: React.ReactNode;
 };
-
-const FOCUS_DELAY_MS = 250;
 
 /** 창 안의 입력칸. 이름표는 칸 위에 두고, 쓰는 칸은 파란 테두리, 틀린 칸은 빨간 테두리로 알린다. */
 export default function SheetField({
@@ -29,12 +28,7 @@ export default function SheetField({
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<TextInput>(null);
 
-  // 창이 뜨는 도중에 초점을 주면 커서만 들어가고 키보드가 열리지 않아, 다 뜬 뒤에 준다.
-  useEffect(() => {
-    if (!autoFocus) return;
-    const timer = setTimeout(() => inputRef.current?.focus(), FOCUS_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [autoFocus]);
+  useDialogFocus(inputRef, autoFocus);
 
   return (
     <View>

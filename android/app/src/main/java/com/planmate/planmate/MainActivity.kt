@@ -1,5 +1,7 @@
 package com.planmate.planmate
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -16,6 +18,7 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 class MainActivity : ReactActivity() {
 
   private var lastKeyboardHeight = 0
+  private var backgroundCleared = false
 
   override fun getMainComponentName(): String = "Mobile"
 
@@ -41,6 +44,11 @@ class MainActivity : ReactActivity() {
       val keyboardHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
       val keyboard =
           if (adjust == WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) keyboardHeight else 0
+      // 자판이 내려가는 동안 비워 둔 자리로 시작 화면의 파란 바탕이 비치지 않게 한다.
+      if (keyboard > 0 && !backgroundCleared) {
+        backgroundCleared = true
+        window.setBackgroundDrawable(ColorDrawable(Color.WHITE))
+      }
       view.setPadding(0, 0, 0, keyboard)
       notifyKeyboardResize(keyboardHeight)
       insets

@@ -5,7 +5,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import {
   PlaceholderBridge,
   RichText,
@@ -37,6 +38,11 @@ interface Props {
   onToolbarChange: (toolbar: FeedEditorToolbarProps | null) => void;
 }
 
+// 첫 문단의 위쪽 여백이 칸 안쪽 여백에 더해지면, 누를 때 본문이 그만큼 밀려 올라간다.
+const FIRST_LINE_CSS = `${PlaceholderBridge.extendCSS ?? ''}
+  .ProseMirror > :first-child { margin-top: 0; }
+`;
+
 /**
  * 여행기 본문 편집기.
  *
@@ -61,7 +67,9 @@ export default function FeedEditor({
   const bridgeExtensions = useMemo(
     () => [
       ...TenTapStartKit,
-      PlaceholderBridge.configureExtension({ placeholder }),
+      PlaceholderBridge.configureExtension({ placeholder }).configureCSS(
+        FIRST_LINE_CSS,
+      ),
     ],
     [placeholder],
   );
@@ -84,6 +92,7 @@ export default function FeedEditor({
     active: false,
   });
   const closeLink = () => setLinkSheet(prev => ({ ...prev, visible: false }));
+
 
   useEffect(() => {
     if (typeof html === 'string') onChangeHtml(html);
@@ -144,12 +153,15 @@ export default function FeedEditor({
             editorState,
             uploadingImages,
             onPickImages: handlePickImages,
-            onOpenLink: () =>
+            onOpenLink: () => {
+              // 본문의 키보드가 뒤늦게 닫히면 창의 키보드까지 내려가서 먼저 닫는다.
+              editor.blur();
               setLinkSheet({
                 visible: true,
                 url: editorState.activeLink ?? '',
                 active: editorState.isLinkActive,
-              }),
+              });
+            },
           }
         : null,
     );
@@ -168,7 +180,7 @@ export default function FeedEditor({
       <View style={styles.headingRow}>
         {heading}
         {!isWriting && (
-          <TouchableOpacity
+          <Touch
             onPress={handlePickImages}
             disabled={!editable || uploadingImages}
             style={[
@@ -183,7 +195,7 @@ export default function FeedEditor({
             <Text style={styles.photoButtonText}>
               {uploadingImages ? '불러오는 중' : '사진'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         )}
       </View>
       {!!imageError && (
@@ -251,8 +263,9 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
   surface: {
-    // 글자가 테두리에 붙지 않게 다른 입력칸과 같은 좌우 여백을 둔다.
+    // 글자가 테두리에 붙지 않게 다른 입력칸과 같은 좌우 여백을 두고 위아래도 띄운다.
     paddingHorizontal: normalize(12),
+    paddingVertical: normalize(14),
     minHeight: normalize(220),
     borderRadius: normalize(12),
     borderWidth: 1.5,

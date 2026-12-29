@@ -3,6 +3,9 @@ import renderer, { act } from 'react-test-renderer';
 import { TextInput } from 'react-native';
 import FeedLinkSheet from '../FeedLinkSheet';
 
+jest.mock('../../../../hooks/useDialogFocus', () => ({
+  useDialogFocus: jest.fn(),
+}));
 jest.mock('../../../../components/modals/PopupModal', () => ({
   __esModule: true,
   default: ({ visible, children, footer }: any) =>

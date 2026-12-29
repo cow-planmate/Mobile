@@ -5,9 +5,9 @@ import {
   ScrollView,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import Touch from '../../../components/ui/Touch';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import ImagePlus from 'lucide-react-native/dist/esm/icons/image-plus';
@@ -15,7 +15,6 @@ import Search from 'lucide-react-native/dist/esm/icons/search';
 import Copy from 'lucide-react-native/dist/esm/icons/copy';
 import X from 'lucide-react-native/dist/esm/icons/x';
 import BackTopBar from '../../../components/common/BackTopBar';
-import BottomInsetFiller from '../../../components/common/BottomInsetFiller';
 import FallbackImage from '../../../components/common/FallbackImage';
 import PopupModal from '../../../components/common/PopupModal';
 import SearchLocationModal from '../../../components/common/SearchLocationModal';
@@ -96,15 +95,14 @@ const LoadFailNotice = ({
 }) => (
   <View style={styles.failNotice} accessibilityRole="alert">
     <Text style={styles.failNoticeText}>{message}</Text>
-    <TouchableOpacity
+    <Touch
       style={styles.failNoticeButton}
       onPress={onRetry}
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel="다시 시도"
     >
       <Text style={styles.failNoticeButtonText}>다시 시도</Text>
-    </TouchableOpacity>
+    </Touch>
   </View>
 );
 
@@ -216,7 +214,7 @@ export function FeedCreateScreenView({
                 accessibilityLabel="고른 대표 사진"
               />
             )}
-            <TouchableOpacity
+            <Touch
               style={styles.imageSelectButton}
               onPress={onSelectThumbnail}
               disabled={isHydrating || isSubmitting}
@@ -227,7 +225,7 @@ export function FeedCreateScreenView({
               <Text style={styles.imageSelectText}>
                 {photoUri ? '사진 다시 선택' : '기기에서 사진 선택'}
               </Text>
-            </TouchableOpacity>
+            </Touch>
           </View>
         </View>
 
@@ -235,10 +233,9 @@ export function FeedCreateScreenView({
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.section}>여행 정보</Text>
             {canImportPlan && (
-              <TouchableOpacity
+              <Touch
                 style={styles.importPlanButton}
                 onPress={onOpenPlanModal}
-                activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel="내 일정 가져오기"
               >
@@ -246,7 +243,7 @@ export function FeedCreateScreenView({
                 <Text style={styles.importPlanButtonText}>
                   내 일정 가져오기
                 </Text>
-              </TouchableOpacity>
+              </Touch>
             )}
           </View>
 
@@ -277,11 +274,10 @@ export function FeedCreateScreenView({
                 <Text style={styles.fieldLabel}>여행지 선택</Text>
                 <Text style={styles.requiredMark}>*</Text>
               </View>
-              <TouchableOpacity
+              <Touch
                 style={styles.underlineField}
                 onPress={onOpenRegionModal}
                 disabled={!!snapshot}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel="여행지 선택"
                 accessibilityState={{ disabled: !!snapshot }}
@@ -296,7 +292,7 @@ export function FeedCreateScreenView({
                   {destinationLabel || '어디로 여행을 다녀오셨나요?'}
                 </Text>
                 {!snapshot && <Search size={normalize(20)} color={'#6B7280'} />}
-              </TouchableOpacity>
+              </Touch>
 
               <View style={styles.fieldLabelRow}>
                 <Text style={styles.fieldLabel}>여행 기간</Text>
@@ -304,29 +300,27 @@ export function FeedCreateScreenView({
               </View>
               <View style={styles.durationRow}>
                 <View style={styles.dayCountRow}>
-                  <TouchableOpacity
+                  <Touch
                     style={styles.dayCountButton}
                     onPress={onDecreaseDay}
                     disabled={!!snapshot}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel="기간 줄이기"
                     accessibilityState={{ disabled: !!snapshot }}
                   >
                     <Text style={styles.dayCountButtonText}>−</Text>
-                  </TouchableOpacity>
+                  </Touch>
                   <Text style={styles.dayCountValue}>{travelDays}일</Text>
-                  <TouchableOpacity
+                  <Touch
                     style={styles.dayCountButton}
                     onPress={onIncreaseDay}
                     disabled={!!snapshot}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel="기간 늘리기"
                     accessibilityState={{ disabled: !!snapshot }}
                   >
                     <Text style={styles.dayCountButtonText}>+</Text>
-                  </TouchableOpacity>
+                  </Touch>
                 </View>
                 <Text style={styles.durationBadgeText}>
                   {travelNights === 0
@@ -345,10 +339,9 @@ export function FeedCreateScreenView({
           <Text style={styles.section}>상세 일정</Text>
           {/* 공개할 일정이 있을 때만 묻는다. 수정할 때는 일정을 다시 보내지 않아 묻지 않는다. */}
           {!isEditMode && previewDays.length > 0 && (
-            <TouchableOpacity
+            <Touch
               style={styles.memoRow}
               onPress={onToggleIncludeMemo}
-              activeOpacity={0.7}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: includeMemo }}
               accessibilityLabel="일정의 개인 메모도 함께 공개"
@@ -362,7 +355,7 @@ export function FeedCreateScreenView({
                   {keepWords('켜면 일정에 적은 메모가 여행기에 표시됩니다')}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </Touch>
           )}
 
           {snapshot && (
@@ -376,25 +369,23 @@ export function FeedCreateScreenView({
                   일 일정
                 </Text>
               </View>
-              <TouchableOpacity
+              <Touch
                 style={styles.changePlanButton}
                 onPress={onOpenPlanModal}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel="일정 변경"
               >
                 <Text style={styles.changePlanButtonText}>변경</Text>
-              </TouchableOpacity>
+              </Touch>
               {/* 붙이지 않아도 되는 것이므로 뺄 자리도 있어야 한다. */}
-              <TouchableOpacity
+              <Touch
                 style={styles.changePlanButton}
                 onPress={onRemoveSnapshot}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel="일정 빼기"
               >
                 <Text style={styles.changePlanButtonText}>빼기</Text>
-              </TouchableOpacity>
+              </Touch>
             </View>
           )}
 
@@ -443,10 +434,9 @@ export function FeedCreateScreenView({
                   <Text style={styles.scheduleEmptySub}>
                     {keepWords('가져오면 여행지와 기간도 함께 채워져요')}
                   </Text>
-                  <TouchableOpacity
+                  <Touch
                     style={[styles.importPlanButton, styles.scheduleEmptyButton]}
                     onPress={onOpenPlanModal}
-                    activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityLabel="상세 일정에 내 일정 가져오기"
                   >
@@ -454,7 +444,7 @@ export function FeedCreateScreenView({
                     <Text style={styles.importPlanButtonText}>
                       내 일정 가져오기
                     </Text>
-                  </TouchableOpacity>
+                  </Touch>
                 </>
               )}
             </View>
@@ -509,14 +499,14 @@ export function FeedCreateScreenView({
             style={styles.searchInput}
           />
           {planSearch.length > 0 && (
-            <TouchableOpacity
+            <Touch
               accessibilityRole="button"
               accessibilityLabel="검색어 지우기"
               onPress={() => onChangePlanSearch('')}
               hitSlop={6}
             >
               <X size={normalize(14)} color={'#6B7280'} />
-            </TouchableOpacity>
+            </Touch>
           )}
         </View>
 
@@ -548,7 +538,7 @@ export function FeedCreateScreenView({
               const selected = snapshot?.planId === plan.planId;
               const isLoading = loadingPlanId === plan.planId;
               return (
-                <TouchableOpacity
+                <Touch
                   accessibilityRole="radio"
                   accessibilityState={{
                     selected,
@@ -559,7 +549,6 @@ export function FeedCreateScreenView({
                   style={[styles.planCard, selected && styles.planCardSelected]}
                   onPress={() => onSelectPlan(plan.planId)}
                   disabled={loadingPlanId !== null}
-                  activeOpacity={0.7}
                 >
                   <View style={{ flex: 1 }}>
                     <Text style={styles.planName}>{plan.planName}</Text>
@@ -572,7 +561,7 @@ export function FeedCreateScreenView({
                   ) : selected ? (
                     <Check size={20} color={'#1344FF'} />
                   ) : null}
-                </TouchableOpacity>
+                </Touch>
               );
             })
           )}
@@ -585,7 +574,8 @@ export function FeedCreateScreenView({
           {missingHint ? (
             <Text style={styles.footerHint}>{missingHint}</Text>
           ) : null}
-          <TouchableOpacity
+          <Touch
+            big
             style={[
               styles.submitButton,
               isSubmitBlocked && styles.submitDisabled,
@@ -611,10 +601,9 @@ export function FeedCreateScreenView({
                 ? '수정 완료'
                 : '여행기 등록하기'}
             </Text>
-          </TouchableOpacity>
+          </Touch>
         </View>
       )}
-      <BottomInsetFiller />
     </KeyboardAvoidingView>
   );
 }

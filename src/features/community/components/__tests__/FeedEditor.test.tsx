@@ -6,10 +6,12 @@ import FeedEditorToolbar from '../FeedEditorToolbar';
 let mockEditorState: any = {};
 let mockKeyboardVisible = true;
 const mockEditor = {
+  blur: () => mockBlur(),
   setLink: (...args: unknown[]) => mockSetLink(...args),
   setImage: (...args: unknown[]) => mockSetImage(...args),
 };
 const onToolbarChange = jest.fn();
+const mockBlur = jest.fn();
 const mockSetLink = jest.fn();
 const mockSetImage = jest.fn();
 const mockLaunchImageLibrary = jest.fn();
@@ -18,7 +20,9 @@ const mockLinkSheet = jest.fn((_props: any) => null);
 
 jest.mock('@10play/tentap-editor', () => ({
   TenTapStartKit: [],
-  PlaceholderBridge: { configureExtension: jest.fn(() => ({})) },
+  PlaceholderBridge: {
+    configureExtension: jest.fn(() => ({ configureCSS: jest.fn() })),
+  },
   RichText: () => null,
   useBridgeState: () => mockEditorState,
   useEditorBridge: () => mockEditor,
@@ -134,6 +138,17 @@ describe('FeedEditor', () => {
   });
 
   describe('링크', () => {
+    beforeEach(() => mockBlur.mockClear());
+
+    it('창을 열면서 본문의 키보드를 닫는다', () => {
+      mockEditorState = { isFocused: true, canSetLink: true };
+      const { tree } = renderEditor();
+      act(() => lastToolbar().onOpenLink());
+      expect(mockBlur).toHaveBeenCalledTimes(1);
+      expect(lastLinkSheet().visible).toBe(true);
+      act(() => tree.unmount());
+    });
+
     it('눌러서 연 창에서 주소를 적용하면 선택한 글자에 링크를 건다', () => {
       mockEditorState = { isFocused: true, canSetLink: true };
       const { tree } = renderEditor();
