@@ -17,7 +17,6 @@ import { asBlocks, blocksToText, textToBlocks } from '../utils/blocks';
 import { blocksToHtml, htmlToBlocks } from '../utils/richText';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import { useUnsavedChangesPrompt } from '../../../hooks/useUnsavedChangesPrompt';
-import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import { buildFeedUpdatePayload } from '../utils/feedPostPayload';
 import { collectImageUrls, createBodyImageTracker } from '../utils/bodyImages';
 import {
@@ -56,7 +55,6 @@ export default function FeedCreateScreen() {
   // 인터넷이 없으면 요청이 실패로 끝나지 않고 멈춰 있다.
   const isProfileError =
     isProfileFailed || (isProfilePending && isProfilePaused);
-  const screenInsets = useScreenInsets(false);
   const createPost = useCreatePost();
   const postId = route.params?.postId;
   const isEditMode = !!postId;
@@ -373,7 +371,6 @@ export default function FeedCreateScreen() {
   return (
     <FeedCreateScreenView
       isEditMode={isEditMode}
-      screenInsets={screenInsets}
       onBack={() => navigation.goBack()}
       title={title}
       onChangeTitle={setTitle}

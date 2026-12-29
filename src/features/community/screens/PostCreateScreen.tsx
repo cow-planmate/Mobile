@@ -30,7 +30,6 @@ import { useUnsavedChangesPrompt } from '../../../hooks/useUnsavedChangesPrompt'
 import { styles, COLORS } from './PostCreateScreen.styles';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { Spinner } from '../../../components/common/LoadingSpinner';
-import { useScreenInsets } from '../../../hooks/useScreenInsets';
 import BackTopBar from '../../../components/common/BackTopBar';
 
 type CreateRoute = RouteProp<CommunityStackParamList, 'CommunityCreate'>;
@@ -51,7 +50,6 @@ export default function PostCreateScreen() {
   const [content, setContent] = useState('');
   const initialForm = useRef({ title: '', content: '', category });
 
-  const screenInsets = useScreenInsets(false);
   const isKeyboardVisible = useKeyboardVisible();
 
   const createPost = useCreatePost();
@@ -147,7 +145,7 @@ export default function PostCreateScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, screenInsets]}
+      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <StatusBar barStyle="dark-content" backgroundColor={'#FFFFFF'} />
@@ -155,6 +153,7 @@ export default function PostCreateScreen() {
       <BackTopBar
         title={isEditMode ? '게시글 수정' : '글쓰기'}
         onBack={handleBack}
+        safeTop
       />
 
       <ScrollView

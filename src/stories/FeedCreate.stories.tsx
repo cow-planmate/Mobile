@@ -23,7 +23,6 @@ function FeedCreateHarness({ initial = {} }: { initial?: Initial }) {
 
   const props: FeedCreateScreenViewProps = {
     isEditMode: false,
-    screenInsets: { paddingTop: 44 },
     onBack: action('뒤로'),
     title,
     onChangeTitle: setTitle,

@@ -35,7 +35,6 @@ import { ProfilePlan } from '../../../hooks/useUserProfile';
 
 export interface FeedCreateScreenViewProps {
   isEditMode: boolean;
-  screenInsets: any;
   onBack: () => void;
   title: string;
   onChangeTitle: (title: string) => void;
@@ -108,7 +107,6 @@ const LoadFailNotice = ({
 
 export function FeedCreateScreenView({
   isEditMode,
-  screenInsets,
   onBack,
   title,
   onChangeTitle,
@@ -164,12 +162,13 @@ export function FeedCreateScreenView({
   const canImportPlan = !isEditMode && ownedPlans.length > 0;
   return (
     <KeyboardAvoidingView
-      style={[styles.container, screenInsets]}
+      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <BackTopBar
         title={isEditMode ? '여행기 수정' : '여행기 쓰기'}
         onBack={onBack}
+        safeTop
       />
 
       <ScrollView
