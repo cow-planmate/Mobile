@@ -1,9 +1,15 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { TouchableOpacity } from 'react-native';
 import FeedEditor from '../FeedEditor';
+import FeedEditorToolbar from '../FeedEditorToolbar';
 
-const mockToolbar = jest.fn((_props: { items: any[] }) => null);
+let mockEditorState: any = {};
+let mockKeyboardVisible = true;
+const mockEditor = {
+  setLink: (...args: unknown[]) => mockSetLink(...args),
+  setImage: (...args: unknown[]) => mockSetImage(...args),
+};
+const onToolbarChange = jest.fn();
 const mockSetLink = jest.fn();
 const mockSetImage = jest.fn();
 const mockLaunchImageLibrary = jest.fn();
@@ -11,15 +17,17 @@ const mockUploadImage = jest.fn();
 const mockLinkSheet = jest.fn((_props: any) => null);
 
 jest.mock('@10play/tentap-editor', () => ({
-  Images: {},
   TenTapStartKit: [],
   PlaceholderBridge: { configureExtension: jest.fn(() => ({})) },
   RichText: () => null,
-  Toolbar: (props: { items: any[] }) => mockToolbar(props),
-  useEditorBridge: () => ({ setLink: mockSetLink, setImage: mockSetImage }),
+  useBridgeState: () => mockEditorState,
+  useEditorBridge: () => mockEditor,
   useEditorContent: () => undefined,
 }));
 
+jest.mock('../../../../hooks/useKeyboardVisible', () => ({
+  useKeyboardVisible: () => mockKeyboardVisible,
+}));
 jest.mock('../FeedLinkSheet', () => (props: any) => mockLinkSheet(props));
 jest.mock('react-native-image-picker', () => ({
   launchImageLibrary: (...args: unknown[]) => mockLaunchImageLibrary(...args),
@@ -28,14 +36,15 @@ jest.mock('../../services/communityApi', () => ({
   uploadCommunityImage: (...args: unknown[]) => mockUploadImage(...args),
 }));
 
-const lastItems = () =>
-  mockToolbar.mock.calls[mockToolbar.mock.calls.length - 1][0].items;
+const lastToolbar = () => onToolbarChange.mock.lastCall![0];
 const lastLinkSheet = () =>
   mockLinkSheet.mock.calls[mockLinkSheet.mock.calls.length - 1][0];
 
 describe('FeedEditor', () => {
   beforeEach(() => {
-    mockToolbar.mockClear();
+    onToolbarChange.mockClear();
+    mockEditorState = { isFocused: true };
+    mockKeyboardVisible = true;
     mockSetLink.mockClear();
     mockLinkSheet.mockClear();
     mockSetImage.mockClear();
@@ -43,7 +52,7 @@ describe('FeedEditor', () => {
     mockUploadImage.mockReset();
   });
 
-  it('자주 쓰는 서식만 먼저 보이고 나머지는 사용자가 펼친다', () => {
+  const renderEditor = (onImageUploaded = jest.fn()) => {
     let tree!: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(
@@ -52,69 +61,85 @@ describe('FeedEditor', () => {
           editable
           placeholder="여행기를 적어 주세요"
           onChangeHtml={jest.fn()}
-          onImageUploaded={jest.fn()}
+          onImageUploaded={onImageUploaded}
+          heading={null}
+          onToolbarChange={onToolbarChange}
         />,
       );
     });
+    return { tree, onImageUploaded };
+  };
+  const photoButtons = (tree: renderer.ReactTestRenderer) =>
+    tree.root.findAllByProps({ accessibilityLabel: '사진 삽입' });
 
-    expect(
-      mockToolbar.mock.calls[mockToolbar.mock.calls.length - 1][0].items,
-    ).toHaveLength(7);
-    act(() =>
-      tree.root
-        .findByProps({
-          accessibilityLabel: '서식 도구 더보기',
-        })
-        .props.onPress(),
-    );
-    expect(
-      mockToolbar.mock.calls[mockToolbar.mock.calls.length - 1][0].items,
-    ).toHaveLength(12);
-    expect(
-      tree.root
-        .findAllByType(TouchableOpacity)
-        .some(node => node.props.accessibilityLabel === '서식 도구 접기'),
-    ).toBe(true);
+  it('본문을 쓰는 동안에만 서식 줄을 넘기고 제목 옆 사진 단추는 감춘다', () => {
+    const { tree } = renderEditor();
+    expect(lastToolbar()).not.toBeNull();
+    expect(photoButtons(tree)).toHaveLength(0);
+    act(() => tree.unmount());
+    expect(lastToolbar()).toBeNull();
+  });
+
+  it('제목 등 다른 칸을 쓰거나 키보드가 없으면 서식 줄을 띄우지 않는다', () => {
+    mockEditorState = { isFocused: false };
+    let { tree } = renderEditor();
+    expect(lastToolbar()).toBeNull();
+    expect(photoButtons(tree).length).toBeGreaterThan(0);
+    act(() => tree.unmount());
+
+    mockEditorState = { isFocused: true };
+    mockKeyboardVisible = false;
+    ({ tree } = renderEditor());
+    expect(lastToolbar()).toBeNull();
     act(() => tree.unmount());
   });
-  describe('링크', () => {
-    const LINK_ITEM_INDEX = 4;
-    const renderEditor = () => {
+
+  describe('서식 줄', () => {
+    const renderToolbar = (state: object, editor: object = {}) => {
       let tree!: renderer.ReactTestRenderer;
       act(() => {
         tree = renderer.create(
-          <FeedEditor
-            initialHtml=""
-            editable
-            placeholder="여행기를 적어 주세요"
-            onChangeHtml={jest.fn()}
-          onImageUploaded={jest.fn()}
+          <FeedEditorToolbar
+            editor={editor as any}
+            editorState={state as any}
+            uploadingImages={false}
+            onPickImages={jest.fn()}
+            onOpenLink={jest.fn()}
           />,
         );
       });
-      return tree;
+      return (label: string) =>
+        tree.root.findAllByProps({ accessibilityLabel: label })[0].props;
     };
-    const state = (overrides: object) => ({
-      editorState: { canSetLink: false, isLinkActive: false, ...overrides },
+
+    it('글자를 고르지 않았고 링크 위도 아니면 링크를 누를 수 없다', () => {
+      const disabled = (state: object) =>
+        renderToolbar(state)('링크').accessibilityState.disabled;
+      expect(disabled({ canSetLink: false, isLinkActive: false })).toBe(true);
+      expect(disabled({ canSetLink: true, isLinkActive: false })).toBe(false);
+      expect(disabled({ canSetLink: false, isLinkActive: true })).toBe(false);
     });
 
-    it('글자를 고르지 않았고 링크 위도 아니면 누를 수 없다', () => {
-      const tree = renderEditor();
-      const item = lastItems()[LINK_ITEM_INDEX];
-
-      expect(item.disabled(state({}))).toBe(true);
-      expect(item.disabled(state({ canSetLink: true }))).toBe(false);
-      expect(item.disabled(state({ isLinkActive: true }))).toBe(false);
-      act(() => tree.unmount());
+    it('켜진 서식을 알리고 누르면 그 서식을 바꾼다', () => {
+      const toggleHeading = jest.fn();
+      const get = renderToolbar(
+        { canToggleHeading: true, headingLevel: 2 },
+        { toggleHeading },
+      );
+      expect(get('작은 제목').accessibilityState.selected).toBe(true);
+      expect(get('큰 제목').accessibilityState.selected).toBe(false);
+      act(() => get('큰 제목').onPress());
+      expect(toggleHeading).toHaveBeenCalledWith(1);
     });
+  });
 
+  describe('링크', () => {
     it('눌러서 연 창에서 주소를 적용하면 선택한 글자에 링크를 건다', () => {
-      const tree = renderEditor();
+      mockEditorState = { isFocused: true, canSetLink: true };
+      const { tree } = renderEditor();
       expect(lastLinkSheet().visible).toBe(false);
 
-      act(() =>
-        lastItems()[LINK_ITEM_INDEX].onPress(state({ canSetLink: true }))(),
-      );
+      act(() => lastToolbar().onOpenLink());
       expect(lastLinkSheet().visible).toBe(true);
       expect(lastLinkSheet().initialUrl).toBe('');
       expect(lastLinkSheet().onRemove).toBeUndefined();
@@ -126,13 +151,14 @@ describe('FeedEditor', () => {
     });
 
     it('이미 링크가 걸린 글자는 현재 주소를 보여 주고 지울 수 있다', () => {
-      const tree = renderEditor();
+      mockEditorState = {
+        isFocused: true,
+        isLinkActive: true,
+        activeLink: 'https://old.com',
+      };
+      const { tree } = renderEditor();
 
-      act(() =>
-        lastItems()[LINK_ITEM_INDEX].onPress(
-          state({ isLinkActive: true, activeLink: 'https://old.com' }),
-        )(),
-      );
+      act(() => lastToolbar().onOpenLink());
       expect(lastLinkSheet().initialUrl).toBe('https://old.com');
 
       act(() => lastLinkSheet().onRemove());
@@ -149,21 +175,9 @@ describe('FeedEditor', () => {
       fileSize: 1000,
       ...overrides,
     });
-    const renderEditor = (onImageUploaded = jest.fn()) => {
-      let tree!: renderer.ReactTestRenderer;
-      act(() => {
-        tree = renderer.create(
-          <FeedEditor
-            initialHtml=""
-            editable
-            placeholder="여행기를 적어 주세요"
-            onChangeHtml={jest.fn()}
-            onImageUploaded={onImageUploaded}
-          />,
-        );
-      });
-      return { tree, onImageUploaded };
-    };
+    beforeEach(() => {
+      mockKeyboardVisible = false;
+    });
     const photoButton = (tree: renderer.ReactTestRenderer) =>
       tree.root.findByProps({ accessibilityLabel: '사진 삽입' });
     const press = async (tree: renderer.ReactTestRenderer) => {

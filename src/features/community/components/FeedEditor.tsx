@@ -7,162 +7,22 @@ import React, {
 } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
-  Images,
   PlaceholderBridge,
   RichText,
   TenTapStartKit,
-  Toolbar,
+  useBridgeState,
   useEditorBridge,
   useEditorContent,
-  type ToolbarItem,
 } from '@10play/tentap-editor';
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImagePlus from 'lucide-react-native/dist/esm/icons/image-plus';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { normalize } from '../../../utils/normalize';
 import { getBackendErrorMessage } from '../../../utils/errorHandler';
 import { uploadCommunityImage } from '../services/communityApi';
 import { MAX_BODY_IMAGES, uploadBodyImages } from '../utils/bodyImages';
 import FeedLinkSheet from './FeedLinkSheet';
-
-/**
- * 여행기 본문 편집기.
- *
- * 누른 서식이 기호가 아니라 결과로 바로 보여야 해서 tentap(WebView TipTap)을 쓴다.
- * 서버는 BlockNote 블록으로 저장하므로 바깥에서 richText.ts로 HTML을 옮긴다.
- *
- * 단추는 그 블록으로 되돌릴 수 있는 것만 둔다. 여기 없는 서식을 열어 두면
- * 저장할 때 조용히 사라진다.
- */
-const PRIMARY_TOOLBAR_ITEMS: ToolbarItem[] = [
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleBold(),
-    active: ({ editorState }) => editorState.isBoldActive,
-    disabled: ({ editorState }) => !editorState.canToggleBold,
-    image: () => Images.bold,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleItalic(),
-    active: ({ editorState }) => editorState.isItalicActive,
-    disabled: ({ editorState }) => !editorState.canToggleItalic,
-    image: () => Images.italic,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleUnderline(),
-    active: ({ editorState }) => editorState.isUnderlineActive,
-    disabled: ({ editorState }) => !editorState.canToggleUnderline,
-    image: () => Images.underline,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleBulletList(),
-    active: ({ editorState }) => editorState.isBulletListActive,
-    disabled: ({ editorState }) => !editorState.canToggleBulletList,
-    image: () => Images.bulletList,
-  },
-];
-
-const HISTORY_TOOLBAR_ITEMS: ToolbarItem[] = [
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.undo(),
-    active: () => false,
-    disabled: ({ editorState }) => !editorState.canUndo,
-    image: () => Images.undo,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.redo(),
-    active: () => false,
-    disabled: ({ editorState }) => !editorState.canRedo,
-    image: () => Images.redo,
-  },
-];
-
-interface LinkTarget {
-  url: string;
-  active: boolean;
-}
-
-/**
- * 편집기 쪽에서 글자를 새로 끼워 넣는 길이 없어 '선택한 글자에 링크 걸기'만 한다.
- * 그래서 글자를 고르지 않았고 링크 위도 아니면 누를 수 없게 둔다.
- */
-const createLinkItem = (onOpen: (target: LinkTarget) => void): ToolbarItem => ({
-  onPress:
-    ({ editorState }) =>
-    () =>
-      onOpen({
-        url: editorState.activeLink ?? '',
-        active: editorState.isLinkActive,
-      }),
-  active: ({ editorState }) => editorState.isLinkActive,
-  disabled: ({ editorState }) =>
-    !editorState.canSetLink && !editorState.isLinkActive,
-  image: () => Images.link,
-});
-
-const MORE_TOOLBAR_ITEMS: ToolbarItem[] = [
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleHeading(1),
-    active: ({ editorState }) => editorState.headingLevel === 1,
-    disabled: ({ editorState }) => !editorState.canToggleHeading,
-    image: () => Images.h1,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleHeading(2),
-    active: ({ editorState }) => editorState.headingLevel === 2,
-    disabled: ({ editorState }) => !editorState.canToggleHeading,
-    image: () => Images.h2,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleOrderedList(),
-    active: ({ editorState }) => editorState.isOrderedListActive,
-    disabled: ({ editorState }) => !editorState.canToggleOrderedList,
-    image: () => Images.orderedList,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleTaskList(),
-    active: ({ editorState }) => editorState.isTaskListActive,
-    disabled: ({ editorState }) => !editorState.canToggleTaskList,
-    image: () => Images.checkList,
-  },
-  {
-    onPress:
-      ({ editor }) =>
-      () =>
-        editor.toggleBlockquote(),
-    active: ({ editorState }) => editorState.isBlockquoteActive,
-    disabled: ({ editorState }) => !editorState.canToggleBlockquote,
-    image: () => Images.quote,
-  },
-];
+import type { FeedEditorToolbarProps } from './FeedEditorToolbar';
 
 interface Props {
   initialHtml: string;
@@ -171,16 +31,28 @@ interface Props {
   onChangeHtml: (html: string) => void;
   /** 본문에 넣으려고 서버에 올린 사진 하나마다 불린다. 안 쓰이게 된 사진을 지울 때 쓴다. */
   onImageUploaded: (url: string) => void;
+  /** 본문 칸 제목. 오른쪽에 사진 단추가 붙는다. */
+  heading: React.ReactNode;
+  /** 본문을 쓰는 동안 화면 아래에 띄울 서식 줄의 내용. 쓰지 않을 때는 null. */
+  onToolbarChange: (toolbar: FeedEditorToolbarProps | null) => void;
 }
 
+/**
+ * 여행기 본문 편집기.
+ *
+ * 누른 서식이 기호가 아니라 결과로 바로 보여야 해서 tentap(WebView TipTap)을 쓴다.
+ * 서버는 BlockNote 블록으로 저장하므로 바깥에서 richText.ts로 HTML을 옮긴다.
+ * 서식 줄은 키보드 바로 위에 붙어야 해서 여기서 그리지 않고 화면에 넘긴다.
+ */
 export default function FeedEditor({
   initialHtml,
   editable,
   placeholder,
   onChangeHtml,
   onImageUploaded,
+  heading,
+  onToolbarChange,
 }: Props) {
-  const [showMoreTools, setShowMoreTools] = useState(false);
   /**
    * setPlaceholder는 WebView가 뜬 뒤에야 먹어서 그전까지 기본 문구가 보인다.
    * 확장 설정으로 넘기면 본문이 실리기 전에 박히므로 처음부터 우리 문구가 나온다.
@@ -203,24 +75,15 @@ export default function FeedEditor({
     bridgeExtensions,
   });
   const html = useEditorContent(editor, { type: 'html' });
+  const editorState = useBridgeState(editor);
+  const isKeyboardVisible = useKeyboardVisible();
+  const isWriting = editable && isKeyboardVisible && editorState.isFocused;
   const [linkSheet, setLinkSheet] = useState({
     visible: false,
     url: '',
     active: false,
   });
-  const openLink = useCallback(
-    (target: LinkTarget) => setLinkSheet({ visible: true, ...target }),
-    [],
-  );
   const closeLink = () => setLinkSheet(prev => ({ ...prev, visible: false }));
-  const toolbarItems = useMemo(() => {
-    const primary = [
-      ...PRIMARY_TOOLBAR_ITEMS,
-      createLinkItem(openLink),
-      ...HISTORY_TOOLBAR_ITEMS,
-    ];
-    return showMoreTools ? [...primary, ...MORE_TOOLBAR_ITEMS] : primary;
-  }, [showMoreTools, openLink]);
 
   useEffect(() => {
     if (typeof html === 'string') onChangeHtml(html);
@@ -236,7 +99,7 @@ export default function FeedEditor({
     };
   }, []);
 
-  const handlePickImages = async () => {
+  const pickImages = async () => {
     if (uploadingImages) return;
     setImageError('');
     try {
@@ -268,11 +131,43 @@ export default function FeedEditor({
     }
   };
 
+  // 서식 줄이 늘 최신 함수를 부르게 하면서, 줄을 다시 넘기는 일은 상태가 바뀔 때만 한다.
+  const pickImagesRef = useRef(pickImages);
+  pickImagesRef.current = pickImages;
+  const handlePickImages = useCallback(() => pickImagesRef.current(), []);
+
+  useEffect(() => {
+    onToolbarChange(
+      isWriting
+        ? {
+            editor,
+            editorState,
+            uploadingImages,
+            onPickImages: handlePickImages,
+            onOpenLink: () =>
+              setLinkSheet({
+                visible: true,
+                url: editorState.activeLink ?? '',
+                active: editorState.isLinkActive,
+              }),
+          }
+        : null,
+    );
+  }, [
+    isWriting,
+    editor,
+    editorState,
+    uploadingImages,
+    handlePickImages,
+    onToolbarChange,
+  ]);
+  useEffect(() => () => onToolbarChange(null), [onToolbarChange]);
+
   return (
     <View>
-      <View style={styles.toolbarHeading}>
-        <Text style={styles.toolbarLabel}>본문 서식</Text>
-        <View style={styles.headingActions}>
+      <View style={styles.headingRow}>
+        {heading}
+        {!isWriting && (
           <TouchableOpacity
             onPress={handlePickImages}
             disabled={!editable || uploadingImages}
@@ -284,33 +179,22 @@ export default function FeedEditor({
             accessibilityLabel="사진 삽입"
             accessibilityState={{ disabled: !editable || uploadingImages }}
           >
-            <ImagePlus size={normalize(15)} color="#4B5563" />
+            <ImagePlus size={normalize(16)} color="#4B5563" />
             <Text style={styles.photoButtonText}>
               {uploadingImages ? '불러오는 중' : '사진'}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setShowMoreTools(value => !value)}
-            style={styles.moreButton}
-            accessibilityRole="button"
-            accessibilityLabel={
-              showMoreTools ? '서식 도구 접기' : '서식 도구 더보기'
-            }
-            hitSlop={8}
-          >
-            <Text style={styles.moreButtonText}>
-              {showMoreTools ? '접기' : '더보기'}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        )}
       </View>
       {!!imageError && (
         <Text style={styles.imageError} accessibilityRole="alert">
           {imageError}
         </Text>
       )}
-      <Toolbar editor={editor} items={toolbarItems} hidden={false} />
-      <View style={styles.surface} accessibilityLabel="여행기 본문 편집기">
+      <View
+        style={[styles.surface, isWriting && styles.surfaceFocused]}
+        accessibilityLabel="여행기 본문 편집기"
+      >
         <RichText editor={editor} />
       </View>
       <FeedLinkSheet
@@ -335,39 +219,29 @@ export default function FeedEditor({
 }
 
 const styles = StyleSheet.create({
-  toolbarHeading: {
-    minHeight: normalize(36),
+  headingRow: {
+    minHeight: normalize(44),
     marginBottom: normalize(8),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  toolbarLabel: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#4B5563',
-  },
-  headingActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
-  },
   photoButton: {
-    height: normalize(36),
-    paddingHorizontal: normalize(10),
-    borderRadius: normalize(10),
+    height: normalize(44),
+    paddingHorizontal: normalize(12),
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(5),
+    gap: normalize(6),
   },
   photoButtonDisabled: {
     opacity: 0.4,
   },
   photoButtonText: {
-    fontSize: normalize(13),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#4B5563',
+    color: '#1A1A1A',
   },
   imageError: {
     paddingHorizontal: normalize(4),
@@ -376,24 +250,14 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Medium',
     color: '#DC2626',
   },
-  moreButton: {
-    height: normalize(36),
-    paddingHorizontal: normalize(10),
-    justifyContent: 'center',
-  },
-  moreButtonText: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#4B5563',
-  },
   surface: {
-    marginTop: normalize(8),
     // 글자가 테두리에 붙지 않게 다른 입력칸과 같은 좌우 여백을 둔다.
     paddingHorizontal: normalize(12),
     minHeight: normalize(220),
-    borderRadius: normalize(14),
-    borderWidth: 1,
+    borderRadius: normalize(12),
+    borderWidth: 1.5,
     borderColor: '#E5E7EB',
     overflow: 'hidden',
   },
+  surfaceFocused: { borderColor: '#1344FF' },
 });

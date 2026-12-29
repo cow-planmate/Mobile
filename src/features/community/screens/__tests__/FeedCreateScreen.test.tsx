@@ -63,14 +63,25 @@ jest.mock('../../components/FeedEditor', () => {
 
   return {
     __esModule: true,
-    default: ({ initialHtml, placeholder, onChangeHtml, onImageUploaded }: any) => {
+    default: ({
+      heading,
+      initialHtml,
+      placeholder,
+      onChangeHtml,
+      onImageUploaded,
+    }: any) => {
       mockEditorProps.onImageUploaded = onImageUploaded;
-      return ReactModule.createElement(TextInput, {
-        accessibilityLabel: '여행기 설명',
-        placeholder,
-        defaultValue: initialHtml,
-        onChangeText: onChangeHtml,
-      });
+      return ReactModule.createElement(
+        ReactModule.Fragment,
+        null,
+        heading,
+        ReactModule.createElement(TextInput, {
+          accessibilityLabel: '여행기 설명',
+          placeholder,
+          defaultValue: initialHtml,
+          onChangeText: onChangeHtml,
+        }),
+      );
     },
   };
 });

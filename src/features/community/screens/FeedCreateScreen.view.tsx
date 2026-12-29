@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -21,6 +21,9 @@ import PopupModal from '../../../components/common/PopupModal';
 import SearchLocationModal from '../../../components/common/SearchLocationModal';
 import { EmptyState } from '../../../components/ui';
 import FeedEditor from '../components/FeedEditor';
+import FeedEditorToolbar, {
+  type FeedEditorToolbarProps,
+} from '../components/FeedEditorToolbar';
 import { POST_TITLE_MAX_LENGTH } from '../constants/board';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useTextScale } from '../../../utils/textScale';
@@ -157,6 +160,8 @@ export function FeedCreateScreenView({
 }: FeedCreateScreenViewProps) {
   const textScale = useTextScale();
   const isKeyboardVisible = useKeyboardVisible();
+  const [editorToolbar, setEditorToolbar] =
+    useState<FeedEditorToolbarProps | null>(null);
   const photoUri = thumbnailFile?.uri || thumbnailUrl;
   const canImportPlan = !isEditMode && ownedPlans.length > 0;
   return (
@@ -457,12 +462,15 @@ export function FeedCreateScreenView({
         </View>
 
         <View style={styles.group}>
-          <Text style={styles.section}>여행 후기</Text>
-
           {initialHtml === null ? (
-            <Spinner color={'#1344FF'} />
+            <>
+              <Text style={styles.section}>여행 후기</Text>
+              <Spinner color={'#1344FF'} />
+            </>
           ) : (
             <FeedEditor
+              heading={<Text style={styles.section}>여행 후기</Text>}
+              onToolbarChange={setEditorToolbar}
               initialHtml={initialHtml}
               editable={!isHydrating}
               placeholder="여행에서 만난 풍경과 이야기를 적어보세요…"
@@ -571,6 +579,7 @@ export function FeedCreateScreenView({
         </ScrollView>
       </PopupModal>
 
+      {editorToolbar && <FeedEditorToolbar {...editorToolbar} />}
       {!isKeyboardVisible && (
         <View style={styles.footer}>
           {missingHint ? (
