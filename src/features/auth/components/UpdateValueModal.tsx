@@ -39,6 +39,12 @@ export default function UpdateValueModal({
     }
   }, [visible, initialValue]);
 
+  const handleConfirm = () => {
+    if (isEmpty) return;
+    onConfirm(value);
+    onClose();
+  };
+
   return (
     <PopupModal
       visible={visible}
@@ -51,10 +57,7 @@ export default function UpdateValueModal({
         <Touch
           big
           style={[styles.button, isEmpty && styles.buttonOff]}
-          onPress={() => {
-            onConfirm(value);
-            onClose();
-          }}
+          onPress={handleConfirm}
           disabled={isEmpty}
           accessibilityRole="button"
           accessibilityLabel={confirmLabel}
@@ -74,6 +77,8 @@ export default function UpdateValueModal({
           placeholder={label}
           keyboardType={keyboardType}
           maxLength={maxLength}
+          returnKeyType="done"
+          onSubmitEditing={handleConfirm}
           autoFocus
         />
       </View>

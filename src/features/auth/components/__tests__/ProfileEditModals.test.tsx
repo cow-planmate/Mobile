@@ -135,6 +135,34 @@ describe('profile editing modals', () => {
     act(() => tree!.unmount());
   });
 
+  it('키보드의 완료 키로도 제목을 저장하고, 비어 있으면 저장하지 않는다', () => {
+    const onClose = jest.fn();
+    const onConfirm = jest.fn();
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <UpdateValueModal
+          visible
+          title="제목 바꾸기"
+          label="일정 제목"
+          initialValue="제주"
+          onClose={onClose}
+          onConfirm={onConfirm}
+        />,
+      );
+    });
+    const field = () => tree!.root.findByType(TextInput).props;
+    act(() => field().onChangeText('  '));
+    act(() => field().onSubmitEditing());
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    act(() => field().onChangeText('부산'));
+    act(() => field().onSubmitEditing());
+    expect(onConfirm).toHaveBeenCalledWith('부산');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    act(() => tree!.unmount());
+  });
+
   it('선호 테마를 열면 누른 갈래만 바로 고른다', async () => {
     const onClose = jest.fn();
     let tree: renderer.ReactTestRenderer;

@@ -190,6 +190,28 @@ describe('ShareModal', () => {
     expect(mockInviteEditor).toHaveBeenCalledTimes(1);
   });
 
+  it('키보드의 보내기 키로도 초대하고, 빈칸이면 보내지 않는다', async () => {
+    mockInviteEditor.mockResolvedValue(undefined as any);
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ShareModal visible onClose={jest.fn()} planId="plan-1" isOwner />,
+      );
+      await Promise.resolve();
+    });
+    const field = () =>
+      tree!.root.findByProps({ placeholder: '닉네임을 입력하세요' });
+
+    await act(async () => field().props.onSubmitEditing());
+    expect(mockInviteEditor).not.toHaveBeenCalled();
+    expect(mockShowAlert).not.toHaveBeenCalled();
+
+    act(() => field().props.onChangeText('친구'));
+    await act(async () => field().props.onSubmitEditing());
+    expect(mockInviteEditor).toHaveBeenCalledWith('plan-1', '친구');
+    act(() => tree!.unmount());
+  });
+
   it('같은 렌더의 공유 상태 변경은 한 번만 요청한다', async () => {
     let resolveUpdate: (() => void) | undefined;
     const pendingUpdate = new Promise<void>(resolve => {

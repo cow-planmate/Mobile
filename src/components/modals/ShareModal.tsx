@@ -459,6 +459,10 @@ export default function ShareModal({
               onFocus={() => setNicknameFocused(true)}
               onBlur={() => setNicknameFocused(false)}
               autoCapitalize="none"
+              returnKeyType="send"
+              onSubmitEditing={() => {
+                if (canInvite) void handleInvite();
+              }}
             />
             <Touch
               style={[
