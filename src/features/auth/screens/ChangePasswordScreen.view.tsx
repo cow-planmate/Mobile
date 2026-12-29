@@ -92,11 +92,17 @@ export const ChangePasswordScreenView = ({
     invalid ? 'error' : 'default';
 
   return (
-    <View style={[styles.container, screenInsets]}>
+    <View
+      style={[
+        styles.container,
+        { paddingBottom: screenInsets.paddingBottom },
+      ]}
+    >
       <BackTopBar
         title="비밀번호 변경"
         onBack={onBack}
         backDisabled={isSubmitting}
+        safeTop
       />
 
       <ScrollView
