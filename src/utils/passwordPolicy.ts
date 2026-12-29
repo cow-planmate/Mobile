@@ -15,8 +15,3 @@ export const getPasswordRequirements = (
   hasMinLength: password.length >= PASSWORD_MIN_LENGTH,
   hasCombination: COMBINATION_PATTERN.test(password),
 });
-
-export const isPasswordPolicyMet = (password: string): boolean => {
-  const { hasMinLength, hasCombination } = getPasswordRequirements(password);
-  return hasMinLength && hasCombination;
-};

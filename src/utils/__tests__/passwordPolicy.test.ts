@@ -1,8 +1,6 @@
 import {
-  PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   getPasswordRequirements,
-  isPasswordPolicyMet,
 } from '../passwordPolicy';
 
 describe('getPasswordRequirements', () => {
@@ -30,20 +28,5 @@ describe('getPasswordRequirements', () => {
     expect(getPasswordRequirements('abcdefg!').hasCombination).toBe(false);
     expect(getPasswordRequirements('1234567!').hasCombination).toBe(false);
     expect(getPasswordRequirements('abcd1234').hasCombination).toBe(false);
-  });
-});
-
-describe('isPasswordPolicyMet', () => {
-  it('두 조건을 모두 만족해야 true', () => {
-    expect(isPasswordPolicyMet('abcdef1!')).toBe(true);
-    expect(isPasswordPolicyMet('abcdefgh')).toBe(false);
-    expect(isPasswordPolicyMet('ab1!')).toBe(false);
-  });
-
-  it('최대 길이 이내면 길이 자체는 문제 삼지 않는다', () => {
-
-    expect(isPasswordPolicyMet(`${'a'.repeat(PASSWORD_MAX_LENGTH - 2)}1!`)).toBe(
-      true,
-    );
   });
 });

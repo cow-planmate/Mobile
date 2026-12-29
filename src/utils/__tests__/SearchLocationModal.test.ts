@@ -1,13 +1,9 @@
-import { DESTINATIONS_28, REGION_GROUPS } from '../../constants/regions';
+import { DESTINATIONS_28 } from '../../constants/regions';
 import { isRegionMatch } from '../regionMatcher';
 
 describe('SearchLocationModal Selection Logic UX', () => {
   it('should contain exactly 28 destinations matching Backend-v2 DB', () => {
     expect(DESTINATIONS_28.length).toBe(28);
-  });
-
-  it('should cover all specified region groups', () => {
-    expect(REGION_GROUPS).toEqual(['전체', '수도권', '강원', '충청', '전라', '경상', '제주']);
   });
 
   it('should match 서울 to DB destination ID 1 (서울)', () => {

@@ -152,8 +152,6 @@ jest.mock('../../../../components/common', () => {
       React.createElement(View, { testID: 'mock-airplane-loading' }),
     ScheduleEditModal: () =>
       React.createElement(View, { testID: 'mock-schedule-edit-modal' }),
-    TimePickerModal: () =>
-      React.createElement(View, { testID: 'mock-time-picker-modal' }),
     PlanInfoModal: () =>
       React.createElement(View, { testID: 'mock-plan-info-modal' }),
     ShareModal: () => React.createElement(View, { testID: 'mock-share-modal' }),

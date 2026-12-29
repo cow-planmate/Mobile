@@ -14,9 +14,8 @@ import FallbackImage from '../../../components/common/FallbackImage';
 import { normalize } from '../../../utils/normalize';
 import { useTextScale } from '../../../utils/textScale';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
-import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
-import { Place, resolveCategoryId } from './TimelineItem';
+import { Place } from './TimelineItem';
 import DaySchedule from './DaySchedule';
 
 /** 일정 편집·보기 화면의 갈래 이름과 같다. */
@@ -58,26 +57,6 @@ export type ScheduleEntry = {
   badge?: string;
   /** 카카오맵으로 넘길 주소. 없으면 넘길 길이 없는 곳이다. */
   mapUrl?: string;
-};
-
-export const placeToEntry = (place: Place): ScheduleEntry => {
-  const categoryId = resolveCategoryId(place);
-  return {
-    key: place.id,
-    startTime: place.startTime,
-    endTime: place.endTime,
-    categoryId,
-    categoryName: categoryLabel(categoryId, place.type),
-    name: place.name,
-    subtitle: place.address,
-    memo: place.memo ?? undefined,
-    photoUrl: place.imageUrl,
-    contentId: place.placeRefId,
-    mapUrl: buildNaverMapUrl({
-      name: place.name,
-      address: place.address,
-    }),
-  };
 };
 
 const CategoryChip = ({

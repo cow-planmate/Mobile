@@ -159,9 +159,6 @@ export const classifyInvitationPush = (
     : null;
 };
 
-export const isInvitationMessage = (remoteMessage: any): boolean =>
-  classifyInvitationPush(remoteMessage) !== null;
-
 const syncFcmToken = async (token: string, force: boolean = false) => {
   try {
     if (!force) {

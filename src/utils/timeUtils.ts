@@ -15,14 +15,6 @@ export const timeToMinutes = (time: string) => {
   return hours * 60 + minutes;
 };
 
-export const timeToDate = (time: string) => {
-  // 24:00은 setHours에서 다음 날 00:00이 되어 시간 선택기에 엉뚱한 값이 뜬다.
-  const totalMinutes = Math.min(timeToMinutes(time), 23 * 60 + 59);
-  const date = new Date();
-  date.setHours(Math.floor(totalMinutes / 60), totalMinutes % 60, 0, 0);
-  return date;
-};
-
 export const formatDateLocal = (date: Date): string => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -43,15 +35,6 @@ const toDate = (value: Date | string | null | undefined): Date | null => {
   if (!value) return null;
   const date = typeof value === 'string' ? parseLocalDate(value) : value;
   return Number.isNaN(date.getTime()) ? null : date;
-};
-
-/** `2026.08.22` */
-export const formatDateDot = (value: Date | string | null | undefined): string => {
-  const date = toDate(value);
-  if (!date) return '';
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}.${month}.${day}`;
 };
 
 /** `08.22` — 일차 탭처럼 연도가 필요 없는 자리 */
@@ -85,18 +68,6 @@ export const formatShortMonthDayWeekday = (
   return `${date.getMonth() + 1}.${date.getDate()}(${WEEKDAYS[date.getDay()]})`;
 };
 
-/** `2026.08.22 ~ 2026.08.25` — 같은 날이거나 한쪽만 있으면 날짜 하나만 */
-export const formatPeriod = (
-  start: Date | string | null | undefined,
-  end?: Date | string | null,
-): string => {
-  const startText = formatDateDot(start);
-  const endText = formatDateDot(end);
-  if (!startText) return endText;
-  if (!endText || startText === endText) return startText;
-  return `${startText} ~ ${endText}`;
-};
-
 /**
  * 앱이 하루 끝을 부르는 이름. 서버는 LocalTime이라 24:00을 받지 못하므로
  * 보낼 때는 {@link DAY_END_WIRE}로 바꾸고, 받을 때는 다시 이 값으로 되돌린다.
@@ -120,15 +91,6 @@ export const toWireTime = (time: string): string => {
 /** 서버가 준 `HH:MM:SS`를 앱에서 계산할 값으로 바꾼다. 하루 끝(23:59)만 24:00:00이 된다. */
 export const fromWireTime = (time: string): string =>
   time.substring(0, 5) === '23:59' ? `${DAY_END_DISPLAY}:00` : time;
-
-// toLocaleTimeString은 엔진의 ICU 구현에 따라 'HH:mm'이 아닌 형식을 내줄 수
-// 있고, 그 결과가 timeToMinutes로 들어가면 NaN이 되어 시간이 통째로 깨진다.
-// 화면 표시가 아니라 계산에 쓰이는 값이므로 직접 조합한다.
-export const dateToTime = (date: Date) => {
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${hours}:${minutes}`;
-};
 
 // 하루 끝은 24:00(1440분)까지 표시한다. 15분 단위 눈금이 23:45에서 끊기면 어색하다.
 export const MAX_MINUTES_IN_DAY = 24 * 60;

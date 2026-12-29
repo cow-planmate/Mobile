@@ -9,12 +9,6 @@ export function normalizeCollaborationRequestType(
   return raw === 'REQUEST' ? 'REQUEST' : 'INVITE';
 }
 
-export function collaborationRequestNoun(
-  type: CollaborationRequestType | undefined,
-): string {
-  return type === 'REQUEST' ? '편집 권한 요청' : '초대';
-}
-
 export interface CollaborationRequestResult {
   status: 'ACCEPTED' | 'REJECTED';
 

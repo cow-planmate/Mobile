@@ -28,5 +28,3 @@ export const DESTINATIONS_28 = [
   { id: 27, name: '제주', region: '제주' },
   { id: 28, name: '서귀포', region: '제주' },
 ];
-
-export const REGION_GROUPS = ['전체', '수도권', '강원', '충청', '전라', '경상', '제주'];

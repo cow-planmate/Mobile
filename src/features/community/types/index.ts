@@ -147,15 +147,6 @@ export interface ReactionResult {
   myReaction?: ReactionType | null;
 }
 
-export interface MyStats {
-  userId: string;
-  postCount: number;
-  commentCount: number;
-  /** 내가 쓴 글이 받은 좋아요 총합 */
-  receivedLikes: number;
-  level: number;
-}
-
 export interface CreatePostPayload {
   category: CommunityCategory;
   title: string;

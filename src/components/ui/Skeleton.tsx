@@ -5,7 +5,7 @@ import React, {
   useState,
   PropsWithChildren,
 } from 'react';
-import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, StyleProp, ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   SharedValue,
@@ -120,10 +120,3 @@ export function Bone({ width, height, radius = 6, style }: BoneProps) {
     />
   );
 }
-
-export const skeletonStyles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-});

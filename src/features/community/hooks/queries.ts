@@ -19,7 +19,6 @@ import {
   fetchLikedPosts,
   fetchMyComments,
   fetchMyPosts,
-  fetchMyStats,
   fetchPost,
   fetchPosts,
   reactToPost,
@@ -232,14 +231,6 @@ export const useComments = (
     getNextPageParam: lastPage =>
       lastPage.page + 1 < lastPage.totalPages ? lastPage.page + 1 : undefined,
     enabled: postId !== undefined && postId !== null && postId !== '',
-  });
-
-export const useMyStats = (enabled = true) =>
-  useQuery({
-    ...FAIL_WHEN_OFFLINE,
-    queryKey: ['community', 'me', 'stats'],
-    queryFn: ({ signal }) => fetchMyStats(signal),
-    enabled,
   });
 
 export const useMyPosts = (category?: string, size = PAGE_SIZE) =>

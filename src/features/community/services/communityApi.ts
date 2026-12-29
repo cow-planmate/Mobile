@@ -8,7 +8,6 @@ import {
   CreatePostPayload,
   FeedFilterParams,
   ForkResult,
-  MyStats,
   PageData,
   ReactionResult,
   ReactionType,
@@ -244,11 +243,6 @@ export async function updateAnswered(
     isAnswered,
   });
   return mapCreatedAt(response.data);
-}
-
-export async function fetchMyStats(signal?: AbortSignal): Promise<MyStats> {
-  const response = await axios.get(url('/me/stats'), { signal });
-  return response.data;
 }
 
 const activityParams = (page: number, size: number, category?: string) => {

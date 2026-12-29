@@ -5,7 +5,6 @@ import {
   fetchLikedPosts,
   fetchMyComments,
   fetchMyPosts,
-  fetchMyStats,
   deleteCommunityImage,
   reportPost,
   uploadCommunityImage,
@@ -33,19 +32,17 @@ describe('communityApi 조회 취소', () => {
     mockedAxios.get
       .mockResolvedValueOnce({ data: [] })
       .mockResolvedValueOnce({ data: [] })
-      .mockResolvedValueOnce({ data: {} })
       .mockResolvedValueOnce({ data: { items: [] } })
       .mockResolvedValueOnce({ data: { items: [] } })
       .mockResolvedValueOnce({ data: { items: [] } });
 
     await fetchFeedRegionCounts(controller.signal);
     await fetchHotPosts('free', controller.signal);
-    await fetchMyStats(controller.signal);
     await fetchMyPosts(0, 20, 'free', controller.signal);
     await fetchLikedPosts(0, 20, 'free', controller.signal);
     await fetchMyComments(0, 20, controller.signal);
 
-    expect(mockedAxios.get).toHaveBeenCalledTimes(6);
+    expect(mockedAxios.get).toHaveBeenCalledTimes(5);
     mockedAxios.get.mock.calls.forEach(([, config]) => {
       expect(config).toEqual(expect.objectContaining({ signal: controller.signal }));
     });

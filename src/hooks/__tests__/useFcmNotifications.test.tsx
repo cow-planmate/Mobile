@@ -10,7 +10,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   InvitationPushKind,
   useFcmNotifications,
-  isInvitationMessage,
   classifyInvitationPush,
 } from '../useFcmNotifications';
 
@@ -79,7 +78,10 @@ afterEach(() => {
   act(() => mounted.splice(0).forEach(tree => tree.unmount()));
 });
 
-describe('isInvitationMessage', () => {
+describe('초대·요청 푸시 판별', () => {
+  const isInvitationMessage = (message: unknown) =>
+    classifyInvitationPush(message) !== null;
+
   it('서버가 보낸 타입을 우선 신뢰한다', () => {
     expect(isInvitationMessage({ data: { type: 'INVITE' } })).toBe(true);
     expect(isInvitationMessage({ data: { type: 'REQUEST' } })).toBe(true);

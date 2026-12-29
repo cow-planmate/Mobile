@@ -97,10 +97,6 @@ jest.mock('../../../../hooks/useUserProfile', () => ({
   }),
 }));
 
-jest.mock('../../../community/hooks/queries', () => ({
-  useMyStats: () => ({ data: undefined, isLoading: false }),
-}));
-
 jest.mock('../../../../api/user', () => ({
   deleteProfileImage: jest.fn(),
   updateProfileVisibility: jest.fn(),

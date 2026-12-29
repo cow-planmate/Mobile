@@ -44,7 +44,3 @@ export const groupPreferredThemes = (themes: RawTheme[]): TasteGroup[] => {
     names: bucket.get(category)!,
   }));
 };
-
-/** 카드 부제에 쓰는 "선택한 취향 N개" */
-export const countPreferredThemes = (groups: TasteGroup[]): number =>
-  groups.reduce((total, group) => total + group.names.length, 0);

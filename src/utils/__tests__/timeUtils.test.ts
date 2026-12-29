@@ -7,7 +7,6 @@ import {
   timeToMinutes,
   formatDateLocal,
   formatShortMonthDayWeekday,
-  dateToTime,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
 } from '../timeUtils';
@@ -340,20 +339,6 @@ describe('formatShortMonthDayWeekday', () => {
 
   it('값이 없으면 빈 글자다', () => {
     expect(formatShortMonthDayWeekday(null)).toBe('');
-  });
-});
-
-describe('dateToTime', () => {
-  it('로케일과 무관하게 HH:mm으로 만든다', () => {
-    expect(dateToTime(new Date(2026, 7, 1, 9, 5))).toBe('09:05');
-    expect(dateToTime(new Date(2026, 7, 1, 0, 0))).toBe('00:00');
-    expect(dateToTime(new Date(2026, 7, 1, 23, 45))).toBe('23:45');
-  });
-
-  it('결과를 timeToMinutes가 그대로 해석할 수 있다', () => {
-    // 이 값은 화면 표시가 아니라 시간 계산에 바로 들어간다.
-    expect(timeToMinutes(dateToTime(new Date(2026, 7, 1, 13, 30)))).toBe(810);
-    expect(timeToMinutes(dateToTime(new Date(2026, 7, 1, 0, 15)))).toBe(15);
   });
 });
 

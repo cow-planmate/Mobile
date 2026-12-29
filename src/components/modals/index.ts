@@ -6,8 +6,4 @@ export { default as SearchLocationModal } from './SearchLocationModal';
 export * from './SearchLocationModal';
 export { default as ShareModal } from './ShareModal';
 export * from './ShareModal';
-export { default as SheetModal } from './SheetModal';
-export * from './SheetModal';
-export { default as TimePickerModal } from './TimePickerModal';
-export * from './TimePickerModal';
 

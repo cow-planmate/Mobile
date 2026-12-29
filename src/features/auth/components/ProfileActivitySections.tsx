@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import { useNavigation } from '@react-navigation/native';
-import { Card, EmptyState, SectionHeader } from '../../../components/ui';
-import { ProfilePlan } from '../../../hooks/useUserProfile';
+import { EmptyState } from '../../../components/ui';
 import {
   useLikedPosts,
   useMyComments,
@@ -103,40 +102,6 @@ const LoadMoreButton = ({ onPress }: { onPress: () => void }) => (
     <Text style={styles.loadMoreText}>더 보기</Text>
   </Touch>
 );
-
-export function ProfileFootprintSection({ plans }: { plans: ProfilePlan[] }) {
-  return (
-    <Card style={styles.card} variant="flat">
-      <SectionHeader
-        title="여행 발자취"
-        count={plans.length > 0 ? `총 ${plans.length}곳` : undefined}
-      />
-      {plans.length === 0 ? (
-        <EmptyState
-          title="아직 발자취가 없어요"
-          description="완료한 여행을 추가하면 발자취가 쌓여요."
-          style={styles.innerEmpty}
-        />
-      ) : (
-        <View style={styles.footprintList}>
-          {plans.slice(0, 6).map(plan => (
-            <View key={plan.planId} style={styles.footprintRow}>
-              <View style={styles.footprintMarker} />
-              <View style={styles.footprintText}>
-                <Text style={styles.footprintName} numberOfLines={1}>
-                  {plan.planName}
-                </Text>
-                <Text style={styles.footprintDate}>
-                  {plan.startDate ?? '일정 날짜 확인 필요'}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-      )}
-    </Card>
-  );
-}
 
 /** 여행기와 게시글은 상세 화면이 다르다. */
 const useOpenPost = () => {
@@ -413,16 +378,6 @@ export function ProfileActivityList({ tab }: { tab: ActivityTab }) {
 }
 
 const styles = StyleSheet.create({
-  // 회색 바탕 위에 올라오는 흰 카드. 안쪽 줄은 옅은 회색 상자다.
-  card: {
-    padding: normalize(18),
-    borderRadius: normalize(20),
-    backgroundColor: '#FFFFFF',
-  },
-  innerEmpty: {
-    borderWidth: 0,
-    paddingVertical: normalize(28),
-  },
   state: {
     flexGrow: 1,
     paddingBottom: normalize(48),
@@ -443,38 +398,6 @@ const styles = StyleSheet.create({
 
   planBarHidden: {
     backgroundColor: 'transparent',
-  },
-
-  footprintList: {
-    gap: normalize(12),
-    marginTop: normalize(14),
-  },
-  footprintRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(10),
-  },
-  footprintMarker: {
-    width: normalize(10),
-    height: normalize(10),
-    borderRadius: 9999,
-    backgroundColor: '#F0F4FF',
-    borderWidth: 3,
-    borderColor: '#1344FF',
-  },
-  footprintText: {
-    flex: 1,
-  },
-  footprintName: {
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-  },
-  footprintDate: {
-    marginTop: normalize(2),
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Regular',
-    color: '#666666',
   },
 
   activityRow: {

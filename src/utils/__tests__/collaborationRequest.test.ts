@@ -1,5 +1,4 @@
 import {
-  collaborationRequestNoun,
   describeRequestResultMessage,
   describeRequestResultTitle,
   normalizeCollaborationRequestType,
@@ -15,13 +14,6 @@ describe('normalizeCollaborationRequestType', () => {
     expect(normalizeCollaborationRequestType('INVITE')).toBe('INVITE');
     expect(normalizeCollaborationRequestType(undefined)).toBe('INVITE');
     expect(normalizeCollaborationRequestType('SOMETHING_NEW')).toBe('INVITE');
-  });
-});
-
-describe('요청 종류별 문구', () => {
-  it('초대와 편집 권한 요청을 구분한다', () => {
-    expect(collaborationRequestNoun('INVITE')).toBe('초대');
-    expect(collaborationRequestNoun('REQUEST')).toBe('편집 권한 요청');
   });
 });
 

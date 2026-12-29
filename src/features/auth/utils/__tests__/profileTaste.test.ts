@@ -1,5 +1,4 @@
 import {
-  countPreferredThemes,
   groupPreferredThemes,
 } from '../profileTaste';
 
@@ -60,24 +59,5 @@ describe('groupPreferredThemes', () => {
         { preferredThemeName: '  ', category: 'ATTRACTION' },
       ]),
     ).toEqual(EMPTY);
-  });
-});
-
-describe('countPreferredThemes', () => {
-  it('갈래에 흩어진 취향 수를 모두 더한다', () => {
-    expect(
-      countPreferredThemes(
-        groupPreferredThemes([
-          { preferredThemeName: '미술관', category: 'ATTRACTION' },
-          { preferredThemeName: '호텔', category: 'ACCOMMODATION' },
-          { preferredThemeName: '퓨전음식', category: 'RESTAURANT' },
-          { preferredThemeName: '이자카야', category: 'RESTAURANT' },
-        ]),
-      ),
-    ).toBe(4);
-  });
-
-  it('고른 것이 없으면 0이다', () => {
-    expect(countPreferredThemes(EMPTY)).toBe(0);
   });
 });
