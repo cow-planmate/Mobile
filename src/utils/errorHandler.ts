@@ -98,9 +98,11 @@ export function getDisplayErrorMessage(
   error: unknown,
   fallback: string,
 ): string {
-  if (error && typeof error === 'object' && 'response' in error) {
-    const data = (error as AxiosError<ApiErrorResponse>).response?.data;
-    if (data && typeof data === 'object') {
+  if (isRequestError(error)) {
+    const { response } = error as AxiosError<ApiErrorResponse>;
+    // 연결이 안 된 것을 "인증번호가 올바르지 않아요"처럼 입력 탓으로 알리지 않는다.
+    if (!response) return NETWORK_ERROR_MESSAGE;
+    if (response.data && typeof response.data === 'object') {
       return parseBackendError(error).message || fallback;
     }
   }

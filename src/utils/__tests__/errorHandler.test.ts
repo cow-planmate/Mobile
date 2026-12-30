@@ -100,9 +100,19 @@ describe('errorHandler Utility', () => {
     });
 
     it('should fall back when the response has no parseable body', () => {
-      const networkError = { response: undefined };
+      const htmlError = { response: { status: 502, data: '<html></html>' } };
 
-      expect(getDisplayErrorMessage(networkError, '대체 문구')).toBe('대체 문구');
+      expect(getDisplayErrorMessage(htmlError, '대체 문구')).toBe('대체 문구');
+    });
+
+    it('should blame the connection when there is no response at all', () => {
+      const networkError = Object.assign(new Error('Network Error'), {
+        isAxiosError: true,
+      });
+
+      expect(
+        getDisplayErrorMessage(networkError, '인증번호가 올바르지 않아요.'),
+      ).toBe('인터넷 연결을 확인하고 다시 시도해 주세요.');
     });
   });
 

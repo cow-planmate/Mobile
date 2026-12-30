@@ -149,7 +149,7 @@ export default function ForgotPasswordScreen() {
           'email',
           getDisplayErrorMessage(
             error,
-            '인증번호를 보내지 못했어요. 이메일 주소를 다시 확인해 주세요.',
+            '인증번호를 보내지 못했어요. 잠시 후 다시 시도해 주세요.',
           ),
         );
       } finally {

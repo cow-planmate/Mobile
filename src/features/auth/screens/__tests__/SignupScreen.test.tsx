@@ -281,6 +281,56 @@ describe('SignupScreen components & agreement validation', () => {
     ReactTestRenderer.act(() => screen!.unmount());
   });
 
+  it('닉네임 확인이 연결 문제로 실패하면 버튼으로 다시 확인한다', async () => {
+    let isOffline = true;
+    mockedAxios.post.mockImplementation(url => {
+      if (url === '/api/auth/email/verification') {
+        return Promise.resolve({ data: {} });
+      }
+      if (url === '/api/auth/email/verification/confirm') {
+        return Promise.resolve({ data: { verificationToken: 'token' } });
+      }
+      return isOffline
+        ? Promise.reject(
+            Object.assign(new Error('Network Error'), { isAxiosError: true }),
+          )
+        : (Promise.resolve({ data: { nicknameAvailable: true } }) as never);
+    });
+
+    let screen: ReactTestRenderer.ReactTestRenderer;
+    ReactTestRenderer.act(() => {
+      screen = ReactTestRenderer.create(<SignupScreen />);
+    });
+    const view = () => screen!.root.findByType(SignupScreenView).props;
+    const wait = (ms: number) =>
+      ReactTestRenderer.act(async () => {
+        await jest.advanceTimersByTimeAsync(ms);
+      });
+
+    ReactTestRenderer.act(() => view().onChange('email', 'user@example.com'));
+    await ReactTestRenderer.act(async () => view().onSendEmail());
+    ReactTestRenderer.act(() => view().onChange('verificationCode', '123456'));
+    await wait(0);
+    await wait(700);
+    ReactTestRenderer.act(() => {
+      view().onChange('password', 'password1!');
+      view().onChange('confirmPassword', 'password1!');
+    });
+    ReactTestRenderer.act(() => view().onNextStep());
+    ReactTestRenderer.act(() => view().onChange('nickname', '테스터'));
+    await wait(500);
+    expect(view().errors.nickname).toBe(
+      '인터넷 연결을 확인하고 다시 시도해 주세요.',
+    );
+
+    isOffline = false;
+    ReactTestRenderer.act(() => view().onNextStep());
+    expect(view().errors.nickname).toBeUndefined();
+    await wait(500);
+    expect(view().nicknameStatus).toBe('available');
+    ReactTestRenderer.act(() => screen!.unmount());
+  });
+
   it('1단계 아래 버튼은 인증번호를 보내고, 보낸 뒤에는 인증번호를 확인한다', async () => {
     mockedAxios.post.mockResolvedValueOnce({ data: {} });
     let screen: ReactTestRenderer.ReactTestRenderer;

@@ -86,6 +86,7 @@ export default function SignupScreen() {
   const [emailAuthToken, setEmailAuthToken] = useState<string | null>(null);
 
   const [nicknameStatus, setNicknameStatus] = useState<NicknameStatus>('idle');
+  const [nicknameRetrySeq, setNicknameRetrySeq] = useState(0);
 
   const [timeLeft, setTimeLeft] = useState(CODE_TTL_SECONDS);
   const [isTimerActive, setIsTimerActive] = useState(false);
@@ -336,13 +337,16 @@ export default function SignupScreen() {
         setNicknameStatus('idle');
         setErrors(prev => ({
           ...prev,
-          nickname: '닉네임을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.',
+          nickname: getDisplayErrorMessage(
+            error,
+            '닉네임을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.',
+          ),
         }));
       }
     }, NICKNAME_DEBOUNCE_MS);
 
     return () => clearTimeout(id);
-  }, [form.nickname, step]);
+  }, [form.nickname, step, nicknameRetrySeq]);
 
   const { isSubmitting, runExclusive: runSignupExclusive } = useSubmitLock();
 
@@ -519,6 +523,12 @@ export default function SignupScreen() {
         setFieldError('nickname', '이미 사용 중인 닉네임이에요.');
         return;
       }
+      if (nicknameStatus === 'idle') {
+        // 닉네임 확인이 실패한 뒤다. 글자를 고치지 않아도 버튼으로 다시 확인한다.
+        clearError('nickname');
+        setNicknameRetrySeq(seq => seq + 1);
+        return;
+      }
       if (nicknameStatus !== 'available') return;
       void handleSignup();
       return;
@@ -542,6 +552,7 @@ export default function SignupScreen() {
     nicknameStatus,
     handleSignup,
     setFieldError,
+    clearError,
   ]);
 
   const handlePrevStep = useCallback(() => {
