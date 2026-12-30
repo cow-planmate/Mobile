@@ -146,6 +146,21 @@ describe('useFcmNotifications', () => {
     expect(mockGetToken).toHaveBeenCalled();
   });
 
+  // 서버는 계정마다 기기 하나만 기억한다. 다른 기기가 등록을 가져갔을 수 있어 켤 때마다 다시 알린다.
+  it('이미 등록한 기기라도 앱을 켜면 다시 등록한다', async () => {
+    await AsyncStorage.setItem('lastSyncedFcmToken', 'test-fcm-token');
+
+    await act(async () => {
+      mount(<TestComponent enabled={true} />);
+      await new Promise(resolve => setTimeout(resolve, 50));
+    });
+
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      expect.stringContaining('/api/user/fcm-token'),
+      { fcmToken: 'test-fcm-token' },
+    );
+  });
+
   it('알림이 꺼져 있으면 기다렸다가 켜고 돌아오면 기기를 등록한다', async () => {
     const listeners: Array<(state: any) => void> = [];
     const original = AppState.addEventListener;

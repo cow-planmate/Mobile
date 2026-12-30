@@ -22,7 +22,7 @@ interface UseFcmNotificationsParams {
   ) => void | Promise<void>;
 }
 
-const [FCM_TOKEN_STORAGE_KEY, FCM_TOKEN_LAST_SYNCED_KEY] = FCM_STORAGE_KEYS;
+const [FCM_TOKEN_STORAGE_KEY] = FCM_STORAGE_KEYS;
 export const IS_FCM_RUNTIME_ENABLED = true;
 
 const SEEN_MESSAGE_ID_LIMIT = 200;
@@ -159,19 +159,13 @@ export const classifyInvitationPush = (
     : null;
 };
 
-const syncFcmToken = async (token: string, force: boolean = false) => {
+// 서버는 계정마다 기기 하나만 기억한다. 다른 기기에서 같은 계정을 쓰면 등록이 그쪽으로
+// 넘어가므로, 전에 등록했더라도 건너뛰지 않고 앱을 켤 때마다 다시 알린다.
+const syncFcmToken = async (token: string) => {
   try {
-    if (!force) {
-      const lastSynced = await AsyncStorage.getItem(FCM_TOKEN_LAST_SYNCED_KEY);
-      if (lastSynced === token) {
-        return;
-      }
-    }
-
     await axios.post(resolveApiUrl('/api/user/fcm-token'), {
       fcmToken: token,
     });
-    await AsyncStorage.setItem(FCM_TOKEN_LAST_SYNCED_KEY, token);
     fcmLog('[FCM] 백엔드로 토큰 동기화 완료');
   } catch (error) {
     fcmLog('[FCM] 토큰 동기화 실패 또는 건너뜀:', error);
@@ -256,7 +250,7 @@ export function useFcmNotifications({
         async (newToken: string) => {
           await AsyncStorage.setItem(FCM_TOKEN_STORAGE_KEY, newToken);
           fcmLog('[FCM] 토큰 갱신 완료');
-          await syncFcmToken(newToken, true);
+          await syncFcmToken(newToken);
         },
       );
 
