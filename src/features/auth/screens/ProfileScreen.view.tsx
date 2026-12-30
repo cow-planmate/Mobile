@@ -881,7 +881,7 @@ export default function ProfileScreenView({
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs', { screen: INITIAL_TAB });
+      navigation.popTo('MainTabs', { screen: INITIAL_TAB });
     }
   };
 
@@ -1297,9 +1297,9 @@ export default function ProfileScreenView({
                 })
               }
               onCreate={() =>
-                navigation.navigate('MainTabs', {
+                navigation.popTo('MainTabs', {
                   screen: INITIAL_TAB,
-                  params: { screen: 'Home' },
+                  params: { screen: 'Home', pop: true },
                 })
               }
             />
@@ -1450,9 +1450,9 @@ export default function ProfileScreenView({
                     description="새로운 여행을 계획하고 일정을 만들어보세요."
                     actionLabel="새 일정 만들기"
                     onAction={() =>
-                      navigation.navigate('MainTabs', {
+                      navigation.popTo('MainTabs', {
                         screen: INITIAL_TAB,
-                        params: { screen: 'Home' },
+                        params: { screen: 'Home', pop: true },
                       })
                     }
                   />

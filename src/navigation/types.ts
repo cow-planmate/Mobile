@@ -83,7 +83,6 @@ export type ScheduleStackParamList = {
   };
 };
 
-export type AppStackParamList = ScheduleStackParamList;
 
 export type CommunityStackParamList = {
   /** 글 상세에서 '전체 보기'로 나올 때는 보던 게시판을 그대로 편다. */
@@ -98,6 +97,11 @@ export type CommunityStackParamList = {
       }
     | undefined;
 };
+
+/** 글 화면은 탭 안에도 있지만, 마이페이지에서 열 때는 그 위에 바로 올린다. */
+export type AppStackParamList = ScheduleStackParamList &
+  Pick<FeedStackParamList, 'FeedDetail' | 'FeedCreate'> &
+  Pick<CommunityStackParamList, 'CommunityDetail' | 'CommunityCreate'>;
 
 export type ProfileStackParamList = {
   ProfileMain: undefined;

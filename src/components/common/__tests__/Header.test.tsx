@@ -12,6 +12,7 @@ let mockUser: { userId: string } | null = { userId: 'u1' };
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
     navigate: jest.fn(),
+    popTo: jest.fn(),
   }),
 }));
 

@@ -22,6 +22,7 @@ jest.mock('@react-navigation/native', () => ({
     canGoBack: () => true,
     goBack: jest.fn(),
     navigate: jest.fn(),
+    popTo: jest.fn(),
   }),
 }));
 

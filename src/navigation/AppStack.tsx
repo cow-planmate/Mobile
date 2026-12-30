@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BottomInsetFiller from '../components/common/BottomInsetFiller';
 import HomeScreen from '../features/home/screens/HomeScreen';
 import ItineraryEditorScreen from '../features/itinerary/screens/ItineraryEditorScreen';
 import ItineraryViewScreen from '../features/itinerary/screens/ItineraryViewScreen';
@@ -36,6 +37,7 @@ import {
   Text,
   Animated,
   AccessibilityInfo,
+  View,
 } from 'react-native';
 import MessageSquare from 'lucide-react-native/dist/esm/icons/message-square';
 import Compass from 'lucide-react-native/dist/esm/icons/compass';
@@ -305,6 +307,22 @@ function MainTabs() {
   );
 }
 
+// 탭 밖에서는 탭 바가 막아 주던 화면 맨 아래 자리를 직접 비운다.
+const withBottomInset = (Screen: React.ComponentType) => () =>
+  (
+    <View style={rootScreenStyles.fill}>
+      <Screen />
+      <BottomInsetFiller />
+    </View>
+  );
+
+const rootScreenStyles = StyleSheet.create({ fill: { flex: 1 } });
+
+const RootFeedDetail = withBottomInset(FeedDetailScreen);
+const RootFeedCreate = withBottomInset(FeedCreateScreen);
+const RootCommunityDetail = withBottomInset(PostDetailScreen);
+const RootCommunityCreate = withBottomInset(PostCreateScreen);
+
 export default function AppStack() {
   return (
     <Stack.Navigator
@@ -319,6 +337,10 @@ export default function AppStack() {
       <Stack.Screen name="Social" component={SocialScreen} />
       <Stack.Screen name="Notification" component={NotificationScreen} />
       <Stack.Screen name="Chat" component={ChatScreen} />
+      <Stack.Screen name="FeedDetail" component={RootFeedDetail} />
+      <Stack.Screen name="FeedCreate" component={RootFeedCreate} />
+      <Stack.Screen name="CommunityDetail" component={RootCommunityDetail} />
+      <Stack.Screen name="CommunityCreate" component={RootCommunityCreate} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen
         name="Signup"

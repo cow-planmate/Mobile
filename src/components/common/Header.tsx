@@ -155,7 +155,8 @@ const Header: React.FC<HeaderProps> = ({
   // 로고는 앱의 첫 화면으로 돌아가는 자리다. 입력하던 값을 지우지는 않는다 —
   // 잘못 눌렀을 때 고르던 여행지와 날짜가 사라지면 손해가 크다.
   const handleLogoPress = () => {
-    navigation.navigate('MainTabs', { screen: INITIAL_TAB });
+    // navigate는 아래에 탭 화면이 있어도 하나를 더 쌓으므로, 있던 곳으로 돌아간다.
+    navigation.popTo('MainTabs', { screen: INITIAL_TAB });
   };
 
   return (

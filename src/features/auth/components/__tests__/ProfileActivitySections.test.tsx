@@ -68,10 +68,8 @@ describe('ProfileActivityList', () => {
     ]);
     expect(texts(tree)).toContain('여행기');
     act(() => rows(tree)[1].props.onPress());
-    expect(mockNavigate).toHaveBeenCalledWith(
-      'MainTabs',
-      expect.objectContaining({ screen: 'FeedTab' }),
-    );
+    // 탭 화면을 거치면 뒤로 갔을 때 이 목록으로 돌아오지 못한다.
+    expect(mockNavigate).toHaveBeenCalledWith('FeedDetail', { postId: '1' });
     act(() => tree.unmount());
   });
 

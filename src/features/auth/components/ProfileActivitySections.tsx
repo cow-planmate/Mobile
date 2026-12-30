@@ -103,16 +103,12 @@ const LoadMoreButton = ({ onPress }: { onPress: () => void }) => (
   </Touch>
 );
 
-/** 여행기와 게시글은 상세 화면이 다르다. */
+/** 여행기와 게시글은 상세 화면이 다르다. 뒤로 가면 이 목록으로 돌아오게 바로 위에 연다. */
 const useOpenPost = () => {
   const navigation = useNavigation<any>();
   return (postId: number, isFeed: boolean) =>
-    navigation.navigate('MainTabs', {
-      screen: isFeed ? 'FeedTab' : 'CommunityTab',
-      params: {
-        screen: isFeed ? 'FeedDetail' : 'CommunityDetail',
-        params: { postId: String(postId) },
-      },
+    navigation.navigate(isFeed ? 'FeedDetail' : 'CommunityDetail', {
+      postId: String(postId),
     });
 };
 
@@ -164,7 +160,7 @@ function ActivityList({
         description={emptyDescription}
         actionLabel={browse === 'feed' ? '여행기 둘러보기' : '커뮤니티 둘러보기'}
         onAction={() =>
-          navigation.navigate('MainTabs', {
+          navigation.popTo('MainTabs', {
             screen: browse === 'feed' ? 'FeedTab' : 'CommunityTab',
           })
         }

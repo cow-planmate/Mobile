@@ -439,8 +439,14 @@ export default function PostDetailScreen() {
                   <Touch
                     style={styles.otherMore}
                     onPress={() =>
-                      navigation.navigate('CommunityMain', {
-                        category: boardCategory,
+                      // 마이페이지에서 연 글이어도 커뮤니티 탭의 목록으로 간다.
+                      navigation.popTo('MainTabs', {
+                        screen: 'CommunityTab',
+                        params: {
+                          screen: 'CommunityMain',
+                          params: { category: boardCategory },
+                          pop: true,
+                        },
                       })
                     }
                     accessibilityRole="button"
