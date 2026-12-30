@@ -1151,6 +1151,8 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
    */
   const revealCoachmarkTarget = useCallback(
     (target: CoachmarkTargetId) => {
+      // 접혀 있던 장소 시트가 펴진 뒤에 재야 목록 전체를 짚는다.
+      if (target === 'placeSheet') return true;
       if (target !== 'timelineBlock' && target !== 'blockActions') return false;
       const anchor = days[selectedDayIndex]?.places?.[0];
       if (!anchor) return false;
@@ -1180,6 +1182,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
   return (
     <CoachmarkProvider>
       <ItineraryEditorScreenView
+        isPlanLoading={isInitialPlanLoading}
         days={days}
         selectedDayIndex={selectedDayIndex}
         setSelectedDayIndex={setSelectedDayIndex}

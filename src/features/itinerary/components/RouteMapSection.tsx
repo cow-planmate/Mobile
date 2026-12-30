@@ -10,6 +10,7 @@ import {
   View,
   Text,
   StyleSheet,
+  Linking,
   PermissionsAndroid,
   Platform,
   useWindowDimensions,
@@ -310,13 +311,28 @@ export default function RouteMapSection({
       if (!ok) {
         showAlert({
           title: '현재 위치를 가져오지 못했어요',
-          message:
-            '위치 권한과 기기의 위치 서비스를 확인해 주세요.',
+          message: '휴대폰의 위치 기능이 켜져 있는지 확인해 주세요.',
         });
       }
     },
     [showAlert],
   );
+
+  // 두 번 거절하면 허용 창이 다시 뜨지 않아, 켤 수 있는 곳으로 바로 보내 준다.
+  const handleLocationDenied = useCallback(() => {
+    if (!isMountedRef.current) {
+      return;
+    }
+    setLocating(false);
+    showAlert({
+      title: '위치 권한이 꺼져 있어요',
+      message: '휴대폰 설정에서 켜면 내 위치를 볼 수 있어요.',
+      buttons: [
+        { text: '닫기', style: 'cancel' },
+        { text: '설정 열기', onPress: () => void Linking.openSettings() },
+      ],
+    });
+  }, [showAlert]);
 
   const handleLocate = useCallback(async () => {
     if (isLocating) {
@@ -335,7 +351,7 @@ export default function RouteMapSection({
           permissions[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION],
         ].includes(PermissionsAndroid.RESULTS.GRANTED);
         if (!granted) {
-          handleLocateResult(false);
+          handleLocationDenied();
           return;
         }
       }
@@ -362,8 +378,9 @@ export default function RouteMapSection({
       };
 
       if (Platform.OS === 'ios') {
-        Geolocation.requestAuthorization(moveToCurrentLocation, () =>
-          handleLocateResult(false),
+        Geolocation.requestAuthorization(
+          moveToCurrentLocation,
+          handleLocationDenied,
         );
         return;
       }
@@ -372,7 +389,7 @@ export default function RouteMapSection({
     } catch {
       handleLocateResult(false);
     }
-  }, [isLocating, handleLocateResult]);
+  }, [isLocating, handleLocateResult, handleLocationDenied]);
 
   const handleOptimizeOrder = useCallback(async () => {
     if (!onApplyOptimizedOrder || points.length < 3 || isOptimizing) {

@@ -1009,6 +1009,16 @@ export const styles = StyleSheet.create({
     height: normalize(44),
     justifyContent: 'center',
   },
+  // 시트를 접었을 때만 나오는 "장소 추가" 자리.
+  sheetHeaderCenter: {
+    position: 'absolute',
+    top: normalize(16),
+    left: 0,
+    right: 0,
+    height: normalize(40),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   sheetHeaderButton: {
     width: normalize(44),
     height: normalize(44),
@@ -1065,6 +1075,11 @@ export const styles = StyleSheet.create({
   },
   sheetActText: {
     fontSize: normalize(13),
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+  },
+  sheetOpenText: {
+    fontSize: normalize(14),
     fontFamily: FONTS.bold,
     color: COLORS.text,
   },

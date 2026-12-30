@@ -3,6 +3,7 @@ import renderer, { act } from 'react-test-renderer';
 import RouteMapSection from '../RouteMapSection';
 import RouteSegmentSheet from '../RouteSegmentSheet';
 import {
+  Linking,
   PermissionsAndroid,
   Platform,
   Text,
@@ -431,6 +432,15 @@ describe('RouteMapSection', () => {
     });
     expect(mockGetCurrentPosition).toHaveBeenCalledTimes(1);
     expect(mockShowAlert).toHaveBeenCalledTimes(1);
+    // 거절하면 켤 수 있는 휴대폰 설정으로 보낸다.
+    const denied = mockShowAlert.mock.calls[0][0];
+    expect(denied.title).toBe('위치 권한이 꺼져 있어요');
+    const openSettings = jest
+      .spyOn(Linking, 'openSettings')
+      .mockResolvedValue(undefined as any);
+    denied.buttons.find((b: any) => b.text === '설정 열기').onPress();
+    expect(openSettings).toHaveBeenCalledTimes(1);
+    openSettings.mockRestore();
 
     act(() => tree!.unmount());
     requestSpy.mockRestore();

@@ -234,7 +234,7 @@ import ChatbotWindow from '../../components/chatbot/ChatbotWindow';
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import ItineraryEditorScreenComponent from '../ItineraryEditorScreen';
-import { TAB_FILL } from '../ItineraryEditorScreen.styles';
+import { styles, TAB_FILL } from '../ItineraryEditorScreen.styles';
 
 // 화면 뷰는 여러 파일로 나뉘어 있어서, 소스 검사는 뷰와 editor 폴더 전체를 합쳐서 본다.
 const readEditorViewSource = () =>
@@ -493,6 +493,115 @@ describe('ItineraryEditorScreenView Component', () => {
     expect(() =>
       timelineScreenDay1Again.findByProps({ testID: 'timeline-item-2' }),
     ).toThrow();
+  });
+
+  it('장소가 있는 날은 시트를 접어 열고, 빈 날은 목록을 펴서 연다', async () => {
+    const sheetDays: Day[] = [mockDays[0], { ...mockDays[1], places: [] }];
+    const screen = (
+      dayIndex: number,
+      pendingPlace: any = null,
+      isPlanLoading = false,
+    ) => (
+      <ItineraryEditorScreenView
+        isPlanLoading={isPlanLoading}
+        days={sheetDays}
+        selectedDayIndex={dayIndex}
+        setSelectedDayIndex={() => {}}
+        tripName="제주도 여행"
+        isEditingTripName={false}
+        setIsEditingTripName={() => {}}
+        setTripName={() => {}}
+        onSaveTripName={() => {}}
+        timelineScrollRef={{ current: null } as any}
+        formatDate={d => d.toISOString().split('T')[0]}
+        handleUpdatePlaceTimes={() => {}}
+        handleDeletePlace={() => {}}
+        handleAddPlace={() => {}}
+        selectedDay={sheetDays[dayIndex]}
+        isScheduleEditVisible={false}
+        setScheduleEditVisible={() => {}}
+        onConfirmScheduleEdit={() => {}}
+        destination="제주도"
+        onComplete={() => {}}
+        onOpenParticipants={() => {}}
+        onOpenMap={() => {}}
+        onOpenShare={() => {}}
+        onOpenChecklist={() => {}}
+        onOpenChatbot={() => {}}
+        onUndo={() => {}}
+        onRedo={() => {}}
+        participantsCount={0}
+        planId={null}
+        onOpenDetail={() => {}}
+        weatherMap={{}}
+        onOpenPlanInfo={() => {}}
+        onGoBack={() => {}}
+        pendingPlace={pendingPlace}
+        previewStartTime={null}
+        previewEndTime={null}
+        setPreviewStartTime={() => {}}
+        setPreviewEndTime={() => {}}
+        onConfirmPlacement={() => {}}
+        onCancelPlacement={() => {}}
+      />
+    );
+    const open = async (dayIndex: number, isPlanLoading = false) => {
+      let tree!: renderer.ReactTestRenderer;
+      await act(async () => {
+        tree = renderer.create(screen(dayIndex, null, isPlanLoading));
+      });
+      // 본문 크기를 재야 시트가 자리를 잡는다.
+      await act(async () => {
+        tree.root
+          .findAll(
+            node =>
+              typeof node.type === 'string' &&
+              !!node.props.onLayout &&
+              StyleSheet.flatten(node.props.style) &&
+              JSON.stringify(StyleSheet.flatten(node.props.style)) ===
+                JSON.stringify(StyleSheet.flatten(styles.editorBody)),
+          )
+          .forEach(node =>
+            node.props.onLayout({
+              nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 600 } },
+            }),
+          );
+      });
+      return tree;
+    };
+    const buttons = (tree: renderer.ReactTestRenderer) =>
+      tree.root.findAllByProps({ testID: 'btn-open-places' });
+
+    const filled = await open(0);
+    expect(buttons(filled).length).toBeGreaterThan(0);
+    // 놓을 자리를 고르는 동안에는 숨기고, 빈 날로 가면 목록을 편다.
+    await act(async () => filled.update(screen(0, { id: 'p', name: '새 장소' })));
+    expect(buttons(filled)).toHaveLength(0);
+    await act(async () => filled.update(screen(1)));
+    expect(buttons(filled)).toHaveLength(0);
+    await act(async () => filled.unmount());
+
+    const pressed = await open(0);
+    await act(async () => buttons(pressed)[0].props.onPress());
+    expect(buttons(pressed)).toHaveLength(0);
+    await act(async () => pressed.unmount());
+
+    const empty = await open(1);
+    expect(buttons(empty)).toHaveLength(0);
+    await act(async () => empty.unmount());
+
+    // 장소를 받기 전에는 접어 두고, 다 받은 뒤 빈 날이면 편다.
+    const loading = await open(1, true);
+    expect(buttons(loading).length).toBeGreaterThan(0);
+    await act(async () => loading.update(screen(1)));
+    expect(buttons(loading)).toHaveLength(0);
+    await act(async () => loading.unmount());
+
+    // 받는 중 표시가 먼저 꺼져도 날짜가 아직 없으면 펴지 않는다.
+    const late = await open(9);
+    await act(async () => late.update(screen(0)));
+    expect(buttons(late).length).toBeGreaterThan(0);
+    await act(async () => late.unmount());
   });
 
   it('renders undo and redo buttons in the title row', async () => {
@@ -1574,7 +1683,7 @@ describe('일정 편집기 제스처 및 UI 동작 개선', () => {
   it('장소 추가 시트는 마지막으로 잰 몸통 크기에 맞춰 처음 높이를 연다', () => {
     // 화면이 뜨는 동안 몸통이 여러 번 재어지는데, 처음 잰 값에 굳으면
     // 시트가 접힌 채로 열린 것처럼 보였다. 손잡이를 잡기 전까지 다시 연다.
-    expect(source).toContain('getSheetSnaps(nextMax)[1]');
+    expect(source).toContain('getSheetSnaps(nextMax)[sheetStartSnap.current]');
     expect(source).toContain('sheetTouched');
     expect(source).not.toContain('if (!sheetInited.current &&');
   });

@@ -58,11 +58,15 @@ import ListChecks from 'lucide-react-native/dist/esm/icons/list-checks';
 import CalendarDaysIcon from 'lucide-react-native/dist/esm/icons/calendar-days';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import InfoIcon from 'lucide-react-native/dist/esm/icons/info';
+import PlusIcon from 'lucide-react-native/dist/esm/icons/plus';
 import Undo2 from 'lucide-react-native/dist/esm/icons/undo-2';
 import Redo2 from 'lucide-react-native/dist/esm/icons/redo-2';
 import UserPlusIcon from 'lucide-react-native/dist/esm/icons/user-plus';
 import UsersIcon from 'lucide-react-native/dist/esm/icons/users';
-import { useCoachmarkTarget } from '../coachmark/CoachmarkContext';
+import {
+  useCoachmarkTarget,
+  useCoachmarkTour,
+} from '../coachmark/CoachmarkContext';
 import {
   TutorialButton,
   TutorialNudge,
@@ -101,6 +105,8 @@ const FLOATING_BUTTON_SIZE = normalize(48);
 const FLOATING_BUTTON_BOTTOM_OFFSET = 14;
 
 export interface ItineraryEditorScreenViewProps {
+  /** 저장된 장소를 아직 받는 중인가. 받기 전에는 빈 날인지 알 수 없다. */
+  isPlanLoading?: boolean;
   days: Day[];
   selectedDayIndex: number;
   setSelectedDayIndex: (idx: number) => void;
@@ -166,6 +172,7 @@ export interface ItineraryEditorScreenViewProps {
 }
 
 export default function ItineraryEditorScreenView({
+  isPlanLoading = false,
   days,
   selectedDayIndex,
   setSelectedDayIndex,
@@ -216,6 +223,8 @@ export default function ItineraryEditorScreenView({
   onPlaceAt,
 }: ItineraryEditorScreenViewProps) {
   const screenInsets = useScreenInsets(true);
+  // 요청이 겹치면 받는 중 표시가 일정보다 먼저 꺼진다. 날짜가 와야 다 받은 것이다.
+  const isPlanPending = isPlanLoading || !selectedDay;
 
   // 첫 진입 안내가 짚을 자리들. 대상 쪽에서 이름표를 달아 두면 안내가 찾아간다.
   const placeSheetTarget = useCoachmarkTarget('placeSheet');
@@ -352,7 +361,10 @@ export default function ItineraryEditorScreenView({
   );
   const gridViewRef = useRef<View>(null);
   /** 시간표 아래 여백에 쓰는, 손을 뗀 뒤의 시트 높이. */
-  const [sheetRest, setSheetRest] = useState(0);
+  // 빈 날은 펴서 열린다. 자리를 재기 전에 접힌 시트의 단추가 잠깐 비치지 않게 0으로 두지 않는다.
+  const [sheetRest, setSheetRest] = useState(
+    isPlanPending || selectedDay?.places?.length ? 0 : 1,
+  );
 
   // ── 가장자리에서 저절로 굴리기 ──
   /** 지금 얼마나 굴러가 있는지. 시간표가 알려 주는 값을 그대로 받아 둔다. */
@@ -486,6 +498,10 @@ export default function ItineraryEditorScreenView({
   const sheetMaxRef = useRef(0);
   const sheetMax = useSharedValue(0);
   const sheetStartRef = useRef(0);
+  /** 처음 열 때 붙일 자리. 장소가 있는 날은 접어 시간표를 넓게 보이고, 빈 날은 목록을 편다. */
+  const sheetStartSnap = useRef(
+    isPlanPending || selectedDay?.places?.length ? 0 : 1,
+  );
   /** 손잡이를 한 번이라도 잡았는가. 잡은 뒤에는 처음 높이로 되돌리지 않는다. */
   const sheetTouched = useRef(false);
   const bodyTop = useRef(0);
@@ -532,6 +548,51 @@ export default function ItineraryEditorScreenView({
   }, [isChatbotOpen, setSheetHeight]);
 
   const snapPoints = useCallback(() => getSheetSnaps(sheetMaxRef.current), []);
+
+  /** 접혀 있던 시트를 장소 목록이 보이는 높이로 편다. 이미 펴져 있으면 그대로 둔다. */
+  const openPlaceList = useCallback(() => {
+    if (sheetHeightRef.current > 1) return;
+    sheetTouched.current = true;
+    setSheetHeight(snapPoints()[1]);
+  }, [setSheetHeight, snapPoints]);
+
+  // 일정을 다 받으면 장소가 있는지 보고 처음 높이를 정한다.
+  const wasPlanPending = useRef(isPlanPending);
+  useEffect(() => {
+    if (isPlanPending) {
+      // 못 받아 다시 시도할 때도 다시 정한다.
+      wasPlanPending.current = true;
+      return;
+    }
+    if (!wasPlanPending.current) return;
+    wasPlanPending.current = false;
+    sheetStartSnap.current = selectedDay?.places?.length ? 0 : 1;
+    if (!sheetTouched.current && sheetMaxRef.current > 0) {
+      setSheetHeight(snapPoints()[sheetStartSnap.current]);
+    }
+  }, [isPlanPending, selectedDay, setSheetHeight, snapPoints]);
+
+  // 빈 날로 넘어가면 넣을 장소가 보이게 편다. 같은 날에서 장소를 다 지웠을 때는 두고,
+  // 놓을 자리를 고르는 중에는 시간표를 가리지 않는다.
+  const shownDayIndex = useRef(selectedDayIndex);
+  useEffect(() => {
+    if (!selectedDay || shownDayIndex.current === selectedDayIndex) return;
+    shownDayIndex.current = selectedDayIndex;
+    if (isPlanPending || pendingPlace || selectedDay.places?.length) return;
+    openPlaceList();
+  }, [
+    isPlanPending,
+    selectedDay,
+    selectedDayIndex,
+    pendingPlace,
+    openPlaceList,
+  ]);
+
+  // 사용법 안내의 첫 단계는 장소 목록을 짚는다. 접혀 있으면 짚을 목록이 없다.
+  const activeTarget = useCoachmarkTour()?.activeTarget;
+  useEffect(() => {
+    if (activeTarget === 'placeSheet') openPlaceList();
+  }, [activeTarget, openPlaceList]);
 
   /**
    * 시트 안 입력칸을 누르면 시트를 끝까지 올린다. 중간 높이에서는 자판이 입력칸을
@@ -647,7 +708,7 @@ export default function ItineraryEditorScreenView({
       // 손잡이를 잡기 전까지는 마지막으로 잰 크기에 맞춰 다시 연다.
       if (!sheetTouched.current && nextMax > 0) {
         // 스냅 자리와 같은 높이여야 첫 드래그가 안 튄다.
-        setSheetHeight(getSheetSnaps(nextMax)[1]);
+        setSheetHeight(getSheetSnaps(nextMax)[sheetStartSnap.current]);
       }
       if (fillSheetRef.current) {
         setSheetHeight(nextMax);
@@ -1406,6 +1467,23 @@ export default function ItineraryEditorScreenView({
                 </Touch>
               )}
             </View>
+            {sheetRest === 0 &&
+              !pendingPlace &&
+              !draggingPlace &&
+              !isChatbotOpen && (
+                <View pointerEvents="box-none" style={styles.sheetHeaderCenter}>
+                  <Touch
+                    testID="btn-open-places"
+                    style={styles.sheetAct}
+                    onPress={openPlaceList}
+                    accessibilityRole="button"
+                    hitSlop={6}
+                  >
+                    <PlusIcon size={16} color={COLORS.text} strokeWidth={2.2} />
+                    <Text style={styles.sheetOpenText}>장소 추가</Text>
+                  </Touch>
+                </View>
+              )}
             <View style={styles.sheetHeaderRight}>
               <TutorialButton nudge={tutorialNudge} />
             </View>

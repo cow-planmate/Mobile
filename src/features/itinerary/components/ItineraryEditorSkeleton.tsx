@@ -3,21 +3,16 @@ import { StyleSheet, View } from 'react-native';
 import { Bone, Skeleton } from '../../../components/ui';
 import { normalize } from '../../../utils/normalize';
 import { SHEET_HANDLE_HEIGHT } from '../screens/ItineraryEditorScreen.styles';
-import { SHEET_PEEK_HEIGHT } from './editor/sheetSnap';
 
 const TOOLS = 5;
 /** 15분 눈금. 네 칸마다 정각이다. */
-const GRID_ROWS = 14;
+const GRID_ROWS = 24;
 const GRID_GAP = 34;
 const GRID_TOP = 24;
 const BLOCKS = [
   { top: GRID_TOP, name: '52%', address: '84%' },
   { top: GRID_TOP + GRID_GAP * 5, name: '64%', address: '76%' },
-] as const;
-const PLACES = [
-  { name: '52%', address: '78%' },
-  { name: '40%', address: '84%' },
-  { name: '58%', address: '66%' },
+  { top: GRID_TOP + GRID_GAP * 10, name: '46%', address: '80%' },
 ] as const;
 
 /** 일정 편집의 제목 줄 아래 모양. 도구, 날짜 탭, 날씨 줄, 시간표, 장소 시트 순이다. */
@@ -75,23 +70,7 @@ export default function ItineraryEditorSkeleton() {
 
       <View style={styles.sheet}>
         <View style={styles.grabber} />
-        <View style={styles.categories}>
-          <Bone width={60} height={32} radius={16} />
-          <Bone width={48} height={32} radius={16} />
-          <Bone width={48} height={32} radius={16} />
-          <View style={styles.spacer} />
-          <Bone width={88} height={32} radius={8} />
-          <Bone width={61} height={32} radius={8} />
-        </View>
-        {PLACES.map(({ name, address }) => (
-          <View key={name} style={styles.place}>
-            <Bone width={53} height={53} radius={11} />
-            <View style={styles.placeBody}>
-              <Bone width={name} height={16} />
-              <Bone width={address} height={12} />
-            </View>
-          </View>
-        ))}
+        <Bone width={96} height={32} radius={8} />
       </View>
     </Skeleton>
   );
@@ -176,42 +155,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   sheet: {
-    // 다 불러온 뒤 처음 열리는 시트와 높이가 같아야 화면이 바뀔 때 움직이지 않는다.
-    height: SHEET_HANDLE_HEIGHT + SHEET_PEEK_HEIGHT,
+    // 장소가 있는 날에 처음 열리는 시트와 높이가 같아야 화면이 바뀔 때 움직이지 않는다.
+    height: SHEET_HANDLE_HEIGHT,
+    alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   grabber: {
-    alignSelf: 'center',
     width: normalize(40),
     height: normalize(4),
     marginTop: normalize(8),
-    marginBottom: normalize(48),
+    marginBottom: normalize(8),
     borderRadius: normalize(2),
     backgroundColor: '#E5E7EB',
-  },
-  categories: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(6),
-    height: normalize(48),
-    paddingHorizontal: normalize(14),
-  },
-  spacer: {
-    flex: 1,
-  },
-  place: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(11),
-    paddingVertical: normalize(6),
-    paddingLeft: normalize(15),
-    paddingRight: normalize(16),
-  },
-  placeBody: {
-    flex: 1,
-    gap: normalize(9),
   },
 });
