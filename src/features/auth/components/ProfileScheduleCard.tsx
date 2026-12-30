@@ -212,7 +212,8 @@ const styles = StyleSheet.create({
   tileTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: normalize(24),
+    // 높이를 고정하면 큰 글자에서 D-Day의 y 꼬리가 잘린다.
+    minHeight: normalize(24),
     gap: normalize(6),
   },
   tileTopSpacer: {
