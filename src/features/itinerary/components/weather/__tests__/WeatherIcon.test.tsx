@@ -17,6 +17,23 @@ describe('WeatherIcon', () => {
   });
 
   it.each(['맑음', '흐림', '비', '눈', '소나기', '뇌우'])(
+    '%s 그림은 끝없이 움직이지 않는다',
+    description => {
+      const loop = jest.spyOn(Animated, 'loop');
+      let tree: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(<WeatherIcon description={description} />);
+      });
+      expect(loop).toHaveBeenCalled();
+      loop.mock.calls.forEach(([, config]) =>
+        expect(config?.iterations).toBeGreaterThan(0),
+      );
+      act(() => tree!.unmount());
+      jest.restoreAllMocks();
+    },
+  );
+
+  it.each(['맑음', '흐림', '비', '눈', '소나기', '뇌우'])(
     '애니메이션 줄이기를 켜면 %s 그림이 움직이지 않는다',
     description => {
       jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);

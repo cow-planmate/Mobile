@@ -15,6 +15,25 @@ const AnimatedG = Animated.createAnimatedComponent(G) as React.ComponentType<
   React.ComponentProps<typeof G> & { style?: StyleProp<ViewStyle> }
 >;
 
+// 끝없이 돌리면 화면을 가만히 둬도 계속 다시 그려 배터리를 많이 쓴다. 처음 6초쯤만 움직인다.
+const PLAY_MS = 6000;
+
+/** loopMs짜리 움직임을 PLAY_MS만큼 반복한 뒤, rest에 적은 온전히 보이는 값에 멈춘다. */
+const playThenRest = (
+  animation: Animated.CompositeAnimation,
+  loopMs: number,
+  rest: [Animated.Value, number][],
+) => {
+  // timing 하나만 loop에 넣으면 네이티브가 통째로 반복해 끝났다는 콜백이 오지 않는다. sequence로 감싼다.
+  const loop = Animated.loop(Animated.sequence([animation]), {
+    iterations: Math.ceil(PLAY_MS / loopMs),
+  });
+  loop.start(({ finished }) => {
+    if (finished) rest.forEach(([value, to]) => value.setValue(to));
+  });
+  return () => loop.stop();
+};
+
 // 애니메이션 줄이기를 켠 휴대폰에서는 반복을 시작하지 않고, 각 그림이 온전히 보이는 값에 멈춰 둔다.
 const SunRays = ({ stroke = '#ffa500' }: { stroke?: string }) => {
   const reduceMotion = useReducedMotion();
@@ -22,14 +41,16 @@ const SunRays = ({ stroke = '#ffa500' }: { stroke?: string }) => {
 
   useEffect(() => {
     if (reduceMotion) return;
-    Animated.loop(
+    return playThenRest(
       Animated.timing(rotation, {
         toValue: 1,
         duration: 8000,
         easing: Easing.linear,
         useNativeDriver: true,
       }),
-    ).start();
+      8000,
+      [[rotation, 0]],
+    );
   }, [reduceMotion, rotation]);
 
   const spin = rotation.interpolate({
@@ -80,7 +101,7 @@ const Cloud = ({
 
   useEffect(() => {
     if (!animated || reduceMotion) return;
-    Animated.loop(
+    return playThenRest(
       Animated.sequence([
         Animated.timing(drift, {
           toValue: 1,
@@ -95,7 +116,9 @@ const Cloud = ({
           useNativeDriver: true,
         }),
       ]),
-    ).start();
+      6000,
+      [[drift, 0]],
+    );
   }, [animated, drift, reduceMotion]);
 
   const translateX = drift.interpolate({
@@ -132,14 +155,16 @@ const RainLines = ({
 
   useEffect(() => {
     if (reduceMotion) return;
-    Animated.loop(
+    return playThenRest(
       Animated.timing(rainAnim, {
         toValue: 1,
         duration: 600,
         easing: Easing.linear,
         useNativeDriver: true,
       }),
-    ).start();
+      600,
+      [[rainAnim, 0.4]],
+    );
   }, [rainAnim, reduceMotion]);
 
   const translateY = rainAnim.interpolate({
@@ -183,7 +208,7 @@ const SnowFlake = ({ cx, cy }: { cx: number; cy: number }) => {
 
   useEffect(() => {
     if (reduceMotion) return;
-    Animated.loop(
+    return playThenRest(
       Animated.parallel([
         Animated.timing(rotation, {
           toValue: 1,
@@ -198,7 +223,12 @@ const SnowFlake = ({ cx, cy }: { cx: number; cy: number }) => {
           useNativeDriver: true,
         }),
       ]),
-    ).start();
+      3000,
+      [
+        [rotation, 0],
+        [fall, 0.5],
+      ],
+    );
   }, [rotation, fall, reduceMotion]);
 
   const spin = rotation.interpolate({
@@ -253,7 +283,7 @@ const Lightning = ({ tx = 4, ty = 28 }: { tx?: number; ty?: number }) => {
 
   useEffect(() => {
     if (reduceMotion) return;
-    Animated.loop(
+    return playThenRest(
       Animated.sequence([
         Animated.timing(flash, {
           toValue: 1,
@@ -277,7 +307,9 @@ const Lightning = ({ tx = 4, ty = 28 }: { tx?: number; ty?: number }) => {
         }),
         Animated.delay(2000),
       ]),
-    ).start();
+      2400,
+      [[flash, 1]],
+    );
   }, [flash, reduceMotion]);
 
   return (
