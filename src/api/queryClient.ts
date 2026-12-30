@@ -1,4 +1,9 @@
-import { QueryClient, onlineManager } from '@tanstack/react-query';
+import { AppState } from 'react-native';
+import {
+  QueryClient,
+  focusManager,
+  onlineManager,
+} from '@tanstack/react-query';
 import NetInfo from '@react-native-community/netinfo';
 import axios from 'axios';
 
@@ -6,6 +11,14 @@ onlineManager.setEventListener(setOnline => {
   return NetInfo.addEventListener(state => {
     setOnline(!!state.isConnected);
   });
+});
+
+// 웹과 달리 앱은 화면에 다시 돌아온 것을 알려 줘야 한다. 이게 없으면 refetchOnWindowFocus가 듣지 않는다.
+focusManager.setEventListener(setFocused => {
+  const subscription = AppState.addEventListener('change', state => {
+    setFocused(state === 'active');
+  });
+  return () => subscription.remove();
 });
 
 const shouldRetryQuery = (failureCount: number, error: unknown) => {
