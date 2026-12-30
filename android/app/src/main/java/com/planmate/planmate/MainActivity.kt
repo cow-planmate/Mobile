@@ -58,11 +58,13 @@ class MainActivity : ReactActivity() {
   /**
    * React Native는 안드로이드에서 자판이 열리고 닫힐 때만 알려 준다. 열린 채 높이만 바뀌면
    * (이모지 자판 등) 자판을 피하던 창이 다시 가려지므로, iOS처럼 바뀐 자리로 한 번 더 알린다.
+   * 창을 띄운 채 다른 앱에 다녀오면 열릴 때 알려 주는 자리도 화면 맨 아래로 틀리므로,
+   * 열릴 때도 React Native가 알린 뒤에 바른 자리를 다시 알린다.
    */
   private fun notifyKeyboardResize(height: Int) {
     val previous = lastKeyboardHeight
     lastKeyboardHeight = height
-    if (previous == 0 || height == 0 || previous == height) return
+    if (height == 0 || previous == height) return
     val density = resources.displayMetrics.density.toDouble()
     val bars =
         ViewCompat.getRootWindowInsets(window.decorView)
@@ -82,9 +84,11 @@ class MainActivity : ReactActivity() {
           putString("easing", "keyboard")
           putDouble("duration", 0.0)
         }
-    (application as ReactApplication)
-        .reactHost
-        ?.currentReactContext
-        ?.emitDeviceEvent("keyboardDidShow", event)
+    window.decorView.post {
+      (application as ReactApplication)
+          .reactHost
+          ?.currentReactContext
+          ?.emitDeviceEvent("keyboardDidShow", event)
+    }
   }
 }
