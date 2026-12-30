@@ -20,7 +20,7 @@ describe('useRevealFocusedBlock', () => {
   };
 
   /** 화면에 보이는 자리는 위 100부터 높이 200, 즉 300까지다. */
-  const setUp = (blockTop: number, scrolled = 0) => {
+  const setUp = (blockTop: number, scrolled = 0, blockHeight = 100) => {
     const scrollTo = jest.fn();
     act(() => {
       tree = renderer.create(<Probe focused="confirm" />);
@@ -29,7 +29,7 @@ describe('useRevealFocusedBlock', () => {
       ...box(100, 200),
       scrollTo,
     };
-    api.blockProps('confirm').ref(box(blockTop, 100) as never);
+    api.blockProps('confirm').ref(box(blockTop, blockHeight) as never);
     api.scrollProps.onScroll({
       nativeEvent: { contentOffset: { x: 0, y: scrolled } },
     } as never);
@@ -71,6 +71,12 @@ describe('useRevealFocusedBlock', () => {
     const scrollTo = setUp(150);
     openKeyboard();
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('자리가 모자라면 입력칸이 밀려나지 않을 만큼만 민다', () => {
+    const scrollTo = setUp(120, 0, 400);
+    openKeyboard();
+    expect(scrollTo.mock.calls[0][0].y).toBeLessThan(60);
   });
 
   it('키보드가 닫혀 있으면 밀지 않는다', () => {

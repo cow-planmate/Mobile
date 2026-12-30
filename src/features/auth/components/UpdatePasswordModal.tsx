@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, TextInput, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import Check from 'lucide-react-native/dist/esm/icons/check';
 import AlertCircle from 'lucide-react-native/dist/esm/icons/circle-alert';
@@ -12,6 +12,7 @@ import { normalize } from '../../../utils/normalize';
 import { useAlert } from '../../../contexts/AlertContext';
 import { AUTH_A, FONTS } from '../authTokens';
 import SheetField from './SheetField';
+import { useRevealFocusedBlock } from '../hooks/useRevealFocusedBlock';
 import {
   PASSWORD_MAX_LENGTH,
   getPasswordRequirements,
@@ -33,6 +34,7 @@ const PasswordInput = ({
   invalid = false,
   fieldRef,
   nextRef,
+  onFocus,
 }: {
   label: string;
   value: string;
@@ -42,6 +44,7 @@ const PasswordInput = ({
   fieldRef?: React.RefObject<TextInput | null>;
   /** 키보드의 다음 키를 누르면 커서가 옮겨 갈 칸. 마지막 칸에는 주지 않는다. */
   nextRef?: React.RefObject<TextInput | null>;
+  onFocus: () => void;
 }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -58,6 +61,7 @@ const PasswordInput = ({
       returnKeyType={nextRef ? 'next' : 'done'}
       submitBehavior={nextRef ? 'submit' : 'blurAndSubmit'}
       onSubmitEditing={() => nextRef?.current?.focus()}
+      onFocus={onFocus}
       action={
         <Touch
           style={styles.eyeButton}
@@ -104,7 +108,8 @@ export default function UpdatePasswordModal({
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const scrollRef = useRef<ScrollView>(null);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const { scrollProps, blockProps } = useRevealFocusedBlock(focusedField);
   const newPasswordRef = useRef<TextInput>(null);
   const confirmPasswordRef = useRef<TextInput>(null);
   const { isSubmitting, runExclusive } = useSubmitLock();
@@ -200,7 +205,7 @@ export default function UpdatePasswordModal({
       }
     >
       <EdgeScrollView
-        ref={scrollRef}
+        {...scrollProps}
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
         hideBottomEdge
@@ -211,8 +216,9 @@ export default function UpdatePasswordModal({
           onChangeText={setCurrentPassword}
           placeholder="현재 비밀번호 입력"
           nextRef={newPasswordRef}
+          onFocus={() => setFocusedField('current')}
         />
-        <View>
+        <View {...blockProps('new')}>
           <PasswordInput
             label="새 비밀번호"
             value={newPassword}
@@ -220,6 +226,7 @@ export default function UpdatePasswordModal({
             placeholder="새로운 비밀번호 입력"
             fieldRef={newPasswordRef}
             nextRef={confirmPasswordRef}
+            onFocus={() => setFocusedField('new')}
           />
           <View style={styles.requirements}>
             <Requirement met={requirements.hasMinLength} label="최소 8자" />
@@ -229,7 +236,7 @@ export default function UpdatePasswordModal({
             />
           </View>
         </View>
-        <View>
+        <View {...blockProps('confirm')}>
           <PasswordInput
             label="비밀번호 재입력"
             value={confirmPassword}
@@ -237,13 +244,10 @@ export default function UpdatePasswordModal({
             placeholder="비밀번호 다시 입력"
             fieldRef={confirmPasswordRef}
             invalid={isMismatch}
+            onFocus={() => setFocusedField('confirm')}
           />
           {isMismatch && (
-            // 키보드가 열려 있으면 칸 아래가 가려지므로, 문구가 뜰 때 끝까지 올려 보여 준다.
-            <View
-              style={styles.mismatchRow}
-              onLayout={() => scrollRef.current?.scrollToEnd()}
-            >
+            <View style={styles.mismatchRow}>
               <AlertCircle
                 size={normalize(14)}
                 color={AUTH_A.error}

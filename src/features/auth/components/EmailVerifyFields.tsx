@@ -9,6 +9,8 @@ import AuthFilledField, { filledInputStyle } from './AuthFilledField';
 import { AUTH_A, FONTS } from '../authTokens';
 import { sf, sp } from '../../../utils/normalize';
 
+import type { useRevealFocusedBlock } from '../hooks/useRevealFocusedBlock';
+
 type Props = {
   email: string;
   code: string;
@@ -31,6 +33,8 @@ type Props = {
   onSend: () => void;
   onEditEmail: () => void;
   onFocusField: (field: string | null) => void;
+  /** 칸 아래 안내까지 보이게 미는 데 쓴다. useRevealFocusedBlock이 준다. */
+  blockProps: ReturnType<typeof useRevealFocusedBlock>['blockProps'];
 };
 
 const InlineError = ({ message }: { message: string }) => (
@@ -70,13 +74,14 @@ export default function EmailVerifyFields({
   onSend,
   onEditEmail,
   onFocusField,
+  blockProps,
 }: Props) {
   const emailLocked = codeVisible || isVerified;
   const resendDisabled = resendCooldown > 0 || isSending;
 
   return (
     <>
-      <View>
+      <View {...blockProps('email')}>
         <AuthFilledField
           variant="underline"
           label="이메일"
@@ -123,7 +128,10 @@ export default function EmailVerifyFields({
       </View>
 
       {codeVisible && (
-        <Animated.View entering={FadeInDown.duration(220)}>
+        <Animated.View
+          {...blockProps('verificationCode')}
+          entering={FadeInDown.duration(220)}
+        >
           <AuthFilledField
             variant="underline"
             label="인증번호"

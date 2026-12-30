@@ -18,6 +18,8 @@ import { keepWords } from '../../../utils/keepWords';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AuthPrimaryButton from '../components/AuthPrimaryButton';
 import EmailVerifyFields from '../components/EmailVerifyFields';
+import { useRevealFocusedBlock } from '../hooks/useRevealFocusedBlock';
+import { focusField } from '../utils/focusField';
 import AuthProgressBar from '../components/AuthProgressBar';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 
@@ -83,10 +85,12 @@ export const ForgotPasswordScreenView = ({
   onRetryTempPassword,
   onGoToLogin,
   onPrevStep,
+  focusedField,
   setFocusedField,
   formatTime,
 }: ForgotPasswordScreenViewProps) => {
   const insets = useSafeAreaInsets();
+  const { scrollProps, blockProps } = useRevealFocusedBlock(focusedField);
   const emailRef = useRef<TextInput>(null);
   const codeRef = useRef<TextInput>(null);
 
@@ -99,12 +103,12 @@ export const ForgotPasswordScreenView = ({
   useEffect(() => {
     if (focusSeq === 0) return;
     const id = setTimeout(() => {
-      if (errors.email) return emailRef.current?.focus();
-      if (errors.verificationCode) return codeRef.current?.focus();
+      if (errors.email) return focusField(emailRef);
+      if (errors.verificationCode) return focusField(codeRef);
       if (step === 1) {
         return showVerificationInput && !isEmailVerified
-          ? codeRef.current?.focus()
-          : emailRef.current?.focus();
+          ? focusField(codeRef)
+          : focusField(emailRef);
       }
     }, 120);
     return () => clearTimeout(id);
@@ -131,6 +135,7 @@ export const ForgotPasswordScreenView = ({
       </View>
 
       <ScrollView
+        {...scrollProps}
         style={styles.flex1}
         contentContainerStyle={styles.scrollContainer}
         keyboardShouldPersistTaps="handled"
@@ -176,6 +181,7 @@ export const ForgotPasswordScreenView = ({
                   onSend={onSendVerificationEmail}
                   onEditEmail={onEditEmail}
                   onFocusField={setFocusedField}
+                  blockProps={blockProps}
                 />
               </View>
             </>

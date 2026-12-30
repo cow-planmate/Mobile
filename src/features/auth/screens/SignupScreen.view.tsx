@@ -32,6 +32,7 @@ import { PASSWORD_MAX_LENGTH } from '../../../utils/passwordPolicy';
 import { NICKNAME_MAX_LENGTH } from '../../../utils/nickname';
 import { revealStep } from '../motion';
 import { useRevealFocusedBlock } from '../hooks/useRevealFocusedBlock';
+import { focusField } from '../utils/focusField';
 import {
   birthdateFromInput,
   formatBirthdateInput,
@@ -102,15 +103,6 @@ export interface SignupScreenViewProps {
 
 // 앞 단계의 칸이 움직임(180ms)을 마치고 사라진 뒤에 새 칸을 고른다.
 const FOCUS_DELAY_MS = 250;
-
-/**
- * 앞 단계의 칸이 사라지면 안드로이드가 새 칸을 먼저 골라 두는데, 이때는 키보드가 열리지 않고
- * 이미 고른 칸이라 focus()도 건너뛴다. 한 번 풀었다가 골라 키보드까지 연다.
- */
-const focusField = (ref: React.RefObject<TextInput | null>) => {
-  if (ref.current?.isFocused()) ref.current.blur();
-  ref.current?.focus();
-};
 
 const STEP_TITLES = ['이메일 인증', '비밀번호 설정', '프로필 설정'];
 const STEP_DESCRIPTIONS = [
@@ -318,6 +310,7 @@ export const SignupScreenView = ({
                 onSend={onSendEmail}
                 onEditEmail={onEditEmail}
                 onFocusField={setFocusedField}
+                blockProps={blockProps}
               />
             )}
 

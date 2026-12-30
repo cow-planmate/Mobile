@@ -26,6 +26,8 @@ export default function SheetField({
   action,
   autoFocus = false,
   fieldRef,
+  onFocus,
+  onBlur,
   ...inputProps
 }: Props) {
   const [focused, setFocused] = useState(false);
@@ -50,8 +52,14 @@ export default function SheetField({
           placeholderTextColor={AUTH_A.textMuted}
           accessibilityLabel={label}
           {...inputProps}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onFocus={event => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={event => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
         />
         {action}
       </View>
