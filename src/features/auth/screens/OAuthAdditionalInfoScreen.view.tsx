@@ -19,6 +19,7 @@ import {
   birthdateFromInput,
   formatBirthdateInput,
 } from '../../../utils/birthdate';
+import { useRevealFocusedBlock } from '../hooks/useRevealFocusedBlock';
 
 export type OAuthGender = '' | 'male' | 'female';
 
@@ -72,12 +73,14 @@ export const OAuthAdditionalInfoScreenView = ({
   isCompleteEnabled,
   isAgreed,
   onChangeAgreement,
+  focusedField,
   onChange,
   onComplete,
   onBack,
   setFocusedField,
 }: OAuthAdditionalInfoScreenViewProps) => {
   const insets = useSafeAreaInsets();
+  const { scrollProps, blockProps } = useRevealFocusedBlock(focusedField);
   const birthdateRef = useRef<TextInput>(null);
   // 점이 들어간 글자(2000.05.15)로 보여 주고, 폼에는 8자리가 차면 2000-05-15로 넣는다.
   const [birthdateText, setBirthdateText] = useState(
@@ -102,6 +105,7 @@ export const OAuthAdditionalInfoScreenView = ({
       </View>
 
       <ScrollView
+        {...scrollProps}
         style={styles.flex1}
         contentContainerStyle={styles.scrollContainer}
         keyboardShouldPersistTaps="handled"
@@ -115,7 +119,7 @@ export const OAuthAdditionalInfoScreenView = ({
 
         <View style={styles.card}>
           {needEmail && (
-            <View>
+            <View {...blockProps('email')}>
               <AuthFilledField
                 variant="underline"
                 label="이메일"
@@ -146,7 +150,7 @@ export const OAuthAdditionalInfoScreenView = ({
             </View>
           )}
 
-          <View>
+          <View {...blockProps('birthdate')}>
             <AuthFilledField
               variant="underline"
               label="생년월일"
