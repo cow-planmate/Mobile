@@ -31,6 +31,7 @@ import { Spinner } from '../../../components/common/LoadingSpinner';
 import { PASSWORD_MAX_LENGTH } from '../../../utils/passwordPolicy';
 import { NICKNAME_MAX_LENGTH } from '../../../utils/nickname';
 import { revealStep } from '../motion';
+import { useRevealFocusedBlock } from '../hooks/useRevealFocusedBlock';
 import {
   birthdateFromInput,
   formatBirthdateInput,
@@ -99,6 +100,18 @@ export interface SignupScreenViewProps {
   formatTime: (seconds: number) => string;
 }
 
+// 앞 단계의 칸이 움직임(180ms)을 마치고 사라진 뒤에 새 칸을 고른다.
+const FOCUS_DELAY_MS = 250;
+
+/**
+ * 앞 단계의 칸이 사라지면 안드로이드가 새 칸을 먼저 골라 두는데, 이때는 키보드가 열리지 않고
+ * 이미 고른 칸이라 focus()도 건너뛴다. 한 번 풀었다가 골라 키보드까지 연다.
+ */
+const focusField = (ref: React.RefObject<TextInput | null>) => {
+  if (ref.current?.isFocused()) ref.current.blur();
+  ref.current?.focus();
+};
+
 const STEP_TITLES = ['이메일 인증', '비밀번호 설정', '프로필 설정'];
 const STEP_DESCRIPTIONS = [
   '로그인에 사용할 이메일을 인증해 주세요.',
@@ -141,6 +154,7 @@ export const SignupScreenView = ({
   formatTime,
 }: SignupScreenViewProps) => {
   const insets = useSafeAreaInsets();
+  const { scrollProps, blockProps } = useRevealFocusedBlock(focusedField);
   // 생년월일은 점이 들어간 글자(2000.05.15)로 보여 주고, 폼에는 8자리가 차면 2000-05-15로 넣는다.
   const [birthdateText, setBirthdateText] = useState(
     form.birthdate ? form.birthdate.replace(/-/g, '.') : '',
@@ -174,20 +188,20 @@ export const SignupScreenView = ({
   useEffect(() => {
     if (focusSeq === 0) return;
     const id = setTimeout(() => {
-      if (errors.email) return emailRef.current?.focus();
-      if (errors.verificationCode) return codeRef.current?.focus();
-      if (errors.password) return passwordRef.current?.focus();
-      if (errors.confirmPassword) return confirmRef.current?.focus();
-      if (errors.nickname) return nicknameRef.current?.focus();
+      if (errors.email) return focusField(emailRef);
+      if (errors.verificationCode) return focusField(codeRef);
+      if (errors.password) return focusField(passwordRef);
+      if (errors.confirmPassword) return focusField(confirmRef);
+      if (errors.nickname) return focusField(nicknameRef);
 
       if (step === 1) {
         return showVerificationInput && !isEmailVerified
-          ? codeRef.current?.focus()
-          : emailRef.current?.focus();
+          ? focusField(codeRef)
+          : focusField(emailRef);
       }
-      if (step === 2) return passwordRef.current?.focus();
-      if (step === 3) return nicknameRef.current?.focus();
-    }, 120);
+      if (step === 2) return focusField(passwordRef);
+      if (step === 3) return focusField(nicknameRef);
+    }, FOCUS_DELAY_MS);
     return () => clearTimeout(id);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -266,6 +280,7 @@ export const SignupScreenView = ({
       </Animated.View>
 
       <ScrollView
+        {...scrollProps}
         style={styles.flex1}
         contentContainerStyle={styles.scrollContainer}
         keyboardShouldPersistTaps="handled"
@@ -308,7 +323,7 @@ export const SignupScreenView = ({
 
             {step === 2 && (
               <>
-                <View>
+                <View {...blockProps('password')}>
                   <AuthFilledField
                     variant="underline"
                     label="비밀번호"
@@ -362,7 +377,7 @@ export const SignupScreenView = ({
                   </View>
                 </View>
 
-                <View>
+                <View {...blockProps('confirmPassword')}>
                   <AuthFilledField
                     variant="underline"
                     label="비밀번호 확인"
@@ -419,7 +434,7 @@ export const SignupScreenView = ({
 
             {step === 3 && (
               <>
-                <View>
+                <View {...blockProps('nickname')}>
                   <AuthFilledField
                     variant="underline"
                     label="닉네임"
@@ -449,7 +464,7 @@ export const SignupScreenView = ({
                   {!errors.nickname && nicknameHint()}
                 </View>
 
-                <View>
+                <View {...blockProps('birthdate')}>
                   <AuthFilledField
                     variant="underline"
                     label="생년월일"
