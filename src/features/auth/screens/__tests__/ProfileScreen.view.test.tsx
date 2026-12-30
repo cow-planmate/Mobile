@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { Text, TextInput, TouchableOpacity } from 'react-native';
+import { BackHandler, Text, TextInput, TouchableOpacity } from 'react-native';
 import ProfileScreenView from '../ProfileScreen.view';
 import { styles } from '../ProfileScreen.styles';
 import PopupModal from '../../../../components/common/PopupModal';
@@ -15,8 +15,10 @@ const mockVerifyNicknameAvailable =
     typeof verifyNicknameAvailable
   >;
 
+let mockIsFocused = true;
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
+    isFocused: () => mockIsFocused,
     canGoBack: () => true,
     goBack: jest.fn(),
     navigate: jest.fn(),
@@ -252,6 +254,34 @@ describe('ProfileScreenView 한 화면', () => {
     const back = tree!.root.findByProps({ accessibilityLabel: '뒤로 가기' });
     act(() => back.props.onPress());
     expect(textOf(tree!)).toContain('내 취향');
+    act(() => tree!.unmount());
+  });
+
+  it('일정 페이지 위에 다른 화면이 열려 있으면 휴대폰 뒤로 가기를 가로채지 않는다', () => {
+    const listen = jest.spyOn(BackHandler, 'addEventListener');
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <ProfileScreenView {...(BASE_PROPS as any)} user={withPlans} />,
+      );
+    });
+    act(() =>
+      tree!.root
+        .findByProps({ accessibilityLabel: '일정 전체 보기' })
+        .props.onPress(),
+    );
+    const pressBack = listen.mock.calls.at(-1)![1];
+
+    mockIsFocused = false;
+    expect(pressBack()).toBe(false);
+    expect(textOf(tree!)).toContain('일정 관리');
+
+    mockIsFocused = true;
+    act(() => {
+      expect(pressBack()).toBe(true);
+    });
+    expect(textOf(tree!)).toContain('내 취향');
+    listen.mockRestore();
     act(() => tree!.unmount());
   });
 

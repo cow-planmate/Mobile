@@ -594,12 +594,14 @@ export default function ProfileScreenView({
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {
+        // 위에 일정 화면이 열려 있으면 그 화면이 뒤로 가게 넘긴다.
+        if (!navigation.isFocused()) return false;
         goHome();
         return true;
       },
     );
     return () => subscription.remove();
-  }, [page, goHome]);
+  }, [page, goHome, navigation]);
 
   React.useEffect(() => {
     if (user && user.myPlans) {
