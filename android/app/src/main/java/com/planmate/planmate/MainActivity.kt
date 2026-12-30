@@ -14,6 +14,7 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.facebook.react.uimanager.DisplayMetricsHolder
 
 class MainActivity : ReactActivity() {
 
@@ -29,6 +30,21 @@ class MainActivity : ReactActivity() {
     super.onCreate(null)
     WindowCompat.setDecorFitsSystemWindows(window, false)
     shrinkForKeyboard()
+    reloadIfTextScaleChanged()
+  }
+
+  /**
+   * 앱을 켠 채 휴대폰 글자 크기를 바꾸면 이 화면만 다시 만들어지고, React Native는 켤 때 잰
+   * 글자 치수를 계속 쓴다. 배율이 달라졌으면 치수를 다시 재고 앱 화면을 새로 불러온다.
+   */
+  private fun reloadIfTextScaleChanged() {
+    // 앱은 기본보다 작은 글자를 따르지 않으므로 1보다 작은 값은 1과 같다.
+    val scale = application.resources.configuration.fontScale.coerceAtLeast(1f)
+    val previous = appliedTextScale
+    appliedTextScale = scale
+    if (previous == null || previous == scale) return
+    DisplayMetricsHolder.initDisplayMetrics(application)
+    (application as ReactApplication).reactHost?.reload("글자 크기 변경")
   }
 
   /**
@@ -90,5 +106,10 @@ class MainActivity : ReactActivity() {
           ?.currentReactContext
           ?.emitDeviceEvent("keyboardDidShow", event)
     }
+  }
+
+  private companion object {
+    /** 지금 앱 화면이 쓰는 글자 배율. 화면이 다시 만들어져도 남아 있어야 해서 여기에 둔다. */
+    var appliedTextScale: Float? = null
   }
 }
