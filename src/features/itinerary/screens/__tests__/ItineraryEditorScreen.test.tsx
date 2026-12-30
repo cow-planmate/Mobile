@@ -38,6 +38,12 @@ jest.mock('@react-navigation/material-top-tabs', () => {
   };
 });
 
+// 화면을 어떻게 쌓는지는 openViewAfterEdit 테스트에서 본다. 여기서는 보기로 가는지만 본다.
+jest.mock('../../utils/openViewAfterEdit', () => ({
+  openViewAfterEdit: (navigation: any, _key: string, params: unknown) =>
+    navigation.navigate('ItineraryView', params),
+}));
+
 jest.mock('@react-navigation/native', () => ({
   TabActions: {
     jumpTo: jest.fn(),

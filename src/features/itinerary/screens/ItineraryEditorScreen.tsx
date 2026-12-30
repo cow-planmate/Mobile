@@ -67,6 +67,7 @@ import EditAccessGate from '../components/EditAccessGate';
 import { EditRequestPrompt } from '../../notification';
 import { useConnectionNotice } from '../hooks/useConnectionNotice';
 import { CoachmarkProvider, EditorCoachmark } from '../coachmark';
+import { openViewAfterEdit } from '../utils/openViewAfterEdit';
 import type { CoachmarkTargetId } from '../coachmark';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ItineraryEditor'>;
@@ -987,7 +988,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       if (goToView) {
         isCompletingRef.current = true;
         setIsMovedToView(true);
-        navigation.navigate('ItineraryView', {
+        openViewAfterEdit(navigation, route.key, {
           days,
           tripName,
           planId: newPlanId,
@@ -1093,7 +1094,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         void invalidatePlanCaches(queryClient);
       }
 
-      navigation.navigate('ItineraryView', {
+      openViewAfterEdit(navigation, route.key, {
         days,
         tripName,
         planId: route.params.planId,
