@@ -522,7 +522,8 @@ function KakaoMapView(
 
           var marker = new kakao.maps.Marker({
             position: position,
-            map: map
+            map: map,
+            title: place.order + '번 장소 ' + place.name
           });
           // 만들 때 준 0은 무시되어 핀이 그대로 보이므로 따로 숨긴다.
           marker.setOpacity(0);
@@ -682,6 +683,7 @@ function KakaoMapView(
         ref={webViewRef}
         source={{ html }}
         style={mapStyles.webview}
+        accessibilityLabel="장소를 표시한 지도"
         javaScriptEnabled={true}
         domStorageEnabled={true}
         originWhitelist={['*']}
