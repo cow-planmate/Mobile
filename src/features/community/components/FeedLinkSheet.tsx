@@ -53,7 +53,8 @@ export default function FeedLinkSheet({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="링크"
+      title="링크 넣기"
+      titleSize="small"
       compactHeader
       onClose={onClose}
       avoidKeyboard

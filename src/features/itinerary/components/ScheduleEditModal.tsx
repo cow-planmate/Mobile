@@ -133,7 +133,8 @@ export default function ScheduleEditModal({
     <>
       <PopupModal
         visible={visible && step === 'main'}
-        accessibilityLabel="여행 기간 변경"
+        title="여행 기간 변경"
+        titleSize="small"
         compactHeader
         onClose={onClose}
         footerDivider

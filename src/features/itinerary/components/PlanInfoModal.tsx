@@ -79,7 +79,8 @@ export default function PlanInfoModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="일정 정보"
+      title="일정 정보"
+      titleSize="small"
       compactHeader
       onClose={onClose}
       footer={null}

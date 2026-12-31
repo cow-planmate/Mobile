@@ -34,6 +34,21 @@ describe('PopupModal', () => {
     expect(StyleSheet.flatten(title.props.style).fontSize).toBe(normalize(20));
   });
 
+  it('작은 제목은 17이고 옆에 단계나 인원을 붙일 수 있다', () => {
+    const tree = render({ titleSize: 'small', titleNote: '1 / 3' });
+    const title = tree.root.findAll(
+      n =>
+        (n.type as unknown) === 'Text' &&
+        n.props.accessibilityRole === 'header',
+    )[0];
+    expect(StyleSheet.flatten(title.props.style).fontSize).toBe(normalize(17));
+    expect(
+      title.findAll(
+        n => (n.type as unknown) === 'Text' && n.props.children === ' 1 / 3',
+      ),
+    ).toHaveLength(1);
+  });
+
   it('기본 크기는 내용만큼이라 높이를 정하지 않는다', () => {
     expect(style(render(), 'popup-card').height).toBeUndefined();
   });

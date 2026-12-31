@@ -28,6 +28,8 @@ type Props = {
   titleSize?: 'default' | 'small';
   /** 'small' 제목의 줄 수. 문장형 제목은 2를 주면 글자를 키웠을 때 잘리지 않고 다음 줄로 넘어간다. */
   titleLines?: number;
+  /** 'small' 제목 바로 옆에 작게 붙는 글자(단계, 인원 등). */
+  titleNote?: string;
   /** 제목을 화면에 쓰지 않는 창의 스크린 리더용 이름. */
   accessibilityLabel?: string;
   /** 제목 아래에 작게 붙는 보조 줄. 무엇에 대한 창인지 알릴 때 쓴다. */
@@ -104,6 +106,7 @@ export default function PopupModal({
   title,
   titleSize = 'default',
   titleLines = 1,
+  titleNote,
   accessibilityLabel,
   subtitle,
   leading,
@@ -130,6 +133,7 @@ export default function PopupModal({
   const rootStyle = useModalRootStyle();
 
   const isNext = doneAction === 'next';
+  const titleText = title && titleLines > 1 ? keepWords(title) : title;
 
   const Root = avoidKeyboard ? KeyboardAvoidingView : View;
   const rootProps = avoidKeyboard
@@ -232,9 +236,17 @@ export default function PopupModal({
                     titleSize === 'small' && styles.titleSmall,
                   ]}
                   numberOfLines={titleSize === 'small' ? titleLines : undefined}
+                  accessibilityRole={titleSize === 'small' ? 'header' : undefined}
                   accessibilityLabel={titleLines > 1 ? title : undefined}
                 >
-                  {titleLines > 1 ? keepWords(title) : title}
+                  {titleNote ? (
+                    <>
+                      {titleText}
+                      <Text style={styles.titleNote}>{` ${titleNote}`}</Text>
+                    </>
+                  ) : (
+                    titleText
+                  )}
                 </Text>
               ) : null}
               <View
@@ -410,6 +422,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: normalize(17),
     letterSpacing: -0.3,
+  },
+  titleNote: {
+    fontSize: normalize(14),
+    fontFamily: 'Pretendard-Medium',
+    letterSpacing: 0,
+    color: '#6B7280',
+    fontVariant: ['tabular-nums'],
   },
   // 시안: 배경 없는 X. 눌리는 자리는 44.
   closeMark: {

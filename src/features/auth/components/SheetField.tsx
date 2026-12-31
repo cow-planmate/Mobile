@@ -12,6 +12,8 @@ import { AUTH_A, FONTS } from '../authTokens';
 
 type Props = TextInputProps & {
   label: string;
+  /** 창 제목이 이름표를 대신할 때 글자를 숨긴다. 스크린 리더는 그대로 읽는다. */
+  hideLabel?: boolean;
   invalid?: boolean;
   /** 입력칸 오른쪽 안에 놓는 단추. */
   action?: React.ReactNode;
@@ -22,6 +24,7 @@ type Props = TextInputProps & {
 /** 창 안의 입력칸. 이름표는 칸 위에 두고, 쓰는 칸은 파란 테두리, 틀린 칸은 빨간 테두리로 알린다. */
 export default function SheetField({
   label,
+  hideLabel = false,
   invalid = false,
   action,
   autoFocus = false,
@@ -38,7 +41,7 @@ export default function SheetField({
 
   return (
     <View>
-      <Text style={styles.label}>{label}</Text>
+      {!hideLabel && <Text style={styles.label}>{label}</Text>}
       <View
         style={[
           styles.box,

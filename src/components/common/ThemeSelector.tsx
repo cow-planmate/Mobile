@@ -8,6 +8,7 @@ import PopupModal from './PopupModal';
 import EdgeScrollView from '../ui/EdgeScrollView';
 import EmptyState from '../ui/EmptyState';
 import { normalize } from '../../utils/normalize';
+import { FIXED_SLOT_TEXT_SCALE } from '../../utils/textScale';
 import { useAlert } from '../../contexts/AlertContext';
 
 const MAX_PER_CATEGORY = 5;
@@ -185,7 +186,12 @@ export default function ThemeSelector({
 
   const currentThemes = themesByCategory[currentStep] || [];
   const currentSelected = selectedIds[currentStep] || new Set();
-  const categoryName = categories[currentStep]?.name || '';
+  // 목록을 받기 전에도 제목이 비지 않게 한다.
+  const categoryName =
+    categories[currentStep]?.name ??
+    Object.values(CATEGORY_MAP).find(({ id }) => id === (singleCategoryId ?? 0))
+      ?.name ??
+    '';
   const isLoading = loading || pending;
   const isBlocked = isLoading || loadFailed;
   const isLastStep = currentStep === categories.length - 1;
@@ -222,16 +228,25 @@ export default function ThemeSelector({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel={
-        single && categoryName
-          ? `좋아하는 ${categoryName} 키워드`
-          : '취향 고르기'
+      title={`좋아하는 ${categoryName}`}
+      titleSize="small"
+      titleNote={
+        single || isBlocked
+          ? undefined
+          : `${currentStep + 1} / ${categories.length}`
       }
       compactHeader
-      leading={
-        single || isBlocked ? undefined : (
-          <Text style={styles.step}>
-            {currentStep + 1} / {categories.length}
+      headerAction={
+        isBlocked ? undefined : (
+          <Text
+            // 글자를 키워도 제목 옆의 단계(1 / 3)가 잘리지 않게 한다.
+            maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
+            style={[
+              styles.metaCount,
+              currentSelected.size > 0 && styles.metaCountOn,
+            ]}
+          >
+            {currentSelected.size}/{MAX_PER_CATEGORY} 선택됨
           </Text>
         )
       }
@@ -301,18 +316,6 @@ export default function ThemeSelector({
         />
       ) : (
         <View style={[styles.body, !single && styles.bodyStep]}>
-          <View style={styles.meta}>
-            <Text style={styles.metaTitle}>좋아하는 {categoryName}</Text>
-            <Text
-              style={[
-                styles.metaCount,
-                currentSelected.size > 0 && styles.metaCountOn,
-              ]}
-            >
-              {currentSelected.size}/{MAX_PER_CATEGORY} 선택됨
-            </Text>
-          </View>
-
           <EdgeScrollView
             hideBottomEdge
             showsVerticalScrollIndicator={false}
@@ -353,13 +356,6 @@ export default function ThemeSelector({
 }
 
 const styles = StyleSheet.create({
-  step: {
-    marginLeft: normalize(-4),
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
-    fontVariant: ['tabular-nums'],
-  },
   body: {
     flexShrink: 1,
     paddingHorizontal: normalize(16),
@@ -367,24 +363,12 @@ const styles = StyleSheet.create({
   // 갈래마다 키워드 수가 달라도 단계를 넘길 때 창이 출렁이지 않게 한다.
   bodyStep: { minHeight: normalize(216) },
   loading: {
-    height: normalize(204),
+    height: normalize(168),
     alignItems: 'center',
     justifyContent: 'center',
   },
   loadFailed: {
     height: normalize(216),
-  },
-  meta: {
-    height: normalize(24),
-    marginBottom: normalize(12),
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  metaTitle: {
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
   },
   metaCount: {
     fontSize: normalize(13),

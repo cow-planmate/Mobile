@@ -107,12 +107,9 @@ describe('SearchLocationModal 시·도와 세부 지역', () => {
     expect(all.indexOf('경기')).toBeLessThan(all.indexOf('전남광주'));
   });
 
-  it('창 제목 글자는 없고 스크린 리더용 이름만 있다', async () => {
+  it('창 제목을 보여 준다', async () => {
     const tree = await mount();
-    expect(texts(tree)).not.toContain('여행지 선택');
-    expect(
-      tree.root.findByProps({ testID: 'popup-card' }).props.accessibilityLabel,
-    ).toBe('여행지 선택');
+    expect(texts(tree)).toContain('여행지 선택');
   });
 
   it('시·도를 고르기 전에는 세부 지역이 없고 다음 버튼이 막혀 있다', async () => {

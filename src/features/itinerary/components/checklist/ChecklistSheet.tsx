@@ -424,7 +424,8 @@ export default function ChecklistSheet({
     <PopupModal
       visible={visible}
       onClose={onClose}
-      accessibilityLabel="체크리스트"
+      title="체크리스트"
+      titleSize="small"
       compactHeader
       size="fixed"
       fixedHeight={CHECKLIST_SHEET_HEIGHT}

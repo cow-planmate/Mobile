@@ -77,7 +77,8 @@ export default function FeedbackModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="의견 보내기"
+      title="의견 보내기"
+      titleSize="small"
       compactHeader
       avoidKeyboard
       footerDivider
@@ -108,7 +109,6 @@ export default function FeedbackModal({
       }
     >
       <View style={styles.group}>
-        <Text style={styles.label}>의견</Text>
         <TextInput
           style={styles.input}
           value={content}
@@ -130,13 +130,6 @@ const styles = StyleSheet.create({
   group: {
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(18),
-  },
-  label: {
-    marginBottom: normalize(8),
-    fontSize: normalize(14),
-    lineHeight: normalize(20),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
   },
   input: {
     height: normalize(160),

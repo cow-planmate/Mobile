@@ -95,6 +95,9 @@ export default function ConsentDialog({
           ]}
         >
           <View style={styles.header}>
+            <Text style={styles.title} accessibilityRole="header">
+              개인정보 수집·이용 동의
+            </Text>
             <Touch
               onPress={onClose}
               style={styles.closeButton}
@@ -111,7 +114,6 @@ export default function ConsentDialog({
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator
           >
-            <Text style={styles.name}>개인정보 수집·이용 동의</Text>
             <Text style={styles.summary}>{SUMMARY}</Text>
             {getSections(collectedItems).map(section => (
               <View key={section.title} style={styles.section}>
@@ -152,9 +154,17 @@ const styles = StyleSheet.create({
   header: {
     height: sf(48),
     paddingTop: sf(4),
+    paddingLeft: sf(20),
     paddingRight: sf(8),
-    alignItems: 'flex-end',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  title: {
+    flex: 1,
+    fontSize: sp(17),
+    letterSpacing: -0.3,
+    fontFamily: FONTS.bold,
+    color: AUTH_A.text,
   },
   closeButton: {
     width: sf(44),
@@ -173,12 +183,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: sf(20),
     paddingTop: sf(16),
     paddingBottom: sf(24),
-  },
-  name: {
-    fontSize: sp(13),
-    fontFamily: FONTS.medium,
-    color: AUTH_A.textMuted,
-    marginBottom: sf(8),
   },
   summary: {
     fontSize: sp(15),

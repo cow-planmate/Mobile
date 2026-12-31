@@ -94,7 +94,8 @@ export default function DayTimesSheet({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="하루 시간"
+      title="하루 시간"
+      titleSize="small"
       compactHeader
       onClose={onClose}
       footerDivider

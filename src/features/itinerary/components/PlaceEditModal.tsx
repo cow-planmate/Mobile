@@ -274,7 +274,8 @@ export default function PlaceEditModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="시간·메모 수정"
+      title="시간·메모 수정"
+      titleSize="small"
       compactHeader
       onClose={handleClose}
       avoidKeyboard

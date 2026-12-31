@@ -414,7 +414,7 @@ describe('ShareModal', () => {
     act(() => tree.unmount());
   });
 
-  it('제목 없이 구역 머리글로 나눈다', async () => {
+  it('창 제목 아래를 구역 머리글로 나눈다', async () => {
     mockGetEditors.mockResolvedValue([{ userId: 1, nickname: '홍길동' }] as any);
     const tree = await mountShare();
     const headers = tree.root.findAll(
@@ -422,6 +422,7 @@ describe('ShareModal', () => {
         (n.type as unknown) === 'Text' && n.props.accessibilityRole === 'header',
     );
     expect(headers.map(h => [h.props.children].flat()[0])).toEqual([
+      '공유 및 초대',
       '링크로 공유',
       '편집자 초대',
       '편집자',

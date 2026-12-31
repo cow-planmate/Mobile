@@ -288,19 +288,17 @@ describe('ChecklistSheet', () => {
     ]);
   });
 
-  it('제목 글자 없이 창 이름만 스크린 리더에 알린다', () => {
+  it('창 제목을 보여 준다', () => {
     let component: renderer.ReactTestRenderer;
     act(() => {
       component = renderer.create(
         <ChecklistSheet visible onClose={jest.fn()} planId="plan-id" />,
       );
     });
-    const card = component!.root.findByProps({ testID: 'popup-card' });
-    expect(card.props.accessibilityLabel).toBe('체크리스트');
     const texts = component!.root
       .findAll(n => (n.type as unknown) === 'Text')
       .map(n => n.props.children);
-    expect(texts).not.toContain('여행 준비');
+    expect(texts).toContain('체크리스트');
   });
 
   it('보기 화면에서는 체크와 추가만 된다', () => {

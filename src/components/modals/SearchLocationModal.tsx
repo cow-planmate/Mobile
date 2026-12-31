@@ -390,7 +390,9 @@ export default function SearchLocationModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="여행지 선택"
+      title="여행지 선택"
+      titleSize="small"
+      compactHeader
       onClose={onClose}
       onDone={handleDone}
       doneAction={doneAction}

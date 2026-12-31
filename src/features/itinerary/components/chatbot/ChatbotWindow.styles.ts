@@ -51,12 +51,18 @@ export const styles = StyleSheet.create({
   head: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
     paddingTop: normalize(6),
     paddingRight: normalize(8),
     paddingBottom: normalize(4),
-    paddingLeft: normalize(16),
+    paddingLeft: normalize(20),
     backgroundColor: '#FFFFFF',
+  },
+  headTitle: {
+    flex: 1,
+    fontSize: normalize(17),
+    letterSpacing: -0.3,
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
   headClose: {
     width: normalize(44),

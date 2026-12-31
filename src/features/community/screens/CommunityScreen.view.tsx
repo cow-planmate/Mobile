@@ -396,7 +396,9 @@ export default function CommunityScreenView({
       {/* 여행기 상세 필터와 같은 틀. 질문 게시판만 답변 상태 줄이 더 있다. */}
       <PopupModal
         visible={isFilterVisible}
-        accessibilityLabel="필터"
+        title="필터"
+        titleSize="small"
+        compactHeader
         onClose={() => setFilterVisible(false)}
         headerAction={
           <Touch

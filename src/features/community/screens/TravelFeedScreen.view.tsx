@@ -210,7 +210,9 @@ export default function TravelFeedScreenView({
 
       <PopupModal
         visible={isFilterVisible}
-        accessibilityLabel="상세 필터"
+        title="필터"
+        titleSize="small"
+        compactHeader
         onClose={onCloseFilter}
         size="fixed"
         fixedHeightRatio={0.7}

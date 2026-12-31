@@ -36,9 +36,9 @@ const inviteButtons = (tree: renderer.ReactTestRenderer) =>
   );
 
 describe('ParticipantsModal', () => {
-  it('내용 위 머리글에 접속한 인원을 함께 적는다', () => {
+  it('제목 옆에 접속한 인원을 함께 적는다', () => {
     const tree = render({ users: [ME, FRIEND] });
-    expect(texts(tree)).toContain('2명');
+    expect(texts(tree)).toContain(' 2명');
     expect(texts(tree)).not.toContain('현재 편집자');
   });
 

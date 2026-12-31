@@ -49,7 +49,9 @@ export default function ParticipantsModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="지금 접속 중"
+      title="지금 접속 중"
+      titleSize="small"
+      titleNote={`${users.length}명`}
       onClose={onClose}
       compactHeader
       // 인원과 상관없이 같은 높이로 둔다. 사람이 많으면 목록만 스크롤된다.
@@ -82,9 +84,6 @@ export default function ParticipantsModal({
         ) : null
       }
     >
-      <Text style={styles.heading} accessibilityRole="header">
-        지금 접속 중 <Text style={styles.headingCount}>{users.length}명</Text>
-      </Text>
       <EdgeScrollView
         frameStyle={styles.listFrame}
         contentContainerStyle={styles.list}
@@ -147,20 +146,6 @@ export default function ParticipantsModal({
 const PARTICIPANTS_SHEET_HEIGHT = normalize(392);
 
 const styles = StyleSheet.create({
-  heading: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(16),
-    paddingBottom: normalize(4),
-    fontSize: normalize(16),
-    lineHeight: normalize(22),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-  },
-  headingCount: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
-  },
   listFrame: { flex: 1 },
   list: {
     flexGrow: 1,

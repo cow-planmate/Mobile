@@ -239,7 +239,9 @@ export default function CalendarModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel={fixedDays ? '출발일 선택' : '여행 기간 선택'}
+      title={fixedDays ? '출발일 선택' : '여행 기간 선택'}
+      titleSize="small"
+      compactHeader
       footerDivider
       onClose={onClose}
       onDone={handleDone}

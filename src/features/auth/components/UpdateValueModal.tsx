@@ -48,7 +48,8 @@ export default function UpdateValueModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel={title}
+      title={title}
+      titleSize="small"
       compactHeader
       avoidKeyboard
       footerDivider
@@ -72,6 +73,7 @@ export default function UpdateValueModal({
       <View style={styles.group}>
         <SheetField
           label={label}
+          hideLabel
           value={value}
           onChangeText={setValue}
           placeholder={label}
@@ -89,7 +91,6 @@ export default function UpdateValueModal({
 const styles = StyleSheet.create({
   group: {
     paddingHorizontal: normalize(16),
-    paddingTop: normalize(4),
     paddingBottom: normalize(18),
   },
   button: {

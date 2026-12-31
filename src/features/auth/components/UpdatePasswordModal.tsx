@@ -172,7 +172,8 @@ export default function UpdatePasswordModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="비밀번호 변경"
+      title="비밀번호 변경"
+      titleSize="small"
       compactHeader
       avoidKeyboard
       footerDivider

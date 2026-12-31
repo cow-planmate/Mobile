@@ -826,6 +826,9 @@ export default function ChatbotWindow({
       style={[styles.window, { top: WINDOW_TOP, bottom }]}
     >
       <View style={styles.head}>
+        <Text style={styles.headTitle} accessibilityRole="header">
+          AI 여행 도우미
+        </Text>
         {/* 웹은 진입 단추만으로 여닫지만, 앱은 그 단추가 추천 장소 시트를
             올리면 가려진다. 닫을 자리가 사라지지 않게 여기에도 둔다. */}
         <Touch

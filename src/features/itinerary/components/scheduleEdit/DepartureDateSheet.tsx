@@ -191,7 +191,8 @@ export default function DepartureDateSheet({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="출발일 선택"
+      title="출발일 변경"
+      titleSize="small"
       compactHeader
       onClose={onClose}
       footerDivider

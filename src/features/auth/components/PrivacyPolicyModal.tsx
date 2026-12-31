@@ -1,27 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Dimensions,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import Touch from '../../../components/ui/Touch';
-import Animated, {
-  Easing,
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import X from 'lucide-react-native/dist/esm/icons/x';
-import { COLORS, RADIUS, TYPO } from '../authTokens';
-import { sf, sp } from '../../../utils/normalize';
-
-const ENTER_MS = 280;
-const EXIT_MS = 220;
+import EdgeScrollView from '../../../components/ui/EdgeScrollView';
+import PopupModal from '../../../components/common/PopupModal';
+import { normalize } from '../../../utils/normalize';
 
 type PrivacyVariant = 'policy' | 'consent';
 
@@ -117,232 +99,95 @@ export default function PrivacyPolicyModal({
   variant,
 }: PrivacyPolicyModalProps) {
   const content = CONTENT[variant];
-  const [mounted, setMounted] = useState(visible);
-
-  const progress = useSharedValue(0);
-  // 높이를 재기 전에는 화면 높이로 두어 첫 프레임이 화면 밖에서 시작하도록 한다.
-  const sheetHeight = useSharedValue(Dimensions.get('window').height);
-
-  useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      progress.value = withTiming(1, {
-        duration: ENTER_MS,
-        easing: Easing.out(Easing.cubic),
-      });
-      return;
-    }
-    progress.value = withTiming(
-      0,
-      { duration: EXIT_MS, easing: Easing.in(Easing.cubic) },
-      finished => {
-        if (finished) runOnJS(setMounted)(false);
-      },
-    );
-  }, [visible, progress]);
-
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-  }));
-
-  // 레이아웃 애니메이션은 Modal 안에서 종료 후에도 시트를 상태바 높이만큼
-  // 위에 남겨 아래가 비친다. transform은 레이아웃을 건드리지 않아 안전하다.
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - progress.value) * sheetHeight.value }],
-  }));
 
   return (
-    <Modal
-      visible={mounted}
-      transparent
-      animationType="none"
-      onRequestClose={onClose}
-    >
-      <View style={styles.overlay} accessibilityViewIsModal>
-        <Animated.View style={[styles.backdrop, backdropStyle]}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={onClose}
-            accessible={false}
-            importantForAccessibility="no"
-          />
-        </Animated.View>
-
-        <Animated.View
-          onLayout={event => {
-            sheetHeight.value = event.nativeEvent.layout.height;
-          }}
-          style={[styles.modal, sheetStyle]}
+    <PopupModal
+      visible={visible}
+      title={content.title}
+      titleSize="small"
+      compactHeader
+      size="fixed"
+      footerDivider
+      onClose={onClose}
+      footer={
+        <Touch
+          big
+          style={styles.closeButton}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={content.closeLabel}
         >
-          <View style={styles.handleBar} />
-
-          <View style={styles.header}>
-            <View style={styles.titleBlock}>
-              <Text style={styles.title}>{content.title}</Text>
-              {content.subtitle ? (
-                <Text style={styles.subtitle}>{content.subtitle}</Text>
-              ) : null}
-            </View>
-            <Touch
-              onPress={onClose}
-              style={styles.closeIcon}
-              accessibilityRole="button"
-              accessibilityLabel={`${content.title} 닫기`}
-            >
-              <X size={sf(20)} color={COLORS.textSecondary} />
-            </Touch>
+          <Text style={styles.closeButtonText}>{content.closeLabel}</Text>
+        </Touch>
+      }
+    >
+      <EdgeScrollView
+        hideBottomEdge
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator
+      >
+        {content.subtitle ? (
+          <Text style={styles.subtitle}>{content.subtitle}</Text>
+        ) : null}
+        {content.sections.map(section => (
+          <View key={section.title} style={styles.section}>
+            <Text style={styles.sectionTitle}>{section.title}</Text>
+            {section.bullets.map(bullet => (
+              <View key={bullet} style={styles.bulletRow}>
+                <Text style={styles.bullet}>•</Text>
+                <Text style={[styles.bullet, styles.bulletText]}>{bullet}</Text>
+              </View>
+            ))}
           </View>
-
-          <View style={styles.scrollBox}>
-            <ScrollView
-              style={styles.scroll}
-              contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator
-              persistentScrollbar
-            >
-              {content.sections.map(section => (
-                <View key={section.title} style={styles.sectionBlock}>
-                  <Text style={styles.sectionTitle}>{section.title}</Text>
-                  {section.bullets.map(bullet => (
-                    <Text key={bullet} style={styles.bullet}>
-                      • {bullet}
-                    </Text>
-                  ))}
-                </View>
-              ))}
-              {content.contact ? (
-                <Text style={styles.contact}>{content.contact}</Text>
-              ) : null}
-            </ScrollView>
-          </View>
-
-          <Touch
-            big
-            style={styles.closeButton}
-            onPress={onClose}
-            accessibilityRole="button"
-          >
-            <Text style={styles.closeButtonText}>{content.closeLabel}</Text>
-          </Touch>
-        </Animated.View>
-      </View>
-    </Modal>
+        ))}
+        {content.contact ? (
+          <Text style={[styles.bullet, styles.section]}>{content.contact}</Text>
+        ) : null}
+      </EdgeScrollView>
+    </PopupModal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
-  },
-  modal: {
-    width: '100%',
-    height: '85%',
-    backgroundColor: COLORS.surfaceRaised,
-    borderTopLeftRadius: sf(24),
-    borderTopRightRadius: sf(24),
-    paddingHorizontal: sf(20),
-    paddingTop: sf(12),
-    paddingBottom: sf(24),
-  },
-  handleBar: {
-    width: sf(36),
-    height: sf(4),
-    borderRadius: sf(2),
-    backgroundColor: COLORS.border,
-    alignSelf: 'center',
-    marginBottom: sf(14),
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: sf(12),
-  },
-  titleBlock: {
-    flex: 1,
+  content: {
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(18),
   },
   subtitle: {
-    fontSize: sp(TYPO.caption.fontSize),
-    lineHeight: sp(TYPO.caption.lineHeight),
-    letterSpacing: TYPO.caption.letterSpacing,
-    fontFamily: TYPO.caption.fontFamily,
-    color: COLORS.textDisabled,
-    marginTop: sf(2),
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
+    fontFamily: 'Pretendard-Regular',
+    color: '#6B7280',
   },
-  contact: {
-    fontSize: sp(13),
-    lineHeight: sp(20),
-    fontFamily: TYPO.label.fontFamily,
-    color: COLORS.textSecondary,
-  },
-  title: {
-    fontSize: sp(TYPO.headline.fontSize),
-    lineHeight: sp(TYPO.headline.lineHeight),
-    letterSpacing: TYPO.headline.letterSpacing,
-    fontFamily: TYPO.headline.fontFamily,
-    color: COLORS.text,
-  },
-  closeIcon: {
-    width: sf(44),
-    height: sf(44),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: sf(-8),
-  },
-  scrollBox: {
-    flex: 1,
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingHorizontal: sf(14),
-    paddingTop: sf(12),
-    marginBottom: sf(16),
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: sf(14),
-  },
-  sectionBlock: {
-    marginBottom: sf(16),
-  },
+  section: { marginTop: normalize(18) },
   sectionTitle: {
-    fontSize: sp(TYPO.label.fontSize),
-    lineHeight: sp(TYPO.label.lineHeight),
-    letterSpacing: TYPO.label.letterSpacing,
-    fontFamily: TYPO.label.fontFamily,
-    color: COLORS.text,
-    marginBottom: sf(6),
+    fontSize: normalize(15),
+    lineHeight: normalize(22),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+  },
+  bulletRow: {
+    flexDirection: 'row',
+    gap: normalize(6),
+    marginTop: normalize(4),
   },
   bullet: {
-    fontSize: sp(13.5),
-    lineHeight: sp(21),
-    letterSpacing: TYPO.caption.letterSpacing,
-    fontFamily: TYPO.body.fontFamily,
-    color: COLORS.textSecondary,
-    marginBottom: sf(4),
-    paddingLeft: sf(4),
+    fontSize: normalize(14),
+    lineHeight: normalize(21),
+    fontFamily: 'Pretendard-Regular',
+    color: '#4B5563',
   },
+  bulletText: { flex: 1 },
   closeButton: {
-    height: sf(52),
-    width: '100%',
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.md,
+    height: normalize(56),
+    borderRadius: normalize(16),
+    backgroundColor: '#F1F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeButtonText: {
-    fontSize: sp(TYPO.button.fontSize),
-    lineHeight: sp(TYPO.button.lineHeight),
-    letterSpacing: TYPO.button.letterSpacing,
-    fontFamily: TYPO.button.fontFamily,
-    color: COLORS.onPrimary,
+    fontSize: normalize(16),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
   },
 });

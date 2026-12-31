@@ -167,9 +167,10 @@ export default function ReportPostButton({
 
       <PopupModal
         visible={open}
-        accessibilityLabel={
-          submitted ? '신고 완료' : feed ? '여행기 신고' : '게시글 신고'
-        }
+        // 접수한 뒤에는 "신고를 접수했어요"가 제목을 대신한다.
+        title={submitted ? undefined : feed ? '여행기 신고' : '게시글 신고'}
+        titleSize="small"
+        accessibilityLabel="신고 완료"
         compactHeader
         onClose={handleClose}
         avoidKeyboard

@@ -1538,7 +1538,8 @@ export default function ProfileScreenView({
 
       <PopupModal
         visible={editModalVisible}
-        accessibilityLabel="프로필 수정"
+        title="프로필 수정"
+        titleSize="small"
         compactHeader
         avoidKeyboard
         footerDivider
@@ -1785,7 +1786,7 @@ export default function ProfileScreenView({
 
       <MenuModal
         visible={isPhotoMenuVisible}
-        accessibilityLabel="프로필 사진 고르기"
+        title="프로필 사진 고르기"
         bottomGap={insets.bottom + normalize(24)}
         options={
           user.profileImageUrl
@@ -1798,7 +1799,7 @@ export default function ProfileScreenView({
 
       <UpdateValueModal
         visible={isRenameVisible}
-        title="제목 바꾸기"
+        title="일정 제목 바꾸기"
         label="일정 제목"
         initialValue={menuPlan?.planName ?? ''}
         maxLength={PLAN_NAME_MAX_LENGTH}

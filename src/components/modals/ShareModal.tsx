@@ -299,7 +299,8 @@ export default function ShareModal({
   return (
     <PopupModal
       visible={visible}
-      accessibilityLabel="공유 및 초대"
+      title="공유 및 초대"
+      titleSize="small"
       onClose={onClose}
       footer={null}
       compactHeader
