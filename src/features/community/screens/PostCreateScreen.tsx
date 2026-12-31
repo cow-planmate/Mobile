@@ -23,6 +23,8 @@ import {
   boardLabel,
   POST_TITLE_MAX_LENGTH,
 } from '../constants/board';
+import WritingDraftNotice from '../components/WritingDraftNotice';
+import { useWritingDraft } from '../hooks/useWritingDraft';
 import { useCreatePost, usePost, useUpdatePost } from '../hooks/queries';
 import { buildPostPayload } from '../utils/postPayload';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
@@ -78,11 +80,30 @@ export default function PostCreateScreen() {
 
   const { isSubmitting, runExclusive } = useSubmitLock();
 
+  const { restoredAt, endDraft, forgetRestored } = useWritingDraft({
+    kind: 'post',
+    enabled: !isEditMode,
+    draft: title.trim() || content.trim() ? { category, title, content } : null,
+    onRestore: saved => {
+      setCategory(saved.category);
+      setTitle(saved.title);
+      setContent(saved.content);
+    },
+  });
+
+  const handleStartNew = () => {
+    forgetRestored();
+    setCategory(initialForm.current.category);
+    setTitle('');
+    setContent('');
+  };
+
   const { allowLeave } = useUnsavedChangesPrompt({
     hasUnsavedChanges:
       title !== initialForm.current.title ||
       content !== initialForm.current.content ||
       category !== initialForm.current.category,
+    onLeave: endDraft,
   });
 
   const canSubmit =
@@ -160,6 +181,14 @@ export default function PostCreateScreen() {
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
       >
+        {restoredAt !== null && (
+          <WritingDraftNotice
+            kind="post"
+            savedAt={restoredAt}
+            disabled={isSubmitting}
+            onStartNew={handleStartNew}
+          />
+        )}
         <View style={styles.card}>
           <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>
             게시판

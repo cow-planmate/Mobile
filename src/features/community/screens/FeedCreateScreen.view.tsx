@@ -19,6 +19,7 @@ import FallbackImage from '../../../components/common/FallbackImage';
 import PopupModal from '../../../components/common/PopupModal';
 import SearchLocationModal from '../../../components/common/SearchLocationModal';
 import { EmptyState } from '../../../components/ui';
+import WritingDraftNotice from '../components/WritingDraftNotice';
 import FeedEditor from '../components/FeedEditor';
 import FeedEditorToolbar, {
   type FeedEditorToolbarProps,
@@ -71,6 +72,11 @@ export interface FeedCreateScreenViewProps {
   previewDays: any[];
   initialHtml: string | null;
   onChangeContentHtml: (html: string) => void;
+  /** 값이 바뀌면 편집기를 새 내용으로 다시 띄운다. */
+  editorKey?: number;
+  /** 불러온 여행기를 저장했던 때. 불러온 것이 없으면 null. */
+  draftSavedAt?: number | null;
+  onStartNew?: () => void;
   onBodyImageUploaded: (url: string) => void;
   planSearch: string;
   onChangePlanSearch: (search: string) => void;
@@ -143,6 +149,9 @@ export function FeedCreateScreenView({
   previewDays,
   initialHtml,
   onChangeContentHtml,
+  editorKey,
+  draftSavedAt = null,
+  onStartNew,
   onBodyImageUploaded,
   planSearch,
   onChangePlanSearch,
@@ -175,6 +184,14 @@ export function FeedCreateScreenView({
         contentContainerStyle={styles.body}
         keyboardShouldPersistTaps="handled"
       >
+        {draftSavedAt !== null && onStartNew && (
+          <WritingDraftNotice
+            kind="feed"
+            savedAt={draftSavedAt}
+            disabled={isSubmitting}
+            onStartNew={onStartNew}
+          />
+        )}
         <View style={styles.group}>
           <Text style={styles.section}>기본 정보</Text>
           <View style={styles.fieldLabelRow}>
@@ -461,6 +478,7 @@ export function FeedCreateScreenView({
             </>
           ) : (
             <FeedEditor
+              key={editorKey}
               heading={<Text style={styles.section}>여행 후기</Text>}
               onToolbarChange={setEditorToolbar}
               initialHtml={initialHtml}

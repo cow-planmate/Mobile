@@ -6,6 +6,11 @@ interface UnsavedChangesPromptOptions {
   hasUnsavedChanges: boolean;
   title?: string;
   message?: string;
+  /**
+   * 등록했거나 나가기로 해서 화면을 정말 떠날 때 부른다. 앱이 꺼져서 화면이
+   * 사라질 때는 부르지 않는다.
+   */
+  onLeave?: () => void;
 }
 
 /**
@@ -18,10 +23,13 @@ export function useUnsavedChangesPrompt({
   hasUnsavedChanges,
   title = '글쓰기를 그만둘까요?',
   message = '작성 중인 내용은 사라져요.',
+  onLeave,
 }: UnsavedChangesPromptOptions) {
   const navigation = useNavigation<any>();
   const { showAlert } = useAlert();
   const bypassRef = useRef(false);
+  const onLeaveRef = useRef(onLeave);
+  onLeaveRef.current = onLeave;
 
   const allowLeave = useCallback(() => {
     bypassRef.current = true;
@@ -30,7 +38,10 @@ export function useUnsavedChangesPrompt({
   useEffect(
     () =>
       navigation.addListener('beforeRemove', (e: any) => {
-        if (bypassRef.current || !hasUnsavedChanges) return;
+        if (bypassRef.current || !hasUnsavedChanges) {
+          onLeaveRef.current?.();
+          return;
+        }
 
         e.preventDefault();
         showAlert({
@@ -43,6 +54,7 @@ export function useUnsavedChangesPrompt({
               style: 'destructive',
               onPress: () => {
                 bypassRef.current = true;
+                onLeaveRef.current?.();
                 navigation.dispatch(e.data.action);
               },
             },

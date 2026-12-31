@@ -2,6 +2,8 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { Text, TextInput, TouchableOpacity } from 'react-native';
 import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { WRITING_DRAFTS_KEY } from '../../../../constants/storageKeys';
 import { launchImageLibrary } from 'react-native-image-picker';
 import FeedCreateScreen from '../FeedCreateScreen';
 
@@ -783,6 +785,38 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
       expect(mockDeleteCommunityImage).not.toHaveBeenCalled();
     });
 
+    it('앱이 꺼져 화면이 사라지면 쓰던 여행기와 올린 사진을 남긴다', async () => {
+      await AsyncStorage.setItem('accessToken', 'token');
+      const tree = render();
+      await flush();
+      const html = `<p>바다</p><img src="${KEPT}">`;
+      act(() => {
+        mockEditorProps.onImageUploaded?.(KEPT);
+        tree.root
+          .findByProps({ accessibilityLabel: '여행기 설명' })
+          .props.onChangeText(html);
+      });
+      act(() => tree.unmount());
+      await flush();
+      expect(mockDeleteCommunityImage).not.toHaveBeenCalled();
+
+      const again = render();
+      await flush();
+      expect(
+        again.root.findByProps({ accessibilityLabel: '여행기 설명' }).props
+          .defaultValue,
+      ).toBe(html);
+      expect(textsOf(again)).toContain('새로 쓰기');
+
+      // 불러온 뒤 등록하지 않고 나가면 앞서 올린 사진도 지운다.
+      act(() => mockUnsavedChanges.mock.lastCall[0].onLeave());
+      act(() => again.unmount());
+      await flush();
+      expect(mockDeleteCommunityImage).toHaveBeenCalledWith(KEPT);
+      expect(await AsyncStorage.getItem(WRITING_DRAFTS_KEY)).toBeNull();
+      await AsyncStorage.clear();
+    });
+
     it('등록하지 않고 나가면 올린 사진을 모두 지운다', async () => {
       const tree = render();
       act(() => {
@@ -790,6 +824,7 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
         mockEditorProps.onImageUploaded?.(REMOVED);
       });
 
+      act(() => mockUnsavedChanges.mock.lastCall[0].onLeave());
       act(() => tree.unmount());
       await flush();
 

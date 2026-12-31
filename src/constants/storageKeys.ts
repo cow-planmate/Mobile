@@ -39,10 +39,14 @@ export const EDITOR_COACHMARK_KEY = 'editorCoachmarkSeen';
 // 계정에 속한 내용이라 로그아웃하면 지운다.
 export const UNSENT_EDITS_KEY = 'unsentPlanEdits';
 
+// 등록하지 않은 채 쓰던 게시글과 여행기. 계정에 속한 내용이라 로그아웃하면 지운다.
+export const WRITING_DRAFTS_KEY = 'writingDrafts';
+
 export const LOGOUT_CLEARED_KEYS = [
   ...AUTH_STORAGE_KEYS,
   ...FCM_STORAGE_KEYS,
   UNSENT_EDITS_KEY,
+  WRITING_DRAFTS_KEY,
 ];
 
 // 탈퇴처럼 계정 흔적까지 지워야 하는 경우에만 추가로 비우는 키.

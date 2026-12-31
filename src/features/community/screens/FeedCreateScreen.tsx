@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
+import { Image } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -12,6 +13,7 @@ import {
   NETWORK_ERROR_MESSAGE,
 } from '../../../utils/errorHandler';
 import { FeedStackParamList } from '../../../navigation/types';
+import { useWritingDraft } from '../hooks/useWritingDraft';
 import { useCreatePost, usePost, useUpdatePost } from '../hooks/queries';
 import { asBlocks, blocksToText, textToBlocks } from '../utils/blocks';
 import { blocksToHtml, htmlToBlocks } from '../utils/richText';
@@ -77,6 +79,8 @@ export default function FeedCreateScreen() {
   const [initialHtml, setInitialHtml] = useState<string | null>(
     isEditMode ? null : '',
   );
+  // 편집기는 처음 받은 내용만 그린다. 내용을 통째로 갈 때는 새로 띄운다.
+  const [editorKey, setEditorKey] = useState(0);
   const [thumbnailUrl, setThumbnailUrl] = useState('');
   const initialForm = useRef({ title: '', content: '', thumbnailUrl: '' });
   const [includeMemo, setIncludeMemo] = useState(false);
@@ -108,7 +112,6 @@ export default function FeedCreateScreen() {
     () => createBodyImageTracker(deleteCommunityImage),
     [],
   );
-  useEffect(() => () => bodyImages.discardAll(), [bodyImages]);
   const handleBodyImageUploaded = (url: string) => {
     if (isMountedRef.current) {
       bodyImages.track(url);
@@ -232,17 +235,78 @@ export default function FeedCreateScreen() {
         comparableHtml(initialForm.current.content),
     [contentHtml],
   );
+  const hasUnsavedChanges =
+    title !== initialForm.current.title ||
+    isContentChanged ||
+    thumbnailUrl !== initialForm.current.thumbnailUrl ||
+    thumbnailFile !== null ||
+    snapshot !== null ||
+    region !== '' ||
+    dayCount !== 1 ||
+    includeMemo;
+
+  const { restoredAt, endDraft, forgetRestored } = useWritingDraft({
+    kind: 'feed',
+    enabled: !isEditMode,
+    draft: hasUnsavedChanges
+      ? {
+          title,
+          region,
+          dayCount,
+          contentHtml,
+          thumbnailUrl,
+          thumbnailFile,
+          snapshot,
+          includeMemo,
+        }
+      : null,
+    onRestore: saved => {
+      setTitle(saved.title);
+      setRegion(saved.region);
+      setDayCount(saved.dayCount);
+      setContentHtml(saved.contentHtml);
+      setInitialHtml(saved.contentHtml);
+      setEditorKey(current => current + 1);
+      setThumbnailUrl(saved.thumbnailUrl);
+      setThumbnailFile(saved.thumbnailFile);
+      setSnapshot(saved.snapshot);
+      setIncludeMemo(saved.includeMemo);
+      // 앞서 올려 둔 본문 사진도 등록하지 않으면 지울 수 있게 장부에 다시 적는다.
+      collectImageUrls(htmlToBlocks(saved.contentHtml)).forEach(url =>
+        bodyImages.track(url),
+      );
+      // 고른 사진은 임시 파일이라 그사이 지워졌을 수 있다. 없으면 고르지 않은 것으로 둔다.
+      const savedFile = saved.thumbnailFile;
+      if (savedFile) {
+        Image.getSize(savedFile.uri).catch(() => {
+          setThumbnailFile(current => (current === savedFile ? null : current));
+        });
+      }
+    },
+  });
+
+  const handleStartNew = () => {
+    forgetRestored();
+    bodyImages.discardAll();
+    setTitle('');
+    setRegion('');
+    setDayCount(1);
+    setContentHtml('');
+    setInitialHtml('');
+    setEditorKey(current => current + 1);
+    setThumbnailUrl('');
+    setThumbnailFile(null);
+    setSnapshot(null);
+    setIncludeMemo(false);
+  };
+
   const { allowLeave } = useUnsavedChangesPrompt({
-    hasUnsavedChanges:
-      title !== initialForm.current.title ||
-      isContentChanged ||
-      thumbnailUrl !== initialForm.current.thumbnailUrl ||
-      thumbnailFile !== null ||
-      snapshot !== null ||
-      region !== '' ||
-      dayCount !== 1 ||
-      includeMemo,
+    hasUnsavedChanges,
     title: '여행기 쓰기를 그만둘까요?',
+    onLeave: () => {
+      endDraft();
+      bodyImages.discardAll();
+    },
   });
 
   // 서버는 여행기에 지역을 요구한다. 일정을 붙였으면 거기서 따오고, 아니면
@@ -413,6 +477,9 @@ export default function FeedCreateScreen() {
       previewDays={previewDays}
       initialHtml={initialHtml}
       onChangeContentHtml={setContentHtml}
+      editorKey={editorKey}
+      draftSavedAt={restoredAt}
+      onStartNew={handleStartNew}
       onBodyImageUploaded={handleBodyImageUploaded}
       planSearch={planSearch}
       onChangePlanSearch={setPlanSearch}
