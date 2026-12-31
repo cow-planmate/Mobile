@@ -62,6 +62,7 @@ import {
   itineraryEntries,
 } from '../utils/itineraryEntries';
 import { styles, COLORS } from './FeedDetailScreen.styles';
+import { retryButtons } from '../../../utils/retryButtons';
 
 type FeedDetailRoute = RouteProp<FeedStackParamList, 'FeedDetail'>;
 
@@ -122,6 +123,7 @@ export default function FeedDetailScreen() {
           showAlert({
             title: '반응을 남기지 못했어요',
             message: getBackendErrorMessage(error),
+            buttons: retryButtons(() => void handleReact(type)),
           });
         }
       }),
@@ -166,9 +168,26 @@ export default function FeedDetailScreen() {
         showAlert({
           title: '일정을 가져오지 못했어요',
           message: getBackendErrorMessage(error),
+          buttons: retryButtons(() =>
+            void handleForkConfirm({ startDate }),
+          ),
         });
       }
     });
+
+  const deleteNow = async () => {
+    if (!post) return;
+    try {
+      await deletePost.mutateAsync(post.id);
+      navigation.goBack();
+    } catch (deleteError) {
+      showAlert({
+        title: '여행기를 삭제하지 못했어요',
+        message: getBackendErrorMessage(deleteError),
+        buttons: retryButtons(() => void deleteNow()),
+      });
+    }
+  };
 
   const handleDeletePost = () => {
     if (!post) return;
@@ -180,17 +199,7 @@ export default function FeedDetailScreen() {
         {
           text: '삭제',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              await deletePost.mutateAsync(post.id);
-              navigation.goBack();
-            } catch (deleteError) {
-              showAlert({
-                title: '여행기를 삭제하지 못했어요',
-                message: getBackendErrorMessage(deleteError),
-              });
-            }
-          },
+          onPress: () => void deleteNow(),
         },
       ],
     });
@@ -677,7 +686,7 @@ ${buildWebUrl(`travel/${post.id}`)}`,
             accessibilityState={{ disabled: isForking, busy: isForking }}
           >
             {isForking ? (
-              <Spinner color="#4B5563" />
+              <Spinner color="#4B5563" trackColor="#D1D5DB" />
             ) : (
               <Copy size={normalize(18)} color={COLORS.white} />
             )}

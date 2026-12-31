@@ -123,7 +123,8 @@ export const styles = StyleSheet.create({
     gap: normalize(12),
   },
   durationBadgeText: {
-    fontSize: normalize(16),
+    marginLeft: 'auto',
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
     fontVariant: ['tabular-nums'],
@@ -215,29 +216,8 @@ export const styles = StyleSheet.create({
   },
   /** 앞 칸과 붙어 보이지 않게 한 칸 더 띄운다. */
   labelGap: { marginTop: normalize(16) },
-  // 시안: 48 높이 알약 안에 빼기·일수·더하기.
-  dayCountRow: {
-    height: normalize(48),
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: normalize(2),
-    borderRadius: normalize(24),
-    backgroundColor: '#F1F3F5',
-  },
-  dayCountButton: {
-    width: normalize(44),
-    height: normalize(44),
-    borderRadius: normalize(22),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dayCountButtonText: {
-    fontSize: normalize(20),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1A1A1A',
-  },
   dayCountValue: {
-    minWidth: normalize(48),
+    minWidth: normalize(36),
     textAlign: 'center',
     fontSize: normalize(17),
     fontFamily: 'Pretendard-Bold',
@@ -460,7 +440,7 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
     marginHorizontal: normalize(16),
     paddingHorizontal: normalize(14),
-    height: normalize(48),
+    height: normalize(44),
     backgroundColor: '#F1F3F5',
     borderRadius: normalize(12),
     borderWidth: 1.5,

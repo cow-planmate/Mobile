@@ -568,12 +568,13 @@ export const styles = StyleSheet.create({
     paddingTop: 0,
     paddingHorizontal: normalize(16),
   },
-  // 첫 묶음 제목이 위 단추 줄(56) 바로 아래에서 시작한다. 제목 위 여백 20은 묶음이 갖고 있다.
   settingsScrollContainer: {
     gap: 0,
-    paddingTop: normalize(36),
+    paddingTop: 0,
     paddingHorizontal: normalize(16),
   },
+  // 첫 묶음 제목이 제목 줄 바로 아래에서 시작한다. 제목 위 여백 20은 묶음이 갖고 있다.
+  settingsBarRow: { marginBottom: normalize(-12) },
   homeBarRow: {
     paddingTop: 4,
     flexDirection: 'row',
@@ -582,6 +583,20 @@ export const styles = StyleSheet.create({
     marginRight: normalize(-4),
   },
 
+  // 단추 너비와 상관없이 화면 한가운데에 둔다.
+  homeTitleWrap: {
+    ...StyleSheet.absoluteFillObject,
+    top: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  homeTitle: {
+    fontSize: normalize(17),
+    lineHeight: normalize(24),
+    fontFamily: FONTS.bold,
+    letterSpacing: -0.3,
+    color: COLORS.text,
+  },
   headerSpacer: {
     width: 28,
   },
@@ -730,7 +745,7 @@ export const styles = StyleSheet.create({
   planRailValue: {
     fontSize: normalize(18),
     fontFamily: FONTS.bold,
-    color: COLORS.primary,
+    color: COLORS.text,
     letterSpacing: -0.4,
     fontVariant: ['tabular-nums'],
   },
@@ -792,13 +807,12 @@ export const styles = StyleSheet.create({
   planChecklistFill: {
     height: '100%',
     borderRadius: normalize(3),
-    backgroundColor: COLORS.primary,
+    backgroundColor: '#374151',
   },
-  // 파랑은 이 화면에서 '누를 수 있다'는 뜻이다. 편집·일정 관리와 같은 신호다.
   planChecklistCount: {
     fontSize: normalize(12),
     fontFamily: FONTS.bold,
-    color: COLORS.primary,
+    color: '#4B5563',
     fontVariant: ['tabular-nums'],
   },
   planRowMenu: {

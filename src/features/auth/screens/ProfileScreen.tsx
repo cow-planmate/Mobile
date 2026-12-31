@@ -29,6 +29,7 @@ import {
 } from '../../../hooks/useUserProfile';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import { buildProfileImageUploadFile } from '../utils/profileImage';
+import { retryButtons } from '../../../utils/retryButtons';
 const EMPTY_PROFILE: UserProfile = {
   name: '',
   email: '',
@@ -214,6 +215,32 @@ export default function ProfileScreen({ route }: any) {
       await clearSession({ forgetLoginMethod: true });
     };
 
+    const resignNow = async () => {
+      try {
+        const response = await axios.delete(
+          resolveApiUrl('/api/user/account'),
+        );
+
+        if (response.status >= 200 && response.status < 300) {
+          await useAuthStore.getState().revokeRefreshToken();
+          await finishResign();
+
+          showAlert({
+            title: '탈퇴를 마쳤어요',
+
+            buttons: [{ text: '확인' }],
+          });
+        }
+      } catch (error) {
+        console.error('Resign Error:', error);
+        showAlert({
+          title: '탈퇴하지 못했어요',
+          message: '잠시 후 다시 시도해 주세요.',
+          buttons: retryButtons(() => void resignNow()),
+        });
+      }
+    };
+
     showAlert({
       title: '정말 탈퇴할까요?',
       message: user.socialLogin
@@ -224,30 +251,7 @@ export default function ProfileScreen({ route }: any) {
         {
           text: '탈퇴하기',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              const response = await axios.delete(
-                resolveApiUrl('/api/user/account'),
-              );
-
-              if (response.status >= 200 && response.status < 300) {
-                await useAuthStore.getState().revokeRefreshToken();
-                await finishResign();
-
-                showAlert({
-                  title: '탈퇴를 마쳤어요',
-
-                  buttons: [{ text: '확인' }],
-                });
-              }
-            } catch (error) {
-              console.error('Resign Error:', error);
-              showAlert({
-                title: '탈퇴하지 못했어요',
-                message: '잠시 후 다시 시도해 주세요.',
-              });
-            }
-          },
+          onPress: () => void resignNow(),
         },
       ],
     });

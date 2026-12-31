@@ -33,6 +33,7 @@ import { styles, COLORS } from './PostCreateScreen.styles';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { Spinner } from '../../../components/common/LoadingSpinner';
 import BackTopBar from '../../../components/common/BackTopBar';
+import { retryButtons } from '../../../utils/retryButtons';
 
 type CreateRoute = RouteProp<CommunityStackParamList, 'CommunityCreate'>;
 
@@ -144,6 +145,7 @@ export default function PostCreateScreen() {
             ? '게시글을 수정하지 못했어요'
             : '게시글을 등록하지 못했어요',
           message: getBackendErrorMessage(error),
+          buttons: retryButtons(() => void handleSubmit()),
         });
       }
     });
@@ -284,7 +286,7 @@ export default function PostCreateScreen() {
             accessibilityLabel={isEditMode ? '수정 완료' : '게시글 등록하기'}
             accessibilityState={{ disabled: !canSubmit, busy: isPending }}
           >
-            {isPending && <Spinner color="#4B5563" />}
+            {isPending && <Spinner color="#4B5563" trackColor="#D1D5DB" />}
             <Text
               style={[
                 styles.submitButtonText,

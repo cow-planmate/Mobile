@@ -91,20 +91,17 @@ export default function FeedbackModal({
           disabled={!canSend}
           accessibilityRole="button"
           accessibilityLabel="의견 보내기"
-          accessibilityState={{ disabled: !canSend }}
+          accessibilityState={{ disabled: !canSend, busy: isSending }}
         >
-          {isSending ? (
-            <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
-          ) : (
-            <Text
-              style={[
-                styles.sendButtonText,
-                !canSend && styles.sendButtonTextDisabled,
-              ]}
-            >
-              보내기
-            </Text>
-          )}
+          {isSending && <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />}
+          <Text
+            style={[
+              styles.sendButtonText,
+              !canSend && styles.sendButtonTextDisabled,
+            ]}
+          >
+            {isSending ? '보내는 중…' : '보내기'}
+          </Text>
         </Touch>
       }
     >
@@ -113,7 +110,7 @@ export default function FeedbackModal({
           style={styles.input}
           value={content}
           onChangeText={setContent}
-          placeholder={'불편한 점이나\n개선 아이디어를 적어주세요'}
+          placeholder={'불편한 점이나\n개선 아이디어를 적어 주세요'}
           placeholderTextColor={'#6B7280'}
           multiline
           textAlignVertical="top"
@@ -144,6 +141,8 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   sendButton: {
+    flexDirection: 'row',
+    gap: normalize(8),
     height: normalize(56),
     borderRadius: normalize(16),
     backgroundColor: '#1344FF',

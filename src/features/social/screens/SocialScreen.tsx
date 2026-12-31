@@ -4,7 +4,7 @@ import Touch from '../../../components/ui/Touch';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Check from 'lucide-react-native/dist/esm/icons/check';
-import CircleX from 'lucide-react-native/dist/esm/icons/circle-x';
+import X from 'lucide-react-native/dist/esm/icons/x';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import EllipsisVertical from 'lucide-react-native/dist/esm/icons/ellipsis-vertical';
 import Mail from 'lucide-react-native/dist/esm/icons/mail';
@@ -359,7 +359,7 @@ export default function SocialScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="검색어 지우기"
                 >
-                  <CircleX
+                  <X
                     size={normalize(18)}
                     color="#6B7280"
                     strokeWidth={2}
@@ -458,7 +458,7 @@ export default function SocialScreen() {
                   <EmptyState
                     plain
                     title="아직 친구가 없어요"
-                    description="닉네임으로 찾아 친구 요청을 보내보세요."
+                    description="닉네임으로 찾아 친구 요청을 보내 보세요."
                     style={styles.sectionEmpty}
                   />
                 ) : (
@@ -511,7 +511,7 @@ export default function SocialScreen() {
           <EmptyState
             plain
             title="주고받은 쪽지가 없어요"
-            description="게시글 작성자나 친구에게 쪽지를 보내보세요."
+            description="게시글 작성자나 친구에게 쪽지를 보내 보세요."
           />
         ) : (
           <View style={[styles.card, styles.roomCard]}>

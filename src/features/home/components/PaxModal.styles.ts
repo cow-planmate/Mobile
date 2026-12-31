@@ -46,31 +46,11 @@ export const styles = StyleSheet.create({
   counterControls: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  // 테두리 없는 둥근 회색 면. 못 누르는 단추는 투명도만 낮춰 자리를 남긴다.
-  counterButton: {
-    width: normalize(36),
-    height: normalize(36),
-    borderRadius: normalize(18),
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F1F3F5',
-  },
-  counterButtonDisabled: {
-    opacity: 0.55,
-  },
-  counterGlyph: {
-    fontSize: normalize(16),
-    lineHeight: normalize(20),
-    fontFamily: FONTS.medium,
-    color: COLORS.text,
-  },
-  counterGlyphDisabled: {
-    color: COLORS.placeholder,
+    gap: normalize(14),
   },
   counterValue: {
     fontSize: normalize(18),
-    minWidth: normalize(38),
+    minWidth: normalize(20),
     textAlign: 'center',
     fontFamily: FONTS.bold,
     fontWeight: '700',

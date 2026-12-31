@@ -40,6 +40,7 @@ import {
   hasRegionSpots,
   RegionSpot,
 } from '../constants/regionSpots';
+import { Spinner } from '../../../components/common/LoadingSpinner';
 
 // 명소 순환 주기와, 손이 닿은 뒤 다시 돌기까지 기다리는 시간.
 const HERO_ROTATE_MS = 7000;
@@ -623,20 +624,29 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
         {/* 다 채우기 전에는 회색으로 보인다. 눌러도 아무 일도 하지 않는다. */}
         <Touch
           big
-          style={[styles.submitButton, !isReady && styles.submitButtonMuted]}
+          style={[
+            styles.submitButton,
+            (!isReady || isCreating) && styles.submitButtonMuted,
+          ]}
           onPress={onCreateItinerary}
           disabled={isCreating}
           accessibilityRole="button"
           accessibilityLabel="나만의 일정 만들기"
-          accessibilityState={{ disabled: Boolean(isCreating) }}
+          accessibilityState={{
+            disabled: Boolean(isCreating),
+            busy: Boolean(isCreating),
+          }}
         >
+          {isCreating && (
+            <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
+          )}
           <Text
             style={[
               styles.submitButtonText,
-              !isReady && styles.submitButtonTextMuted,
+              (!isReady || isCreating) && styles.submitButtonTextMuted,
             ]}
           >
-            {isCreating ? '일정을 만드는 중…' : '나만의 일정 만들기'}
+            {isCreating ? '만드는 중…' : '나만의 일정 만들기'}
           </Text>
         </Touch>
         {submitHint !== '' && (

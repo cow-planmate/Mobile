@@ -414,7 +414,7 @@ describe('EditorCoachmark', () => {
 
     // 잴 수 있는 자리 하나에 사용법 단추까지 둘이다. 끝은 늘 사용법 단추다.
     await press(tree, '다음 안내');
-    expect(visibleTexts(tree)).toContain('이제 직접 만들어보세요');
+    expect(visibleTexts(tree)).toContain('이제 직접 만들어 보세요');
     await press(tree, '안내 완료');
 
     expect(visibleTexts(tree)).not.toContain('일정 정보');

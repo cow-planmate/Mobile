@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
-import Touch from '../../../components/ui/Touch';
+import StepButton from '../../../components/ui/StepButton';
 
 import PopupModal from '../../../components/common/PopupModal';
 import { styles } from './PaxModal.styles';
@@ -35,39 +35,20 @@ const PaxCounter = ({
       {subtitle && <Text style={styles.counterSubLabel}>{subtitle}</Text>}
     </View>
     <View style={styles.counterControls}>
-      <Touch
-        style={[
-          styles.counterButton,
-          count <= minValue && styles.counterButtonDisabled,
-        ]}
+      <StepButton
+        kind="minus"
         onPress={onDecrease}
         disabled={count <= minValue}
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        accessibilityRole="button"
         accessibilityLabel={`${label} 줄이기`}
-        accessibilityState={{ disabled: count <= minValue }}
-      >
-        <Text
-          style={[
-            styles.counterGlyph,
-            count <= minValue && styles.counterGlyphDisabled,
-          ]}
-        >
-          −
-        </Text>
-      </Touch>
+      />
       <Text style={styles.counterValue} accessibilityLabel={`${count}명`}>
         {count}
       </Text>
-      <Touch
-        style={styles.counterButton}
+      <StepButton
+        kind="plus"
         onPress={onIncrease}
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        accessibilityRole="button"
         accessibilityLabel={`${label} 늘리기`}
-      >
-        <Text style={styles.counterGlyph}>+</Text>
-      </Touch>
+      />
     </View>
   </View>
 );

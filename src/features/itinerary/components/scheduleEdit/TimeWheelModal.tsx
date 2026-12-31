@@ -253,7 +253,8 @@ const styles = StyleSheet.create({
   },
   title: {
     paddingLeft: normalize(4),
-    fontSize: normalize(18),
+    letterSpacing: -0.3,
+    fontSize: normalize(17),
     lineHeight: normalize(24),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',

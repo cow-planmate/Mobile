@@ -19,6 +19,7 @@ import {
   canSubmitReport,
 } from '../constants/report';
 import { styles } from './ReportPostButton.styles';
+import { retryButtons } from '../../../utils/retryButtons';
 
 /** 키보드 위로 남은 높이가 이보다 낮으면 버튼 줄까지 놓을 자리가 없다. */
 const CRAMPED_HEIGHT = normalize(300);
@@ -98,6 +99,7 @@ export default function ReportPostButton({
         showAlert({
           title: '신고를 접수하지 못했어요',
           message: getBackendErrorMessage(e),
+          buttons: retryButtons(() => void handleSubmit()),
         });
       }
     });
@@ -200,7 +202,7 @@ export default function ReportPostButton({
             showsVerticalScrollIndicator={false}
           >
             <Text style={styles.intro}>
-              {'문제가 되는 내용을 알려주세요.\n신고 사유를 선택해 주세요.'}
+              {'문제가 되는 내용을 알려 주세요.\n신고 사유를 선택해 주세요.'}
             </Text>
 
             <View accessibilityRole="radiogroup">
@@ -250,7 +252,7 @@ export default function ReportPostButton({
               maxLength={REPORT_DETAILS_MAX_LENGTH}
               editable={!submitLock.isSubmitting}
               multiline
-              placeholder="신고 내용을 자세히 알려주세요."
+              placeholder="신고 내용을 자세히 알려 주세요."
               placeholderTextColor={'#6B7280'}
               accessibilityLabel="신고 상세 내용"
             />

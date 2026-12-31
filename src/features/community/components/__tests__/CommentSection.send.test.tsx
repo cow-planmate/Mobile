@@ -5,6 +5,7 @@ import CommentSection from '../CommentSection';
 
 const mockMutation = () => ({ isPending: false, mutateAsync: jest.fn() });
 const mockCreate = jest.fn();
+const mockShowAlert = jest.fn();
 
 jest.mock('../../hooks/queries', () => ({
   useComments: () => ({ data: { pages: [] }, isLoading: false }),
@@ -13,7 +14,7 @@ jest.mock('../../hooks/queries', () => ({
   useDeleteComment: () => mockMutation(),
 }));
 jest.mock('../../../../contexts/AlertContext', () => ({
-  useAlert: () => ({ showAlert: jest.fn() }),
+  useAlert: () => ({ showAlert: mockShowAlert }),
 }));
 jest.mock('../../../../store/useAuthStore', () => ({
   useAuthStore: (selector: any) => selector({ user: { userId: 'me' } }),
@@ -65,8 +66,12 @@ it('댓글을 등록하면 키보드를 닫고, 실패하면 쓰던 글과 함�
   expect(dismiss).not.toHaveBeenCalled();
   expect(input().value).toBe('좋아요');
 
+  // 실패 창의 '다시 시도'로 보내도 입력칸이 비워진다.
   mockCreate.mockResolvedValueOnce(undefined);
-  await send();
+  const retry = mockShowAlert.mock.calls[0][0].buttons[1];
+  expect(retry.text).toBe('다시 시도');
+  await act(async () => retry.onPress());
+  expect(mockCreate).toHaveBeenLastCalledWith({ content: '좋아요' });
   expect(dismiss).toHaveBeenCalledTimes(1);
   expect(input().value).toBe('');
   act(() => tree.unmount());

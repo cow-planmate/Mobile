@@ -795,7 +795,7 @@ export default function PlaceRecommendationList({
       }
       return (
         <EmptyState
-          title="장소 이름으로 찾아보세요"
+          title="장소 이름으로 찾아 보세요"
           description="두 글자 이상 입력해 주세요."
           style={plStyles.empty}
         />

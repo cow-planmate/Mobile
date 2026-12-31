@@ -218,7 +218,7 @@ export const ForgotPasswordScreenView = ({
                   >
                     <XCircle size={sf(28)} color={AUTH_A.error} />
                   </View>
-                  <Text style={styles.resultTitle}>발송하지 못했어요</Text>
+                  <Text style={styles.resultTitle}>보내지 못했어요</Text>
                   <Text style={styles.resultBody}>
                     {keepWords(errors.form ?? '잠시 후 다시 시도해 주세요.')}
                   </Text>
@@ -260,6 +260,7 @@ export const ForgotPasswordScreenView = ({
               isVerifying ||
               (isSendingEmail && (!showVerificationInput || isCodeExpired))
             }
+            loadingLabel={isSendingEmail ? '보내는 중…' : '확인 중…'}
             muted={
               showVerificationInput
                 ? !isEmailVerified &&
@@ -294,11 +295,12 @@ export const ForgotPasswordScreenView = ({
 
           {tempPasswordStatus === 'sending' && (
             <AuthPrimaryButton
-              label="발송 중"
+              label="보내는 중…"
+              loadingLabel="보내는 중…"
               onPress={() => {}}
               loading
               disabled
-              accessibilityLabel="임시 비밀번호 발송 중"
+              accessibilityLabel="임시 비밀번호 보내는 중"
             />
           )}
         </View>

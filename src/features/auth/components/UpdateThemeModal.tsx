@@ -13,6 +13,7 @@ import {
   UserProfile,
 } from '../../../hooks/useUserProfile';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
+import { retryButtons } from '../../../utils/retryButtons';
 
 const CATEGORY_IDS: Record<string, number> = {
   관광지: 0,
@@ -84,7 +85,7 @@ export default function UpdateThemeModal({
     return () => controller.abort();
   }, [visible, fetchUserThemes]);
 
-  const handleSave = (selections: ThemeSelectorResult) =>
+  const handleSave = (selections: ThemeSelectorResult): Promise<void> =>
     runExclusive(async () => {
       try {
         // 서버는 보낸 갈래만 바꾼다. 고치지 않은 갈래는 보내지 않아 그대로 남긴다.
@@ -100,6 +101,7 @@ export default function UpdateThemeModal({
         showAlert({
           title: '취향을 저장하지 못했어요',
           message: '잠시 후 다시 시도해 주세요.',
+          buttons: retryButtons(() => void handleSave(selections)),
         });
       }
     });

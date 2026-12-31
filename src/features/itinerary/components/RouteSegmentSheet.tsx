@@ -211,7 +211,7 @@ const RouteOption = ({
       {joinParts(formatMinutes(minutes), formatMeters(meters))}
     </Text>
     {selected && (
-      <Check size={normalize(18)} color={COLORS.primary} strokeWidth={2.4} />
+      <Check size={normalize(18)} color={COLORS.text} strokeWidth={2.4} />
     )}
   </Touch>
 );

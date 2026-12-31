@@ -132,7 +132,7 @@ export default function TravelFeedScreenView({
       />
 
       <View style={styles.body}>
-        {/* 시안(여행기 B): 흰 바탕에 검색칸과 '필터' 단추가 한 줄. 둘 다 높이 40, 모서리 12의 회색 면이다. */}
+        {/* 시안(여행기 B): 흰 바탕에 검색칸과 '필터' 단추가 한 줄. 둘 다 높이 44, 모서리 12의 회색 면이다. */}
         <View style={styles.searchRow}>
           <View style={styles.searchField}>
             <Search size={normalize(18)} color={'#6B7280'} strokeWidth={2} />

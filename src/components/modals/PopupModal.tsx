@@ -222,7 +222,10 @@ export default function PopupModal({
               {leading}
               {subtitle ? (
                 <View style={styles.titleBlock}>
-                  <Text style={styles.title} numberOfLines={1}>
+                  <Text
+                    style={[styles.title, styles.titleOverSubtitle]}
+                    numberOfLines={1}
+                  >
                     {title}
                   </Text>
                   <Text style={styles.subtitle} numberOfLines={1}>
@@ -423,6 +426,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(17),
     letterSpacing: -0.3,
   },
+  titleOverSubtitle: { fontSize: normalize(17), letterSpacing: -0.3 },
   titleNote: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Medium',

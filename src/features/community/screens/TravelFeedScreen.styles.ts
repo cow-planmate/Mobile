@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
-  // 시안(여행기 B): 검색칸과 '필터' 단추. 흰 바탕 한 줄, 둘 다 높이 40에 모서리 12의 회색 면이다.
+  // 시안(여행기 B): 검색칸과 '필터' 단추. 흰 바탕 한 줄, 둘 다 높이 44에 모서리 12의 회색 면이다.
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -28,7 +28,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
-    height: normalize(40),
+    height: normalize(44),
     paddingHorizontal: normalize(12),
     borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
@@ -49,7 +49,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(6),
-    height: normalize(40),
+    height: normalize(44),
     paddingHorizontal: normalize(12),
     borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',

@@ -419,9 +419,9 @@ export default function TravelFeedList({
         }
         description={
           isFiltered
-            ? '지역이나 기간을 바꿔서 다시 찾아보세요.'
+            ? '지역이나 기간을 바꿔서 다시 찾아 보세요.'
             : isSearched
-            ? '다른 검색어로 다시 찾아보세요.'
+            ? '다른 검색어로 다시 찾아 보세요.'
             : '첫 여행기를 남겨 보세요. 아래 글쓰기 버튼으로 시작할 수 있어요.'
         }
         actionLabel={

@@ -58,6 +58,7 @@ import {
 import { NotificationGuide, useNotificationCount } from '../../notification';
 import { FRIEND_REQUESTS_QUERY_KEY, SOCIAL_QUERY_KEY } from '../../social';
 import { useResumableDraft } from '../hooks/useResumableDraft';
+import { retryButtons } from '../../../utils/retryButtons';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
 // 시트가 닫히고 다음 시트가 올라오기까지의 간격.
@@ -347,6 +348,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       showAlert({
         title: '일정을 시작하지 못했어요',
         message: '잠시 후 다시 시도해 주세요.',
+        buttons: retryButtons(() => void startGuestDraft()),
       });
     }
   };

@@ -541,6 +541,13 @@ export const SignupScreenView = ({
             isVerifying ||
             (isSendingEmail && (!showVerificationInput || isCodeExpired))
           }
+          loadingLabel={
+            isSubmitting
+              ? '가입 중…'
+              : isSendingEmail
+              ? '보내는 중…'
+              : '확인 중…'
+          }
           muted={!isNextEnabled}
           disabled={isBusy}
         />

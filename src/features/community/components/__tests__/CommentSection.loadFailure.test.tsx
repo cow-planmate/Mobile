@@ -40,7 +40,7 @@ describe('CommentSection 불러오기 실패', () => {
 
     const body = JSON.stringify(tree.toJSON());
     expect(body).toContain('댓글을 불러오지 못했어요');
-    expect(body).not.toContain('첫 댓글을 남겨보세요!');
+    expect(body).not.toContain('첫 댓글을 남겨 보세요!');
     act(() =>
       tree.root
         .findByProps({ accessibilityLabel: '다시 시도' })

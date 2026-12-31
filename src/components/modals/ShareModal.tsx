@@ -35,6 +35,7 @@ import {
   parseBackendError,
 } from '../../utils/errorHandler';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
+import { retryButtons } from '../../utils/retryButtons';
 
 const ALREADY_MEMBER_CODE = 'COLLAB_002';
 
@@ -92,7 +93,7 @@ export default function ShareModal({
     [isMock, planId],
   );
 
-  const handleToggleShare = (newValue: boolean) =>
+  const handleToggleShare = (newValue: boolean): Promise<void> =>
     shareStatusLock.runExclusive(async () => {
       const targetPlanId = planId;
       const previousValue = isShared;
@@ -114,6 +115,7 @@ export default function ShareModal({
         showAlert({
           title: '공유 상태를 바꾸지 못했어요',
           message: '잠시 후 다시 시도해 주세요.',
+          buttons: retryButtons(() => void handleToggleShare(newValue)),
         });
       }
     });
@@ -253,6 +255,24 @@ export default function ShareModal({
     });
   };
 
+  const removeNow = async (userId: number) => {
+    try {
+      if (isMock) {
+        setEditors(prev => prev.filter(e => e.userId !== userId));
+      } else {
+        await removeEditor(planId, userId);
+        fetchEditors();
+      }
+    } catch (error) {
+      console.error('Remove editor failed:', error);
+      showAlert({
+        title: '편집자를 삭제하지 못했어요',
+        message: '잠시 후 다시 시도해 주세요.',
+        buttons: retryButtons(() => void removeNow(userId)),
+      });
+    }
+  };
+
   const handleRemoveEditor = async (userId: number) => {
     const editor = editors.find(e => e.userId === userId);
     const name = editor?.nickname ? `${editor.nickname}님이` : '이 사용자가';
@@ -264,22 +284,7 @@ export default function ShareModal({
         {
           text: '삭제',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              if (isMock) {
-                setEditors(prev => prev.filter(e => e.userId !== userId));
-              } else {
-                await removeEditor(planId, userId);
-                fetchEditors();
-              }
-            } catch (error) {
-              console.error('Remove editor failed:', error);
-              showAlert({
-                title: '편집자를 삭제하지 못했어요',
-                message: '잠시 후 다시 시도해 주세요.',
-              });
-            }
-          },
+          onPress: () => void removeNow(userId),
         },
       ],
     });
@@ -476,7 +481,7 @@ export default function ShareModal({
               accessibilityState={{ disabled: !canInvite }}
             >
               {inviteLock.isSubmitting ? (
-                <Spinner color={'#1344FF'} trackColor="transparent" />
+                <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
               ) : (
                 <Text
                   style={[

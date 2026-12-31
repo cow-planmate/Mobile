@@ -5,10 +5,10 @@ import Circle from 'lucide-react-native/dist/esm/icons/circle';
 import { AUTH_A, FONTS } from '../authTokens';
 import { sf, sp } from '../../../utils/normalize';
 
-/** 비밀번호 조건 한 줄. 채우면 파란 체크, 아니면 회색 동그라미. */
+/** 비밀번호 조건 한 줄. 채우면 초록 체크, 아니면 회색 동그라미. */
 const AuthRule = React.memo(
   ({ met, label }: { met: boolean; label: string }) => {
-    const color = met ? AUTH_A.primary : AUTH_A.textMuted;
+    const color = met ? AUTH_A.success : AUTH_A.textMuted;
     return (
       <View style={styles.row}>
         {met ? (

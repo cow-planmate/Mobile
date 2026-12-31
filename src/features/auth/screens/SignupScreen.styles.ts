@@ -91,7 +91,7 @@ export const styles = StyleSheet.create({
     lineHeight: sp(18),
     fontFamily: FONTS.semibold,
   },
-  statusTextOk: { color: AUTH_A.primary },
+  statusTextOk: { color: AUTH_A.success },
   statusTextError: { color: AUTH_A.error },
   statusTextMuted: { color: AUTH_A.textMuted },
   checkingRow: {

@@ -31,6 +31,7 @@ import { CommentListSkeleton } from './CommunitySkeletons';
 import UserAvatar from './UserAvatar';
 import PublicProfileModal from './PublicProfileModal';
 import SendMessageButton from '../../social/components/SendMessageButton';
+import { retryButtons } from '../../../utils/retryButtons';
 
 interface CommentSectionProps {
   postId: number;
@@ -48,7 +49,8 @@ interface CommentComposerProps {
 
   containerStyle?: StyleProp<ViewStyle>;
 
-  onSubmit: (text: string) => Promise<boolean>;
+  /** 실패하면 onRetry로 같은 글을 다시 보낼 수 있다. */
+  onSubmit: (text: string, onRetry: () => void) => Promise<boolean>;
 }
 
 const CommentComposer = React.memo(function CommentComposer({
@@ -61,6 +63,7 @@ const CommentComposer = React.memo(function CommentComposer({
 }: CommentComposerProps) {
   const [text, setText] = useState('');
   const canSend = editable && text.trim().length > 0;
+  const isActive = canSend && !submitting;
   // 비회원은 눌러서 로그인 안내를 열 수 있으므로 막지 않는다.
   const isDisabled = submitting || (editable ? !canSend : !onLockedPress);
 
@@ -71,7 +74,7 @@ const CommentComposer = React.memo(function CommentComposer({
     }
     const trimmed = text.trim();
     if (!trimmed) return;
-    if (await onSubmit(trimmed)) {
+    if (await onSubmit(trimmed, () => void handlePress())) {
       setText('');
       // 방금 단 댓글이 키보드에 가리지 않게 한다.
       Keyboard.dismiss();
@@ -102,15 +105,19 @@ const CommentComposer = React.memo(function CommentComposer({
         />
       )}
       <Touch
-        style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
+        style={[styles.sendButton, !isActive && styles.sendButtonDisabled]}
         onPress={handlePress}
         disabled={isDisabled}
         accessibilityRole="button"
         accessibilityLabel="댓글 등록"
         hitSlop={8}
-        accessibilityState={{ disabled: isDisabled }}
+        accessibilityState={{ disabled: isDisabled, busy: submitting }}
       >
-        <Send size={normalize(15)} color={canSend ? '#FFFFFF' : '#4B5563'} />
+        {submitting ? (
+          <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
+        ) : (
+          <Send size={normalize(15)} color={canSend ? '#FFFFFF' : '#4B5563'} />
+        )}
       </Touch>
     </View>
   );
@@ -206,7 +213,7 @@ export default function CommentSection({
   const deleteLock = useSubmitLock();
 
   const handleSubmit = useCallback(
-    async (text: string) => {
+    async (text: string, onRetry: () => void) => {
       if (!isLoggedIn) {
         requireLogin('comment', () => undefined);
         return false;
@@ -220,6 +227,7 @@ export default function CommentSection({
           showAlert({
             title: '댓글을 등록하지 못했어요',
             message: getBackendErrorMessage(error),
+            buttons: retryButtons(onRetry),
           });
           return false;
         }
@@ -230,7 +238,7 @@ export default function CommentSection({
   );
 
   const handleReplySubmit = useCallback(
-    async (parentId: number, text: string) => {
+    async (parentId: number, text: string, onRetry: () => void) => {
       const result = await replyLock.runExclusive(async () => {
         try {
           await createComment.mutateAsync({ content: text, parentId });
@@ -240,6 +248,7 @@ export default function CommentSection({
           showAlert({
             title: '답글을 등록하지 못했어요',
             message: getBackendErrorMessage(error),
+            buttons: retryButtons(onRetry),
           });
           return false;
         }
@@ -261,10 +270,26 @@ export default function CommentSection({
         showAlert({
           title: '댓글을 수정하지 못했어요',
           message: getBackendErrorMessage(error),
+          buttons: retryButtons(() =>
+            void handleEditSubmit(commentId, text),
+          ),
         });
       }
     });
   };
+
+  const deleteNow = (commentId: number): Promise<void> =>
+    deleteLock.runExclusive(async () => {
+      try {
+        await deleteComment.mutateAsync(commentId);
+      } catch (error) {
+        showAlert({
+          title: '댓글을 삭제하지 못했어요',
+          message: getBackendErrorMessage(error),
+          buttons: retryButtons(() => void deleteNow(commentId)),
+        });
+      }
+    });
 
   const handleDelete = (commentId: number, hasReplies: boolean) => {
     showAlert({
@@ -277,17 +302,7 @@ export default function CommentSection({
         {
           text: '삭제',
           style: 'destructive',
-          onPress: () =>
-            deleteLock.runExclusive(async () => {
-              try {
-                await deleteComment.mutateAsync(commentId);
-              } catch (error) {
-                showAlert({
-                  title: '댓글을 삭제하지 못했어요',
-                  message: getBackendErrorMessage(error),
-                });
-              }
-            }),
+          onPress: () => void deleteNow(commentId),
         },
       ],
     });
@@ -400,7 +415,9 @@ export default function CommentSection({
             placeholder={`@${comment.author}님에게 답글 작성...`}
             containerStyle={styles.replyInputRow}
             submitting={createComment.isPending || replyLock.isSubmitting}
-            onSubmit={text => handleReplySubmit(comment.id, text)}
+            onSubmit={(text, onRetry) =>
+              handleReplySubmit(comment.id, text, onRetry)
+            }
           />
         )}
 
@@ -439,7 +456,7 @@ export default function CommentSection({
           style={styles.loadFailed}
         />
       ) : topLevel.length === 0 ? (
-        <Text style={styles.empty}>첫 댓글을 남겨보세요!</Text>
+        <Text style={styles.empty}>첫 댓글을 남겨 보세요!</Text>
       ) : (
         <>
           {topLevel.map(comment => renderComment(comment, false))}

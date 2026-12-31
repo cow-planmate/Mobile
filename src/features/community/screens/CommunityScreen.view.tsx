@@ -235,7 +235,7 @@ export default function CommunityScreenView({
         title={searchQuery ? '검색 결과가 없어요' : '아직 게시글이 없어요'}
         description={
           searchQuery
-            ? '다른 검색어로 다시 찾아보세요.'
+            ? '다른 검색어로 다시 찾아 보세요.'
             : '첫 글을 작성해 보세요.'
         }
         actionLabel={searchQuery ? '검색어 지우기' : undefined}

@@ -427,11 +427,11 @@ describe('상단바', () => {
     act(() => tree.unmount());
   });
 
-  it('필터·검색 단추는 높이 40, 토글 칸은 높이 32에 모서리 8이다', () => {
-    expect(styles.filterButton.height).toBe(normalize(40));
-    expect(styles.searchPill.height).toBe(normalize(40));
-    expect(styles.boardToggle.height).toBe(normalize(40));
-    expect(styles.toggleTab.height).toBe(normalize(32));
+  it('필터·검색 단추는 높이 44, 토글 칸은 높이 36에 모서리 8이다', () => {
+    expect(styles.filterButton.height).toBe(normalize(44));
+    expect(styles.searchPill.height).toBe(normalize(44));
+    expect(styles.boardToggle.height).toBe(normalize(44));
+    expect(styles.toggleTab.height).toBe(normalize(36));
     expect(styles.toggleTab.borderRadius).toBe(normalize(8));
     expect(styles.filterButton.borderRadius).toBe(normalize(12));
   });

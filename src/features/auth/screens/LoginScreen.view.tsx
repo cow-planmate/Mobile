@@ -238,6 +238,7 @@ export const LoginScreenView = ({
             label="로그인"
             onPress={onLogin}
             loading={isLoading}
+            loadingLabel="로그인 중…"
             muted={!form.email || !form.password}
           />
 

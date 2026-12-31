@@ -114,7 +114,7 @@ export const OAuthAdditionalInfoScreenView = ({
       >
         <Text style={styles.title}>추가 정보 입력</Text>
         <Text style={styles.description}>
-          {keepWords('서비스 이용을 위해 몇 가지만 더 알려주세요.')}
+          {keepWords('서비스 이용을 위해 몇 가지만 더 알려 주세요.')}
         </Text>
 
         <View style={styles.card}>
@@ -207,6 +207,7 @@ export const OAuthAdditionalInfoScreenView = ({
           label="가입하기"
           onPress={onComplete}
           loading={isSubmitting}
+          loadingLabel="가입 중…"
           muted={!isCompleteEnabled}
           disabled={isSubmitting}
         />

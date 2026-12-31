@@ -219,6 +219,7 @@ describe('Adversarial & Contract Stress Test: HomeScreenView Variants', () => {
         expect(submitBtn!.props.disabled).toBe(false);
         expect(submitBtn!.props.accessibilityState).toEqual({
           disabled: false,
+          busy: false,
         });
 
         ReactTestRenderer.act(() => {
@@ -246,6 +247,7 @@ describe('Adversarial & Contract Stress Test: HomeScreenView Variants', () => {
         expect(submitBtn!.props.disabled).toBe(false);
         expect(submitBtn!.props.accessibilityState).toEqual({
           disabled: false,
+          busy: false,
         });
         ReactTestRenderer.act(() => renderer.unmount());
       });
@@ -267,11 +269,14 @@ describe('Adversarial & Contract Stress Test: HomeScreenView Variants', () => {
 
         expect(submitBtn).toBeDefined();
         expect(submitBtn!.props.disabled).toBe(true);
-        expect(submitBtn!.props.accessibilityState).toEqual({ disabled: true });
+        expect(submitBtn!.props.accessibilityState).toEqual({
+          disabled: true,
+          busy: true,
+        });
 
         const texts = submitBtn!.findAllByType(Text);
         const hasCreatingText = texts.some(
-          t => t.props.children === '일정을 만드는 중…',
+          t => t.props.children === '만드는 중…',
         );
         expect(hasCreatingText).toBe(true);
       });

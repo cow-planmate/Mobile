@@ -35,6 +35,7 @@ import {
   FeedImageUploadFile,
 } from '../utils/feedImage';
 import { FeedCreateScreenView } from './FeedCreateScreen.view';
+import { retryButtons } from '../../../utils/retryButtons';
 
 type FeedCreateRoute = RouteProp<FeedStackParamList, 'FeedCreate'>;
 
@@ -404,6 +405,7 @@ export default function FeedCreateScreen() {
             ? '여행기를 수정하지 못했어요'
             : '여행기를 등록하지 못했어요',
           message: getBackendErrorMessage(error),
+          buttons: retryButtons(() => void handleSubmit()),
         });
       }
     });

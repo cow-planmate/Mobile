@@ -44,6 +44,7 @@ import { BoardKey, boardLabel } from '../constants/board';
 import { styles, COLORS } from './PostDetailScreen.styles';
 import { useSubmitLock } from '../../../hooks/useSubmitLock';
 import BackTopBar from '../../../components/common/BackTopBar';
+import { retryButtons } from '../../../utils/retryButtons';
 
 type DetailRoute = RouteProp<CommunityStackParamList, 'CommunityDetail'>;
 
@@ -107,6 +108,7 @@ export default function PostDetailScreen() {
           showAlert({
             title: '반응을 남기지 못했어요',
             message: getBackendErrorMessage(error),
+            buttons: retryButtons(() => void handleReact(type)),
           });
         }
       }),
@@ -125,6 +127,20 @@ export default function PostDetailScreen() {
     navigation.navigate('CommunityCreate', { postId: String(post.id) });
   };
 
+  const deleteNow = async () => {
+    if (!post) return;
+    try {
+      await deletePost.mutateAsync(post.id);
+      navigation.goBack();
+    } catch (error) {
+      showAlert({
+        title: '게시글을 삭제하지 못했어요',
+        message: getBackendErrorMessage(error),
+        buttons: retryButtons(() => void deleteNow()),
+      });
+    }
+  };
+
   const handleDelete = () => {
     if (!post) return;
     showAlert({
@@ -135,17 +151,7 @@ export default function PostDetailScreen() {
         {
           text: '삭제',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              await deletePost.mutateAsync(post.id);
-              navigation.goBack();
-            } catch (error) {
-              showAlert({
-                title: '게시글을 삭제하지 못했어요',
-                message: getBackendErrorMessage(error),
-              });
-            }
-          },
+          onPress: () => void deleteNow(),
         },
       ],
     });

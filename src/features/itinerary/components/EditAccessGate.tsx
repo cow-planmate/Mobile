@@ -157,7 +157,7 @@ export default function EditAccessGate({
               busy: status === 'sending',
             }}
           >
-            {status === 'sending' && <Spinner size="small" color="#4B5563" />}
+            {status === 'sending' && <Spinner color="#4B5563" trackColor="#D1D5DB" />}
             <Text
               style={[
                 styles.buttonText,
@@ -166,7 +166,7 @@ export default function EditAccessGate({
               ]}
             >
               {status === 'sending'
-                ? '요청하는 중…'
+                ? '요청 중…'
                 : status === 'sent'
                 ? '요청 완료'
                 : '편집 권한 요청하기'}

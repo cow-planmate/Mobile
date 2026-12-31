@@ -117,6 +117,10 @@ describe('ReportPostButton', () => {
     expect(mockShowAlert).toHaveBeenCalledWith({
       title: '신고를 접수하지 못했어요',
       message: '잠시 후 다시 시도해 주세요.',
+      buttons: [
+        { text: '닫기', style: 'cancel' },
+        { text: '다시 시도', onPress: expect.any(Function) },
+      ],
     });
     expect(tree.root.findAllByType(TextInput)).toHaveLength(1);
     expect(findButton(tree, '신고 접수').props.disabled).toBe(false);

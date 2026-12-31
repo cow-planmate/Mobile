@@ -15,7 +15,7 @@ export type LoginPromptReason =
   | 'route';
 
 export const LOGIN_PROMPT_MESSAGES: Record<LoginPromptReason, string> = {
-  react: '로그인하면 좋아요를 누를 수 있어요',
+  react: '로그인하면 추천할 수 있어요',
   comment: '로그인하면 댓글을 쓸 수 있어요',
   writePost: '로그인하면 글을 쓸 수 있어요',
   writeFeed: '로그인하면 여행기를 쓸 수 있어요',

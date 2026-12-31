@@ -48,7 +48,7 @@ import Check from 'lucide-react-native/dist/esm/icons/check';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import Settings from 'lucide-react-native/dist/esm/icons/settings';
 import BookOpen from 'lucide-react-native/dist/esm/icons/book-open';
-import Heart from 'lucide-react-native/dist/esm/icons/heart';
+import ThumbsUp from 'lucide-react-native/dist/esm/icons/thumbs-up';
 import MessageSquare from 'lucide-react-native/dist/esm/icons/message-square';
 import Landmark from 'lucide-react-native/dist/esm/icons/landmark';
 import BedDouble from 'lucide-react-native/dist/esm/icons/bed-double';
@@ -345,7 +345,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           )}
           <ChevronRight
             size={normalize(13)}
-            color={'#1344FF'}
+            color={'#6B7280'}
             strokeWidth={2.4}
           />
         </Touch>
@@ -892,17 +892,17 @@ export default function ProfileScreenView({
 
   // 첫 화면의 뒤로 가기는 맨 위 왼쪽에 떠 있고, 내용은 이 단추 아래부터 시작한다.
   const homeTopInset = insets.top + 4 + normalize(44);
-  // 첫 화면과 설정은 제목 줄 없이 뒤로 가기 단추만 맨 위에 떠 있고 회색 바탕을 쓴다.
+  // 첫 화면과 설정은 제목 줄도 회색 바탕 위에 그대로 놓인다.
   const isFloatingPage = page === 'home' || page === 'settings';
 
-  // 로딩 중에도 위쪽 줄은 그대로 둔다. 첫 화면은 제목 없이 뒤로 가기만, 하위 페이지는 제목 줄이 있다.
+  // 로딩 중에도 위쪽 줄은 그대로 둔다.
   const statusBar = (
     <StatusBar
       barStyle="dark-content"
       backgroundColor={isFloatingPage ? '#F1F3F5' : '#FFFFFF'}
     />
   );
-  // 뒤로 가기와 설정 단추. 첫 화면에서는 스크롤 내용 맨 위에 놓여 함께 올라가 사라진다.
+  // 뒤로 가기, 화면 이름, 설정 단추. 스크롤 내용 맨 위에 놓여 함께 올라가 사라진다.
   const homeBarButtons = (
     <>
       <Touch
@@ -913,6 +913,11 @@ export default function ProfileScreenView({
       >
         <ChevronLeft size={normalize(24)} color={'#1A1A1A'} />
       </Touch>
+      <View style={styles.homeTitleWrap} pointerEvents="none">
+        <Text style={styles.homeTitle} accessibilityRole="header">
+          {page === 'home' ? '마이페이지' : '설정'}
+        </Text>
+      </View>
       {page === 'home' && (
         <Touch
           style={styles.backButton}
@@ -1183,8 +1188,8 @@ export default function ProfileScreenView({
 
   return (
     <View style={styles.container}>
-      {page === 'home' ? statusBar : screenHeader}
-      {/* 첫 화면과 설정은 제목 줄이 없어, 스크롤한 내용이 상태 표시줄과 겹치지 않게 바탕색으로 비워 둔다. */}
+      {isFloatingPage ? statusBar : screenHeader}
+      {/* 첫 화면과 설정은 제목 줄이 함께 올라가므로, 스크롤한 내용이 상태 표시줄과 겹치지 않게 바탕색으로 비워 둔다. */}
       {isFloatingPage && <View style={{ height: insets.top }} />}
 
       {page === 'activity' && (
@@ -1314,7 +1319,7 @@ export default function ProfileScreenView({
                 onPress={() => openActivity('posts')}
               />
               <ProfileMenuRow
-                icon={Heart}
+                icon={ThumbsUp}
                 label="추천한 글"
                 onPress={() => openActivity('likes')}
               />
@@ -1348,6 +1353,9 @@ export default function ProfileScreenView({
 
         {page === 'settings' && (
           <>
+            <View style={[styles.homeBarRow, styles.settingsBarRow]}>
+              {homeBarButtons}
+            </View>
             <ProfileMenuCard title="계정">
               <ProfileSwitchRow
                 label="프로필 공개"
@@ -1445,7 +1453,7 @@ export default function ProfileScreenView({
                   <EmptyState
                     plain
                     title="예정된 여행 일정이 없어요"
-                    description="새로운 여행을 계획하고 일정을 만들어보세요."
+                    description="새로운 여행을 계획하고 일정을 만들어 보세요."
                     actionLabel="새 일정 만들기"
                     onAction={() =>
                       navigation.popTo('MainTabs', {
@@ -1568,7 +1576,7 @@ export default function ProfileScreenView({
                   !canSaveProfile && styles.bottomButtonTextOff,
                 ]}
               >
-                저장
+                {profileSaveLock.isSubmitting ? '저장 중…' : '저장'}
               </Text>
             </Touch>
           </View>

@@ -58,6 +58,7 @@ import {
 } from '../utils/routeSegments';
 import { useAlert } from '../../../contexts/AlertContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { retryButtons } from '../../../utils/retryButtons';
 
 Geolocation.setRNConfiguration({
   skipPermissionRequests: true,
@@ -302,6 +303,10 @@ export default function RouteMapSection({
 
   const placeNames = useMemo(() => validPlaces.map(p => p.name), [validPlaces]);
 
+  // 실패 창의 '다시 시도'가 최신 상태로 다시 부르게 한다.
+  const locateRef = useRef<() => void>(() => undefined);
+  const optimizeRef = useRef<() => void>(() => undefined);
+
   const handleLocateResult = useCallback(
     (ok: boolean) => {
       if (!isMountedRef.current) {
@@ -312,6 +317,7 @@ export default function RouteMapSection({
         showAlert({
           title: '현재 위치를 가져오지 못했어요',
           message: '휴대폰의 위치 기능이 켜져 있는지 확인해 주세요.',
+          buttons: retryButtons(() => locateRef.current()),
         });
       }
     },
@@ -413,6 +419,7 @@ export default function RouteMapSection({
         showAlert({
           title: '순서를 정리하지 못했어요',
           message: '잠시 후 다시 시도해 주세요.',
+          buttons: retryButtons(() => optimizeRef.current()),
         });
         return;
       }
@@ -457,6 +464,7 @@ export default function RouteMapSection({
       showAlert({
         title: '순서를 정리하지 못했어요',
         message: '잠시 후 다시 시도해 주세요.',
+        buttons: retryButtons(() => optimizeRef.current()),
       });
     } finally {
       if (optimizeControllerRef.current === controller) {
@@ -472,6 +480,11 @@ export default function RouteMapSection({
     isOptimizing,
     showAlert,
   ]);
+
+  useEffect(() => {
+    locateRef.current = () => void handleLocate();
+    optimizeRef.current = () => void handleOptimizeOrder();
+  }, [handleLocate, handleOptimizeOrder]);
 
   const handleApplyProposal = useCallback(() => {
     if (!proposal) return;
@@ -531,7 +544,7 @@ export default function RouteMapSection({
               accessibilityState={{ disabled: isOptimizing, busy: isOptimizing }}
             >
               {isOptimizing ? (
-                <Spinner />
+                <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />
               ) : (
                 <Wand2
                   size={normalize(17)}
@@ -545,7 +558,7 @@ export default function RouteMapSection({
                   isOptimizing && sectionStyles.optimizeTextBusy,
                 ]}
               >
-                {isOptimizing ? '순서 찾는 중' : '가까운 순서로 정리'}
+                {isOptimizing ? '순서 찾는 중…' : '가까운 순서로 정리'}
               </Text>
             </Touch>
           )}

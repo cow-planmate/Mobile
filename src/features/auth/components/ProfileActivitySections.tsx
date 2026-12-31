@@ -224,7 +224,7 @@ function MyPosts() {
       onRetry={() => void refetch()}
       failTitle="게시글을 불러오지 못했어요"
       emptyTitle="작성한 글이 없어요"
-      emptyDescription="여행 이야기나 궁금한 점을 남겨보세요."
+      emptyDescription="여행 이야기나 궁금한 점을 남겨 보세요."
       browse="community"
       onLoadMore={
         (data?.totalElements ?? 0) > received.length && size < MAX_SIZE

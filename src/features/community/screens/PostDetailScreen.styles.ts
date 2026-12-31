@@ -35,7 +35,7 @@ export const styles = StyleSheet.create({
   },
   // 홈·여행기와 같은 흰 카드. 좌우 16 띄우고 모서리 20.
   block: {
-    marginHorizontal: normalize(12),
+    marginHorizontal: normalize(16),
     borderRadius: normalize(20),
     backgroundColor: COLORS.white,
     overflow: 'hidden',

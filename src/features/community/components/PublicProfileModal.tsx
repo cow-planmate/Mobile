@@ -32,6 +32,7 @@ import {
   useSendFriendRequest,
 } from '../../social';
 import UserAvatar from './UserAvatar';
+import { retryButtons } from '../../../utils/retryButtons';
 
 interface PublicProfileModalProps {
   visible: boolean;
@@ -152,12 +153,16 @@ export default function PublicProfileModal({
   const nickname = profile?.nickname ?? fallbackName ?? '';
   const imageUrl = profile?.profileImageUrl ?? fallbackImageUrl ?? null;
 
-  const fail = (title: string) => (error: unknown) =>
-    showAlert({ title, message: getBackendErrorMessage(error) });
+  const fail = (title: string, onRetry: () => void) => (error: unknown) =>
+    showAlert({
+      title,
+      message: getBackendErrorMessage(error),
+      buttons: retryButtons(onRetry),
+    });
   const notify = (text1: string) => Toast.show({ type: 'success', text1 });
   const notifyFriend = () => notify(`${nickname}님과 친구가 됐어요`);
 
-  const handleFriendRequest = () =>
+  const handleFriendRequest = (): Promise<void> =>
     sendRequest
       .mutateAsync(userId as string)
       .then(
@@ -165,15 +170,18 @@ export default function PublicProfileModal({
           status === 'ACCEPTED'
             ? notifyFriend()
             : notify('친구 요청을 보냈어요'),
-        fail('친구 요청을 보내지 못했어요'),
+        fail('친구 요청을 보내지 못했어요', () => void handleFriendRequest()),
       );
 
-  const handleRespond = (accept: boolean) =>
+  const handleRespond = (accept: boolean): Promise<void> =>
     respond
       .mutateAsync({ id: requestId as number, accept })
       .then(
         () => (accept ? notifyFriend() : undefined),
-        fail(accept ? '요청을 수락하지 못했어요' : '요청을 거절하지 못했어요'),
+        fail(
+          accept ? '요청을 수락하지 못했어요' : '요청을 거절하지 못했어요',
+          () => void handleRespond(accept),
+        ),
       );
 
   const handleMessage = () => {

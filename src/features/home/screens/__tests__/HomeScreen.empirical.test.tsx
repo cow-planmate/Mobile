@@ -187,7 +187,7 @@ describe('HomeScreen.view Empirical Edge Case Testing', () => {
       expect(submitBtn!.props.accessibilityState.disabled).toBe(true);
 
       const submitText = submitBtn!.findByType(Text);
-      expect(submitText.props.children).toBe('일정을 만드는 중…');
+      expect(submitText.props.children).toBe('만드는 중…');
     });
 
     it('handles extreme long text without crashing and applies numberOfLines={1}', () => {

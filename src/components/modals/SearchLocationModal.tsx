@@ -13,7 +13,7 @@ import Touch from '../ui/Touch';
 import { Bone, EmptyState, Skeleton } from '../ui';
 import axios from 'axios';
 import Check from 'lucide-react-native/dist/esm/icons/check';
-import CircleX from 'lucide-react-native/dist/esm/icons/circle-x';
+import X from 'lucide-react-native/dist/esm/icons/x';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 
 import PopupModal from './PopupModal';
@@ -270,7 +270,7 @@ export default function SearchLocationModal({
               accessibilityRole="button"
               accessibilityLabel="검색어 지우기"
             >
-              <CircleX
+              <X
                 size={normalize(18)}
                 color={COLORS.placeholder}
                 strokeWidth={2}

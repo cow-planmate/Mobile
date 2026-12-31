@@ -99,6 +99,7 @@ export const AUTH_A = {
   // 흰 바탕 위 밑줄 입력칸의 평소 선. 흰색 위에서도 보이도록 line보다 진하다.
   underline: '#D1D5DB',
   error: '#DC2626',
+  success: '#15803D',
   eye: '#666666',
   tint: '#EFF6FF',
   white: '#FFFFFF',

@@ -193,7 +193,7 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
   // 적어 두면 어느 단추인지 찾아야 한다 - 그 단추를 짚으면서 말한다.
   {
     target: 'tutorial',
-    title: '이제 직접 만들어보세요',
+    title: '이제 직접 만들어 보세요',
     body: '아래 시트 오른쪽 위의 물음표 버튼에서 언제든 다시 볼 수 있어요.',
     shape: 'circle',
     // 화면 오른쪽 끝에 붙어 있어 여백을 더하면 원이 화면 밖으로 잘린다.

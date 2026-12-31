@@ -281,22 +281,31 @@ export default function ThemeSelector({
           )}
           <Touch
             big
-            style={[styles.nextButton, isBlocked && styles.nextButtonOff]}
+            style={[
+              styles.nextButton,
+              (isBlocked || saving) && styles.nextButtonOff,
+            ]}
             onPress={handleNext}
             disabled={isBlocked || saving}
             accessibilityRole="button"
             accessibilityLabel={nextLabel}
             accessibilityState={{ disabled: isBlocked || saving, busy: saving }}
           >
-            {saving ? (
-              <Spinner color={'#FFFFFF'} trackColor="transparent" />
-            ) : (
-              <Text
-                style={[styles.nextButtonText, isBlocked && styles.nextTextOff]}
-              >
-                {single ? '저장' : isLastStep ? '완료' : '다음'}
-              </Text>
-            )}
+            {saving && <Spinner color={'#4B5563'} trackColor={'#D1D5DB'} />}
+            <Text
+              style={[
+                styles.nextButtonText,
+                (isBlocked || saving) && styles.nextTextOff,
+              ]}
+            >
+              {saving
+                ? '저장 중…'
+                : single
+                ? '저장'
+                : isLastStep
+                ? '완료'
+                : '다음'}
+            </Text>
           </Touch>
         </View>
       }
@@ -434,6 +443,8 @@ const styles = StyleSheet.create({
   },
   nextButton: {
     flex: 1,
+    flexDirection: 'row',
+    gap: normalize(8),
     height: normalize(56),
     borderRadius: normalize(16),
     backgroundColor: '#1344FF',

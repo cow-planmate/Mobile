@@ -10,7 +10,7 @@ describe('일정 편집 코치마크 스텝', () => {
     // 길어지면 읽지 않고 닫는다. 폭 300에 13pt면 한 줄에 스물다섯 자쯤 들어간다.
     EDITOR_COACHMARK_STEPS.forEach(step => {
       expect(step.title.length).toBeGreaterThan(0);
-      expect(step.title.length).toBeLessThanOrEqual(12);
+      expect(step.title.length).toBeLessThanOrEqual(13);
       expect(step.body.length).toBeGreaterThan(0);
       expect(step.body.length).toBeLessThanOrEqual(50);
     });

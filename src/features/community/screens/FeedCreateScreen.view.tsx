@@ -33,6 +33,7 @@ import { styles } from './FeedCreateScreen.styles';
 import { FeedPlanSnapshot } from '../utils/planToItinerary';
 import { FeedImageUploadFile } from '../utils/feedImage';
 import { ProfilePlan } from '../../../hooks/useUserProfile';
+import StepButton from '../../../components/ui/StepButton';
 
 export interface FeedCreateScreenViewProps {
   isEditMode: boolean;
@@ -319,29 +320,19 @@ export function FeedCreateScreenView({
                   <Text style={styles.requiredMark}>*</Text>
                 </View>
                 <View style={styles.durationRow}>
-                  <View style={styles.dayCountRow}>
-                    <Touch
-                      style={styles.dayCountButton}
-                      onPress={onDecreaseDay}
-                      disabled={!!snapshot}
-                      accessibilityRole="button"
-                      accessibilityLabel="기간 줄이기"
-                      accessibilityState={{ disabled: !!snapshot }}
-                    >
-                      <Text style={styles.dayCountButtonText}>−</Text>
-                    </Touch>
-                    <Text style={styles.dayCountValue}>{travelDays}일</Text>
-                    <Touch
-                      style={styles.dayCountButton}
-                      onPress={onIncreaseDay}
-                      disabled={!!snapshot}
-                      accessibilityRole="button"
-                      accessibilityLabel="기간 늘리기"
-                      accessibilityState={{ disabled: !!snapshot }}
-                    >
-                      <Text style={styles.dayCountButtonText}>+</Text>
-                    </Touch>
-                  </View>
+                  <StepButton
+                    kind="minus"
+                    onPress={onDecreaseDay}
+                    disabled={!!snapshot}
+                    accessibilityLabel="기간 줄이기"
+                  />
+                  <Text style={styles.dayCountValue}>{travelDays}일</Text>
+                  <StepButton
+                    kind="plus"
+                    onPress={onIncreaseDay}
+                    disabled={!!snapshot}
+                    accessibilityLabel="기간 늘리기"
+                  />
                   <Text style={styles.durationBadgeText}>
                     {travelNights === 0
                       ? '당일치기'
@@ -485,7 +476,7 @@ export function FeedCreateScreenView({
               onToolbarChange={setEditorToolbar}
               initialHtml={initialHtml}
               editable={!isHydrating}
-              placeholder="여행에서 만난 풍경과 이야기를 적어보세요…"
+              placeholder="여행에서 만난 풍경과 이야기를 적어 보세요…"
               onChangeHtml={onChangeContentHtml}
               onImageUploaded={onBodyImageUploaded}
             />
@@ -559,7 +550,7 @@ export function FeedCreateScreenView({
                   : '가져올 수 있는 일정이 없어요'
               }
               description={
-                planSearch ? '다른 이름으로 다시 찾아보세요.' : undefined
+                planSearch ? '다른 이름으로 다시 찾아 보세요.' : undefined
               }
               style={styles.planListEmpty}
             />
@@ -619,7 +610,7 @@ export function FeedCreateScreenView({
               busy: isPendingSubmit,
             }}
           >
-            {isPendingSubmit && <Spinner color="#4B5563" />}
+            {isPendingSubmit && <Spinner color="#4B5563" trackColor="#D1D5DB" />}
             <Text
               style={[styles.submitText, isSubmitBlocked && styles.submitTextOff]}
             >

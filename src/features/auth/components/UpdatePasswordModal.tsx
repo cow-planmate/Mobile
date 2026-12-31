@@ -230,16 +230,16 @@ export default function UpdatePasswordModal({
             onFocus={() => setFocusedField('new')}
           />
           <View style={styles.requirements}>
-            <Requirement met={requirements.hasMinLength} label="최소 8자" />
+            <Requirement met={requirements.hasMinLength} label="8자 이상" />
             <Requirement
               met={requirements.hasCombination}
-              label="영문, 숫자, 특수문자 3가지 조합"
+              label="영문 · 숫자 · 특수문자 포함"
             />
           </View>
         </View>
         <View {...blockProps('confirm')}>
           <PasswordInput
-            label="비밀번호 재입력"
+            label="비밀번호 확인"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             placeholder="비밀번호 다시 입력"

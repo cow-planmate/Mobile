@@ -13,9 +13,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
-    height: normalize(48),
+    height: normalize(44),
     marginTop: normalize(12),
-    marginHorizontal: normalize(12),
+    marginHorizontal: normalize(16),
     paddingHorizontal: normalize(14),
     borderRadius: normalize(12),
     borderWidth: 1,
@@ -41,7 +41,7 @@ export const styles = StyleSheet.create({
   // 구역마다 회색 바탕 위의 흰 카드로 나눈다.
   card: {
     marginTop: normalize(10),
-    marginHorizontal: normalize(12),
+    marginHorizontal: normalize(16),
     paddingTop: normalize(16),
     paddingHorizontal: normalize(16),
     paddingBottom: normalize(8),

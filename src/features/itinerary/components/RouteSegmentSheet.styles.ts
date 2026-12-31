@@ -283,8 +283,7 @@ export const styles = StyleSheet.create({
   },
   optionSelected: {
     borderWidth: 1.5,
-    borderColor: COLORS.primary,
-    backgroundColor: '#F0F4FF',
+    borderColor: COLORS.text,
   },
   optionTitle: {
     flex: 1,
