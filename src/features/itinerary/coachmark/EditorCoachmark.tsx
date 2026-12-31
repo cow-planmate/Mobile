@@ -118,6 +118,8 @@ export default function EditorCoachmark({
     index: number;
     rect: CoachmarkRect;
     extraRect: CoachmarkRect | null;
+    /** 안내가 그려지는 판의 크기. 창 높이는 상태바만큼 짧아 아래가 잘린다. */
+    host: CoachmarkRect | null;
   } | null>(null);
   // 지금 단계의 자리. 아직 다시 재는 중이면 null이라 판정은 모두 이 값만 본다.
   const rect = view && view.index === index ? view.rect : null;
@@ -170,7 +172,10 @@ export default function EditorCoachmark({
 
       const planned = EDITOR_COACHMARK_STEPS.filter((_, i) => {
         const local = toHostRect(measured[i], host);
-        return local && isRectVisible(local, width, height);
+        return (
+          local &&
+          isRectVisible(local, host?.width ?? width, host?.height ?? height)
+        );
       });
 
       // 하나도 재지 못했으면 빈 안내를 띄우는 대신 조용히 닫는다.
@@ -242,11 +247,15 @@ export default function EditorCoachmark({
       if (!alive) return;
       const local = toHostRect(measured, host);
       const also = toHostRect(alsoMeasured, host);
-      if (local && isRectVisible(local, width, height)) {
+      const hostWidth = host?.width ?? width;
+      const hostHeight = host?.height ?? height;
+      if (local && isRectVisible(local, hostWidth, hostHeight)) {
         setView({
           index,
           rect: local,
-          extraRect: also && isRectVisible(also, width, height) ? also : null,
+          extraRect:
+            also && isRectVisible(also, hostWidth, hostHeight) ? also : null,
+          host,
         });
         return;
       }
@@ -436,6 +445,7 @@ export default function EditorCoachmark({
       total={plan.length}
       rect={view.rect}
       extraRect={view.extraRect}
+      hostSize={view.host}
       practiceHint={isSettled ? practiceHint : shownHint.current}
       onNext={isSettled ? handleNext : noop}
       onPrev={view.index > 0 ? (isSettled ? handlePrev : noop) : undefined}

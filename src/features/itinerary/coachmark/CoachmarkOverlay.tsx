@@ -97,6 +97,11 @@ interface CoachmarkOverlayProps {
    * 테두리도 손가락 판정도 짚은 것 하나만 쓴다.
    */
   extraRect?: CoachmarkRect | null;
+  /**
+   * 안내가 그려지는 판의 크기. 안드로이드의 창 높이는 상태바만큼 짧아서 그것으로
+   * 자르면 화면 아래가 덜 덮이고 테두리도 짧아진다. 재지 못했으면 창 크기를 쓴다.
+   */
+  hostSize?: { width: number; height: number } | null;
   /** 해보기를 권하는 한마디. 없으면 눌러 보라는 기본 안내가 들어간다. */
   practiceHint?: string | null;
   onNext: () => void;
@@ -123,12 +128,15 @@ export default function CoachmarkOverlay({
   total,
   rect,
   extraRect = null,
+  hostSize = null,
   practiceHint = null,
   onNext,
   onPrev,
   onSkip,
 }: CoachmarkOverlayProps) {
-  const { width: winWidth, height: winHeight } = useWindowDimensions();
+  const windowSize = useWindowDimensions();
+  const winWidth = hostSize?.width ?? windowSize.width;
+  const winHeight = hostSize?.height ?? windowSize.height;
   // 말풍선을 위에 둘지 아래에 둘지는 높이를 알아야 정해진다. 재기 전에는 숨긴다.
   const [tipHeight, setTipHeight] = useState(0);
 

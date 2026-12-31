@@ -369,6 +369,21 @@ describe('EditorCoachmark', () => {
     expect(path.props.d).toContain('A');
   });
 
+  it('창 높이가 아니라 안내가 그려지는 판의 크기만큼 덮는다', async () => {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderTour(<FakeTarget id="planInfo" top={100} />);
+    });
+    await settle(tree);
+    await openTour(tree);
+
+    const paths = tree.root
+      .findAll(node => typeof node.props.d === 'string')
+      .map(node => node.props.d as string);
+    // 판은 360x800으로 재진다. 창 크기로 덮으면 아래쪽이 모자란다.
+    expect(paths.some(d => d.startsWith('M0,0H360V800H0Z'))).toBe(true);
+  });
+
   it('다음을 누르면 그 다음 버튼으로 넘어간다', async () => {
     let tree!: renderer.ReactTestRenderer;
     await act(async () => {
