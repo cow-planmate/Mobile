@@ -429,6 +429,9 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     expect(texts).toContain('1박 2일');
     expect(texts).not.toContain('일정의 개인 메모도 함께 공개');
 
+    // 고칠 것이 없는 여행 정보 칸은 제목만 남기지 않고 통째로 뺀다.
+    expect(textsOf(tree)).not.toContain('여행 정보');
+
     act(() => tree.unmount());
   });
 

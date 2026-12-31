@@ -228,111 +228,114 @@ export function FeedCreateScreenView({
           </View>
         </View>
 
-        <View style={styles.group}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.section}>여행 정보</Text>
-            {canImportPlan && (
-              <Touch
-                style={styles.importPlanButton}
-                onPress={onOpenPlanModal}
-                accessibilityRole="button"
-                accessibilityLabel="내 일정 가져오기"
-              >
-                <Copy size={normalize(14)} color={'#1344FF'} />
-                <Text style={styles.importPlanButtonText}>
-                  내 일정 가져오기
+        {/* 수정할 때는 바꿀 여행 정보가 없다. 불러오는 중이거나 실패했을 때만 알린다. */}
+        {(!isEditMode || isExistingPostLoading || isExistingPostError) && (
+          <View style={styles.group}>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.section}>여행 정보</Text>
+              {canImportPlan && (
+                <Touch
+                  style={styles.importPlanButton}
+                  onPress={onOpenPlanModal}
+                  accessibilityRole="button"
+                  accessibilityLabel="내 일정 가져오기"
+                >
+                  <Copy size={normalize(14)} color={'#1344FF'} />
+                  <Text style={styles.importPlanButtonText}>
+                    내 일정 가져오기
+                  </Text>
+                </Touch>
+              )}
+            </View>
+
+            {isEditMode && isExistingPostLoading ? (
+              <Spinner color={'#1344FF'} />
+            ) : isEditMode && isExistingPostError ? (
+              <LoadFailNotice
+                message="여행기를 불러오지 못했어요"
+                onRetry={onRefetchPost}
+              />
+            ) : isEditMode ? null : isProfileLoading ? (
+              <Spinner color={'#1344FF'} />
+            ) : isProfileError ? (
+              <LoadFailNotice
+                message="내 일정을 불러오지 못했어요"
+                onRetry={onRefetchProfile}
+              />
+            ) : ownedPlans.length === 0 ? (
+              <Text style={styles.emptyText}>
+                발행할 내 일정이 없어요. 일정 없이 글만 올려도 돼요.
+              </Text>
+            ) : null}
+
+            {/* 일정을 붙이면 여행지와 기간은 거기서 따온다. 그때는 읽기만 한다. */}
+            {!isEditMode && (
+              <>
+                <View style={styles.fieldLabelRow}>
+                  <Text style={styles.fieldLabel}>여행지 선택</Text>
+                  <Text style={styles.requiredMark}>*</Text>
+                </View>
+                <Touch
+                  style={styles.underlineField}
+                  onPress={onOpenRegionModal}
+                  disabled={!!snapshot}
+                  accessibilityRole="button"
+                  accessibilityLabel="여행지 선택"
+                  accessibilityState={{ disabled: !!snapshot }}
+                >
+                  <Text
+                    style={[
+                      styles.underlineValue,
+                      !destinationLabel && styles.underlinePlaceholder,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {destinationLabel || '어디로 여행을 다녀오셨나요?'}
+                  </Text>
+                  {!snapshot && <Search size={normalize(20)} color={'#6B7280'} />}
+                </Touch>
+
+                <View style={styles.fieldLabelRow}>
+                  <Text style={styles.fieldLabel}>여행 기간</Text>
+                  <Text style={styles.requiredMark}>*</Text>
+                </View>
+                <View style={styles.durationRow}>
+                  <View style={styles.dayCountRow}>
+                    <Touch
+                      style={styles.dayCountButton}
+                      onPress={onDecreaseDay}
+                      disabled={!!snapshot}
+                      accessibilityRole="button"
+                      accessibilityLabel="기간 줄이기"
+                      accessibilityState={{ disabled: !!snapshot }}
+                    >
+                      <Text style={styles.dayCountButtonText}>−</Text>
+                    </Touch>
+                    <Text style={styles.dayCountValue}>{travelDays}일</Text>
+                    <Touch
+                      style={styles.dayCountButton}
+                      onPress={onIncreaseDay}
+                      disabled={!!snapshot}
+                      accessibilityRole="button"
+                      accessibilityLabel="기간 늘리기"
+                      accessibilityState={{ disabled: !!snapshot }}
+                    >
+                      <Text style={styles.dayCountButtonText}>+</Text>
+                    </Touch>
+                  </View>
+                  <Text style={styles.durationBadgeText}>
+                    {travelNights === 0
+                      ? '당일치기'
+                      : `${travelNights}박 ${travelDays}일`}
+                  </Text>
+                </View>
+                <Text style={styles.fieldHint}>
+                  며칠인지만 정하면 몇 박인지 계산해 드려요.
                 </Text>
-              </Touch>
+              </>
             )}
           </View>
-
-          {isEditMode && isExistingPostLoading ? (
-            <Spinner color={'#1344FF'} />
-          ) : isEditMode && isExistingPostError ? (
-            <LoadFailNotice
-              message="여행기를 불러오지 못했어요"
-              onRetry={onRefetchPost}
-            />
-          ) : isEditMode ? null : isProfileLoading ? (
-            <Spinner color={'#1344FF'} />
-          ) : isProfileError ? (
-            <LoadFailNotice
-              message="내 일정을 불러오지 못했어요"
-              onRetry={onRefetchProfile}
-            />
-          ) : ownedPlans.length === 0 ? (
-            <Text style={styles.emptyText}>
-              발행할 내 일정이 없어요. 일정 없이 글만 올려도 돼요.
-            </Text>
-          ) : null}
-
-          {/* 일정을 붙이면 여행지와 기간은 거기서 따온다. 그때는 읽기만 한다. */}
-          {!isEditMode && (
-            <>
-              <View style={styles.fieldLabelRow}>
-                <Text style={styles.fieldLabel}>여행지 선택</Text>
-                <Text style={styles.requiredMark}>*</Text>
-              </View>
-              <Touch
-                style={styles.underlineField}
-                onPress={onOpenRegionModal}
-                disabled={!!snapshot}
-                accessibilityRole="button"
-                accessibilityLabel="여행지 선택"
-                accessibilityState={{ disabled: !!snapshot }}
-              >
-                <Text
-                  style={[
-                    styles.underlineValue,
-                    !destinationLabel && styles.underlinePlaceholder,
-                  ]}
-                  numberOfLines={1}
-                >
-                  {destinationLabel || '어디로 여행을 다녀오셨나요?'}
-                </Text>
-                {!snapshot && <Search size={normalize(20)} color={'#6B7280'} />}
-              </Touch>
-
-              <View style={styles.fieldLabelRow}>
-                <Text style={styles.fieldLabel}>여행 기간</Text>
-                <Text style={styles.requiredMark}>*</Text>
-              </View>
-              <View style={styles.durationRow}>
-                <View style={styles.dayCountRow}>
-                  <Touch
-                    style={styles.dayCountButton}
-                    onPress={onDecreaseDay}
-                    disabled={!!snapshot}
-                    accessibilityRole="button"
-                    accessibilityLabel="기간 줄이기"
-                    accessibilityState={{ disabled: !!snapshot }}
-                  >
-                    <Text style={styles.dayCountButtonText}>−</Text>
-                  </Touch>
-                  <Text style={styles.dayCountValue}>{travelDays}일</Text>
-                  <Touch
-                    style={styles.dayCountButton}
-                    onPress={onIncreaseDay}
-                    disabled={!!snapshot}
-                    accessibilityRole="button"
-                    accessibilityLabel="기간 늘리기"
-                    accessibilityState={{ disabled: !!snapshot }}
-                  >
-                    <Text style={styles.dayCountButtonText}>+</Text>
-                  </Touch>
-                </View>
-                <Text style={styles.durationBadgeText}>
-                  {travelNights === 0
-                    ? '당일치기'
-                    : `${travelNights}박 ${travelDays}일`}
-                </Text>
-              </View>
-              <Text style={styles.fieldHint}>
-                며칠인지만 정하면 몇 박인지 계산해 드려요.
-              </Text>
-            </>
-          )}
-        </View>
+        )}
 
         <View style={styles.group}>
           <Text style={styles.section}>상세 일정</Text>
