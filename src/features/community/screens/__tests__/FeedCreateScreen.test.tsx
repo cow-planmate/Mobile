@@ -680,6 +680,9 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
           node.props.visible === true,
       ).length,
     ).toBeGreaterThan(0);
+    expect(
+      tree.root.findAll(node => node.props.title === '내 일정 선택').length,
+    ).toBeGreaterThan(0);
 
     act(() => tree.unmount());
   });

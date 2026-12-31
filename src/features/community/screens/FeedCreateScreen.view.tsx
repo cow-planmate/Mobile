@@ -18,7 +18,7 @@ import BackTopBar from '../../../components/common/BackTopBar';
 import FallbackImage from '../../../components/common/FallbackImage';
 import PopupModal from '../../../components/common/PopupModal';
 import SearchLocationModal from '../../../components/common/SearchLocationModal';
-import { EmptyState } from '../../../components/ui';
+import { EdgeScrollView, EmptyState } from '../../../components/ui';
 import WritingDraftNotice from '../components/WritingDraftNotice';
 import FeedEditor from '../components/FeedEditor';
 import FeedEditorToolbar, {
@@ -167,6 +167,7 @@ export function FeedCreateScreenView({
   const isKeyboardVisible = useKeyboardVisible();
   const [editorToolbar, setEditorToolbar] =
     useState<FeedEditorToolbarProps | null>(null);
+  const [planSearchFocused, setPlanSearchFocused] = useState(false);
   const photoUri = thumbnailFile?.uri || thumbnailUrl;
   const canImportPlan = !isEditMode && ownedPlans.length > 0;
   return (
@@ -504,16 +505,23 @@ export function FeedCreateScreenView({
       {/* 내 일정 선택 모달 */}
       <PopupModal
         visible={isPlanModalOpen}
+        title="내 일정 선택"
+        titleSize="small"
+        compactHeader
         accessibilityLabel="내 일정 선택"
         onClose={onClosePlanModal}
         avoidKeyboard
         footer={null}
       >
-        <View style={styles.searchBar}>
-          <Search size={normalize(16)} color={'#6B7280'} />
+        <View
+          style={[styles.searchBar, planSearchFocused && styles.searchBarActive]}
+        >
+          <Search size={normalize(17)} color={'#6B7280'} />
           <TextInput
             value={planSearch}
             onChangeText={onChangePlanSearch}
+            onFocus={() => setPlanSearchFocused(true)}
+            onBlur={() => setPlanSearchFocused(false)}
             placeholder="일정 이름 검색"
             placeholderTextColor={'#6B7280'}
             returnKeyType="search"
@@ -531,8 +539,8 @@ export function FeedCreateScreenView({
           )}
         </View>
 
-        <ScrollView
-          style={styles.modalList}
+        <EdgeScrollView
+          frameStyle={styles.modalList}
           contentContainerStyle={styles.modalListContent}
           keyboardShouldPersistTaps="handled"
         >
@@ -586,7 +594,7 @@ export function FeedCreateScreenView({
               );
             })
           )}
-        </ScrollView>
+        </EdgeScrollView>
       </PopupModal>
 
       {editorToolbar && <FeedEditorToolbar {...editorToolbar} />}
