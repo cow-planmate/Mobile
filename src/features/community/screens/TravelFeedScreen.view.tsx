@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StatusBar, ScrollView, Text, TextInput } from 'react-native';
+import { View, StatusBar, Text, TextInput } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import Search from 'lucide-react-native/dist/esm/icons/search';
 import SlidersHorizontal from 'lucide-react-native/dist/esm/icons/sliders-horizontal';
@@ -14,6 +14,7 @@ import { ALL, DURATIONS, SORT_CHOICES, TAGS } from '../constants/travelFeed';
 import { normalize } from '../../../utils/normalize';
 import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
 import { styles } from './TravelFeedScreen.styles';
+import EdgeScrollView from '../../../components/ui/EdgeScrollView';
 
 type SortOrder = 'asc' | 'desc';
 
@@ -251,8 +252,8 @@ export default function TravelFeedScreenView({
           </>
         }
       >
-        <View style={styles.headerDivider} />
-        <ScrollView
+        <EdgeScrollView
+          hideBottomEdge
           style={styles.filterBody}
           contentContainerStyle={styles.filterBodyContent}
           showsVerticalScrollIndicator={false}
@@ -333,7 +334,7 @@ export default function TravelFeedScreenView({
               ))}
             </View>
           </View>
-        </ScrollView>
+        </EdgeScrollView>
       </PopupModal>
     </View>
   );

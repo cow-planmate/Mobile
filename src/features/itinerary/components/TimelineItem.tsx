@@ -14,6 +14,7 @@ import { useCoachmarkTarget } from '../coachmark/CoachmarkContext';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
 import { FIXED_SLOT_TEXT_SCALE } from '../../../utils/textScale';
+import { normalize } from '../../../utils/normalize';
 
 const IS_COMPACT_VIEW_THRESHOLD_MINUTES = 30;
 
@@ -299,7 +300,7 @@ const TimelineItem = React.memo(function TimelineItem({
               accessibilityLabel="장소 옵션 열기"
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
-              <Ellipsis size={20} color={'#6B7280'} />
+              <Ellipsis size={normalize(20)} color={'#6B7280'} />
             </Touch>
           </View>
         )}

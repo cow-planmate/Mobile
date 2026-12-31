@@ -22,12 +22,6 @@ export const FONTS = {
 };
 
 export const styles = StyleSheet.create({
-  // 머릿줄과 달력 사이 구분선. 아래 버튼 위 구분선과 같은 모양이다.
-  headerDivider: {
-    height: 1,
-    marginHorizontal: normalize(16),
-    backgroundColor: COLORS.border,
-  },
   // 고른 범위와 30일 경고가 들어가는 자리. 비어 있어도 높이를 지켜 달력이 밀리지 않게 한다.
   rangeSlot: {
     height: normalize(38),

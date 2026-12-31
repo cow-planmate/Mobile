@@ -126,7 +126,7 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
     paddingHorizontal: normalize(12),
     minHeight: normalize(44),
-    borderRadius: 12,
+    borderRadius: normalize(12),
     borderWidth: 1,
     borderColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
@@ -170,7 +170,7 @@ export const styles = StyleSheet.create({
     minHeight: normalize(44),
     paddingHorizontal: normalize(16),
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: normalize(12),
     borderWidth: 1,
     borderColor: '#D1D5DB',
     backgroundColor: '#FFFFFF',
@@ -190,7 +190,7 @@ export const styles = StyleSheet.create({
   placeCard: {
     marginVertical: normalize(8),
     padding: normalize(10),
-    borderRadius: 12,
+    borderRadius: normalize(12),
     backgroundColor: '#FFFFFF',
   },
   placeRow: {
@@ -201,7 +201,7 @@ export const styles = StyleSheet.create({
   placeThumb: {
     width: normalize(48),
     height: normalize(48),
-    borderRadius: 10,
+    borderRadius: normalize(10),
   },
   placeThumbEmpty: {
     alignItems: 'center',
@@ -219,7 +219,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(8),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: normalize(10),
     backgroundColor: '#F1F3F5',
   },
   placeAddText: {
@@ -248,7 +248,7 @@ export const styles = StyleSheet.create({
   // 제안 카드. 반영하기 전과 반영한 뒤가 같은 틀을 쓴다.
   plan: {
     padding: normalize(14),
-    borderRadius: 16,
+    borderRadius: normalize(16),
     borderWidth: 1,
     borderColor: '#D1D5DB',
     backgroundColor: '#FFFFFF',
@@ -269,7 +269,7 @@ export const styles = StyleSheet.create({
     minHeight: normalize(48),
     paddingHorizontal: normalize(14),
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
   },
   discardText: {
@@ -285,7 +285,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(8),
-    borderRadius: 12,
+    borderRadius: normalize(12),
     backgroundColor: '#1344FF',
   },
   applyBusy: { backgroundColor: '#E5E7EB' },
@@ -312,14 +312,14 @@ export const styles = StyleSheet.create({
     marginTop: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
   },
   alert: {
     marginTop: normalize(10),
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(10),
-    borderRadius: 10,
+    borderRadius: normalize(10),
   },
   alertError: { backgroundColor: '#FEF2F2' },
   alertWarning: { backgroundColor: '#FFFBEB' },
@@ -383,7 +383,7 @@ export const styles = StyleSheet.create({
   changeTag: {
     paddingHorizontal: normalize(7),
     paddingVertical: normalize(2),
-    borderRadius: 6,
+    borderRadius: normalize(6),
   },
   changeTagText: {
     fontSize: normalize(12),
@@ -412,7 +412,7 @@ export const styles = StyleSheet.create({
 
   // 이어지거나 취소한 제안
   folded: {
-    borderRadius: 12,
+    borderRadius: normalize(12),
     borderWidth: 1,
     borderColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
@@ -484,7 +484,7 @@ export const styles = StyleSheet.create({
     maxHeight: normalize(110),
     paddingHorizontal: normalize(12),
     paddingVertical: normalize(10),
-    borderRadius: 12,
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Regular',
@@ -496,7 +496,7 @@ export const styles = StyleSheet.create({
     height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: normalize(12),
     backgroundColor: '#1344FF',
   },
   sendOff: { backgroundColor: '#E5E7EB' },

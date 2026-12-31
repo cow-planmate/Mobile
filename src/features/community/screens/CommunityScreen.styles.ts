@@ -168,11 +168,6 @@ export const styles = StyleSheet.create({
     color: '#1A1A1A',
     marginBottom: normalize(14),
   },
-  headerDivider: {
-    height: 1,
-    marginHorizontal: normalize(16),
-    backgroundColor: '#E5E7EB',
-  },
   footerDivider: {
     height: 1,
     marginTop: normalize(-12),

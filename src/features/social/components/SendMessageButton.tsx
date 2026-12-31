@@ -71,6 +71,6 @@ const styles = StyleSheet.create({
   compactText: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Medium',
-    color: '#1344FF',
+    color: '#4B5563',
   },
 });

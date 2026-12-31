@@ -568,6 +568,12 @@ export const styles = StyleSheet.create({
     paddingTop: 0,
     paddingHorizontal: normalize(16),
   },
+  // 첫 묶음 제목이 위 단추 줄(56) 바로 아래에서 시작한다. 제목 위 여백 20은 묶음이 갖고 있다.
+  settingsScrollContainer: {
+    gap: 0,
+    paddingTop: normalize(36),
+    paddingHorizontal: normalize(16),
+  },
   homeBarRow: {
     paddingTop: 4,
     flexDirection: 'row',
@@ -858,7 +864,7 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
     minHeight: normalize(44),
-    marginTop: normalize(10),
+    marginTop: normalize(20),
     paddingHorizontal: normalize(16),
   },
   resignActionText: {

@@ -389,8 +389,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   doneButton: {
-    height: normalize(52),
-    borderRadius: normalize(12),
+    height: normalize(56),
+    borderRadius: normalize(16),
     backgroundColor: '#1344FF',
     flexDirection: 'row',
     alignItems: 'center',
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     gap: normalize(6),
   },
   doneButtonText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     letterSpacing: -0.3,
     color: '#FFFFFF',

@@ -563,8 +563,6 @@ ${buildWebUrl(`travel/${post.id}`)}`,
                     <ScheduleTimeline
                       entries={entries}
                       emptyText="이 날에는 등록된 장소가 없어요"
-                      showMapLink
-                      plain
                       onShowDetail={entry => {
                         if (!entry.contentId) return;
                         setPlaceDetail({

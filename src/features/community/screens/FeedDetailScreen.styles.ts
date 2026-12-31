@@ -248,7 +248,7 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.pageGround,
   },
   dayTabActive: {
-    backgroundColor: COLORS.text,
+    backgroundColor: '#374151',
   },
   dayTabText: {
     fontSize: normalize(14),

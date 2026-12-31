@@ -91,14 +91,14 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: sf(22),
-    height: sf(52),
-    borderRadius: sf(12),
+    height: sf(56),
+    borderRadius: sf(16),
     backgroundColor: '#1344FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonText: {
-    fontSize: sp(17),
+    fontSize: sp(16),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },

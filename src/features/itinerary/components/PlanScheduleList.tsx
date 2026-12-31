@@ -1,21 +1,16 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Touch from '../../../components/ui/Touch';
-import BedDouble from 'lucide-react-native/dist/esm/icons/bed-double';
 import ExternalLink from 'lucide-react-native/dist/esm/icons/external-link';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
-import Info from 'lucide-react-native/dist/esm/icons/info';
-import Landmark from 'lucide-react-native/dist/esm/icons/landmark';
-import MapPin from 'lucide-react-native/dist/esm/icons/map-pin';
-import MessageSquareText from 'lucide-react-native/dist/esm/icons/message-square-text';
-import Sparkles from 'lucide-react-native/dist/esm/icons/sparkles';
-import Utensils from 'lucide-react-native/dist/esm/icons/utensils';
 import FallbackImage from '../../../components/common/FallbackImage';
+import { keepWords } from '../../../utils/keepWords';
 import { normalize } from '../../../utils/normalize';
 import { useTextScale } from '../../../utils/textScale';
 import { toSecureImageUrl } from '../../../utils/imageUrl';
 import { openExternalUrl } from '../../../utils/externalLink';
 import { Place } from './TimelineItem';
+import { CATEGORY_COLORS } from './TimelineItem.styles';
 import DaySchedule from './DaySchedule';
 
 /** 일정 편집·보기 화면의 갈래 이름과 같다. */
@@ -25,17 +20,6 @@ const CATEGORY_LABEL: Record<number, string> = {
   2: '식당',
   3: '직접 추가',
   4: '기타',
-};
-
-const CATEGORY_ICON: Record<
-  number,
-  React.ComponentType<{ size: number; color: string; strokeWidth: number }>
-> = {
-  0: Landmark,
-  1: BedDouble,
-  2: Utensils,
-  3: Sparkles,
-  4: MapPin,
 };
 
 export const categoryLabel = (categoryId: number, fallback?: string) =>
@@ -53,191 +37,108 @@ export type ScheduleEntry = {
   memo?: string;
   photoUrl?: string;
   contentId?: string;
-  /** 여러 날을 한 번에 볼 때 며칠차인지 짚어 주는 짧은 꼬리표. */
+  /** 여러 날을 한 번에 볼 때 며칠차인지. 날이 바뀌는 자리에 한 번 적힌다. */
   badge?: string;
   /** 카카오맵으로 넘길 주소. 없으면 넘길 길이 없는 곳이다. */
   mapUrl?: string;
 };
 
-const CategoryChip = ({
+const ScheduleRow = React.memo(function ScheduleRow({
   entry,
-  plain,
+  isFirst,
+  onPress,
+  onShowDetail,
 }: {
   entry: ScheduleEntry;
-  plain?: boolean;
-}) => {
-  const Icon = CATEGORY_ICON[entry.categoryId] ?? CATEGORY_ICON[4];
-  // 시안: 갈래를 색으로 가르지 않고 회색조 이름표로만 알린다.
-  const fg = plain ? '#6B7280' : '#4B5563';
+  /** 첫 줄은 점 위로 이음줄이 올라가지 않는다. */
+  isFirst: boolean;
+  onPress?: () => void;
+  onShowDetail?: () => void;
+}) {
+  const timeColumnWidth = TIME_COLUMN * useTextScale();
+  const colors = CATEGORY_COLORS[entry.categoryId as keyof typeof CATEGORY_COLORS];
+  const memo = entry.memo?.trim();
+  const photo = toSecureImageUrl(entry.photoUrl);
+  const canShowDetail = !!entry.contentId && !!onShowDetail;
+  const press = onPress ?? (canShowDetail ? onShowDetail : undefined);
+
   return (
-    <View style={[styles.chip, plain ? styles.chipPlain : styles.chipCard]}>
-      {!plain && <Icon size={normalize(12)} color={fg} strokeWidth={2} />}
-      <Text
-        style={[styles.chipText, plain && styles.chipTextPlain, { color: fg }]}
-      >
-        {entry.categoryName}
-      </Text>
-    </View>
-  );
-};
+    <Touch
+      style={styles.row}
+      onPress={press}
+      disabled={!press}
+      accessibilityRole={press ? 'button' : undefined}
+      accessibilityLabel={`${entry.startTime} ${entry.name}`}
+      accessibilityHint={canShowDetail ? '장소 정보를 열어요' : undefined}
+    >
+      <View style={{ width: timeColumnWidth }}>
+        <Text style={styles.startTime}>{entry.startTime.slice(0, 5)}</Text>
+        {!!entry.endTime && (
+          <Text style={styles.endTime}>~ {entry.endTime.slice(0, 5)}</Text>
+        )}
+      </View>
 
-const ScheduleRow = React.memo(
-  ({
-    entry,
-    isFirst,
-    continueRail,
-    showMapLink,
-    plain,
-    onPress,
-    onShowDetail,
-  }: {
-    entry: ScheduleEntry;
-    /** 카드 바탕 없이 글로만 잇는 짜임(여행기 상세). */
-    plain?: boolean;
-    isFirst: boolean;
-    /** 마지막 줄 아래로 이음줄을 더 내릴지. 닫는 표시가 뒤따를 때만 참이다. */
-    continueRail: boolean;
-    showMapLink?: boolean;
-    onPress?: () => void;
-    onShowDetail?: () => void;
-  }) => {
-    const timeColumnWidth = TIME_COLUMN * useTextScale();
-    const memo = entry.memo?.trim();
-    const photo = toSecureImageUrl(entry.photoUrl);
-    const canOpenMap = !!showMapLink && !!entry.mapUrl;
-    const canShowDetail = !!entry.contentId && !!onShowDetail;
-
-    return (
-      <Touch
-        style={styles.row}
-        onPress={onPress}
-        disabled={!onPress}
-        accessibilityRole={onPress ? 'button' : undefined}
-        accessibilityLabel={`${entry.startTime} ${entry.name}`}
-      >
-        <View
-          style={[
-            styles.timeColumn,
-            { width: timeColumnWidth },
-            plain && styles.timeColumnPlain,
-          ]}
-        >
-          <Text style={styles.startTime}>{entry.startTime.slice(0, 5)}</Text>
-          {!!entry.endTime && (
-            <Text style={styles.endTime}>~ {entry.endTime.slice(0, 5)}</Text>
-          )}
-          {!!entry.badge && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{entry.badge}</Text>
-            </View>
-          )}
+      <View style={styles.rail}>
+        <View style={[styles.railLine, isFirst && styles.railLineFirst]} />
+        <View style={styles.dotRing}>
+          <View style={styles.dot} />
         </View>
+      </View>
 
-        {/* 시각을 잇는 줄. 첫 곳만 짚어 어디서 하루가 시작하는지 보이게 한다. */}
-        <View style={styles.rail}>
-          {!plain && !isFirst && (
-            <View style={[styles.railLine, styles.railLineTop]} />
-          )}
-          <View
-            style={
-              plain
-                ? styles.railRing
-                : [
-                    styles.railDot,
-                    {
-                      backgroundColor: isFirst ? '#1344FF' : '#D1D5DB',
-                    },
-                  ]
-            }
-          />
-          {continueRail && (
-            <View
-              style={[
-                styles.railLine,
-                plain ? styles.railLineBottomPlain : styles.railLineBottom,
-              ]}
-            />
-          )}
-        </View>
+      {!!photo && (
+        <FallbackImage
+          uri={photo}
+          style={styles.photo}
+          fallback={<View style={[styles.photo, styles.photoEmpty]} />}
+        />
+      )}
 
-        <View style={plain ? styles.cardPlain : styles.card}>
-          <View style={styles.body}>
-            <CategoryChip entry={entry} plain={plain} />
-            <View style={styles.nameRow}>
-              <Text style={styles.name} numberOfLines={2}>
-                {entry.name}
-              </Text>
-              {canShowDetail && (
-                <Touch
-                  style={styles.infoButton}
-                  onPress={onShowDetail}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${entry.name} 장소 상세 정보 보기`}
-                >
-                  {plain ? (
-                    <ChevronRight size={normalize(16)} color="#6B7280" />
-                  ) : (
-                    <Info size={normalize(18)} color="#666666" />
-                  )}
-                </Touch>
-              )}
-            </View>
-            {!!entry.subtitle && (
-              <Text style={styles.address} numberOfLines={2}>
-                {entry.subtitle}
-              </Text>
-            )}
-            {!!memo && (
-              <View style={plain ? styles.memoRowPlain : styles.memoRow}>
-                {!plain && (
-                  <MessageSquareText
-                    size={normalize(13)}
-                    color={'#1344FF'}
-                    strokeWidth={2}
-                  />
-                )}
-                <Text style={styles.memo} numberOfLines={3}>
-                  {memo}
-                </Text>
-              </View>
-            )}
-            {canOpenMap && (
-              <Touch
-                style={[styles.mapLink, plain && styles.mapLinkPlain]}
-                onPress={() => openExternalUrl(entry.mapUrl)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="link"
-                accessibilityLabel={`${entry.name} 지도에서 보기`}
-              >
-                {!plain && (
-                  <ExternalLink
-                    size={normalize(13)}
-                    color={'#1344FF'}
-                    strokeWidth={2}
-                  />
-                )}
-                <Text
-                  style={[styles.mapLinkText, plain && styles.mapLinkTextPlain]}
-                >
-                  지도에서 보기
-                </Text>
-              </Touch>
-            )}
+      <View style={styles.body}>
+        {/* 이름이 길면 이름표가 다음 줄로 내려간다. */}
+        <View style={styles.nameRow}>
+          <Text style={styles.name} numberOfLines={2}>
+            {keepWords(entry.name)}
+          </Text>
+          <View style={[styles.chip, { backgroundColor: colors?.badgeBg }]}>
+            <Text style={[styles.chipText, { color: colors?.badgeText }]}>
+              {entry.categoryName}
+            </Text>
           </View>
-
-          {!!photo && (
-            <FallbackImage
-              uri={photo}
-              style={styles.photo}
-              fallback={<View style={[styles.photo, styles.photoEmpty]} />}
-            />
-          )}
         </View>
-      </Touch>
-    );
-  },
-);
+        {!!entry.subtitle && (
+          <Text style={styles.address} numberOfLines={2}>
+            {entry.subtitle}
+          </Text>
+        )}
+        {!!memo && (
+          <View style={styles.memoRow}>
+            <Text style={styles.memo} numberOfLines={3}>
+              {memo}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {!!entry.mapUrl && (
+        <Touch
+          style={styles.mapButton}
+          onPress={() => openExternalUrl(entry.mapUrl)}
+          hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
+          accessibilityRole="link"
+          accessibilityLabel={`${entry.name} 지도에서 보기`}
+        >
+          <ExternalLink size={normalize(16)} color="#4B5563" strokeWidth={2} />
+          <Text style={styles.mapButtonText}>지도</Text>
+        </Touch>
+      )}
+      {canShowDetail && (
+        <View style={styles.chevron}>
+          <ChevronRight size={normalize(16)} color="#9CA3AF" strokeWidth={2} />
+        </View>
+      )}
+    </Touch>
+  );
+});
 
 /**
  * 완성된 일정의 하루치 목록.
@@ -265,24 +166,18 @@ export default function PlanScheduleList({
   );
 }
 
-/** 시각·이음줄·장소로 이어지는 목록. 헤더 없이 줄만 그린다. */
+/** 시각·이음줄·장소로 이어지는 목록. 카드 바탕 없이 글로만 잇는다. */
 export function ScheduleTimeline({
   entries,
   emptyText,
   endLabel,
-  showMapLink,
-  plain,
   onPressEntry,
   onShowDetail,
 }: {
   entries: ScheduleEntry[];
-  /** 카드 바탕 없이 글로만 잇는다. */
-  plain?: boolean;
   emptyText?: string;
   /** 마지막 줄 아래를 닫는 표시. 하루를 고른 목록에서만 뜻이 통한다. */
   endLabel?: string;
-  /** 앱 밖 네이버 지도 검색으로 넘길 길을 낸다. */
-  showMapLink?: boolean;
   onPressEntry?: (entry: ScheduleEntry, index: number) => void;
   onShowDetail?: (entry: ScheduleEntry, index: number) => void;
 }) {
@@ -291,315 +186,205 @@ export function ScheduleTimeline({
     return emptyText ? <Text style={styles.empty}>{emptyText}</Text> : null;
   }
 
-  const closingTime = endLabel
-    ? entries[entries.length - 1].endTime
-    : undefined;
-
   return (
     <>
-      {entries.map((entry, index) => (
-        <ScheduleRow
-          key={entry.key}
-          entry={entry}
-          isFirst={index === 0}
-          continueRail={index < entries.length - 1 || !!endLabel}
-          showMapLink={showMapLink}
-          plain={plain}
-          onPress={onPressEntry ? () => onPressEntry(entry, index) : undefined}
-          onShowDetail={
-            onShowDetail ? () => onShowDetail(entry, index) : undefined
-          }
-        />
-      ))}
+      {entries.map((entry, index) => {
+        // 여러 날을 이어 볼 때는 날이 바뀌는 자리에 며칠차인지 적는다.
+        const startsDay =
+          !!entry.badge && entry.badge !== entries[index - 1]?.badge;
+        return (
+          <React.Fragment key={entry.key}>
+            {startsDay && (
+              <Text style={styles.dayHeading} accessibilityRole="header">
+                {entry.badge}
+              </Text>
+            )}
+            <ScheduleRow
+              entry={entry}
+              isFirst={index === 0 || startsDay}
+              onPress={
+                onPressEntry ? () => onPressEntry(entry, index) : undefined
+              }
+              onShowDetail={
+                onShowDetail ? () => onShowDetail(entry, index) : undefined
+              }
+            />
+          </React.Fragment>
+        );
+      })}
 
       {/* 마지막 장소에서 줄이 그냥 끊기면 스크롤이 덜 된 것처럼 보인다. */}
       {!!endLabel && (
-        <View style={styles.endRow}>
-          <Text
-            style={[
-              styles.endTimeText,
-              { width: timeColumnWidth },
-              plain && styles.endTimeTextPlain,
-            ]}
-          >
-            {closingTime?.slice(0, 5) ?? ''}
-          </Text>
-          <View style={styles.endRail}>
-            <View style={styles.endRailLine} />
-            <View style={[styles.endDot, plain && styles.endDotPlain]} />
+        <View style={[styles.endRow, { paddingLeft: timeColumnWidth }]}>
+          <View style={styles.rail}>
+            <View style={styles.endDot} />
           </View>
-          <Text style={[styles.endLabel, plain && styles.endLabelPlain]}>
-            {endLabel}
-          </Text>
+          <Text style={styles.endLabel}>{endLabel}</Text>
         </View>
       )}
     </>
   );
 }
 
-const TIME_COLUMN = normalize(46);
-const DOT = normalize(10);
-const RAIL_WIDTH = normalize(16);
-const DOT_TOP = normalize(18);
+const TIME_COLUMN = normalize(48);
+const RAIL_WIDTH = normalize(22);
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: normalize(16),
-    paddingTop: normalize(8),
-    paddingBottom: normalize(32),
+  dayHeading: {
+    marginTop: normalize(2),
+    marginBottom: normalize(10),
+    fontSize: normalize(14),
+    lineHeight: normalize(20),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1344FF',
   },
-
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  timeColumn: {
-    alignItems: 'flex-end',
-    paddingTop: normalize(13),
-  },
-  timeColumnPlain: {
-    paddingTop: normalize(1),
+    minHeight: normalize(64),
   },
   startTime: {
     fontSize: normalize(15),
-    lineHeight: normalize(19),
+    lineHeight: normalize(22),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
     fontVariant: ['tabular-nums'],
   },
   endTime: {
-    marginTop: normalize(1),
     fontSize: normalize(12),
+    lineHeight: normalize(16),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#4B5563',
     fontVariant: ['tabular-nums'],
   },
-  badge: {
-    marginTop: normalize(5),
-    paddingHorizontal: normalize(6),
-    paddingVertical: normalize(2),
-    borderRadius: normalize(4),
-    backgroundColor: '#F3F4F6',
-  },
-  badgeText: {
-    fontSize: normalize(12),
-    fontFamily: 'Pretendard-Bold',
-    color: '#666666',
-  },
-
   rail: {
     width: RAIL_WIDTH,
-    alignItems: 'center',
     alignSelf: 'stretch',
-    marginHorizontal: normalize(8),
-  },
-  railDot: {
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    marginTop: DOT_TOP,
   },
   railLine: {
     position: 'absolute',
-    width: 2,
-    backgroundColor: '#E5E7EB',
-  },
-  // 여행기 상세: 속이 빈 파란 고리.
-  railRing: {
-    marginTop: normalize(5),
-    width: normalize(12),
-    height: normalize(12),
-    borderRadius: normalize(6),
-    borderWidth: 3,
-    borderColor: '#1344FF',
-    backgroundColor: '#FFFFFF',
-  },
-  railLineBottomPlain: {
-    top: normalize(21),
-    bottom: 0,
-  },
-  railLineTop: {
+    left: normalize(6),
     top: 0,
-    height: DOT_TOP,
-  },
-  railLineBottom: {
-    top: DOT_TOP + DOT,
     bottom: 0,
+    width: 2,
+    backgroundColor: '#D1D5DB',
   },
-
-  card: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: normalize(12),
-    paddingTop: normalize(12),
-    paddingRight: normalize(12),
-    paddingLeft: normalize(14),
-    marginBottom: normalize(10),
-    borderRadius: normalize(14),
-    overflow: 'hidden',
-    backgroundColor: '#F8F9FA',
+  railLineFirst: {
+    top: normalize(11),
   },
-  cardPlain: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: normalize(12),
-    paddingBottom: normalize(18),
+  // 점 둘레를 바탕색으로 비워 이음줄과 띄운다.
+  dotRing: {
+    position: 'absolute',
+    left: normalize(-1),
+    top: normalize(3),
+    width: normalize(16),
+    height: normalize(16),
+    borderRadius: normalize(8),
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dot: {
+    width: normalize(10),
+    height: normalize(10),
+    borderRadius: normalize(5),
+    backgroundColor: '#374151',
+  },
+  photo: {
+    width: normalize(40),
+    height: normalize(40),
+    marginRight: normalize(10),
+    borderRadius: normalize(10),
+  },
+  photoEmpty: {
+    backgroundColor: '#E5E7EB',
   },
   body: {
     flex: 1,
     minWidth: 0,
+    paddingBottom: normalize(14),
   },
   nameRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: normalize(6),
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: normalize(6),
+    rowGap: normalize(2),
+  },
+  name: {
+    flexShrink: 1,
+    fontSize: normalize(15),
+    lineHeight: normalize(22),
+    fontFamily: 'Pretendard-Bold',
+    color: '#1A1A1A',
+    letterSpacing: -0.3,
   },
   chip: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(4),
-    height: normalize(22),
-    paddingHorizontal: normalize(7),
-    borderRadius: normalize(6),
-  },
-  chipCard: { backgroundColor: '#FFFFFF' },
-  chipPlain: {
-    height: normalize(20),
+    minHeight: normalize(20),
+    justifyContent: 'center',
     paddingHorizontal: normalize(6),
-    backgroundColor: '#F3F4F6',
+    borderRadius: normalize(6),
   },
   chipText: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
   },
-  chipTextPlain: { fontFamily: 'Pretendard-SemiBold' },
-  name: {
-    flex: 1,
-    marginTop: normalize(6),
-    fontSize: normalize(16),
-    lineHeight: normalize(22),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#1A1A1A',
-    letterSpacing: -0.3,
-  },
-  // 주소는 한 단 물러난다 — 눈이 이름과 메모에 먼저 가야 한다.
-  infoButton: {
-    width: normalize(44),
-    height: normalize(44),
-    marginVertical: normalize(-11),
-    marginRight: normalize(-12),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   address: {
-    marginTop: normalize(2),
-    fontSize: normalize(13),
+    fontSize: normalize(12),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#4B5563',
   },
   memoRow: {
-    marginTop: normalize(8),
-    paddingVertical: normalize(8),
-    paddingHorizontal: normalize(10),
-    borderRadius: normalize(10),
-    backgroundColor: '#FFFFFF',
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: normalize(6),
-  },
-  memoRowPlain: {
-    marginTop: normalize(8),
+    marginTop: normalize(6),
     paddingVertical: normalize(8),
     paddingHorizontal: normalize(10),
     borderRadius: normalize(8),
     backgroundColor: '#F8F9FA',
   },
   memo: {
-    flex: 1,
     fontSize: normalize(13),
     lineHeight: normalize(19),
     fontFamily: 'Pretendard-Regular',
     color: '#4B5563',
   },
-  mapLink: {
-    minHeight: normalize(44),
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
+  mapButton: {
+    width: normalize(44),
+    height: normalize(44),
+    marginTop: normalize(-4),
+    gap: normalize(2),
     alignItems: 'center',
-    gap: normalize(4),
+    justifyContent: 'center',
   },
-  mapLinkPlain: {
-    minHeight: normalize(36),
-    marginTop: normalize(2),
-    marginBottom: normalize(-6),
+  mapButtonText: {
+    fontSize: normalize(12),
+    lineHeight: normalize(16),
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
-  mapLinkText: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Bold',
-    color: '#1344FF',
+  chevron: {
+    height: normalize(36),
+    justifyContent: 'center',
   },
-  mapLinkTextPlain: { fontFamily: 'Pretendard-SemiBold' },
-
-  photo: {
-    width: normalize(64),
-    height: normalize(64),
-    borderRadius: normalize(10),
-  },
-  photoEmpty: {
-    backgroundColor: '#F3F4F6',
-  },
-
   endRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingBottom: normalize(4),
-  },
-  endTimeText: {
-    textAlign: 'right',
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-Bold',
-    color: '#6B7280',
-    fontVariant: ['tabular-nums'],
-  },
-  endRail: {
-    width: RAIL_WIDTH,
     alignItems: 'center',
-    marginHorizontal: normalize(6),
-    height: normalize(18),
+    minHeight: normalize(20),
   },
-  endRailLine: {
-    position: 'absolute',
-    top: 0,
-    height: normalize(4),
-    width: 1,
-    backgroundColor: '#E5E7EB',
-  },
-  endTimeTextPlain: {
-    fontSize: normalize(13),
-    fontFamily: 'Pretendard-Regular',
-  },
-  endDotPlain: { backgroundColor: '#D1D5DB' },
-  endLabelPlain: { color: '#4B5563' },
   endDot: {
-    marginTop: normalize(4),
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    backgroundColor: '#1344FF',
+    position: 'absolute',
+    left: normalize(2),
+    top: normalize(5),
+    width: normalize(10),
+    height: normalize(10),
+    borderRadius: normalize(5),
+    borderWidth: 2,
+    borderColor: '#9CA3AF',
   },
   endLabel: {
-    flex: 1,
-    fontSize: normalize(14),
-    fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
+    fontSize: normalize(12),
+    fontFamily: 'Pretendard-Medium',
+    color: '#4B5563',
   },
-
   empty: {
     paddingVertical: normalize(28),
     textAlign: 'center',

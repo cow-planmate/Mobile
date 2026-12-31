@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import Touch from '../ui/Touch';
 
 import PopupModal from './PopupModal';
@@ -8,6 +8,7 @@ import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import { normalize } from '../../utils/normalize';
 import { useTextScale } from '../../utils/textScale';
 import { styles, COLORS } from './CalendarModal.styles';
+import EdgeScrollView from '../ui/EdgeScrollView';
 
 type CalendarModalProps = {
   visible: boolean;
@@ -254,7 +255,6 @@ export default function CalendarModal({
       size="fixed"
       fixedHeightRatio={heightRatio}
     >
-      <View style={styles.headerDivider} />
       {/* 글자 자리는 처음부터 잡아 둔다. 날짜를 고를 때 달력이 밀리지 않게 하기 위해서다.
           아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. 일수가 정해져 있으면
           출발일만 고르면 된다는 것을 미리 알린다. */}
@@ -279,7 +279,7 @@ export default function CalendarModal({
         )}
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <EdgeScrollView hideBottomEdge showsVerticalScrollIndicator={false}>
           <View style={styles.calendarContainer}>
 
             <View style={styles.monthNavRow}>
@@ -398,7 +398,7 @@ export default function CalendarModal({
               })}
             </View>
           </View>
-      </ScrollView>
+      </EdgeScrollView>
     </PopupModal>
   );
 }

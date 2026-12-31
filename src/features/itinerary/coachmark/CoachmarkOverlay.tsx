@@ -6,6 +6,7 @@ import XIcon from 'lucide-react-native/dist/esm/icons/x';
 import CoachmarkGesture from './CoachmarkGesture';
 import type { CoachmarkStep } from './coachmarkSteps';
 import { holeRect, type CoachmarkRect } from './measureTarget';
+import { normalize } from '../../../utils/normalize';
 
 const COLORS = {
   primary: '#1344FF',
@@ -41,7 +42,7 @@ const SCRIM = 'rgba(2, 6, 23, 0.65)';
 const GLOW = 'rgba(19, 68, 255, 0.72)';
 const GLOW_WIDTH = 4;
 const HOLE_RADIUS = 16;
-const TIP_MAX_WIDTH = 300;
+const TIP_MAX_WIDTH = normalize(300);
 const TIP_GAP = 12;
 const EDGE = 16;
 const ARROW = 12;
@@ -408,7 +409,7 @@ export default function CoachmarkOverlay({
             accessibilityRole="button"
             accessibilityLabel="안내 건너뛰기"
           >
-            <XIcon color={COLORS.textTertiary} size={16} />
+            <XIcon color={COLORS.textTertiary} size={normalize(16)} />
           </Touch>
         </View>
         <Text style={styles.tipBody}>{step.body}</Text>
@@ -499,10 +500,10 @@ const styles = StyleSheet.create({
   tip: {
     position: 'absolute',
     backgroundColor: COLORS.white,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingTop: 13,
-    paddingBottom: 12,
+    borderRadius: normalize(12),
+    paddingHorizontal: normalize(14),
+    paddingTop: normalize(13),
+    paddingBottom: normalize(12),
   },
   arrow: {
     position: 'absolute',
@@ -515,54 +516,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: normalize(10),
   },
   tipTitle: {
     flexShrink: 1,
     fontFamily: FONTS.bold,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: normalize(14),
+    lineHeight: normalize(20),
     color: COLORS.text,
   },
   tipBody: {
-    marginTop: 5,
+    marginTop: normalize(5),
     fontFamily: FONTS.regular,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: normalize(13),
+    lineHeight: normalize(20),
     color: COLORS.textSecondary,
   },
   /** 본문에 이어지는 보조 설명. 본문과 같은 시작선에서 읽히도록 둔다. */
   tipNote: {
-    marginTop: 8,
+    marginTop: normalize(8),
   },
   tipNoteText: {
     fontFamily: FONTS.regular,
-    fontSize: 13,
-    lineHeight: 20,
+    fontSize: normalize(13),
+    lineHeight: normalize(20),
     color: COLORS.textTertiary,
   },
   tipHint: {
-    marginTop: 7,
+    marginTop: normalize(7),
     fontFamily: FONTS.semibold,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: normalize(12),
+    lineHeight: normalize(16),
     color: COLORS.primary,
   },
   tipFoot: {
-    marginTop: 12,
+    marginTop: normalize(12),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   tipCount: {
     fontFamily: FONTS.medium,
-    fontSize: 12,
+    fontSize: normalize(12),
     color: COLORS.textTertiary,
   },
   tipNext: {
-    height: 30,
-    paddingHorizontal: 15,
-    borderRadius: 8,
+    height: normalize(30),
+    paddingHorizontal: normalize(15),
+    borderRadius: normalize(8),
     backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -570,13 +571,13 @@ const styles = StyleSheet.create({
   tipButtons: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: normalize(8),
   },
   /** 되돌아가는 쪽은 테두리만 둔다 - 파랑 둘이 나란히 서면 어느 쪽이 앞인지 흐려진다. */
   tipPrev: {
-    height: 30,
-    paddingHorizontal: 13,
-    borderRadius: 8,
+    height: normalize(30),
+    paddingHorizontal: normalize(13),
+    borderRadius: normalize(8),
     borderWidth: 1,
     borderColor: COLORS.border,
     alignItems: 'center',
@@ -584,12 +585,12 @@ const styles = StyleSheet.create({
   },
   tipPrevText: {
     fontFamily: FONTS.semibold,
-    fontSize: 12,
+    fontSize: normalize(12),
     color: COLORS.textSecondary,
   },
   tipNextText: {
     fontFamily: FONTS.bold,
-    fontSize: 12,
+    fontSize: normalize(12),
     color: COLORS.white,
   },
 });

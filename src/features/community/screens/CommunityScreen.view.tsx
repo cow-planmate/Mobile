@@ -7,7 +7,6 @@ import {
   StatusBar,
   RefreshControl,
   LayoutAnimation,
-  ScrollView,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
@@ -37,6 +36,7 @@ import FilterOption from '../components/FilterOption';
 import PostListItem, { PostListDivider } from '../components/PostListItem';
 import { PostListSkeleton } from '../components/CommunitySkeletons';
 import HotPostTicker from '../components/HotPostTicker';
+import EdgeScrollView from '../../../components/ui/EdgeScrollView';
 
 export interface CommunityScreenViewProps {
   posts: CommunityPostSummary[];
@@ -431,8 +431,8 @@ export default function CommunityScreenView({
           </>
         }
       >
-        <View style={styles.headerDivider} />
-        <ScrollView
+        <EdgeScrollView
+          hideBottomEdge
           style={styles.filterBody}
           contentContainerStyle={styles.filterBodyContent}
           showsVerticalScrollIndicator={false}
@@ -475,7 +475,7 @@ export default function CommunityScreenView({
               ))}
             </View>
           </View>
-        </ScrollView>
+        </EdgeScrollView>
       </PopupModal>
     </View>
   );

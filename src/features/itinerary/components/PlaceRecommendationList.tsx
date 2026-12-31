@@ -44,6 +44,7 @@ import type { PlaceDetailTarget } from './PlaceDetailSheet';
 import { normalizeCategoryId } from '../utils/placeCategory';
 import { buildNaverMapUrl } from '../../../utils/naverMapLink';
 import { openExternalUrl } from '../../../utils/externalLink';
+import { normalize } from '../../../utils/normalize';
 const FONTS = {
   regular: 'Pretendard-Regular',
   medium: 'Pretendard-Medium',
@@ -81,7 +82,7 @@ function ClearButton({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel="입력 지우기"
     >
-      <X size={18} color={'#4B5563'} strokeWidth={2} />
+      <X size={normalize(18)} color={'#4B5563'} strokeWidth={2} />
     </Touch>
   );
 }
@@ -92,10 +93,10 @@ function PlaceRowsSkeleton() {
     <Skeleton label="장소를 불러오는 중" delayMs={0}>
       {[0, 1, 2, 3].map(row => (
         <View key={row} style={plStyles.placeCard}>
-          <Bone width={53} height={53} radius={11} />
+          <Bone width={normalize(53)} height={normalize(53)} radius={normalize(11)} />
           <View style={plStyles.boneTexts}>
-            <Bone width="52%" height={15} />
-            <Bone width="78%" height={12} />
+            <Bone width="52%" height={normalize(15)} />
+            <Bone width="78%" height={normalize(12)} />
           </View>
         </View>
       ))}
@@ -131,7 +132,7 @@ const PlaceImage = React.memo(
     // 사진이 없는 자리임을 그림 아이콘으로 알린다.
     const initials = (
       <View style={[plStyles.placeImage, plStyles.placeholderImage]}>
-        <ImageIcon size={22} color={'#9CA3AF'} strokeWidth={1.6} />
+        <ImageIcon size={normalize(22)} color={'#9CA3AF'} strokeWidth={1.6} />
       </View>
     );
 
@@ -199,7 +200,7 @@ const PlaceMapModal = React.memo(
               accessibilityLabel="닫기"
               hitSlop={8}
             >
-              <X size={16} color={'#6B7280'} strokeWidth={1.5} />
+              <X size={normalize(16)} color={'#6B7280'} strokeWidth={1.5} />
             </Touch>
           </View>
           <KakaoMapView places={mapPlaces} style={plStyles.mapModalMap} />
@@ -678,7 +679,7 @@ export default function PlaceRecommendationList({
               accessibilityRole="button"
               accessibilityLabel={`${item.name} 상세 정보 보기`}
             >
-              <InfoIcon size={20} color={'#4B5563'} strokeWidth={1.8} />
+              <InfoIcon size={normalize(20)} color={'#4B5563'} strokeWidth={1.8} />
               <Text style={plStyles.mapButtonText}>상세</Text>
             </Touch>
           )}
@@ -692,7 +693,7 @@ export default function PlaceRecommendationList({
             accessibilityRole="button"
             accessibilityLabel="지도에서 보기"
           >
-            <ExternalLink size={20} color={'#4B5563'} strokeWidth={1.8} />
+            <ExternalLink size={normalize(20)} color={'#4B5563'} strokeWidth={1.8} />
             <Text style={plStyles.mapButtonText}>지도</Text>
           </Touch>
         </View>
@@ -857,7 +858,7 @@ export default function PlaceRecommendationList({
           <View style={plStyles.searchContainer}>
             <View style={plStyles.searchField}>
               <Search
-                size={18}
+                size={normalize(18)}
                 color={'#6B7280'}
                 strokeWidth={2}
                 style={plStyles.searchIcon}
@@ -1032,14 +1033,14 @@ const plStyles = StyleSheet.create({
   },
   tabContainer: {
     flexDirection: 'row',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingBottom: 10,
+    gap: normalize(6),
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(10),
   },
   tab: {
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 18,
+    height: normalize(36),
+    paddingHorizontal: normalize(14),
+    borderRadius: normalize(18),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#F1F3F5',
@@ -1048,7 +1049,7 @@ const plStyles = StyleSheet.create({
     backgroundColor: '#1A1A1A',
   },
   tabText: {
-    fontSize: 14,
+    fontSize: normalize(14),
     fontFamily: FONTS.semibold,
     color: '#4B5563',
   },
@@ -1057,56 +1058,56 @@ const plStyles = StyleSheet.create({
     fontFamily: FONTS.bold,
   },
   listContent: {
-    paddingBottom: 20,
+    paddingBottom: normalize(20),
     flexGrow: 1,
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SHEET_ROW_PADDING,
-    paddingTop: 4,
-    paddingBottom: 10,
+    paddingTop: normalize(4),
+    paddingBottom: normalize(10),
     backgroundColor: '#FFFFFF',
-    gap: 8,
+    gap: normalize(8),
   },
   searchField: {
     flex: 1,
-    height: 44,
-    borderRadius: 12,
+    height: normalize(44),
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 13,
+    paddingLeft: normalize(13),
   },
-  searchIcon: { marginRight: 8 },
+  searchIcon: { marginRight: normalize(8) },
   searchGuide: {
-    paddingHorizontal: 16,
-    paddingBottom: 6,
-    fontSize: 13,
-    lineHeight: 18,
+    paddingHorizontal: normalize(16),
+    paddingBottom: normalize(6),
+    fontSize: normalize(13),
+    lineHeight: normalize(18),
     fontFamily: FONTS.regular,
     color: '#4B5563',
   },
   clearButton: {
-    width: 44,
-    height: 44,
+    width: normalize(44),
+    height: normalize(44),
     alignItems: 'center',
     justifyContent: 'center',
   },
   searchInput: {
     flex: 1,
     paddingVertical: 0,
-    fontSize: 15,
+    fontSize: normalize(15),
     color: '#1A1A1A',
     fontFamily: FONTS.regular,
   },
   searchActionButton: {
     minWidth: SHEET_ACTION_WIDTH,
-    height: 44,
-    borderRadius: 12,
+    height: normalize(44),
+    borderRadius: normalize(12),
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: normalize(4),
   },
   searchActionButtonActive: {
     backgroundColor: '#1344FF',
@@ -1116,7 +1117,7 @@ const plStyles = StyleSheet.create({
   },
   searchActionButtonText: {
     color: '#FFFFFF',
-    fontSize: 15,
+    fontSize: normalize(15),
     fontFamily: FONTS.bold,
   },
   searchActionButtonTextDisabled: {
@@ -1124,14 +1125,14 @@ const plStyles = StyleSheet.create({
   },
   boneTexts: {
     flex: 1,
-    marginLeft: 12,
-    gap: 8,
+    marginLeft: normalize(12),
+    gap: normalize(8),
   },
   placeCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: normalize(16),
+    paddingVertical: normalize(8),
     backgroundColor: '#FFFFFF',
   },
   // 집힌 동안은 원래 자리를 흐리게 둔다. 손끝을 따라다니는 쪽이 진짜다.
@@ -1139,9 +1140,9 @@ const plStyles = StyleSheet.create({
     opacity: 0.35,
   },
   placeImage: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
+    width: normalize(56),
+    height: normalize(56),
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
   },
   placeholderImage: {
@@ -1150,58 +1151,58 @@ const plStyles = StyleSheet.create({
   },
   placeInfo: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: normalize(12),
     justifyContent: 'center',
-    gap: 2,
+    gap: normalize(2),
   },
   placeName: {
-    fontSize: 16,
+    fontSize: normalize(16),
     fontFamily: FONTS.semibold,
     color: '#1A1A1A',
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: normalize(8),
   },
   ratingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: normalize(2),
   },
   starIcon: {
     color: '#4B5563',
-    fontSize: 13,
+    fontSize: normalize(13),
   },
   ratingText: {
-    fontSize: 13,
+    fontSize: normalize(13),
     color: '#4B5563',
     fontFamily: FONTS.semibold,
   },
   addressText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: normalize(13),
     color: '#4B5563',
     fontFamily: FONTS.regular,
   },
   actionGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    marginRight: -8,
+    gap: normalize(2),
+    marginRight: normalize(-8),
   },
   // 테두리 없이 아이콘만 둔다. 행마다 반복되는 버튼이라 조용해야 장소 이름이 먼저 읽힌다.
   // 아이콘 아래에 글자를 붙여 눌렀을 때 무엇이 열리는지 알린다.
   mapButton: {
-    minWidth: 44,
-    height: 48,
-    gap: 2,
+    minWidth: normalize(44),
+    height: normalize(48),
+    gap: normalize(2),
     alignItems: 'center',
     justifyContent: 'center',
   },
   mapButtonText: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: normalize(12),
+    lineHeight: normalize(16),
     fontFamily: FONTS.medium,
     color: '#4B5563',
   },
@@ -1213,24 +1214,24 @@ const plStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    paddingTop: 50,
+    paddingHorizontal: normalize(16),
+    paddingVertical: normalize(14),
+    paddingTop: normalize(50),
     borderBottomWidth: 1,
     borderBottomColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
   },
   mapModalTitle: {
     flex: 1,
-    fontSize: 17,
+    fontSize: normalize(17),
     fontFamily: FONTS.semibold,
     color: '#1A1A1A',
-    marginRight: 12,
+    marginRight: normalize(12),
   },
   mapModalClose: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: normalize(32),
+    height: normalize(32),
+    borderRadius: normalize(16),
     backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1239,60 +1240,60 @@ const plStyles = StyleSheet.create({
     flex: 1,
   },
   footerLoading: {
-    paddingVertical: 20,
+    paddingVertical: normalize(20),
     alignItems: 'center',
   },
   loadMoreButton: {
-    marginHorizontal: 16,
-    marginTop: 6,
-    marginBottom: 12,
-    height: 44,
+    marginHorizontal: normalize(16),
+    marginTop: normalize(6),
+    marginBottom: normalize(12),
+    height: normalize(44),
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: normalize(12),
     backgroundColor: '#F1F3F5',
     alignItems: 'center',
   },
   loadMoreText: {
-    fontSize: 14,
+    fontSize: normalize(14),
     fontFamily: FONTS.bold,
     color: '#1A1A1A',
   },
   // 위에서부터 채운다. 가운데 정렬이면 시트가 낮을 때 글이 안 보인다.
   empty: {
     justifyContent: 'flex-start',
-    paddingTop: 16,
-    paddingBottom: 16,
+    paddingTop: normalize(16),
+    paddingBottom: normalize(16),
     borderWidth: 0,
   },
   filterContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: normalize(16),
+    paddingVertical: normalize(12),
     backgroundColor: '#F8F9FA',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E7EB',
   },
   filterLabelRow: {
     flexDirection: 'column',
-    gap: 2,
+    gap: normalize(2),
   },
   filterLabelText: {
-    fontSize: 14,
+    fontSize: normalize(14),
     fontFamily: FONTS.semibold,
     color: '#1A1A1A',
   },
   filterSubText: {
-    fontSize: 12,
+    fontSize: normalize(12),
     fontFamily: FONTS.regular,
     color: '#666666',
   },
   filterToggle: {
-    width: 44,
-    height: 24,
-    borderRadius: 12,
-    padding: 2,
+    width: normalize(44),
+    height: normalize(24),
+    borderRadius: normalize(12),
+    padding: normalize(2),
     justifyContent: 'center',
   },
   filterToggleActive: {
@@ -1302,9 +1303,9 @@ const plStyles = StyleSheet.create({
     backgroundColor: '#D1D5DB',
   },
   filterToggleBall: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: normalize(20),
+    height: normalize(20),
+    borderRadius: normalize(10),
     backgroundColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },

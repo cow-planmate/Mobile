@@ -212,6 +212,7 @@ export function FeedCreateScreenView({
                 ? '기존 내용을 불러오는 중…'
                 : '예: 서울 3박 4일 완벽 여행 코스'
             }
+            placeholderTextColor={'#6B7280'}
             editable={!isHydrating}
             maxLength={POST_TITLE_MAX_LENGTH}
             multiline

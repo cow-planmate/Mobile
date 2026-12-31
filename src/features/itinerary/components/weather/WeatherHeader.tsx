@@ -4,6 +4,7 @@ import WeatherIcon from './WeatherIcon';
 import { SimpleWeatherInfo, WeatherDataSource } from '../../../../api/trips';
 import LinearGradient from 'react-native-linear-gradient';
 import { WEATHER_BAND_HEIGHT } from '../editor/editorConstants';
+import { normalize } from '../../../../utils/normalize';
 
 interface WeatherHeaderProps {
   dayNumber: number;
@@ -44,7 +45,7 @@ export default function WeatherHeader({
     return (
       <View style={bandStyles.band}>
         <View style={bandStyles.bandIcon}>
-          <WeatherIcon description={weather.description} size={42} />
+          <WeatherIcon description={weather.description} size={normalize(42)} />
         </View>
         <Text style={bandStyles.bandDescription} numberOfLines={1}>
           {weather.description}
@@ -106,7 +107,7 @@ export default function WeatherHeader({
         </View>
         <WeatherIcon
           description={weather.description}
-          size={isCard ? 32 : 40}
+          size={normalize(isCard ? 32 : 40)}
         />
       </View>
     );
@@ -127,7 +128,7 @@ export default function WeatherHeader({
       <View style={styles.content}>
         <View style={styles.leftSection}>
           <View style={styles.iconContainer}>
-            <WeatherIcon description={weather.description} size={56} />
+            <WeatherIcon description={weather.description} size={normalize(56)} />
           </View>
           <View style={styles.leftText}>
             <Text style={styles.dayLabel}>{dayNumber}일차</Text>
@@ -233,20 +234,20 @@ const bandStyles = StyleSheet.create({
   // 일정 보기: 선 대신 연한 회색 면으로 구분하는 날씨 칸.
   card: {
     height: undefined,
-    marginHorizontal: 16,
-    marginBottom: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    gap: 14,
-    borderRadius: 14,
+    marginHorizontal: normalize(16),
+    marginBottom: normalize(8),
+    paddingVertical: normalize(12),
+    paddingHorizontal: normalize(14),
+    gap: normalize(14),
+    borderRadius: normalize(14),
     borderBottomWidth: 0,
     backgroundColor: '#F8F9FA',
   },
   // 일정 편집 한 줄 띠. 아이콘은 크게 그리고 여백을 음수로 줘서 줄 높이를 넘지 않게 한다.
   bandIcon: {
-    marginVertical: -8,
-    marginLeft: -8,
-    marginRight: -6,
+    marginVertical: normalize(-8),
+    marginLeft: normalize(-8),
+    marginRight: normalize(-6),
   },
   bandDescription: {
     flexShrink: 1,
@@ -280,9 +281,9 @@ const bandStyles = StyleSheet.create({
     fontSize: fontSize.xs + 1,
     color: colors.textLabel,
   },
-  tempCard: { fontSize: 26, lineHeight: 30 },
-  descCard: { fontSize: 15 },
-  detailCard: { fontSize: 13, color: '#6B7280', marginTop: 2 },
+  tempCard: { fontSize: normalize(26), lineHeight: normalize(30) },
+  descCard: { fontSize: normalize(15) },
+  detailCard: { fontSize: normalize(13), color: '#6B7280', marginTop: normalize(2) },
   tempBlock: {
     alignItems: 'flex-start',
   },
@@ -291,7 +292,7 @@ const bandStyles = StyleSheet.create({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.xxs,
     color: colors.textMuted,
-    marginBottom: -2,
+    marginBottom: normalize(-2),
   },
   temp: {
     fontFamily: fontFamily.bold,
@@ -331,15 +332,15 @@ const bandStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    marginHorizontal: normalize(16),
+    marginTop: normalize(8),
+    marginBottom: normalize(6),
+    paddingHorizontal: normalize(12),
+    paddingVertical: normalize(8),
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    borderRadius: 12,
+    borderRadius: normalize(12),
     position: 'relative',
     overflow: 'hidden',
   },
@@ -368,11 +369,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconContainer: {
-    width: 52,
-    height: 42,
+    width: normalize(52),
+    height: normalize(42),
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 10,
+    marginRight: normalize(10),
     overflow: 'visible',
   },
   leftText: {
@@ -381,36 +382,36 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dayLabel: {
-    fontSize: 12,
+    fontSize: normalize(12),
     color: '#666666',
     marginBottom: 0,
   },
   descriptionText: {
-    fontSize: 18,
+    fontSize: normalize(18),
     fontWeight: '700',
     color: '#1A1A1A',
   },
   dataSourceText: {
-    fontSize: 12,
+    fontSize: normalize(12),
     color: '#666666',
     marginTop: 1,
   },
   rightSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: normalize(12),
   },
   tempBlock: {
     alignItems: 'flex-start',
     justifyContent: 'center',
   },
   tempLabel: {
-    fontSize: 12,
+    fontSize: normalize(12),
     color: '#666666',
-    marginBottom: 4,
+    marginBottom: normalize(4),
   },
   tempValue: {
-    fontSize: 16,
+    fontSize: normalize(16),
     fontWeight: '700',
   },
 });

@@ -1247,9 +1247,7 @@ export default function ProfileScreenView({
           styles.scrollContainer,
           !isFloatingPage && styles.flatContent,
           page === 'home' && styles.homeScrollContainer,
-          page === 'settings' && {
-            paddingTop: homeTopInset - insets.top + normalize(10),
-          },
+          page === 'settings' && styles.settingsScrollContainer,
         ]}
         showsVerticalScrollIndicator={false}
       >

@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { normalize } from '../../../utils/normalize';
 
 export const COLORS = {
   primary: '#1344FF',
@@ -71,7 +72,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     paddingLeft: 0,
-    paddingVertical: 2,
+    paddingVertical: normalize(2),
     alignItems: 'stretch',
   },
   // 흰 면 하나로 끝낸다. 시간표 바탕(연회색) 위에서 경계가 보이도록 흰색이고, 테두리·그림자는 쓰지 않는다.
@@ -79,26 +80,26 @@ export const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderRadius: 12,
+    borderRadius: normalize(12),
     // 얇은 테두리로 회색 바탕과 붙은 블록을 갈라 보인다. 안쪽 위치는 그대로다.
     borderWidth: 1,
     borderColor: COLORS.border,
-    paddingLeft: 11,
-    paddingRight: 3,
+    paddingLeft: normalize(11),
+    paddingRight: normalize(3),
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
   },
   // 15분 칸처럼 낮은 블록은 한 줄로 가운데에 놓는다.
   cardCompact: {
     alignItems: 'center',
-    paddingVertical: 2,
+    paddingVertical: normalize(2),
   },
   // 시간을 늘리는 중. 테두리가 굵어진 만큼(1px) 안쪽을 줄여 글자가 밀리지 않게 한다.
   cardResizing: {
     borderWidth: 2,
     borderColor: COLORS.primary,
-    paddingLeft: 10,
-    paddingRight: 2,
+    paddingLeft: normalize(10),
+    paddingRight: normalize(2),
     shadowColor: '#1A1A1A',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.16,
@@ -114,10 +115,10 @@ export const styles = StyleSheet.create({
     alignItems: 'stretch',
     minWidth: 0,
     // 위 손잡이(위에서 5~9)와 이름표가 붙지 않도록 띄운다.
-    marginTop: 12,
+    marginTop: normalize(12),
   },
   headResizing: {
-    marginTop: 11,
+    marginTop: normalize(11),
   },
   headCompact: {
     marginTop: 0,
@@ -125,21 +126,21 @@ export const styles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: normalize(6),
   },
   badge: {
-    height: 20,
-    paddingHorizontal: 6,
-    borderRadius: 6,
+    height: normalize(20),
+    paddingHorizontal: normalize(6),
+    borderRadius: normalize(6),
     justifyContent: 'center',
   },
   // 15분 블록은 이름 뒤에 같은 이름표를 한 줄로 둔다. 바탕·글자색은 갈래별로 TimelineItem에서 준다.
   badgeCompact: {
-    marginLeft: 8,
+    marginLeft: normalize(8),
     flexShrink: 0,
   },
   badgeText: {
-    fontSize: 12,
+    fontSize: normalize(12),
     fontFamily: FONTS.bold,
   },
   compactRow: {
@@ -150,33 +151,33 @@ export const styles = StyleSheet.create({
   infoContainer: {
     flex: 1,
     justifyContent: 'center',
-    gap: 2,
+    gap: normalize(2),
     minWidth: 0,
   },
   nameText: {
-    marginTop: 2,
-    fontSize: 15,
-    lineHeight: 21,
+    marginTop: normalize(2),
+    fontSize: normalize(15),
+    lineHeight: normalize(21),
     fontFamily: FONTS.bold,
     color: '#1A1A1A',
     letterSpacing: -0.3,
   },
   nameTextCompact: {
     flexShrink: 1,
-    fontSize: 13,
+    fontSize: normalize(13),
     fontFamily: FONTS.semibold,
     color: '#1A1A1A',
     letterSpacing: -0.2,
   },
   metaText: {
-    fontSize: 12,
+    fontSize: normalize(12),
     fontFamily: FONTS.semibold,
     color: '#6B7280',
     fontVariant: ['tabular-nums'],
   },
   // 15분 블록을 늘리고 줄이는 동안 이름표 자리에 두는 시간.
   metaTextCompact: {
-    marginLeft: 8,
+    marginLeft: normalize(8),
     flexShrink: 0,
   },
   metaTextResizing: {
@@ -184,26 +185,26 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.bold,
   },
   memoText: {
-    fontSize: 12,
+    fontSize: normalize(12),
     fontFamily: FONTS.regular,
-    lineHeight: 17,
-    marginTop: 2,
+    lineHeight: normalize(17),
+    marginTop: normalize(2),
     color: '#6B7280',
   },
   // 이름표·시간 줄(위에서 12 + 높이 20의 가운데 22)과 "···"(높이 26)의 가운데를 맞춘다.
   actionContainer: {
-    marginLeft: 4,
-    marginTop: 9,
+    marginLeft: normalize(4),
+    marginTop: normalize(9),
   },
   actionResizing: {
-    marginTop: 8,
+    marginTop: normalize(8),
   },
   actionCompact: {
     marginTop: 0,
   },
   moreButton: {
-    width: 32,
-    height: 26,
+    width: normalize(32),
+    height: normalize(26),
     justifyContent: 'center',
     alignItems: 'center',
   },

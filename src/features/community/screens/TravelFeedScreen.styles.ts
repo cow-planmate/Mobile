@@ -105,11 +105,6 @@ export const styles = StyleSheet.create({
     color: '#1A1A1A',
     marginBottom: normalize(14),
   },
-  headerDivider: {
-    height: 1,
-    marginHorizontal: normalize(16),
-    backgroundColor: '#E5E7EB',
-  },
   // 목록과 아래 단추 사이 선. 단추 영역 위쪽 여백(12)을 거슬러 올라 목록 끝에 붙인다.
   footerDivider: {
     height: 1,

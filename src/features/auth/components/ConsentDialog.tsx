@@ -142,14 +142,18 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: 'rgba(12, 15, 20, 0.28)',
   },
   card: {
     backgroundColor: COLORS.surfaceRaised,
     borderRadius: sf(20),
     overflow: 'hidden',
     // 떠 있는 창이라 그림자를 쓴다.
-    elevation: 8,
+    shadowColor: '#1A1A1A',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
   header: {
     height: sf(48),
