@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import TimelineItem, { Place } from '../TimelineItem';
 import { openExternalUrl } from '../../../../utils/externalLink';
@@ -52,6 +53,25 @@ const openMenu = (tree: renderer.ReactTestRenderer) => {
       .props.onPress();
   });
 };
+
+describe('TimelineItem 누르는 영역', () => {
+  const headStyleOf = (place: Place) => {
+    let tree: renderer.ReactTestRenderer | undefined;
+    act(() => {
+      tree = renderer.create(<TimelineItem item={place} />);
+    });
+    return StyleSheet.flatten(
+      tree!.root.findByProps({ accessibilityLabel: `${place.name} 수정` }).props
+        .style,
+    );
+  };
+
+  it('글자 아래 빈 곳을 눌러도 열리도록 블록 높이를 다 채우고 글자는 위에 둔다', () => {
+    const style = headStyleOf(basePlace);
+    expect(style.alignSelf).toBe('stretch');
+    expect(style.alignItems).toBe('flex-start');
+  });
+});
 
 describe('TimelineItem 메모', () => {
   it('메모가 있으면 카드에 보인다', () => {
