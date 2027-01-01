@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   message: {
-    paddingHorizontal: normalize(20),
+    paddingHorizontal: normalize(16),
     paddingBottom: normalize(12),
     fontSize: normalize(15),
     lineHeight: normalize(23),
@@ -138,5 +138,5 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   acceptText: { color: '#FFFFFF' },
-  busyText: { color: '#646B78' },
+  busyText: { color: '#4B5563' },
 });

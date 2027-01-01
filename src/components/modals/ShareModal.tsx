@@ -316,7 +316,7 @@ export default function ShareModal({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.section}>
+        <View style={[styles.section, styles.firstSection]}>
           <View>
             <View style={styles.switchRow}>
               <View style={styles.statusBody}>
@@ -544,6 +544,7 @@ const styles = StyleSheet.create({
   frame: {
     marginBottom: normalize(20),
   },
+  firstSection: { paddingTop: normalize(4) },
   lastSection: {
     paddingBottom: 0,
   },

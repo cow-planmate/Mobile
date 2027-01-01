@@ -152,7 +152,7 @@ export const styles = StyleSheet.create({
   },
   filterBodyContent: {
     paddingHorizontal: normalize(16),
-    paddingTop: normalize(16),
+    paddingTop: normalize(4),
     paddingBottom: normalize(20),
   },
   filterSection: {},
@@ -163,7 +163,7 @@ export const styles = StyleSheet.create({
     borderBottomColor: '#E5E7EB',
   },
   filterSectionLabel: {
-    fontSize: normalize(16),
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
     marginBottom: normalize(14),
@@ -180,7 +180,7 @@ export const styles = StyleSheet.create({
     gap: normalize(8),
   },
   resetLink: {
-    minHeight: 48,
+    minHeight: normalize(44),
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(4),
@@ -191,15 +191,16 @@ export const styles = StyleSheet.create({
     color: '#4B5563',
   },
   applyButton: {
-    height: 56,
-    borderRadius: 16,
+    height: normalize(56),
+    borderRadius: normalize(16),
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#1344FF',
   },
   applyButtonText: {
     fontSize: normalize(16),
-    fontFamily: 'Pretendard-SemiBold',
+    fontFamily: 'Pretendard-Bold',
+    letterSpacing: -0.3,
     color: '#FFFFFF',
   },
 

@@ -252,7 +252,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   title: {
-    paddingLeft: normalize(4),
     letterSpacing: -0.3,
     fontSize: normalize(17),
     lineHeight: normalize(24),

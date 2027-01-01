@@ -216,7 +216,6 @@ export default function TravelFeedScreenView({
         compactHeader
         onClose={onCloseFilter}
         size="fixed"
-        fixedHeightRatio={0.7}
         headerAction={
           <Touch
             style={styles.resetLink}

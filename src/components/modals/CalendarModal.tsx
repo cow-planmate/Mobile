@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, useWindowDimensions } from 'react-native';
+import { View, Text } from 'react-native';
 import Touch from '../ui/Touch';
 
 import PopupModal from './PopupModal';
 import ChevronLeft from 'lucide-react-native/dist/esm/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
-import { normalize } from '../../utils/normalize';
 import { useTextScale } from '../../utils/textScale';
 import { styles, COLORS } from './CalendarModal.styles';
 import EdgeScrollView from '../ui/EdgeScrollView';
@@ -53,11 +52,6 @@ export default function CalendarModal({
   doneLabel,
 }: CalendarModalProps) {
   const isLargeText = useTextScale() > 1;
-  const { height: winHeight } = useWindowDimensions();
-  // 작은 화면에서는 마지막 주가 잘리지 않게 창을 키운다.
-  const heightRatio = isLargeText
-    ? 0.79
-    : Math.min(0.8, Math.max(0.67, normalize(536) / winHeight));
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
 
@@ -196,11 +190,11 @@ export default function CalendarModal({
   // 출발일만 골랐으면 뒤쪽에 다음에 할 일을 적는다.
   const formatSelectedRange = () => {
     if (!startDate) {
-      if (!fixedDays) return null;
       return {
         range: '출발일을 골라 주세요',
-        note:
-          fixedDays === 1
+        note: !fixedDays
+          ? null
+          : fixedDays === 1
             ? '당일치기 일정'
             : `${fixedDays - 1}박 ${fixedDays}일 일정`,
       };
@@ -252,12 +246,10 @@ export default function CalendarModal({
         doneLabel ?? (startDate && !endDate ? '당일치기로 정하기' : undefined)
       }
       doneDisabled={!startDate}
-      size="fixed"
-      fixedHeightRatio={heightRatio}
     >
       {/* 글자 자리는 처음부터 잡아 둔다. 날짜를 고를 때 달력이 밀리지 않게 하기 위해서다.
-          아무것도 고르지 않았을 때는 안내 문구를 두지 않는다. 일수가 정해져 있으면
-          출발일만 고르면 된다는 것을 미리 알린다. */}
+          아무것도 고르지 않았을 때는 출발일부터 고르면 된다는 것을 알린다. 달력은
+          늘 6주라 창 높이는 내용에 맞춰도 달마다 같다. */}
       <View
         style={[styles.rangeSlot, isLargeText && styles.rangeSlotLargeText]}
       >
@@ -266,16 +258,16 @@ export default function CalendarModal({
             {notice}
           </Text>
         ) : (
-          selectedRange && (
-            <Text style={styles.rangeLabel}>
-              {selectedRange.range}
+          <Text style={styles.rangeLabel}>
+            {selectedRange.range}
+            {selectedRange.note != null && (
               <Text style={styles.rangeDuration}>
                 {/* 글자를 키우면 한 줄에 들어가지 않아 아랫줄에 적는다. */}
                 {isLargeText ? '\n' : ' · '}
                 {selectedRange.note}
               </Text>
-            </Text>
-          )
+            )}
+          </Text>
         )}
       </View>
 

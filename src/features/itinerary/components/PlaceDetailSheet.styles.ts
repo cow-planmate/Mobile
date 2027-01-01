@@ -36,11 +36,11 @@ export const styles = StyleSheet.create({
   // 내용이 창 모서리에 닿지 않게 위아래를 흰 면과 구분선으로 끊는다.
   edgeLine: {
     height: 1,
-    marginHorizontal: normalize(20),
+    marginHorizontal: normalize(16),
     backgroundColor: COLORS.border,
   },
   bottomEdge: {
-    height: normalize(20),
+    height: normalize(16),
     backgroundColor: COLORS.white,
   },
   mapButton: {
@@ -64,7 +64,7 @@ export const styles = StyleSheet.create({
     right: 0,
     height: NAME_BAR_HEIGHT,
     justifyContent: 'center',
-    paddingLeft: normalize(20),
+    paddingLeft: normalize(16),
     paddingRight: normalize(60),
     backgroundColor: COLORS.white,
   },
@@ -132,7 +132,7 @@ export const styles = StyleSheet.create({
   },
 
   head: {
-    paddingHorizontal: normalize(20),
+    paddingHorizontal: normalize(16),
     paddingTop: normalize(16),
     paddingBottom: normalize(4),
     gap: normalize(6),
@@ -170,7 +170,7 @@ export const styles = StyleSheet.create({
 
   // 시안: 구역마다 연한 회색 상자 하나.
   section: {
-    marginHorizontal: normalize(20),
+    marginHorizontal: normalize(16),
     marginTop: normalize(10),
     padding: normalize(14),
     borderRadius: normalize(16),
@@ -294,7 +294,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: normalize(6),
-    marginHorizontal: normalize(20),
+    marginHorizontal: normalize(16),
     marginTop: normalize(12),
     height: normalize(48),
     borderRadius: normalize(12),
@@ -312,12 +312,12 @@ export const styles = StyleSheet.create({
   },
   boneHead: {
     gap: normalize(10),
-    paddingHorizontal: normalize(20),
+    paddingHorizontal: normalize(16),
     paddingVertical: normalize(16),
   },
   boneSections: {
     gap: normalize(10),
-    paddingHorizontal: normalize(20),
+    paddingHorizontal: normalize(16),
   },
 
   foot: {
@@ -346,7 +346,7 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
   },
   sourceNotice: {
-    paddingHorizontal: normalize(20),
+    paddingHorizontal: normalize(16),
     paddingTop: normalize(14),
     paddingBottom: normalize(6),
   },

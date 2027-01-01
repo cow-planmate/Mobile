@@ -39,12 +39,18 @@ export const styles = StyleSheet.create({
   // 진입 단추와 같은 상자 안에 놓아 둘의 자리가 같이 움직인다.
   window: {
     position: 'absolute',
-    left: normalize(12),
-    right: normalize(12),
+    // 바깥 여백과 그림자는 다른 창(PopupModal)과 같다.
+    left: normalize(20),
+    right: normalize(20),
     zIndex: 41,
     borderRadius: normalize(20),
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
+    shadowColor: '#1A1A1A',
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
 
   // 머릿줄에는 닫기만 둔다.
@@ -54,7 +60,7 @@ export const styles = StyleSheet.create({
     paddingTop: normalize(6),
     paddingRight: normalize(8),
     paddingBottom: normalize(4),
-    paddingLeft: normalize(20),
+    paddingLeft: normalize(16),
     backgroundColor: '#FFFFFF',
   },
   headTitle: {

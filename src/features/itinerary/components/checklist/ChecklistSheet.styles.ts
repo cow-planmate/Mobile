@@ -19,7 +19,7 @@ export const CHECKLIST_SHEET_HEIGHT = normalize(500);
 
 export const styles = StyleSheet.create({
   tabs: {
-    marginTop: normalize(14),
+    marginTop: normalize(4),
     marginHorizontal: normalize(16),
   },
   inputRow: {

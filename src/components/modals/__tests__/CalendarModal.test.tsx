@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import CalendarModal from '../CalendarModal';
 
@@ -44,36 +44,32 @@ describe('CalendarModal', () => {
     jest.useRealTimers();
   });
 
-  it('달마다 주 수가 달라도 창은 같은 높이로 고정된다', () => {
+  it('달마다 주 수가 달라도 늘 여섯 주를 그려 창 높이가 같다', () => {
     const tree = mount(jest.fn());
-    const heightOf = () =>
-      StyleSheet.flatten(tree.root.findByProps({ testID: 'popup-card' }).props.style).height;
-    expect(heightOf()).toBe('67%');
+    const dayCount = () =>
+      new Set(
+        tree.root
+          .findAll(n => /요일$/.test(n.props.accessibilityLabel ?? ''))
+          .map(n => n.props.accessibilityLabel),
+      ).size;
+    expect(dayCount()).toBe(42);
     press(tree, '다음 달');
-    expect(heightOf()).toBe('67%');
-    act(() => tree.unmount());
-  });
-
-  it('작은 화면에서는 마지막 주가 보이게 창을 키운다', () => {
-    const original = Dimensions.get('window');
-    Dimensions.set({ window: { ...original, height: 800 } });
-    const tree = mount(jest.fn());
+    expect(dayCount()).toBe(42);
+    // 높이를 정해 두면 글자를 키웠을 때 달력 아래가 크게 빈다.
     expect(
       StyleSheet.flatten(
         tree.root.findByProps({ testID: 'popup-card' }).props.style,
       ).height,
-    ).toBe('80%');
+    ).toBeUndefined();
     act(() => tree.unmount());
-    Dimensions.set({ window: original });
   });
 
-  it('고르기 전에는 달력 위에 보조 설명을 두지 않는다', () => {
+  it('고르기 전에는 출발일부터 고르라고 알려 준다', () => {
     const tree = mount(jest.fn());
     const texts = tree.root
       .findAll(n => (n.type as unknown) === 'Text')
       .map(n => [n.props.children].flat().join(''));
-    expect(texts).not.toContain('날짜를 선택하세요');
-    expect(texts).not.toContain('가는 날과 오는 날을 차례로 눌러요');
+    expect(texts.some(t => t.includes('출발일을 골라 주세요'))).toBe(true);
     act(() => tree.unmount());
   });
 

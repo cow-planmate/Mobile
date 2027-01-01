@@ -342,7 +342,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: normalize(20),
+    // 제목은 아래 내용·버튼과 같은 선에서 시작한다.
+    paddingLeft: normalize(16),
     paddingRight: normalize(8),
     paddingTop: normalize(14),
     paddingBottom: normalize(8),
@@ -383,7 +384,7 @@ const styles = StyleSheet.create({
   footer: {
     paddingHorizontal: normalize(16),
     paddingTop: normalize(12),
-    paddingBottom: normalize(18),
+    paddingBottom: normalize(16),
   },
   footerDivider: {
     height: 1,

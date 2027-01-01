@@ -66,7 +66,7 @@ export default function ConsentDialog({
   onClose,
 }: ConsentDialogProps) {
   const { width, height } = useWindowDimensions();
-  const cardWidth = width - sf(20) * 2;
+  const cardWidth = Math.min(width - sf(20) * 2, sf(420));
   const { mounted, backdropStyle, cardStyle } = useDialogMotion(visible);
   const rootStyle = useModalRootStyle();
 
@@ -90,7 +90,7 @@ export default function ConsentDialog({
         <Animated.View
           style={[
             styles.card,
-            { width: cardWidth, maxHeight: height * 0.82 },
+            { width: cardWidth, maxHeight: height * 0.8 },
             cardStyle,
           ]}
         >
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   header: {
     height: sf(48),
     paddingTop: sf(4),
-    paddingLeft: sf(20),
+    paddingLeft: sf(16),
     paddingRight: sf(8),
     flexDirection: 'row',
     alignItems: 'center',
@@ -178,13 +178,13 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    marginHorizontal: sf(20),
+    marginHorizontal: sf(16),
     backgroundColor: AUTH_A.line,
   },
   scroll: { flexShrink: 1, flexGrow: 0 },
-  bottomSpace: { height: sf(20) },
+  bottomSpace: { height: sf(16) },
   scrollContent: {
-    paddingHorizontal: sf(20),
+    paddingHorizontal: sf(16),
     paddingTop: sf(16),
     paddingBottom: sf(24),
   },

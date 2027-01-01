@@ -183,7 +183,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
         <View style={[s.overlay, rootStyle]}>
           <Animated.View style={[s.backdrop, backdropStyle]} />
           <Animated.View style={[s.card, cardStyle]} accessibilityViewIsModal>
-            <View style={s.texts}>
+            <View>
               <Text style={s.title} accessibilityRole="header">
                 {options?.title}
               </Text>
@@ -252,15 +252,12 @@ const s = StyleSheet.create({
     borderRadius: normalize(20),
     paddingTop: normalize(24),
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(18),
+    paddingBottom: normalize(16),
     shadowColor: '#1A1A1A',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
-  },
-  texts: {
-    paddingHorizontal: normalize(4),
   },
   title: {
     fontSize: normalize(18),

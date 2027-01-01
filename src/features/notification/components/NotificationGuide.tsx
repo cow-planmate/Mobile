@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   },
   scroll: { flexGrow: 0 },
   content: {
-    paddingHorizontal: normalize(20),
+    paddingHorizontal: normalize(16),
     paddingBottom: normalize(14),
   },
   message: {
