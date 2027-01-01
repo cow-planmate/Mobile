@@ -9,9 +9,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import WeatherHeader from '../weather/WeatherHeader';
 import { styles } from '../../screens/ItineraryEditorScreen.styles';
+import { useScreenReaderOn } from '../../../../hooks/useScreenReaderOn';
 import { normalize } from '../../../../utils/normalize';
 import { formatDateLocal } from '../../../../utils/timeUtils';
 import OfflineBand from './OfflineBand';
+import PlaceTimeModal from './PlaceTimeModal';
 import TimelineComponent from './TimelineComponent';
 import { EditorStateContext } from './EditorStateContext';
 import { WEATHER_BAND_HEIGHT } from './editorConstants';
@@ -49,6 +51,8 @@ const TimelineTabScreen = React.memo(() => {
   }));
   const bandStyle = useAnimatedStyle(() => ({ opacity: enter.value }));
 
+  const isScreenReaderOn = useScreenReaderOn();
+
   if (!state) return null;
   const {
     timelineScrollRef,
@@ -66,6 +70,7 @@ const TimelineTabScreen = React.memo(() => {
     setPreviewEndTime,
     onConfirmPlacement,
     onCancelPlacement,
+    onPlaceAt,
     isDragging,
     gridRef,
     onTimelineScrollY,
@@ -84,7 +89,9 @@ const TimelineTabScreen = React.memo(() => {
       : 0;
   // 끄는 동안에는 띄우지 않는다. 이미 끌고 있는 손에 '눌러 주세요'는 맞지 않고,
   // 띠가 끼어들며 시간표가 밀려 놓이는 자리가 어긋난다.
-  const showPlacementBand = !!pendingPlace && !isDragging;
+  const isPlacing = !!pendingPlace && !isDragging;
+  // 화면 읽기로는 시간표의 빈 곳을 짚을 수 없어, 넣을 시간을 목록에서 고르게 한다.
+  const showPlacementBand = isPlacing && !isScreenReaderOn;
 
   return (
     <View style={styles.timelineStage}>
@@ -170,6 +177,17 @@ const TimelineTabScreen = React.memo(() => {
           onItemDragEnd={onItemDragEnd}
         />
       </Animated.View>
+      {selectedDay && (
+        <PlaceTimeModal
+          visible={isPlacing && isScreenReaderOn}
+          placeName={pendingPlace?.name ?? ''}
+          day={selectedDay}
+          onSelect={(startTime, endTime) =>
+            onPlaceAt?.(pendingPlace, startTime, endTime)
+          }
+          onClose={() => onCancelPlacement?.()}
+        />
+      )}
     </View>
   );
 });

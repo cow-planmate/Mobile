@@ -27,6 +27,8 @@ export const EditorStateContext = createContext<{
   setPreviewEndTime: any;
   onConfirmPlacement: any;
   onCancelPlacement?: () => void;
+  /** 시간까지 정해진 장소를 바로 담는다. */
+  onPlaceAt?: (place: any, startTime: string, endTime: string) => void;
   isDragging: boolean;
   gridRef: React.RefObject<View | null>;
   onTimelineScrollY: (offsetY: number) => void;

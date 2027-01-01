@@ -648,6 +648,8 @@ export default function PlaceRecommendationList({
           {...(onPickUpPlace && onPressPlace
             ? {
                 accessible: true,
+                // 없으면 화면 읽기로 짚을 때 시트 뒤에 가려진 시간표 블록이 대신 잡힌다.
+                focusable: true,
                 accessibilityRole: 'button' as const,
                 accessibilityLabel: [
                   `${item.name} 일정에 넣기`,

@@ -28,6 +28,29 @@ const freeGaps = (busy: BusySlot[], bounds: { min: number; max: number }) => {
 };
 
 /**
+ * 시간표를 눌러 고르는 대신 목록에서 고를 수 있게, 놓을 만한 시간을 앞에서부터 늘어놓는다.
+ * 빈칸마다 맨 앞 시간을 넣고, 칸이 길면 그 뒤로 매 정각을 더한다.
+ * 빈칸이 놓을 길이보다 짧으면 findDropSlot처럼 그 칸에 맞춰 줄인다.
+ */
+export const listDropSlots = (
+  duration: number,
+  busy: BusySlot[],
+  bounds: { min: number; max: number },
+): { start: number; end: number; isGapStart: boolean }[] =>
+  freeGaps(busy, bounds).flatMap(gap => {
+    const length = Math.min(duration, gap.end - gap.start);
+    if (length < MIN_BLOCK) return [];
+    const slots = [
+      { start: gap.start, end: gap.start + length, isGapStart: true },
+    ];
+    let hour = (Math.floor(gap.start / 60) + 1) * 60;
+    for (; hour + duration <= gap.end; hour += 60) {
+      slots.push({ start: hour, end: hour + duration, isGapStart: false });
+    }
+    return slots;
+  });
+
+/**
  * 놓으려는 자리에 가장 가까운 빈자리를 찾는다.
  *
  * 빈칸이 놓을 길이보다 짧아도 15분 이상이면 그 칸에 맞춰 길이를 줄여 놓는다.

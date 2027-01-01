@@ -1,4 +1,4 @@
-import { findDropSlot } from '../dropSlot';
+import { findDropSlot, listDropSlots } from '../dropSlot';
 
 const DAY = { min: 540, max: 1200 }; // 09:00 ~ 20:00
 const HOUR = 60;
@@ -146,5 +146,31 @@ describe('findDropSlot', () => {
       end: 675,
       moved: true,
     });
+  });
+});
+
+describe('listDropSlots', () => {
+  const starts = (busy: { start: number; end: number }[]) =>
+    listDropSlots(HOUR, busy, DAY).map(s => [s.start, s.end, s.isGapStart]);
+
+  it('빈칸 맨 앞과 그 뒤 정각들을 준다', () => {
+    expect(starts([{ start: 540, end: 980 }])).toEqual([
+      [990, 1050, true],
+      [1020, 1080, false],
+      [1080, 1140, false],
+      [1140, 1200, false],
+    ]);
+  });
+
+  it('빈칸이 짧으면 그만큼만 잡는다', () => {
+    const busy = [
+      { start: 540, end: 660 },
+      { start: 675, end: 1200 },
+    ];
+    expect(starts(busy)).toEqual([[660, 675, true]]);
+  });
+
+  it('빈 시간이 없으면 비어 있다', () => {
+    expect(starts([{ start: 540, end: 1195 }])).toEqual([]);
   });
 });
