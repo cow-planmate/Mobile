@@ -268,7 +268,7 @@ export const styles = StyleSheet.create({
   },
   noticeText: {
     fontFamily: 'Pretendard-Regular',
-    fontSize: normalize(12.5),
+    fontSize: normalize(13),
     lineHeight: normalize(19),
     color: COLORS.textLabel,
   },

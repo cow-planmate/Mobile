@@ -152,8 +152,8 @@ export const styles = StyleSheet.create({
   contentInput: {
     minHeight: normalize(240),
     textAlignVertical: 'top',
-    fontSize: normalize(15),
-    lineHeight: normalize(23),
+    fontSize: normalize(16),
+    lineHeight: normalize(24),
   },
 
   hint: {

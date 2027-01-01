@@ -41,9 +41,9 @@ const styles = StyleSheet.create({
   },
   message: {
     color: COLORS.error,
-    fontSize: sp(13.5),
+    fontSize: sp(14),
     fontFamily: FONTS.medium,
-    lineHeight: sp(18),
+    lineHeight: sp(20),
     letterSpacing: -0.2,
   },
 });

@@ -85,8 +85,8 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   title: {
-    fontSize: normalize(24),
-    lineHeight: normalize(32),
+    fontSize: normalize(22),
+    lineHeight: normalize(30),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
     letterSpacing: -0.6,
@@ -343,7 +343,7 @@ export const styles = StyleSheet.create({
     minWidth: 0,
   },
   similarTitle: {
-    fontSize: normalize(13.5),
+    fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
     color: COLORS.text,
   },

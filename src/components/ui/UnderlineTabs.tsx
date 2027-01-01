@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     color: '#666666',
   },
   labelCompact: {
-    fontSize: normalize(13.5),
+    fontSize: normalize(14),
   },
   labelActive: {
     color: '#1344FF',

@@ -260,8 +260,8 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
   },
   paragraph: {
-    fontSize: normalize(14),
-    lineHeight: normalize(22),
+    fontSize: normalize(16),
+    lineHeight: normalize(26),
     marginBottom: normalize(8),
   },
   emptyLine: {
@@ -276,16 +276,16 @@ const styles = StyleSheet.create({
     marginBottom: normalize(8),
   },
   heading2: {
-    fontSize: normalize(17),
-    lineHeight: normalize(25),
+    fontSize: normalize(18),
+    lineHeight: normalize(26),
     fontFamily: 'Pretendard-Bold',
     marginTop: normalize(6),
     marginBottom: normalize(7),
   },
   heading3: {
-    fontSize: normalize(15),
-    lineHeight: normalize(23),
-    fontFamily: 'Pretendard-SemiBold',
+    fontSize: normalize(16),
+    lineHeight: normalize(26),
+    fontFamily: 'Pretendard-Bold',
     marginTop: normalize(4),
     marginBottom: normalize(6),
   },
@@ -318,15 +318,15 @@ const styles = StyleSheet.create({
   },
   listMarker: {
     minWidth: normalize(18),
-    fontSize: normalize(14),
-    lineHeight: normalize(22),
+    fontSize: normalize(16),
+    lineHeight: normalize(26),
     color: '#666666',
     fontFamily: 'Pretendard-Regular',
   },
   listText: {
     flex: 1,
-    fontSize: normalize(14),
-    lineHeight: normalize(22),
+    fontSize: normalize(16),
+    lineHeight: normalize(26),
   },
   checked: {
     color: '#6B7280',
@@ -340,8 +340,8 @@ const styles = StyleSheet.create({
     marginBottom: normalize(10),
   },
   quoteText: {
-    fontSize: normalize(14),
-    lineHeight: normalize(22),
+    fontSize: normalize(16),
+    lineHeight: normalize(26),
     color: '#666666',
   },
 

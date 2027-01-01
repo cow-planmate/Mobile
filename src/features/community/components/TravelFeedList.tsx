@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
   // 설명이 한 줄이거나 아예 없어도 두 줄 자리를 지킨다. 그래야 카드마다
   // 코스 줄과 작성자 줄이 같은 높이에서 시작한다.
   description: {
-    fontSize: normalize(12.5),
+    fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
     color: '#666666',
     lineHeight: normalize(19),
