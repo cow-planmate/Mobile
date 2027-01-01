@@ -120,7 +120,9 @@ export function ProfileMenuRow({
       style={styles.row}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={
+        accessibilityLabel ?? (value ? `${label}, ${value}` : label)
+      }
     >
       {content}
     </Touch>

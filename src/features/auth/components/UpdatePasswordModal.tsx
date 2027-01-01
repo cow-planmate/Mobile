@@ -67,9 +67,10 @@ const PasswordInput = ({
           style={styles.eyeButton}
           onPress={() => setIsPasswordVisible(!isPasswordVisible)}
           accessibilityRole="button"
-          accessibilityLabel={
-            isPasswordVisible ? '비밀번호 가리기' : '비밀번호 보기'
-          }
+          // 같은 버튼이 칸마다 있어 어느 칸인지 함께 읽어 준다.
+          accessibilityLabel={`${label} ${
+            isPasswordVisible ? '가리기' : '보기'
+          }`}
         >
           {isPasswordVisible ? (
             <EyeOff size={normalize(20)} color="#646B78" />

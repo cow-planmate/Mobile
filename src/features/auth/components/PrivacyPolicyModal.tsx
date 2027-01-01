@@ -134,7 +134,13 @@ export default function PrivacyPolicyModal({
             <Text style={styles.sectionTitle}>{section.title}</Text>
             {section.bullets.map(bullet => (
               <View key={bullet} style={styles.bulletRow}>
-                <Text style={styles.bullet}>•</Text>
+                <Text
+                  style={styles.bullet}
+                  accessible={false}
+                  importantForAccessibility="no"
+                >
+                  •
+                </Text>
                 <Text style={[styles.bullet, styles.bulletText]}>{bullet}</Text>
               </View>
             ))}

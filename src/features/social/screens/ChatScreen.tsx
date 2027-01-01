@@ -241,8 +241,16 @@ export default function ChatScreen() {
               const previous = messages[index + 1];
               const startsDay =
                 !previous || !isSameDay(previous.createdAt, item.createdAt);
+              const content = item.deleted ? '삭제된 쪽지예요' : item.content;
               const bubble = (
-                <View style={[styles.row, mine && styles.rowMine]}>
+                <View
+                  style={[styles.row, mine && styles.rowMine]}
+                  // 누가 보냈는지는 좌우 자리로만 보여서, 읽어 줄 때는 이름을 붙인다.
+                  accessible
+                  accessibilityLabel={`${
+                    mine ? '나' : params.nickname
+                  }, ${content}, ${formatTime(item.createdAt)}`}
+                >
                   <View
                     style={[
                       styles.bubble,
@@ -256,7 +264,7 @@ export default function ChatScreen() {
                         item.deleted && styles.deletedText,
                       ]}
                     >
-                      {item.deleted ? '삭제된 쪽지예요' : item.content}
+                      {content}
                     </Text>
                   </View>
                   <Text style={styles.time}>{formatTime(item.createdAt)}</Text>

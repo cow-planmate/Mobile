@@ -33,7 +33,7 @@ import { normalize } from '../../../utils/normalize';
 import type { AppStackParamList } from '../../../navigation/types';
 import UserAvatar from '../../community/components/UserAvatar';
 import PublicProfileModal from '../../community/components/PublicProfileModal';
-import type { SocialUser } from '../api';
+import type { ChatRoom, SocialUser } from '../api';
 import {
   useChatRooms,
   useFriendRequests,
@@ -48,6 +48,10 @@ import { roomTime } from '../utils/chatTime';
 import { styles } from './SocialScreen.styles';
 
 type Tab = 'friends' | 'chats';
+
+const lastMessageText = (room: ChatRoom) =>
+  room.lastMessage ??
+  (room.lastMessageAt ? '삭제된 쪽지예요' : '아직 쪽지가 없어요');
 
 const FriendsSkeleton = () => (
   <Skeleton label="친구 목록을 불러오는 중" delayMs={0}>
@@ -521,11 +525,14 @@ export default function SocialScreen() {
                 style={[styles.roomRow, index > 0 && styles.roomLine]}
                 onPress={() => openChat(room.partner)}
                 accessibilityRole="button"
-                accessibilityLabel={
-                  room.unreadCount > 0
-                    ? `${room.partner.nickname}님과의 쪽지, 안 읽은 쪽지 ${room.unreadCount}개`
-                    : `${room.partner.nickname}님과의 쪽지`
-                }
+                accessibilityLabel={[
+                  `${room.partner.nickname}님과의 쪽지`,
+                  room.unreadCount > 0 && `안 읽은 쪽지 ${room.unreadCount}개`,
+                  lastMessageText(room),
+                  room.lastMessageAt && roomTime(room.lastMessageAt),
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
               >
                 <UserAvatar
                   name={room.partner.nickname}
@@ -561,10 +568,7 @@ export default function SocialScreen() {
                     ]}
                     numberOfLines={1}
                   >
-                    {room.lastMessage ??
-                      (room.lastMessageAt
-                        ? '삭제된 쪽지예요'
-                        : '아직 쪽지가 없어요')}
+                    {lastMessageText(room)}
                   </Text>
                 </View>
                 {room.unreadCount > 0 && (

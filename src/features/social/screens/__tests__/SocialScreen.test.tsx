@@ -2,6 +2,7 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { Text, TextInput } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { roomTime } from '../../utils/chatTime';
 import SocialScreen from '../SocialScreen';
 
 jest.useFakeTimers();
@@ -183,7 +184,13 @@ describe('SocialScreen', () => {
     render();
     act(() => pressable('쪽지함, 안 읽은 쪽지 2개').props.onPress());
 
-    expect(pressable('지수님과의 쪽지, 안 읽은 쪽지 2개')).toBeTruthy();
+    expect(
+      pressable(
+        `지수님과의 쪽지, 안 읽은 쪽지 2개, 삭제된 쪽지예요, ${roomTime(
+          '2026-12-18T10:00:00',
+        )}`,
+      ),
+    ).toBeTruthy();
     expect(texts()).toContain('삭제된 쪽지예요');
   });
 });
