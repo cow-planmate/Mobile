@@ -115,15 +115,20 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
     minWidth: 0,
     // 위 손잡이(위에서 5~9)와 이름표가 붙지 않도록 띄운다.
-    marginTop: normalize(12),
-    // 글자 아래 빈 곳을 눌러도 수정 창이 열리도록 블록 높이를 다 채운다.
+    paddingTop: normalize(12),
+    // 글자 옆과 아래 빈 곳을 눌러도 수정 창이 열리도록 블록을 다 채운다.
+    // 오른쪽은 ⋯ 버튼 자리까지 넓힌다. 버튼이 위에 있어 먼저 눌린다.
     alignSelf: 'stretch',
+    marginLeft: -normalize(11),
+    paddingLeft: normalize(11),
+    marginRight: -normalize(39),
+    paddingRight: normalize(39),
   },
   headResizing: {
-    marginTop: normalize(11),
+    paddingTop: normalize(11),
   },
   headCompact: {
-    marginTop: 0,
+    paddingTop: 0,
     // 한 줄 글자를 가운데에 둔다.
     alignSelf: 'auto',
   },

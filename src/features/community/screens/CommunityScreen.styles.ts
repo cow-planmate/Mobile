@@ -140,6 +140,9 @@ export const styles = StyleSheet.create({
     minWidth: 0,
     height: '100%',
     padding: 0,
+    // 돋보기와 위아래 여백을 눌러도 입력되도록 칸을 왼쪽 끝과 위아래로 넓힌다.
+    marginLeft: -normalize(40),
+    paddingLeft: normalize(40),
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Regular',
     color: '#1A1A1A',

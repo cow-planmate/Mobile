@@ -1167,6 +1167,7 @@ export default function ItineraryEditorScreenView({
     <Touch
       style={styles.doneButton}
       onPress={onComplete}
+      hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
       accessibilityRole="button"
       disabled={isLocked}
       accessibilityLabel={isSaving ? '저장하는 중' : '편집 완료'}
@@ -1237,6 +1238,7 @@ export default function ItineraryEditorScreenView({
                 accessibilityRole="button"
                 accessibilityLabel={`일정 이름 수정, ${tripName}`}
                 onPress={() => setIsEditingTripName(true)}
+                hitSlop={{ top: 7, bottom: 7 }}
                 style={styles.toolbarTitleButton}
               >
                 <Text style={styles.toolbarTitleText} numberOfLines={1}>

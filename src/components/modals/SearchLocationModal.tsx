@@ -266,6 +266,7 @@ export default function SearchLocationModal({
           {query.length > 0 && (
             <Touch
               style={styles.clearButton}
+              hitSlop={4}
               onPress={() => setQuery('')}
               accessibilityRole="button"
               accessibilityLabel="검색어 지우기"

@@ -14,6 +14,9 @@ import {
 /** 둥근 칩은 갈래를 고르는 것, 테두리 단추는 직접 넣거나 찾는 동작이다. */
 const ACTION_TABS: readonly PlaceTab[] = ['직접 추가', '검색'];
 
+/** 버튼은 32인데 줄은 48이다. 위아래 빈 곳도 눌리게 한다. */
+const CHIP_HIT_SLOP = { top: 8, bottom: 8, left: 3, right: 3 };
+
 /** 시트 손잡이의 갈래 줄. 접힌 채로도 눌러 그 목록을 열 수 있어야 한다. */
 const SheetCategoryRow = React.memo(function SheetCategoryRow({
   selected,
@@ -40,6 +43,7 @@ const SheetCategoryRow = React.memo(function SheetCategoryRow({
               isOn && { backgroundColor: TAB_FILL[tab] ?? COLORS.primary },
             ]}
             onPress={() => onSelect(tab)}
+            hitSlop={CHIP_HIT_SLOP}
             accessibilityRole="tab"
             accessibilityState={{ selected: isOn }}
           >
@@ -64,6 +68,7 @@ const SheetCategoryRow = React.memo(function SheetCategoryRow({
               isOn && styles.sheetActOn,
             ]}
             onPress={() => onSelect(tab)}
+            hitSlop={CHIP_HIT_SLOP}
             accessibilityRole="tab"
             accessibilityState={{ selected: isOn }}
           >

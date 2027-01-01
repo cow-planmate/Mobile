@@ -285,7 +285,7 @@ export default function CommunityScreenView({
             />
             <Touch
               onPress={closeSearch}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              hitSlop={{ top: 14, bottom: 14, left: 14, right: 12 }}
               accessibilityRole="button"
               accessibilityLabel="검색 닫기"
             >

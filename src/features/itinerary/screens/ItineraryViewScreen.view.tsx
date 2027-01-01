@@ -173,6 +173,7 @@ export default function ItineraryViewScreenView({
           <Touch
             style={styles.editButton}
             onPress={handleEdit}
+            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
             accessibilityRole="button"
             accessibilityLabel="일정 편집"
           >
@@ -228,6 +229,7 @@ export default function ItineraryViewScreenView({
                   !isSelected && styles.dayTabUnselected,
                 ]}
                 onPress={() => handleDaySelect(index)}
+                hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
                 onLayout={event => {
                   const { x, width } = event.nativeEvent.layout;
                   dayTabLayoutsRef.current[index] = { x, width };

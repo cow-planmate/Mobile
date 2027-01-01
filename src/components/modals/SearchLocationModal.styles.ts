@@ -40,6 +40,10 @@ export const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     padding: 0,
+    // 돋보기와 위아래 여백을 눌러도 입력되도록 칸을 왼쪽 끝과 위아래로 넓힌다.
+    alignSelf: 'stretch',
+    marginLeft: -normalize(36),
+    paddingLeft: normalize(36),
     fontSize: normalize(14),
     fontFamily: FONTS.medium,
     color: COLORS.text,

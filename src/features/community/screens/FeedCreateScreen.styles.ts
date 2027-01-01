@@ -450,6 +450,10 @@ export const styles = StyleSheet.create({
   searchBarActive: { borderColor: '#1344FF' },
   searchInput: {
     flex: 1,
+    // 돋보기와 위아래 여백을 눌러도 입력되도록 칸을 왼쪽 끝과 위아래로 넓힌다.
+    alignSelf: 'stretch',
+    marginLeft: -normalize(39),
+    paddingLeft: normalize(39),
     fontSize: normalize(15),
     fontFamily: 'Pretendard-Regular',
     color: '#1A1A1A',

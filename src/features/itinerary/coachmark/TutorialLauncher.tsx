@@ -69,6 +69,7 @@ export function TutorialNudge({ nudge }: { nudge: Nudge }) {
         onPress={nudge.openTour}
         accessibilityRole="button"
         accessibilityLabel="핵심만 빠르게 보기"
+        hitSlop={{ top: 16, bottom: 12, left: 14, right: 14 }}
       >
         <Text style={styles.nudgeLink}>핵심만 빠르게 보기</Text>
       </Touch>
@@ -77,7 +78,7 @@ export function TutorialNudge({ nudge }: { nudge: Nudge }) {
         onPress={nudge.dismissNudge}
         accessibilityRole="button"
         accessibilityLabel="사용법 안내 닫기"
-        hitSlop={10}
+        hitSlop={13}
       >
         <X size={normalize(14)} color={'#646B78'} />
       </Touch>

@@ -873,7 +873,10 @@ export default function PlaceRecommendationList({
                 placeholder="장소 이름을 입력하세요"
                 placeholderTextColor={'#646B78'}
                 returnKeyType="search"
-                style={plStyles.searchInput}
+                style={[
+                  plStyles.searchInput,
+                  plStyles.searchInputWithIcon,
+                ]}
                 autoCorrect={false}
                 accessibilityLabel="장소 검색어"
               />
@@ -1094,8 +1097,16 @@ const plStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // 돋보기와 위아래 여백을 눌러도 입력되도록 칸을 왼쪽 끝과 위아래로 넓힌다.
+  searchInputWithIcon: {
+    marginLeft: -normalize(39),
+    paddingLeft: normalize(39),
+  },
   searchInput: {
     flex: 1,
+    alignSelf: 'stretch',
+    marginLeft: -normalize(13),
+    paddingLeft: normalize(13),
     paddingVertical: 0,
     fontSize: normalize(15),
     color: '#1A1A1A',
