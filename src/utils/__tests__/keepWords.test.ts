@@ -1,5 +1,7 @@
 import { keepWords } from '../keepWords';
 
+jest.unmock('../keepWords');
+
 describe('keepWords', () => {
   it('낱말 안 글자 사이에만 줄바꿈 금지 표시를 끼운다', () => {
     expect(keepWords('부탁드려요')).toBe('부\u2060탁\u2060드\u2060려\u2060요');

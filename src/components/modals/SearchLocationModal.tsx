@@ -22,7 +22,6 @@ import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { getRegionBase, isRegionMatch } from '../../utils/regionMatcher';
 import { resolveApiUrl } from '../../utils/apiUrl';
 import { normalize } from '../../utils/normalize';
-import { keepWords } from '../../utils/keepWords';
 import { useTextScale } from '../../utils/textScale';
 
 /** 백엔드 여행지 트리의 한 칸. 시·도 아래에 시·군이 붙는다. */
@@ -285,10 +284,8 @@ export default function SearchLocationModal({
           results.length === 0 ? (
             <EmptyState
               plain
-              title={keepWords(`‘${keyword}’에 맞는 여행지가 없어요`)}
-              description={keepWords(
-                '다른 이름으로 검색하거나 시·도에서 직접 골라 보세요.',
-              )}
+              title={`‘${keyword}’에 맞는 여행지가 없어요`}
+              description="다른 이름으로 검색하거나 시·도에서 직접 골라 보세요."
               style={styles.centerBox}
             />
           ) : (

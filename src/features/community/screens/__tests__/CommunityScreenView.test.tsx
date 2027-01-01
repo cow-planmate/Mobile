@@ -189,6 +189,11 @@ describe('게시글 한 줄', () => {
   });
 
   it('제목은 띄어쓰기에서만 줄이 바뀌게 낱말 안에 붙임 표시를 끼운다', () => {
+    const spy = jest
+      .spyOn(require('../../../../utils/keepWords'), 'keepWords')
+      .mockImplementation(
+        jest.requireActual('../../../../utils/keepWords').keepWords,
+      );
     const tree = render({
       posts: [post(1, { title: '부탁드려요 감사', comments: 0 })],
     });
@@ -202,6 +207,7 @@ describe('게시글 한 줄', () => {
     );
 
     act(() => tree.unmount());
+    spy.mockRestore();
   });
 
   it('글쓴이·등록일·추천·댓글은 한 줄에 아이콘과 줄인 숫자로 둔다', () => {

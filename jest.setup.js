@@ -150,3 +150,7 @@ jest.mock('react-native-webview', () => {
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+
+// 줄바꿈을 막는 보이지 않는 표시는 문구 비교를 어긋나게 하므로 테스트에서는 끼우지 않는다.
+// 표시 자체를 보는 테스트만 원래 함수를 쓴다.
+jest.mock('./src/utils/keepWords', () => ({ keepWords: text => text }));

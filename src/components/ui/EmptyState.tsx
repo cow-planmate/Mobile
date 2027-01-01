@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import Touch from './Touch';
 import { Spinner } from '../common/LoadingSpinner';
 import { normalize } from '../../utils/normalize';
+import { keepWords } from '../../utils/keepWords';
 
 export interface EmptyStateProps {
   title: string;
@@ -34,9 +35,13 @@ export default function EmptyState({
   return (
     <View style={[styles.container, plain && styles.plain, style]}>
       {loading ? <Spinner color={'#1344FF'} /> : icon}
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} accessibilityLabel={title}>
+        {keepWords(title)}
+      </Text>
       {description ? (
-        <Text style={styles.description}>{description}</Text>
+        <Text style={styles.description} accessibilityLabel={description}>
+          {keepWords(description)}
+        </Text>
       ) : null}
       {actionLabel && onAction ? (
         <Touch

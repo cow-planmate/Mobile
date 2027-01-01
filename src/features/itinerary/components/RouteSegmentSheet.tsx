@@ -51,6 +51,10 @@ export const ROUTE_TOP_BAR_BOTTOM = normalize(76);
 /** 시트를 펴도 남겨 둘 지도 높이(지도 단추 줄과 이름표 여백을 뺀 자리가 100쯤 된다) */
 const MAP_ROOM = normalize(216);
 
+// 글자 칸 너비가 소수점에서 잘리면 끝 글자가 다음 줄로 밀려 사라진다('자동차' → '자동').
+// 눈에 거의 안 보이는 가는 빈칸을 뒤에 붙여 그만큼 여유를 둔다.
+const LABEL_SLACK = '\u200A\u200A';
+
 const MODES = [
   { key: 'transit', label: '대중교통', Icon: Bus },
   { key: 'driving', label: '자동차', Icon: Car },
@@ -176,6 +180,7 @@ const ModeTabs = ({
             />
             <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>
               {label}
+              {LABEL_SLACK}
             </Text>
           </View>
         </Touch>
