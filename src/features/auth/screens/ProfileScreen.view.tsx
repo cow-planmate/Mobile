@@ -76,6 +76,8 @@ import {
 import ProfileScheduleCard from '../components/ProfileScheduleCard';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
 import FeedbackModal from '../components/FeedbackModal';
+import TextSizeModal from '../components/TextSizeModal';
+import { TEXT_SIZE_LABELS, getTextSize } from '../../../utils/textSize';
 import { allSettledWithConcurrency } from '../../../utils/concurrency';
 import { toPlanDate } from '../utils/planDate';
 import {
@@ -525,6 +527,8 @@ export default function ProfileScreenView({
   const queryClient = useQueryClient();
   const { showAlert } = useAlert();
   const isNotificationOn = useNotificationPermission();
+  const textSize = getTextSize();
+  const [isTextSizeVisible, setTextSizeVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [isPrivacyPolicyVisible, setPrivacyPolicyVisible] = useState(false);
   const [isFeedbackVisible, setFeedbackVisible] = useState(false);
@@ -1397,6 +1401,14 @@ export default function ProfileScreenView({
                 }
                 onPress={() => void Linking.openSettings()}
               />
+              {textSize && (
+                <ProfileMenuRow
+                  label="글자 크기"
+                  value={TEXT_SIZE_LABELS[textSize]}
+                  valueTone="muted"
+                  onPress={() => setTextSizeVisible(true)}
+                />
+              )}
               <ProfileMenuRow
                 label="앱 버전"
                 value={APP_VERSION}
@@ -1770,6 +1782,11 @@ export default function ProfileScreenView({
         onClose={() => setPasswordModalVisible(false)}
         onConfirm={handleUpdatePassword}
       />
+      <TextSizeModal
+        visible={isTextSizeVisible}
+        onClose={() => setTextSizeVisible(false)}
+      />
+
       <PrivacyPolicyModal
         visible={isPrivacyPolicyVisible}
         onClose={() => setPrivacyPolicyVisible(false)}

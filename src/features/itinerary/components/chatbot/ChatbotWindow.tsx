@@ -889,13 +889,18 @@ export default function ChatbotWindow({
                       segment.kind === 'text' ? (
                         <Text
                           key={segment.key}
+                          accessibilityLabel={
+                            message.text === WELCOME ? WELCOME : undefined
+                          }
                           style={[
                             styles.bubbleText,
                             mine && styles.bubbleTextMine,
                             index > 0 && styles.bubbleTextAfterCard,
                           ]}
                         >
-                          {withBold(segment.text, segment.key, mine)}
+                          {message.text === WELCOME
+                            ? keepWords(WELCOME)
+                            : withBold(segment.text, segment.key, mine)}
                         </Text>
                       ) : (
                         <View key={segment.key} style={styles.placeCard}>

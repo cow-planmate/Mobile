@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import ChevronRight from 'lucide-react-native/dist/esm/icons/chevron-right';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
+import { keepWords } from '../../../utils/keepWords';
 import { normalize } from '../../../utils/normalize';
 
 type RowIcon = React.ComponentType<{
@@ -155,7 +156,7 @@ export function ProfileSwitchRow({
     >
       <View style={styles.switchTexts}>
         <Text style={styles.rowLabel}>{label}</Text>
-        <Text style={styles.switchDescription}>{description}</Text>
+        <Text style={styles.switchDescription}>{keepWords(description)}</Text>
       </View>
       <View style={[styles.switchTrack, value && styles.switchTrackOn]}>
         <View style={styles.switchThumb} />

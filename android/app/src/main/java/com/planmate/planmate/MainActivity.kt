@@ -38,11 +38,19 @@ class MainActivity : ReactActivity() {
    * 글자 치수를 계속 쓴다. 배율이 달라졌으면 치수를 다시 재고 앱 화면을 새로 불러온다.
    */
   private fun reloadIfTextScaleChanged() {
-    // 앱은 기본보다 작은 글자를 따르지 않으므로 1보다 작은 값은 1과 같다.
-    val scale = application.resources.configuration.fontScale.coerceAtLeast(1f)
     val previous = appliedTextScale
-    appliedTextScale = scale
-    if (previous == null || previous == scale) return
+    appliedTextScale = currentTextScale()
+    if (previous == null || previous == appliedTextScale) return
+    reloadForTextScale()
+  }
+
+  // 앱은 기본보다 작은 글자를 따르지 않으므로 1보다 작은 값은 1과 같다.
+  private fun currentTextScale() =
+      application.resources.configuration.fontScale.coerceAtLeast(1f)
+
+  /** 글자 치수를 다시 재고 앱 화면을 처음부터 새로 불러온다. */
+  fun reloadForTextScale() {
+    appliedTextScale = currentTextScale()
     DisplayMetricsHolder.initDisplayMetrics(application)
     (application as ReactApplication).reactHost?.reload("글자 크기 변경")
   }
