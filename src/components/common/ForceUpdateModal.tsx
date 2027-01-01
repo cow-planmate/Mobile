@@ -4,6 +4,7 @@ import Touch from '../ui/Touch';
 import Animated from 'react-native-reanimated';
 import { useDialogMotion } from '../../hooks/useDialogMotion';
 import { useModalRootStyle } from '../../hooks/useModalRootStyle';
+import { keepWords } from '../../utils/keepWords';
 import { sf, sp } from '../../utils/normalize';
 
 /**
@@ -33,9 +34,13 @@ export default function ForceUpdateModal({
         <Animated.View style={[styles.backdrop, backdropStyle]} />
         <Animated.View style={[styles.card, cardStyle]}>
           <Text style={styles.title}>새 버전으로 업데이트해 주세요</Text>
-          <Text style={styles.message}>
-            더 안정적이고 새로워진 버전이 나왔어요. 업데이트한 뒤에 계속 쓸 수
-            있어요.
+          <Text
+            style={styles.message}
+            accessibilityLabel="더 안정적이고 새로워진 버전이 나왔어요. 업데이트한 뒤에 계속 쓸 수 있어요."
+          >
+            {keepWords(
+              '더 안정적이고 새로워진 버전이 나왔어요. 업데이트한 뒤에 계속 쓸 수 있어요.',
+            )}
           </Text>
           <Touch
             big

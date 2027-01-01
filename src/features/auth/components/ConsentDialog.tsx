@@ -14,6 +14,7 @@ import X from 'lucide-react-native/dist/esm/icons/x';
 import { AUTH_A, COLORS, FONTS } from '../authTokens';
 import { useDialogMotion } from '../../../hooks/useDialogMotion';
 import { useModalRootStyle } from '../../../hooks/useModalRootStyle';
+import { keepWords } from '../../../utils/keepWords';
 import { sf, sp } from '../../../utils/normalize';
 
 interface ConsentSection {
@@ -114,14 +115,24 @@ export default function ConsentDialog({
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator
           >
-            <Text style={styles.summary}>{SUMMARY}</Text>
+            <Text style={styles.summary} accessibilityLabel={SUMMARY}>
+              {keepWords(SUMMARY)}
+            </Text>
             {getSections(collectedItems).map(section => (
               <View key={section.title} style={styles.section}>
                 <Text style={styles.sectionTitle}>{section.title}</Text>
                 {section.bullets.map(bullet => (
-                  <Text key={bullet} style={styles.bullet}>
-                    · {bullet}
-                  </Text>
+                  <View
+                    key={bullet}
+                    style={styles.bulletRow}
+                    accessible
+                    accessibilityLabel={bullet}
+                  >
+                    <Text style={[styles.bullet, styles.bulletMark]}>·</Text>
+                    <Text style={[styles.bullet, styles.bulletText]}>
+                      {keepWords(bullet)}
+                    </Text>
+                  </View>
                 ))}
               </View>
             ))}
@@ -207,6 +218,9 @@ const styles = StyleSheet.create({
     lineHeight: sf(21),
     fontFamily: FONTS.regular,
     color: AUTH_A.textMuted,
-    marginBottom: sf(4),
   },
+  // 둘째 줄이 첫 줄 글자와 같은 자리에서 시작하도록 점과 글을 나눈다.
+  bulletRow: { flexDirection: 'row', marginBottom: sf(4) },
+  bulletMark: { width: sf(12) },
+  bulletText: { flex: 1 },
 });
