@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  ScrollView,
+  useWindowDimensions,
+} from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import Animated, {
   FadeInDown,
@@ -32,6 +38,7 @@ import { PASSWORD_MAX_LENGTH } from '../../../utils/passwordPolicy';
 import { NICKNAME_MAX_LENGTH } from '../../../utils/nickname';
 import { revealStep } from '../motion';
 import { useRevealFocusedBlock } from '../hooks/useRevealFocusedBlock';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { focusField } from '../utils/focusField';
 import {
   birthdateFromInput,
@@ -103,6 +110,8 @@ export interface SignupScreenViewProps {
 
 // 앞 단계의 칸이 움직임(180ms)을 마치고 사라진 뒤에 새 칸을 고른다.
 const FOCUS_DELAY_MS = 250;
+// 이보다 낮은 화면은 키보드가 열리면 입력칸과 안내가 들어갈 자리가 모자란다.
+const SHORT_SCREEN_HEIGHT = 700;
 
 const STEP_TITLES = ['이메일 인증', '비밀번호 설정', '프로필 설정'];
 const STEP_DESCRIPTIONS = [
@@ -147,6 +156,11 @@ export const SignupScreenView = ({
 }: SignupScreenViewProps) => {
   const insets = useSafeAreaInsets();
   const { scrollProps, blockProps } = useRevealFocusedBlock(focusedField);
+  const { height: windowHeight } = useWindowDimensions();
+  const isKeyboardVisible = useKeyboardVisible();
+  // 낮은 화면에서 글을 쓰는 동안은 버튼 위 설명을 치워 칸 아래 안내가 보이게 한다.
+  const hidesFooterHint =
+    isKeyboardVisible && windowHeight < SHORT_SCREEN_HEIGHT;
   // 생년월일은 점이 들어간 글자(2000.05.15)로 보여 주고, 폼에는 8자리가 차면 2000-05-15로 넣는다.
   const [birthdateText, setBirthdateText] = useState(
     form.birthdate ? form.birthdate.replace(/-/g, '.') : '',
@@ -518,7 +532,7 @@ export const SignupScreenView = ({
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: sf(24) + insets.bottom }]}>
-        {step === totalSteps && (
+        {step === totalSteps && !hidesFooterHint && (
           <Text style={styles.footerHint}>
             닉네임, 생년월일, 성별을 정하고 동의하면 가입할 수 있어요
           </Text>
