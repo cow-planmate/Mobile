@@ -197,6 +197,12 @@ const CardAvatar = ({ uri, name }: { uri: string; name: string }) => (
   />
 );
 
+/** 화면 읽기가 제목만 읽으면 어디를 다녀온 누구의 글인지 알 수 없다. */
+const feedLabel = (item: TravelFeedItem) =>
+  [item.title, item.location, item.duration, item.author]
+    .filter(Boolean)
+    .join(', ');
+
 const FeedCard = ({
   item,
   onPress,
@@ -218,7 +224,7 @@ const FeedCard = ({
       style={styles.card}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={item.title}
+      accessibilityLabel={feedLabel(item)}
     >
       {item.thumbnailUrl ? (
         <View>
@@ -322,7 +328,7 @@ const FeedListItem = React.memo(function FeedListItem({
         style={styles.item}
         onPress={handlePress}
         accessibilityRole="button"
-        accessibilityLabel={item.title}
+        accessibilityLabel={feedLabel(item)}
       >
         {item.thumbnailUrl ? (
           <FeedThumbnail uri={item.thumbnailUrl} style={styles.hero} />

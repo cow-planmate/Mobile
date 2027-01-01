@@ -840,7 +840,14 @@ describe('날짜 탭 스크롤', () => {
           typeof node.type === 'string',
       );
     const chatbot = tree.root.findByType(ChatbotWindow);
+    const hiddenFromReader = () =>
+      tree.root.findAll(
+        node =>
+          node.props.importantForAccessibility === 'no-hide-descendants' &&
+          typeof node.type === 'string',
+      ).length;
     expect(scrims()).toHaveLength(0);
+    expect(hiddenFromReader()).toBe(0);
 
     await act(async () => {
       tree.update(screen(true));
@@ -854,11 +861,14 @@ describe('날짜 탭 스크롤', () => {
           typeof child !== 'string' && child.props.testID === 'chatbot-scrim',
       ),
     ).toBe(true);
+    // 위쪽 도구, 일차 줄, 시간표와 시트는 화면 읽기에서도 가려진다.
+    expect(hiddenFromReader()).toBe(3);
 
     await act(async () => {
       tree.update(screen(false));
     });
     expect(scrims()).toHaveLength(0);
+    expect(hiddenFromReader()).toBe(0);
     expect(tree.root.findByType(ChatbotWindow)).toBe(chatbot);
     await act(async () => tree.unmount());
   });

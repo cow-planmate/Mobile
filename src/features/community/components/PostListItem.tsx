@@ -49,7 +49,9 @@ const PostListItem = React.memo(function PostListItem({
       style={styles.row}
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={item.title}
+      accessibilityLabel={[item.title, item.author, item.createdAt]
+        .filter(Boolean)
+        .join(', ')}
     >
       <View style={styles.left}>
         <Text style={styles.title} numberOfLines={2}>

@@ -213,6 +213,11 @@ export const SignupScreenView = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSeq]);
 
+  const stepDescription =
+    step === 1 && showVerificationInput
+      ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
+      : STEP_DESCRIPTIONS[step - 1];
+
   const isBusy = isSendingEmail || isVerifying || isSubmitting;
 
   const fieldState = (invalid: boolean): FilledFieldState =>
@@ -295,12 +300,11 @@ export const SignupScreenView = ({
       >
         <Animated.View key={step} entering={stepEntering} exiting={stepExiting}>
           <Text style={styles.title}>{STEP_TITLES[step - 1]}</Text>
-          <Text style={styles.description}>
-            {keepWords(
-              step === 1 && showVerificationInput
-                ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
-                : STEP_DESCRIPTIONS[step - 1],
-            )}
+          <Text
+            style={styles.description}
+            accessibilityLabel={stepDescription}
+          >
+            {keepWords(stepDescription)}
           </Text>
 
           <View style={styles.card}>

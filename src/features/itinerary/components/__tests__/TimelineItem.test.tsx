@@ -49,7 +49,7 @@ const textsOf = (place: Place, isReadOnly = false) => {
 const openMenu = (tree: renderer.ReactTestRenderer) => {
   act(() => {
     tree.root
-      .findByProps({ accessibilityLabel: '장소 옵션 열기' })
+      .findByProps({ accessibilityLabel: '석봉도자기미술관 메뉴 열기' })
       .props.onPress();
   });
 };
@@ -61,7 +61,7 @@ describe('TimelineItem 누르는 영역', () => {
       tree = renderer.create(<TimelineItem item={place} />);
     });
     return StyleSheet.flatten(
-      tree!.root.findByProps({ accessibilityLabel: `${place.name} 수정` }).props
+      tree!.root.findByProps({ accessibilityLabel: `${place.name} 수정, ${place.startTime} ~ ${place.endTime}` }).props
         .style,
     );
   };
@@ -126,7 +126,7 @@ describe('TimelineItem 튜토리얼 앵커 버튼 동작', () => {
     openMenu(tree);
     act(() => {
       tree.root
-        .findByProps({ accessibilityLabel: '일정 수정' })
+        .findByProps({ accessibilityLabel: '시간·메모 수정' })
         .props.onPress();
     });
     expect(onEditPlace).toHaveBeenCalledTimes(1);
@@ -141,7 +141,7 @@ describe('TimelineItem 튜토리얼 앵커 버튼 동작', () => {
 
     openMenu(tree);
     const deleteBtn = tree.root.findByProps({
-      accessibilityLabel: '장소 삭제',
+      accessibilityLabel: '일정에서 삭제',
     });
     expect(deleteBtn.props.disabled).toBe(true);
     act(() => {
@@ -168,13 +168,13 @@ describe('TimelineItem 튜토리얼 앵커 버튼 동작', () => {
     });
 
     openMenu(tree);
-    const editBtn = tree.root.findByProps({ accessibilityLabel: '일정 수정' });
+    const editBtn = tree.root.findByProps({ accessibilityLabel: '시간·메모 수정' });
     act(() => {
       editBtn.props.onPress();
     });
     expect(onEditPlace).toHaveBeenCalledTimes(1);
     expect(
-      tree.root.findAllByProps({ accessibilityLabel: '일정 수정' }),
+      tree.root.findAllByProps({ accessibilityLabel: '시간·메모 수정' }),
     ).toHaveLength(0);
   });
 
@@ -189,7 +189,7 @@ describe('TimelineItem 튜토리얼 앵커 버튼 동작', () => {
     });
 
     const body = tree.root.findByProps({
-      accessibilityLabel: `${basePlace.name} 수정`,
+      accessibilityLabel: `${basePlace.name} 수정, 09:00 ~ 10:00`,
     });
     act(() => {
       body.props.onPress();
@@ -206,11 +206,11 @@ describe('TimelineItem 튜토리얼 앵커 버튼 동작', () => {
     });
 
     expect(
-      tree.root.findAllByProps({ accessibilityLabel: '장소 옵션 열기' }),
+      tree.root.findAllByProps({ accessibilityLabel: '석봉도자기미술관 메뉴 열기' }),
     ).toHaveLength(0);
     expect(
       tree.root.findAllByProps({
-        accessibilityLabel: `${basePlace.name} 수정`,
+        accessibilityLabel: `${basePlace.name} 수정, 09:00 ~ 10:00`,
       }),
     ).toHaveLength(0);
   });
@@ -232,7 +232,7 @@ describe('TimelineItem 튜토리얼 앵커 버튼 동작', () => {
 
     openMenu(tree);
     const deleteBtn = tree.root.findByProps({
-      accessibilityLabel: '장소 삭제',
+      accessibilityLabel: '일정에서 삭제',
     });
 
     expect(deleteBtn.props.disabled).toBe(false);
@@ -263,14 +263,14 @@ describe('TimelineItem ⋯ 동작 목록', () => {
     const closedLabels = React.Children.toArray(actionContainer.props.children)
       .filter(React.isValidElement)
       .map((c: any) => c.props.accessibilityLabel);
-    expect(closedLabels).toEqual(['장소 옵션 열기']);
+    expect(closedLabels).toEqual(['석봉도자기미술관 메뉴 열기']);
 
     openMenu(tree);
     const wanted = [
       '장소 정보 보기',
       '지도에서 보기',
-      '일정 수정',
-      '장소 삭제',
+      '시간·메모 수정',
+      '일정에서 삭제',
     ];
     const labels = tree.root
       .findAll(node => wanted.includes(node.props.accessibilityLabel))

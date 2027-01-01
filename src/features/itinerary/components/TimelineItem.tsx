@@ -175,7 +175,7 @@ const TimelineItem = React.memo(function TimelineItem({
     {
       key: 'edit',
       label: '시간·메모 수정',
-      accessibilityLabel: '일정 수정',
+      accessibilityLabel: '시간·메모 수정',
       icon: PenLine,
       opens: 'inside',
       description: `${timeRange} · ${
@@ -186,7 +186,7 @@ const TimelineItem = React.memo(function TimelineItem({
     {
       key: 'delete',
       label: '일정에서 삭제',
-      accessibilityLabel: '장소 삭제',
+      accessibilityLabel: '일정에서 삭제',
       icon: Trash2,
       description: '되돌리기로 다시 넣을 수 있어요',
       onPress: runAfterClose(onDelete),
@@ -215,7 +215,9 @@ const TimelineItem = React.memo(function TimelineItem({
           onPress={isReadOnly ? undefined : onEditPlace}
           disabled={isReadOnly}
           accessibilityRole={isReadOnly ? undefined : 'button'}
-          accessibilityLabel={isReadOnly ? undefined : `${item.name} 수정`}
+          accessibilityLabel={
+            isReadOnly ? undefined : `${item.name} 수정, ${timeRange}`
+          }
         >
           <View style={styles.infoContainer}>
             {isCompact ? (
@@ -297,7 +299,7 @@ const TimelineItem = React.memo(function TimelineItem({
               style={styles.moreButton}
               onPress={() => setMenuOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel="장소 옵션 열기"
+              accessibilityLabel={`${item.name} 메뉴 열기`}
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
               <Ellipsis size={normalize(20)} color={'#646B78'} />

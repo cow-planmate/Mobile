@@ -642,7 +642,27 @@ export default function PlaceRecommendationList({
       <>
         <PlaceImage photoUrl={item.photoUrl} iconUrl={item.iconUrl} />
 
-        <View style={plStyles.placeInfo}>
+        {/* 꾹 눌러 집는 줄은 손짓으로만 눌려서, 화면 읽기에서도 누를 수 있게 동작을 따로 단다. */}
+        <View
+          style={plStyles.placeInfo}
+          {...(onPickUpPlace && onPressPlace
+            ? {
+                accessible: true,
+                accessibilityRole: 'button' as const,
+                accessibilityLabel: [
+                  `${item.name} 일정에 넣기`,
+                  item.formatted_address,
+                ]
+                  .filter(Boolean)
+                  .join(', '),
+                accessibilityActions: [{ name: 'activate' }],
+                onAccessibilityAction: () =>
+                  onPressPlace(
+                    placeVOToPlace(item, getCategoryType(item.categoryId)),
+                  ),
+              }
+            : null)}
+        >
           <Text style={plStyles.placeName} numberOfLines={1}>
             {item.name}
           </Text>
@@ -691,7 +711,7 @@ export default function PlaceRecommendationList({
             }}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
-            accessibilityLabel="지도에서 보기"
+            accessibilityLabel={`${item.name} 지도에서 보기`}
           >
             <ExternalLink size={normalize(20)} color={'#4B5563'} strokeWidth={1.8} />
             <Text style={plStyles.mapButtonText}>지도</Text>
@@ -699,7 +719,13 @@ export default function PlaceRecommendationList({
         </View>
       </>
     ),
-    [handleOpenNaverMap, onAddPlace, onPressPlace, onShowDetail],
+    [
+      handleOpenNaverMap,
+      onAddPlace,
+      onPickUpPlace,
+      onPressPlace,
+      onShowDetail,
+    ],
   );
 
   const renderPlaceItem = useCallback(

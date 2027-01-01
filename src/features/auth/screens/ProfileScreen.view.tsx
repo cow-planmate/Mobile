@@ -266,7 +266,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
       onPress={handleCardPress}
       style={styles.planRow}
       accessibilityRole="button"
-      accessibilityLabel={plan.planName}
+      accessibilityLabel={`${plan.planName}, ${rail.value}, ${period}`}
     >
       {isEditMode && (
         <PlanCheckbox
@@ -407,7 +407,7 @@ const PastPlanRow = React.memo(function PastPlanRow({
       onPress={handlePress}
       style={styles.planRow}
       accessibilityRole="button"
-      accessibilityLabel={plan.planName}
+      accessibilityLabel={`${plan.planName}, ${rail.caption} ${rail.value}, ${duration}`}
     >
       {isEditMode && (
         <PlanCheckbox

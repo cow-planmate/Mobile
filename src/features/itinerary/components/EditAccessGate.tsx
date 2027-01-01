@@ -24,6 +24,9 @@ export type EditAccessRequestStatus = 'idle' | 'sending' | 'sent' | 'failed';
 const ALREADY_MEMBER_CODE = 'COLLAB_002';
 const DUPLICATE_PENDING_CODE = 'COLLAB_003';
 
+const GUIDE =
+  '소유자에게 권한을 요청하면 수락된 뒤부터 함께 편집할 수 있어요.';
+
 export interface EditAccessGateProps {
   visible: boolean;
   planId: string | null;
@@ -121,10 +124,8 @@ export default function EditAccessGate({
           <Text style={styles.title} accessibilityRole="header">
             편집 권한이 없어요
           </Text>
-          <Text style={styles.description}>
-            {keepWords(
-              '소유자에게 권한을 요청하면 수락된 뒤부터 함께 편집할 수 있어요.',
-            )}
+          <Text style={styles.description} accessibilityLabel={GUIDE}>
+            {keepWords(GUIDE)}
           </Text>
 
           {notice ? (
@@ -134,7 +135,10 @@ export default function EditAccessGate({
                 color={isFailed ? '#CF2020' : '#1344FF'}
                 strokeWidth={2}
               />
-              <Text style={[styles.notice, isFailed && styles.noticeError]}>
+              <Text
+                style={[styles.notice, isFailed && styles.noticeError]}
+                accessibilityLabel={notice}
+              >
                 {keepWords(notice)}
               </Text>
             </View>

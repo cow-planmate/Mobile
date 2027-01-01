@@ -91,6 +91,9 @@ export const ForgotPasswordScreenView = ({
 }: ForgotPasswordScreenViewProps) => {
   const insets = useSafeAreaInsets();
   const { scrollProps, blockProps } = useRevealFocusedBlock(focusedField);
+  const guide = showVerificationInput
+    ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
+    : '이메일을 인증하면 임시 비밀번호를 보내 드려요.';
   const emailRef = useRef<TextInput>(null);
   const codeRef = useRef<TextInput>(null);
 
@@ -153,12 +156,8 @@ export const ForgotPasswordScreenView = ({
           {step === 1 && (
             <>
               <Text style={styles.title}>비밀번호 찾기</Text>
-              <Text style={styles.description}>
-                {keepWords(
-                  showVerificationInput
-                    ? '메일로 보낸 6자리 인증번호를 입력해 주세요.'
-                    : '이메일을 인증하면 임시 비밀번호를 보내 드려요.',
-                )}
+              <Text style={styles.description} accessibilityLabel={guide}>
+                {keepWords(guide)}
               </Text>
 
               <View style={styles.form}>

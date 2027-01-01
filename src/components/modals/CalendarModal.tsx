@@ -347,7 +347,9 @@ export default function CalendarModal({
                     onPress={() => onDayPress(item.date, item.isCurrentMonth)}
                     disabled={isPast}
                     accessibilityRole="button"
-                    accessibilityLabel={dayLabel}
+                    accessibilityLabel={
+                      isToday(item.date) ? `${dayLabel}, 오늘` : dayLabel
+                    }
                     accessibilityState={{ selected: isSelected, disabled: isPast }}
                   >
 

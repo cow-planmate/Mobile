@@ -49,6 +49,8 @@ interface ShareModalProps {
   isOwner?: boolean;
 }
 
+const INVITE_GUIDE = '초대를 받은 친구는 일정을 같이 고칠 수 있어요.';
+
 export default function ShareModal({
   visible,
   onClose,
@@ -301,6 +303,10 @@ export default function ShareModal({
     }).start();
   }, [isShared, reduceMotion, thumbAnim]);
 
+  const linkGuide = isShared
+    ? '링크를 받은 사람은 보기만 할 수 있어요.'
+    : '초대받은 편집자만 볼 수 있어요.';
+
   return (
     <PopupModal
       visible={visible}
@@ -326,12 +332,11 @@ export default function ShareModal({
                     {isShared ? '켜짐' : '꺼짐'}
                   </Text>
                 </Text>
-                <Text style={styles.sectionDescription}>
-                  {keepWords(
-                    isShared
-                      ? '링크를 받은 사람은 보기만 할 수 있어요.'
-                      : '초대받은 편집자만 볼 수 있어요.',
-                  )}
+                <Text
+                  style={styles.sectionDescription}
+                  accessibilityLabel={linkGuide}
+                >
+                  {keepWords(linkGuide)}
                 </Text>
               </View>
               {isOwner && (
@@ -451,8 +456,11 @@ export default function ShareModal({
           <Text style={styles.sectionTitle} accessibilityRole="header">
             편집자 초대
           </Text>
-          <Text style={styles.sectionDescription}>
-            {keepWords('초대를 받은 친구는 일정을 같이 고칠 수 있어요.')}
+          <Text
+            style={styles.sectionDescription}
+            accessibilityLabel={INVITE_GUIDE}
+          >
+            {keepWords(INVITE_GUIDE)}
           </Text>
           <View style={styles.inviteRow}>
             <TextInput

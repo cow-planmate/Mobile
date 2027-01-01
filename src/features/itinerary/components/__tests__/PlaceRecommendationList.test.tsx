@@ -70,6 +70,34 @@ describe('PlaceRecommendationList pagination', () => {
     act(() => tree!.unmount());
   });
 
+  it('꾹 눌러 집는 줄도 화면 읽기에서 눌러 놓을 자리를 고를 수 있다', () => {
+    const onPressPlace = jest.fn();
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PlaceRecommendationList
+          travelId={1}
+          onAddPlace={jest.fn()}
+          onPressPlace={onPressPlace}
+          onPickUpPlace={jest.fn()}
+        />,
+      );
+    });
+
+    act(() => {
+      tree!.root
+        .findAllByProps({ accessibilityLabel: '장소 일정에 넣기' })[0]
+        .props.onAccessibilityAction({
+          nativeEvent: { actionName: 'activate' },
+        });
+    });
+
+    expect(onPressPlace).toHaveBeenCalledWith(
+      expect.objectContaining({ name: '장소' }),
+    );
+    act(() => tree!.unmount());
+  });
+
   it('검색 탭에서 새 키워드 검색 API 결과를 장소 카드로 보여준다', async () => {
     mockSearchPlacesByKeyword.mockResolvedValue({
       places: [

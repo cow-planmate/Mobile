@@ -49,7 +49,7 @@ describe('CalendarModal', () => {
     const dayCount = () =>
       new Set(
         tree.root
-          .findAll(n => /요일$/.test(n.props.accessibilityLabel ?? ''))
+          .findAll(n => /요일(, 오늘)?$/.test(n.props.accessibilityLabel ?? ''))
           .map(n => n.props.accessibilityLabel),
       ).size;
     expect(dayCount()).toBe(42);

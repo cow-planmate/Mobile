@@ -1187,6 +1187,9 @@ export default function ItineraryEditorScreenView({
     </Touch>
   );
 
+  // AI 창이 떠 있는 동안은 어두워진 뒤 화면을 화면 읽기가 읽지 않게 한다.
+  const behindChatbot = isChatbotOpen ? 'no-hide-descendants' : 'auto';
+
   return (
     <View
       style={[styles.container, screenInsets]}
@@ -1194,7 +1197,10 @@ export default function ItineraryEditorScreenView({
     >
       {/* 위 줄은 뒤로가기, 일정 이름, 완료이고 아래 줄은 도구다. 이름 길이와
           상관없이 두 줄로 고정해서 줄이 바뀌며 화면이 움직이지 않는다. */}
-      <View style={styles.topToolbar}>
+      <View
+        style={styles.topToolbar}
+        importantForAccessibility={behindChatbot}
+      >
         <View style={styles.toolbarTitleRow}>
           <Touch
             style={styles.toolbarBackButton}
@@ -1290,7 +1296,10 @@ export default function ItineraryEditorScreenView({
         </View>
       </View>
 
-      <View style={[styles.dayTabsWrapper, isToolbarFolded && styles.folded]}>
+      <View
+        style={[styles.dayTabsWrapper, isToolbarFolded && styles.folded]}
+        importantForAccessibility={behindChatbot}
+      >
         <ScrollView
           ref={dayTabsScrollRef}
           horizontal
@@ -1377,6 +1386,7 @@ export default function ItineraryEditorScreenView({
       <EditorStateContext.Provider value={editorStateContextValue}>
         <View
           style={styles.editorBody}
+          importantForAccessibility={behindChatbot}
           ref={bodyViewRef}
           onLayout={onBodyLayout}
         >
