@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    color: '#646B78',
   },
   labelS: {
     fontSize: normalize(12),
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   count: {
     fontFamily: 'Pretendard-Bold',
-    color: '#6B7280',
+    color: '#646B78',
   },
   solidSelectedText: {
     color: '#FFFFFF',

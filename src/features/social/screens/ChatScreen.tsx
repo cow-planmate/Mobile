@@ -299,7 +299,7 @@ export default function ChatScreen() {
           value={text}
           onChangeText={setText}
           placeholder="쪽지를 입력하세요"
-          placeholderTextColor={'#6B7280'}
+          placeholderTextColor={'#646B78'}
           maxLength={1000}
           multiline
           editable={roomId != null}
@@ -324,7 +324,7 @@ export default function ChatScreen() {
           ) : (
             <Send
               size={normalize(18)}
-              color={!text.trim() ? '#6B7280' : '#FFFFFF'}
+              color={!text.trim() ? '#646B78' : '#FFFFFF'}
             />
           )}
         </Touch>

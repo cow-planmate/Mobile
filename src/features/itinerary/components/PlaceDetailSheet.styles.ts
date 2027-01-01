@@ -12,15 +12,15 @@ export const COLORS = {
   pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
+  textTertiary: '#646B78',
   textLabel: '#4B5563',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 /** 스크롤하면 창 위쪽에 고정되는 이름 줄의 높이. 닫기 단추(위 여백 8 + 44)를 품는다. */
@@ -165,7 +165,7 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
     fontSize: normalize(14),
     lineHeight: normalize(20),
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   // 시안: 구역마다 연한 회색 상자 하나.
@@ -245,7 +245,7 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
     fontSize: normalize(14),
     lineHeight: normalize(22),
-    color: '#6B7280',
+    color: '#646B78',
   },
   infoValue: {
     flex: 1,
@@ -354,6 +354,6 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
     fontSize: normalize(12),
     lineHeight: normalize(17),
-    color: '#6B7280',
+    color: '#646B78',
   },
 });

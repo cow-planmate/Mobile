@@ -12,15 +12,15 @@ export const COLORS = {
   pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
+  textTertiary: '#646B78',
   textLabel: '#4B5563',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 export const styles = StyleSheet.create({
@@ -133,7 +133,7 @@ export const styles = StyleSheet.create({
   boardTabText: {
     fontSize: normalize(15),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
+    color: '#646B78',
   },
   boardTabTextActive: {
     fontFamily: 'Pretendard-Bold',
@@ -161,7 +161,7 @@ export const styles = StyleSheet.create({
     fontSize: normalize(12),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   // 작성 팁 — 웹 GuidelineSection 자리. 시안은 색 상자 없이 흰 카드 안 목록이다.

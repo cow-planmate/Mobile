@@ -8,12 +8,12 @@ export const COLORS = {
   background: '#FFFFFF',
   card: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  placeholder: '#6B7280',
+  textSecondary: '#646B78',
+  placeholder: '#646B78',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   white: '#FFFFFF',
-  error: '#DC2626',
+  error: '#CF2020',
   surface: '#F8F9FA',
   pageGround: '#F1F3F5',
 };
@@ -220,7 +220,7 @@ export const styles = StyleSheet.create({
   inputLabelHint: {
     fontSize: normalize(13),
     fontFamily: FONTS.regular,
-    color: '#6B7280',
+    color: '#646B78',
   },
   readOnlyEmailWrap: {
     flexDirection: 'row',
@@ -235,7 +235,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: normalize(15),
     fontFamily: FONTS.regular,
-    color: '#6B7280',
+    color: '#646B78',
   },
   textInput: {
     flex: 1,
@@ -246,7 +246,7 @@ export const styles = StyleSheet.create({
     color: COLORS.text,
   },
   inputError: {
-    borderColor: '#DC2626',
+    borderColor: '#CF2020',
   },
   inputFeedback: {
     marginTop: normalize(6),
@@ -254,7 +254,7 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
   },
   inputFeedbackError: {
-    color: '#DC2626',
+    color: '#CF2020',
   },
   inputFeedbackSuccess: {
     color: '#15803D',
@@ -363,7 +363,7 @@ export const styles = StyleSheet.create({
   editPasswordLinkText: {
     fontSize: normalize(12),
     fontFamily: FONTS.medium,
-    color: '#666666',
+    color: '#646B78',
   },
   resignLinkButton: {
     flexDirection: 'row',
@@ -373,7 +373,7 @@ export const styles = StyleSheet.create({
     borderRadius: normalize(12),
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
-    borderColor: '#DC2626',
+    borderColor: '#CF2020',
     marginTop: normalize(10),
     marginBottom: normalize(16),
   },
@@ -501,7 +501,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: normalize(16),
-    backgroundColor: '#DC2626',
+    backgroundColor: '#CF2020',
   },
   bottomButtonOff: {
     backgroundColor: COLORS.border,
@@ -715,7 +715,7 @@ export const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   manageButtonTextCancel: {
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   // ── 마이페이지 재설계: 일정 행(R3) ──
@@ -728,7 +728,7 @@ export const styles = StyleSheet.create({
   planOwnership: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
+    color: '#646B78',
   },
   planOwnershipInvited: {
     color: '#1344FF',
@@ -757,11 +757,11 @@ export const styles = StyleSheet.create({
     fontSize: normalize(16),
   },
   planRailValuePast: {
-    color: '#6B7280',
+    color: '#646B78',
   },
   planRailCaption: {
     fontSize: normalize(12),
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   planBody: {
@@ -777,7 +777,7 @@ export const styles = StyleSheet.create({
   },
   planMeta: {
     fontSize: normalize(13),
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   planMetaStrong: {
@@ -843,7 +843,7 @@ export const styles = StyleSheet.create({
     color: '#1344FF',
   },
   checkButtonTextOff: {
-    color: '#6B7280',
+    color: '#646B78',
   },
   // 여는 줄들을 한 묶음으로 세워 단추가 여럿 개 떠 있는 모양을 없앨다.
   linkList: {
@@ -869,7 +869,7 @@ export const styles = StyleSheet.create({
     color: '#1344FF',
   },
   linkValueOff: {
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   // ── 하단 회원탈퇴 ──
@@ -885,6 +885,6 @@ export const styles = StyleSheet.create({
     textDecorationLine: 'underline',
     fontSize: normalize(14),
     fontFamily: FONTS.medium,
-    color: '#6B7280',
+    color: '#646B78',
   },
 });

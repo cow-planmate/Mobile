@@ -225,7 +225,7 @@ export default function SocialScreen() {
     if (sentIds.includes(user.userId))
       return (
         <View style={styles.sent}>
-          <Check size={normalize(14)} color="#6B7280" strokeWidth={2.4} />
+          <Check size={normalize(14)} color="#646B78" strokeWidth={2.4} />
           <Text style={styles.muted}>요청함</Text>
         </View>
       );
@@ -340,7 +340,7 @@ export default function SocialScreen() {
                 searchFocused && styles.searchBoxActive,
               ]}
             >
-              <Search size={normalize(18)} color="#6B7280" />
+              <Search size={normalize(18)} color="#646B78" />
               <TextInput
                 style={styles.searchInput}
                 value={input}
@@ -348,7 +348,7 @@ export default function SocialScreen() {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
                 placeholder="닉네임으로 친구 찾기"
-                placeholderTextColor="#6B7280"
+                placeholderTextColor="#646B78"
                 returnKeyType="search"
                 accessibilityLabel="닉네임 검색"
               />
@@ -361,7 +361,7 @@ export default function SocialScreen() {
                 >
                   <X
                     size={normalize(18)}
-                    color="#6B7280"
+                    color="#646B78"
                     strokeWidth={2}
                   />
                 </Touch>
@@ -605,7 +605,7 @@ export default function SocialScreen() {
             disabled={remove.isPending}
             accessibilityRole="button"
           >
-            <Trash2 size={normalize(20)} color="#DC2626" strokeWidth={1.8} />
+            <Trash2 size={normalize(20)} color="#CF2020" strokeWidth={1.8} />
             <Text style={[styles.menuText, styles.menuTextDanger]}>
               친구 삭제
             </Text>

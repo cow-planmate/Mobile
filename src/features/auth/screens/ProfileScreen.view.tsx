@@ -345,7 +345,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           )}
           <ChevronRight
             size={normalize(13)}
-            color={'#6B7280'}
+            color={'#646B78'}
             strokeWidth={2.4}
           />
         </Touch>
@@ -358,7 +358,7 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           accessibilityRole="button"
           accessibilityLabel={`${plan.planName} 메뉴 열기`}
         >
-          <MoreVertical size={normalize(18)} color={'#6B7280'} />
+          <MoreVertical size={normalize(18)} color={'#646B78'} />
         </Touch>
       )}
     </Touch>
@@ -456,7 +456,7 @@ const PastPlanRow = React.memo(function PastPlanRow({
           accessibilityRole="button"
           accessibilityLabel={`${plan.planName} 메뉴 열기`}
         >
-          <MoreVertical size={normalize(18)} color={'#6B7280'} />
+          <MoreVertical size={normalize(18)} color={'#646B78'} />
         </Touch>
       )}
     </Touch>
@@ -1270,7 +1270,7 @@ export default function ProfileScreenView({
                 style={styles.profileAvatar}
                 fallback={
                   <View style={styles.profileAvatarFallback}>
-                    <User size={normalize(24)} color={'#6B7280'} />
+                    <User size={normalize(24)} color={'#646B78'} />
                   </View>
                 }
               />
@@ -1285,7 +1285,7 @@ export default function ProfileScreenView({
               <Text style={styles.profileEditText}>수정</Text>
               <ChevronRight
                 size={normalize(18)}
-                color={'#6B7280'}
+                color={'#646B78'}
                 strokeWidth={2}
               />
             </Touch>
@@ -1602,7 +1602,7 @@ export default function ProfileScreenView({
                 style={styles.avatarEditImage}
                 fallback={
                   <View style={styles.avatarEditPlaceholder}>
-                    <User size={normalize(34)} color={'#6B7280'} />
+                    <User size={normalize(34)} color={'#646B78'} />
                   </View>
                 }
               />
@@ -1624,7 +1624,7 @@ export default function ProfileScreenView({
               <Text style={styles.readOnlyEmailText} numberOfLines={1}>
                 {user.email}
               </Text>
-              <Lock size={normalize(16)} color={'#6B7280'} />
+              <Lock size={normalize(16)} color={'#646B78'} />
             </View>
           </View>
 
@@ -1649,7 +1649,7 @@ export default function ProfileScreenView({
                   setTempNickname(value);
                 }}
                 placeholder="닉네임을 입력하세요"
-                placeholderTextColor={'#6B7280'}
+                placeholderTextColor={'#646B78'}
                 maxLength={NICKNAME_MAX_LENGTH}
                 accessibilityLabel="닉네임"
               />

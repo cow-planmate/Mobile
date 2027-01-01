@@ -180,7 +180,7 @@ export default function ScheduleEditModal({
             )}
             <ChevronRight
               size={normalize(18)}
-              color="#6B7280"
+              color="#646B78"
               strokeWidth={2}
             />
           </Touch>
@@ -251,7 +251,7 @@ export default function ScheduleEditModal({
             </View>
             <ChevronRight
               size={normalize(18)}
-              color="#6B7280"
+              color="#646B78"
               strokeWidth={2}
             />
           </Touch>
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
     fontVariant: ['tabular-nums'],
-    color: '#6B7280',
+    color: '#646B78',
   },
   noteChanged: {
     fontFamily: 'Pretendard-Bold',
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   },
   noteDanger: {
     fontFamily: 'Pretendard-Bold',
-    color: '#DC2626',
+    color: '#CF2020',
   },
   date: {
     fontSize: normalize(15),
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
     fontVariant: ['tabular-nums'],
     textDecorationLine: 'line-through',
-    color: '#6B7280',
+    color: '#646B78',
   },
   newDate: {
     marginTop: normalize(2),

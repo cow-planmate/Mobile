@@ -6,7 +6,7 @@ export const COLORS = {
   white: '#FFFFFF',
   text: '#1A1A1A',
   textLabel: '#4B5563',
-  textMuted: '#6B7280',
+  textMuted: '#646B78',
   border: '#E5E7EB',
   fill: '#F1F3F5',
 };

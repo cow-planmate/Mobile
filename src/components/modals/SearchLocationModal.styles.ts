@@ -5,7 +5,7 @@ export const COLORS = {
   primary: '#1344FF',
   text: '#1A1A1A',
   subtext: '#4B5563',
-  placeholder: '#6B7280',
+  placeholder: '#646B78',
   white: '#FFFFFF',
   cell: '#F1F3F5',
   line: '#E5E7EB',
@@ -58,7 +58,7 @@ export const styles = StyleSheet.create({
   sectionLabel: {
     paddingHorizontal: normalize(16),
     marginBottom: normalize(10),
-    fontSize: normalize(14),
+    fontSize: normalize(15),
     fontFamily: FONTS.bold,
     color: COLORS.text,
   },

@@ -131,7 +131,7 @@ export default function EditAccessGate({
             <View style={styles.noticeRow} accessibilityLiveRegion="polite">
               <NoticeIcon
                 size={normalize(16)}
-                color={isFailed ? '#DC2626' : '#1344FF'}
+                color={isFailed ? '#CF2020' : '#1344FF'}
                 strokeWidth={2}
               />
               <Text style={[styles.notice, isFailed && styles.noticeError]}>
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     color: '#1344FF',
   },
   noticeError: {
-    color: '#DC2626',
+    color: '#CF2020',
   },
   actions: {
     gap: normalize(8),

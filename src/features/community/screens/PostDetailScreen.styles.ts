@@ -12,15 +12,15 @@ export const COLORS = {
   pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
+  textTertiary: '#646B78',
   textLabel: '#4B5563',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 export const styles = StyleSheet.create({
@@ -128,7 +128,7 @@ export const styles = StyleSheet.create({
   metaText: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   metaViews: {
@@ -160,7 +160,7 @@ export const styles = StyleSheet.create({
   },
   authorActionDanger: {},
   authorActionDangerText: {
-    color: '#DC2626',
+    color: '#CF2020',
   },
   authorActionAccent: {
     flex: 1,
@@ -204,7 +204,7 @@ export const styles = StyleSheet.create({
   reactionText: {
     fontSize: normalize(15),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#666666',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   reactionTextActive: {

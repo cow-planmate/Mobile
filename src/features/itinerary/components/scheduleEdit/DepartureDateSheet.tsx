@@ -96,7 +96,7 @@ function DashedOutline({ left, width, leftRadius, rightRadius }: Segment) {
       <Path
         d={path}
         fill="none"
-        stroke="#6B7280"
+        stroke="#646B78"
         strokeWidth={DASH_WIDTH}
         strokeDasharray={[unit * 0.52, unit * 0.48]}
       />
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
   legendCurrent: {
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#6B7280',
+    borderColor: '#646B78',
   },
   legendMoved: {
     borderWidth: 2,
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: '#4B5563',
   },
-  sunday: { color: '#DC2626' },
+  sunday: { color: '#CF2020' },
   saturday: { color: '#1344FF' },
   week: {
     flexDirection: 'row',

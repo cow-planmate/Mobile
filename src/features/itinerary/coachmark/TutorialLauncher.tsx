@@ -79,7 +79,7 @@ export function TutorialNudge({ nudge }: { nudge: Nudge }) {
         accessibilityLabel="사용법 안내 닫기"
         hitSlop={10}
       >
-        <X size={normalize(14)} color={'#6B7280'} />
+        <X size={normalize(14)} color={'#646B78'} />
       </Touch>
     </View>
   );
@@ -113,7 +113,7 @@ export function TutorialButton({ nudge }: { nudge: Nudge }) {
         accessibilityLabel="사용법 보기"
         hitSlop={6}
       >
-        <CircleQuestionMark size={normalize(24)} color={'#6B7280'} />
+        <CircleQuestionMark size={normalize(24)} color={'#646B78'} />
       </Touch>
     </View>
   );

@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 14,
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     textAlign: 'center',
   },
   track: {

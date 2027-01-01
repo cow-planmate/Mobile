@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   metaCount: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Bold',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   metaCountOn: { color: '#1344FF' },

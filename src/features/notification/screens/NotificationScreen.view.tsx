@@ -168,7 +168,7 @@ export default function NotificationScreenView({
           </Text>
         </View>
         <View style={styles.chevron}>
-          <ChevronRight size={normalize(18)} color="#6B7280" strokeWidth={2} />
+          <ChevronRight size={normalize(18)} color="#646B78" strokeWidth={2} />
         </View>
       </Touch>
     );

@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
   },
   labelActive: {
     fontFamily: 'Pretendard-SemiBold',
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   metaLarge: { fontSize: normalize(14), fontFamily: 'Pretendard-Medium' },

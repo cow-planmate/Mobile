@@ -213,7 +213,7 @@ export function FeedCreateScreenView({
                 ? '기존 내용을 불러오는 중…'
                 : '예: 서울 3박 4일 완벽 여행 코스'
             }
-            placeholderTextColor={'#6B7280'}
+            placeholderTextColor={'#646B78'}
             editable={!isHydrating}
             maxLength={POST_TITLE_MAX_LENGTH}
             multiline
@@ -312,7 +312,7 @@ export function FeedCreateScreenView({
                   >
                     {destinationLabel || '어디로 여행을 다녀오셨나요?'}
                   </Text>
-                  {!snapshot && <Search size={normalize(20)} color={'#6B7280'} />}
+                  {!snapshot && <Search size={normalize(20)} color={'#646B78'} />}
                 </Touch>
 
                 <View style={styles.fieldLabelRow}>
@@ -508,14 +508,14 @@ export function FeedCreateScreenView({
         <View
           style={[styles.searchBar, planSearchFocused && styles.searchBarActive]}
         >
-          <Search size={normalize(17)} color={'#6B7280'} />
+          <Search size={normalize(17)} color={'#646B78'} />
           <TextInput
             value={planSearch}
             onChangeText={onChangePlanSearch}
             onFocus={() => setPlanSearchFocused(true)}
             onBlur={() => setPlanSearchFocused(false)}
             placeholder="일정 이름 검색"
-            placeholderTextColor={'#6B7280'}
+            placeholderTextColor={'#646B78'}
             returnKeyType="search"
             style={styles.searchInput}
           />
@@ -526,7 +526,7 @@ export function FeedCreateScreenView({
               onPress={() => onChangePlanSearch('')}
               hitSlop={6}
             >
-              <X size={normalize(14)} color={'#6B7280'} />
+              <X size={normalize(14)} color={'#646B78'} />
             </Touch>
           )}
         </View>

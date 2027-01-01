@@ -49,7 +49,7 @@ export default function RequestDialog({
         accessibilityLabel={label}
         accessibilityState={{ disabled, busy }}
       >
-        {busy && <Spinner size="small" color="#6B7280" />}
+        {busy && <Spinner size="small" color="#646B78" />}
         <Text
           style={[
             styles.buttonText,
@@ -138,5 +138,5 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   acceptText: { color: '#FFFFFF' },
-  busyText: { color: '#6B7280' },
+  busyText: { color: '#646B78' },
 });

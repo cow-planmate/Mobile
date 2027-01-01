@@ -5,9 +5,9 @@ export const COLORS = {
   primary: '#1344FF',
   card: '#FFFFFF',
   text: '#1A1A1A',
-  placeholder: '#6B7280',
+  placeholder: '#646B78',
   border: '#E5E7EB',
-  error: '#DC2626',
+  error: '#CF2020',
   surface: '#F3F4F6',
 };
 
@@ -56,13 +56,13 @@ export const CATEGORY_COLORS = {
     textSub: '#6d28d9',
   },
   4: {
-    border: '#666666',
+    border: '#646B78',
     bg: '#F8F9FA',
     borderTint: '#E5E7EB',
     badgeBg: '#f1f5f9',
     badgeText: '#475569',
     textMain: '#1A1A1A',
-    textSub: '#666666',
+    textSub: '#646B78',
   },
 };
 
@@ -172,7 +172,7 @@ export const styles = StyleSheet.create({
   metaText: {
     fontSize: normalize(12),
     fontFamily: FONTS.semibold,
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   // 15분 블록을 늘리고 줄이는 동안 이름표 자리에 두는 시간.
@@ -189,7 +189,7 @@ export const styles = StyleSheet.create({
     fontFamily: FONTS.regular,
     lineHeight: normalize(17),
     marginTop: normalize(2),
-    color: '#6B7280',
+    color: '#646B78',
   },
   // 이름표·시간 줄(위에서 12 + 높이 20의 가운데 22)과 "···"(높이 26)의 가운데를 맞춘다.
   actionContainer: {

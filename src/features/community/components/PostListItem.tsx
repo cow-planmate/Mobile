@@ -40,7 +40,7 @@ const PostListItem = React.memo(function PostListItem({
 
   const iconProps = {
     size: normalize(13),
-    color: '#6B7280',
+    color: '#646B78',
     strokeWidth: 2,
   };
 
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   author: {

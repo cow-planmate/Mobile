@@ -95,7 +95,7 @@ const ActionButton = ({
     accessibilityLabel={label}
     accessibilityState={{ disabled: busy || disabled, busy }}
   >
-    {busy && <Spinner color={'#6B7280'} />}
+    {busy && <Spinner color={'#646B78'} />}
     <Text
       style={[
         styles.actionText,
@@ -280,7 +280,7 @@ export default function PublicProfileModal({
               {relation === 'sent' && (
                 <Check
                   size={normalize(14)}
-                  color={'#6B7280'}
+                  color={'#646B78'}
                   strokeWidth={2.4}
                 />
               )}
@@ -296,7 +296,7 @@ export default function PublicProfileModal({
 
           {!profile ? (
             <View style={styles.privateBox}>
-              <Lock size={normalize(16)} color={'#6B7280'} strokeWidth={2} />
+              <Lock size={normalize(16)} color={'#646B78'} strokeWidth={2} />
               <Text style={styles.relationText}>비공개 프로필이에요</Text>
             </View>
           ) : (
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   actionTextPrimary: { color: '#FFFFFF' },
-  actionTextBusy: { color: '#6B7280' },
+  actionTextBusy: { color: '#4B5563' },
   state: {
     paddingTop: normalize(50),
     paddingBottom: normalize(42),
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(14),
     lineHeight: normalize(20),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
   },
   privateBox: {
     width: '100%',
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   themeSection: {
     width: '100%',
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(14),
     lineHeight: normalize(20),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
+    color: '#646B78',
     marginBottom: normalize(8),
   },
   themeList: {

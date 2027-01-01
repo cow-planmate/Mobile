@@ -17,5 +17,5 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
-  textDanger: { color: '#DC2626' },
+  textDanger: { color: '#CF2020' },
 });

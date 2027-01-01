@@ -102,7 +102,7 @@ const InputRow = ({
       {/* 화살표 그림은 칸 오른쪽에 빈 공간이 있어, 왼쪽 아이콘과 눈에 보이는 여백이 같도록 당긴다. */}
       <ChevronRight
         size={normalize(18)}
-        color={'#6B7280'}
+        color={'#646B78'}
         strokeWidth={2}
         style={{ marginRight: -normalize(4) }}
       />

@@ -62,7 +62,7 @@ export const styles = StyleSheet.create({
   muted: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
   },
   userRow: {
     flexDirection: 'row',
@@ -89,7 +89,7 @@ export const styles = StyleSheet.create({
   userSub: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   rowActions: {
     flexDirection: 'row',
@@ -137,7 +137,7 @@ export const styles = StyleSheet.create({
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
-  menuTextDanger: { color: '#DC2626' },
+  menuTextDanger: { color: '#CF2020' },
   roomCard: {
     paddingTop: normalize(4),
     paddingBottom: normalize(4),
@@ -155,14 +155,14 @@ export const styles = StyleSheet.create({
   roomTime: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   roomLast: {
     fontSize: normalize(14),
     lineHeight: normalize(20),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   roomLastUnread: { color: '#1A1A1A', fontFamily: 'Pretendard-SemiBold' },
   roomLastDeleted: { fontStyle: 'italic' },

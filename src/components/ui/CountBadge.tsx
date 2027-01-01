@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: normalize(5),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#DC2626',
+    backgroundColor: '#CF2020',
   },
   text: {
     fontSize: normalize(12),

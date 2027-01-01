@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     color: '#4B5563',
   },
   optionTextSelected: {
-    fontFamily: 'Pretendard-SemiBold',
+    fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
   },
 });

@@ -3,7 +3,7 @@ import { normalize } from '../../../utils/normalize';
 
 export const COLORS = {
   text: '#1A1A1A',
-  placeholder: '#6B7280',
+  placeholder: '#646B78',
   border: '#E5E7EB',
   surface: '#F3F4F6',
 };

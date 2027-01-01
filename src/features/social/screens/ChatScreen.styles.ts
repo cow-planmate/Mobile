@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
     fontSize: normalize(12),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
     textAlign: 'center',
   },
   dayFirst: { marginTop: 0 },
@@ -92,7 +92,7 @@ export const styles = StyleSheet.create({
   time: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   inputBar: {

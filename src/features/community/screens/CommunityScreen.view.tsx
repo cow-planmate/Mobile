@@ -272,13 +272,13 @@ export default function CommunityScreenView({
       <View style={styles.topBar}>
         {isSearchOpen ? (
           <View style={styles.searchOpen}>
-            <Search size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
+            <Search size={normalize(18)} color={'#646B78'} strokeWidth={2} />
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={onSearchChange}
               placeholder={`${selectedLabel}에서 검색`}
-              placeholderTextColor={'#6B7280'}
+              placeholderTextColor={'#646B78'}
               accessibilityLabel={`${selectedLabel} 검색`}
               returnKeyType="search"
               autoFocus

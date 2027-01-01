@@ -258,7 +258,7 @@ export default function PostDetailScreen() {
               </Touch>
               <Text style={styles.metaText}>· {post.createdAt}</Text>
               <View style={styles.metaViews}>
-                <Eye size={normalize(13)} color="#6B7280" />
+                <Eye size={normalize(13)} color="#646B78" />
                 <Text style={styles.metaText}>
                   {post.views.toLocaleString()}
                 </Text>

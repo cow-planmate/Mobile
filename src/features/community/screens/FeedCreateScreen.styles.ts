@@ -12,15 +12,15 @@ export const COLORS = {
   pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
+  textTertiary: '#646B78',
   textLabel: '#4B5563',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 export const styles = StyleSheet.create({
@@ -49,7 +49,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(2),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#646B78',
   },
   // 웹은 카드 두 장으로 나누지만 앱은 제목만 놓는다. 라벨(14)보다 한 단계 위다.
   section: {
@@ -95,7 +95,7 @@ export const styles = StyleSheet.create({
   requiredMark: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#DC2626',
+    color: '#CF2020',
   },
   // 시안: 여행지 칸도 다른 입력칸과 같은 회색 칸.
   underlineField: {
@@ -115,7 +115,7 @@ export const styles = StyleSheet.create({
   },
   underlinePlaceholder: {
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   durationRow: {
     flexDirection: 'row',
@@ -133,7 +133,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(8),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   scheduleEmpty: {
     marginTop: normalize(14),
@@ -148,7 +148,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(8),
   },
   scheduleEmptyTitle: {
-    fontSize: normalize(15),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
   },
@@ -157,7 +157,7 @@ export const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(19),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   memoRow: {
     marginTop: normalize(14),
@@ -189,7 +189,7 @@ export const styles = StyleSheet.create({
   memoHint: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   body: {
     paddingHorizontal: normalize(16),
@@ -258,7 +258,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(2),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#646B78',
   },
   selectedPlanCard: {
     marginTop: normalize(14),
@@ -280,7 +280,7 @@ export const styles = StyleSheet.create({
   selectedPlanMeta: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   changePlanButton: {
@@ -318,13 +318,13 @@ export const styles = StyleSheet.create({
     marginTop: normalize(2),
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   emptyText: {
     paddingVertical: normalize(16),
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Medium',
-    color: '#666666',
+    color: '#646B78',
     textAlign: 'center',
   },
   planListEmpty: {
@@ -397,7 +397,7 @@ export const styles = StyleSheet.create({
     width: normalize(40),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   previewPlace: {
@@ -410,7 +410,7 @@ export const styles = StyleSheet.create({
     paddingLeft: normalize(48),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   formatToolbar: {
     marginTop: normalize(6),
@@ -432,7 +432,7 @@ export const styles = StyleSheet.create({
   toolBtnText: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Medium',
-    color: '#666666',
+    color: '#646B78',
   },
   searchBar: {
     flexDirection: 'row',

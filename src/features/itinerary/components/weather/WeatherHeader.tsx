@@ -155,7 +155,7 @@ export default function WeatherHeader({
           </View>
           <View style={styles.tempBlock}>
             <Text style={styles.tempLabel}>최고</Text>
-            <Text style={[styles.tempValue, { color: '#DC2626' }]}>
+            <Text style={[styles.tempValue, { color: '#CF2020' }]}>
               {Math.round(weather.tempMax)}°C
             </Text>
           </View>
@@ -182,15 +182,15 @@ const colors = {
   pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
+  textTertiary: '#646B78',
   textLabel: '#4B5563',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 const fontFamily = {
@@ -283,7 +283,7 @@ const bandStyles = StyleSheet.create({
   },
   tempCard: { fontSize: normalize(26), lineHeight: normalize(30) },
   descCard: { fontSize: normalize(15) },
-  detailCard: { fontSize: normalize(13), color: '#6B7280', marginTop: normalize(2) },
+  detailCard: { fontSize: normalize(13), color: '#646B78', marginTop: normalize(2) },
   tempBlock: {
     alignItems: 'flex-start',
   },
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontSize: normalize(12),
-    color: '#666666',
+    color: '#646B78',
     marginBottom: 0,
   },
   descriptionText: {
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   },
   dataSourceText: {
     fontSize: normalize(12),
-    color: '#666666',
+    color: '#646B78',
     marginTop: 1,
   },
   rightSection: {
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
   },
   tempLabel: {
     fontSize: normalize(12),
-    color: '#666666',
+    color: '#646B78',
     marginBottom: normalize(4),
   },
   tempValue: {

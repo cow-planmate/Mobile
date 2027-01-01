@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   date: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   rowTitle: {
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   commentText: {
     fontSize: normalize(15),

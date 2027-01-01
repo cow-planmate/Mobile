@@ -169,7 +169,7 @@ const FeedByline = ({ item }: { item: TravelFeedItem }) => (
     <View style={styles.fork}>
       <Copy
         size={normalize(13)}
-        color={item.forks > 0 ? '#1344FF' : '#6B7280'}
+        color={item.forks > 0 ? '#1344FF' : '#646B78'}
         strokeWidth={1.8}
       />
       <Text style={[styles.forkText, item.forks === 0 && styles.forkTextZero]}>
@@ -251,7 +251,7 @@ const FeedCard = ({
 
         {stops.length > 0 ? (
           <View style={styles.cardRoute}>
-            <MapPin size={normalize(14)} color={'#6B7280'} strokeWidth={2} />
+            <MapPin size={normalize(14)} color={'#646B78'} strokeWidth={2} />
             {/* 이름이 길면 장소 이름만 줄이고 '외 N곳'은 늘 보이게 따로 둔다. */}
             <Text style={styles.cardRouteNames} numberOfLines={1}>
               {stops.map((place, index) => (
@@ -284,7 +284,7 @@ const FeedCard = ({
           >
             <Copy
               size={normalize(13)}
-              color={item.forks > 0 ? '#1344FF' : '#6B7280'}
+              color={item.forks > 0 ? '#1344FF' : '#646B78'}
               strokeWidth={2}
             />
             <Text
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(20),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   cardDescription: {
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(14),
     lineHeight: normalize(21),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#646B78',
   },
   cardByline: {
     flexDirection: 'row',
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
   cardAvatarText: {
     fontSize: normalize(10),
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    color: '#4B5563',
   },
   cardAuthor: {
     flex: 1,
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   cardReactions: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   cardFork: {
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   cardForkTextZero: {
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   // 카드 테두리 대신 전체 폭 구분선 하나로 나눈다.
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
   kicker: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#646B78',
     marginBottom: normalize(3),
   },
   // 설명이 한 줄이거나 아예 없어도 두 줄 자리를 지킨다. 그래야 카드마다
@@ -669,7 +669,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#646B78',
     lineHeight: normalize(19),
     minHeight: normalize(19) * 2,
     marginTop: normalize(4),
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     color: '#D1D5DB',
   },
   routeRest: {
-    color: '#666666',
+    color: '#646B78',
   },
 
   byline: {
@@ -710,16 +710,16 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#646B78',
   },
   bylineAuthor: {
     fontFamily: 'Pretendard-SemiBold',
-    color: '#666666',
+    color: '#646B78',
   },
   bylineReactions: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#666666',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   avatar: {
@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
   avatarFallbackText: {
     fontSize: normalize(9),
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    color: '#4B5563',
   },
   thumbnailFallback: {
     backgroundColor: '#F8F9FA',
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     color: '#1344FF',
   },
   forkTextZero: {
-    color: '#666666',
+    color: '#646B78',
   },
 
   footerLoading: {

@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(19),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     textAlign: 'center',
   },
   action: {

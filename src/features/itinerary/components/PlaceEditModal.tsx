@@ -365,7 +365,7 @@ export default function PlaceEditModal({
                       </Text>
                       <ChevronRight
                         size={normalize(14)}
-                        color="#6B7280"
+                        color="#646B78"
                         strokeWidth={2}
                       />
                     </Touch>
@@ -385,7 +385,7 @@ export default function PlaceEditModal({
                       </Text>
                       <ExternalLink
                         size={normalize(14)}
-                        color="#6B7280"
+                        color="#646B78"
                         strokeWidth={2}
                       />
                     </Touch>
@@ -401,7 +401,7 @@ export default function PlaceEditModal({
             {!!timeError && (
               <AlertCircle
                 size={normalize(14)}
-                color="#DC2626"
+                color="#CF2020"
                 strokeWidth={2}
               />
             )}
@@ -462,7 +462,7 @@ export default function PlaceEditModal({
             value={memo}
             onChangeText={setMemo}
             placeholder="예: 입장권은 현장에서 사요"
-            placeholderTextColor={'#6B7280'}
+            placeholderTextColor={'#646B78'}
             multiline
           />
         </View>
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
   },
   stayError: {
-    color: '#DC2626',
+    color: '#CF2020',
     fontFamily: 'Pretendard-Medium',
   },
   shiftRow: {
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   // 장소를 보는 두 길은 누르는 높이만 넓히고 글자로 둔다.
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
   },
   memoLabel: { marginBottom: normalize(6) },
   timeButton: {
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
   deleteText: {
     fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
-    color: '#DC2626',
+    color: '#CF2020',
   },
   saveButton: {
     flex: 1,

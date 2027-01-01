@@ -12,15 +12,15 @@ export const COLORS = {
   pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
+  textTertiary: '#646B78',
   textLabel: '#4B5563',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 export const FONTS = {
@@ -107,7 +107,7 @@ export const styles = StyleSheet.create({
   placeAsk: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   placeTitle: {
     fontSize: normalize(20),
@@ -153,7 +153,7 @@ export const styles = StyleSheet.create({
   draftCount: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   draftResumeLargeText: {
     marginTop: normalize(8),
@@ -210,7 +210,7 @@ export const styles = StyleSheet.create({
     textAlign: 'right',
     fontSize: normalize(15),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   submitButton: {
@@ -226,7 +226,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   submitButtonText: {
-    fontSize: normalize(17),
+    fontSize: normalize(16),
     fontFamily: 'Pretendard-Bold',
     color: '#FFFFFF',
     letterSpacing: -0.3,
@@ -238,7 +238,7 @@ export const styles = StyleSheet.create({
     fontSize: normalize(12),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   // 회색 면(#E5E7EB) 위라 textMuted(대비 약 3.9)는 흐리다. textLabel로 진하게 해 약 6.1을 맞춘다.
   submitButtonTextMuted: {

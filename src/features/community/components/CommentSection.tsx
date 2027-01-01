@@ -96,7 +96,7 @@ const CommentComposer = React.memo(function CommentComposer({
         <TextInput
           style={styles.input}
           placeholder={placeholder}
-          placeholderTextColor={'#6B7280'}
+          placeholderTextColor={'#646B78'}
           value={text}
           onChangeText={setText}
           editable={editable}
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   lockedInputText: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   input: {
     flex: 1,
@@ -602,14 +602,14 @@ const styles = StyleSheet.create({
     gap: normalize(6),
   },
   commentAuthor: {
-    fontSize: normalize(14),
+    fontSize: normalize(15),
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
   commentTime: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   commentText: {
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
     paddingVertical: normalize(9),
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Medium',
-    color: '#DC2626',
+    color: '#CF2020',
   },
 
   loadFailed: {
@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
     marginVertical: normalize(24),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   loadMoreButton: {
     marginTop: normalize(18),

@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   rowValueMuted: {
-    color: '#6B7280',
+    color: '#646B78',
   },
   switchRow: {
     minHeight: normalize(72),
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   switchTrack: {
     width: normalize(48),

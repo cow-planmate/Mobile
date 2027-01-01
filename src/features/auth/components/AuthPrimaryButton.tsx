@@ -28,11 +28,7 @@ export default function AuthPrimaryButton({
   accessibilityLabel,
 }: AuthPrimaryButtonProps) {
   const isGray = muted || loading;
-  const labelColor = loading
-    ? AUTH_A.textStrong
-    : muted
-    ? AUTH_A.textMuted
-    : AUTH_A.white;
+  const labelColor = isGray ? AUTH_A.textStrong : AUTH_A.white;
   return (
     <Touch
       big={!isGray}
@@ -65,7 +61,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   label: {
-    fontSize: sp(17),
+    fontSize: sp(16),
     fontFamily: FONTS.bold,
     letterSpacing: -0.3,
   },

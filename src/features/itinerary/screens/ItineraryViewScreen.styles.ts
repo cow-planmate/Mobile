@@ -7,15 +7,15 @@ export const COLORS = {
   background: '#FFFFFF',
   card: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
   textLabel: '#4B5563',
-  placeholder: '#6B7280',
+  placeholder: '#646B78',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   white: '#FFFFFF',
   surface: '#F8F9FA',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 export const FONTS = {

@@ -12,15 +12,15 @@ export const COLORS = {
   pageGround: '#F1F3F5',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
+  textTertiary: '#646B78',
   textLabel: '#4B5563',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   disabled: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
   success: '#15803D',
 };
 
@@ -161,7 +161,7 @@ export const styles = StyleSheet.create({
     marginTop: normalize(3),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   /** 말풍선 아래에 서는 단추. 다시 시도, 그만두기. */
@@ -212,7 +212,7 @@ export const styles = StyleSheet.create({
   placeAddressText: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   placeAdd: {
     minHeight: normalize(44),
@@ -328,7 +328,7 @@ export const styles = StyleSheet.create({
     lineHeight: normalize(19),
     fontFamily: 'Pretendard-Medium',
   },
-  alertErrorText: { color: '#DC2626' },
+  alertErrorText: { color: '#CF2020' },
   alertWarningText: { color: '#B45309' },
 
   // 바뀌는 장소 목록
@@ -343,7 +343,7 @@ export const styles = StyleSheet.create({
   },
   changeDayDate: {
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   changeNote: {
     marginTop: normalize(4),
@@ -377,7 +377,7 @@ export const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   changeNameRemoved: {
-    color: '#6B7280',
+    color: '#646B78',
     textDecorationLine: 'line-through',
   },
   changeTag: {
@@ -394,7 +394,7 @@ export const styles = StyleSheet.create({
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
     fontVariant: ['tabular-nums'],
-    color: '#6B7280',
+    color: '#646B78',
   },
   changeTime: {
     fontFamily: 'Pretendard-SemiBold',
@@ -407,7 +407,7 @@ export const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
 
   // 이어지거나 취소한 제안
@@ -433,7 +433,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   foldedBody: {
     paddingHorizontal: normalize(14),
@@ -505,6 +505,6 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
 });

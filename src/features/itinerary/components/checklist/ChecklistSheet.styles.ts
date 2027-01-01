@@ -6,12 +6,12 @@ export const COLORS = {
   white: '#FFFFFF',
   fill: '#F1F3F5',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
   textLabel: '#4B5563',
   line: '#E5E7EB',
   checkboxLine: '#8B93A0',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 /** 체크리스트 창 높이. 탭이나 상태가 바뀌어도 같은 크기로 둔다. */

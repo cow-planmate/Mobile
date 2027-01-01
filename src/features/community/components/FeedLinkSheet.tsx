@@ -108,7 +108,7 @@ export default function FeedLinkSheet({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholder="https://"
-          placeholderTextColor={'#6B7280'}
+          placeholderTextColor={'#646B78'}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
@@ -120,7 +120,7 @@ export default function FeedLinkSheet({
           <View style={styles.errorRow}>
             <AlertCircle
               size={normalize(14)}
-              color={'#DC2626'}
+              color={'#CF2020'}
               strokeWidth={2}
             />
             <Text style={styles.error} accessibilityRole="alert">

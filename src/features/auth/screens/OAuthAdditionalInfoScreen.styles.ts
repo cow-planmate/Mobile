@@ -76,10 +76,10 @@ export const styles = StyleSheet.create({
   groupLabel: {
     marginBottom: sf(8),
     marginLeft: sf(2),
-    fontSize: sp(14),
-    fontFamily: FONTS.semibold,
-    color: AUTH_A.textStrong,
-    letterSpacing: -0.2,
+    fontSize: sp(15),
+    fontFamily: FONTS.bold,
+    color: AUTH_A.text,
+    letterSpacing: -0.3,
   },
 
   footer: {

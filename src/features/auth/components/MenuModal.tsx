@@ -61,7 +61,7 @@ export default function MenuModal({
           >
             <option.icon
               size={normalize(20)}
-              color={option.isDestructive ? '#DC2626' : '#4B5563'}
+              color={option.isDestructive ? '#CF2020' : '#4B5563'}
               strokeWidth={1.8}
             />
             <Text

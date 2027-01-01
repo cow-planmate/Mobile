@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   value: {
     flex: 1,

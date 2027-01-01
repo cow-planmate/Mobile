@@ -265,7 +265,7 @@ function MainTabs() {
       screenOptions={() => ({
         headerShown: false,
         tabBarActiveTintColor: '#1344FF',
-        tabBarInactiveTintColor: '#6B7280',
+        tabBarInactiveTintColor: '#646B78',
         tabBarLabel: TabLabel,
         // 자판이 뜨면 화면이 줄어, 두면 탭 바가 자판 위로 올라온다.
         tabBarHideOnKeyboard: true,

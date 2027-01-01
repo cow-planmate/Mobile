@@ -300,7 +300,7 @@ const TimelineItem = React.memo(function TimelineItem({
               accessibilityLabel="장소 옵션 열기"
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
-              <Ellipsis size={normalize(20)} color={'#6B7280'} />
+              <Ellipsis size={normalize(20)} color={'#646B78'} />
             </Touch>
           </View>
         )}

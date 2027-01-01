@@ -129,7 +129,7 @@ export default function ProfileScheduleCard({
           <Text style={styles.headActionText}>전체 보기</Text>
           <ChevronRight
             size={normalize(16)}
-            color={'#6B7280'}
+            color={'#646B78'}
             strokeWidth={2}
           />
         </Touch>
@@ -149,7 +149,7 @@ export default function ProfileScheduleCard({
         <View style={styles.empty}>
           <CalendarPlus
             size={normalize(24)}
-            color={'#6B7280'}
+            color={'#646B78'}
             strokeWidth={1.8}
           />
           <Text style={styles.emptyTitle}>예정된 여행 일정이 없어요</Text>

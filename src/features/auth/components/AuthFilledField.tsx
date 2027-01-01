@@ -24,7 +24,7 @@ interface AuthFilledFieldProps {
 const RING: Record<FilledFieldState, string> = {
   default: 'transparent',
   error: AUTH_A.error,
-  ok: AUTH_A.primary,
+  ok: AUTH_A.success,
 };
 
 /** 시안 입력칸: 이름표는 칸 안 맨 위(작게), 그 아래에 입력, 칸은 회색 면. 오류·완료는 1.5 두께 테두리로 알린다. */
@@ -63,15 +63,12 @@ export default function AuthFilledField({
   const ring = state === 'default' && focused ? AUTH_A.primary : RING[state];
 
   if (variant === 'underline') {
-    // 이름표와 밑줄 색이 함께 바뀐다: 입력 중 파랑, 오류 빨강, 평소 회색. 색만이 아니라 두께도 달라진다.
+    // 밑줄 색이 바뀐다: 입력 중 파랑, 오류 빨강, 평소 회색. 색만이 아니라 두께도 달라진다.
     const active = state !== 'default' || focused;
     const lineColor = active ? ring : AUTH_A.underline;
-    const labelColor = active ? ring : AUTH_A.textMuted;
     return (
       <View style={style}>
-        <Text style={[styles.underlineLabel, { color: labelColor }]}>
-          {label}
-        </Text>
+        <Text style={styles.underlineLabel}>{label}</Text>
         <View
           style={[
             styles.underlineRow,
@@ -115,8 +112,10 @@ export const filledInputStyle = {
 
 const styles = StyleSheet.create({
   underlineLabel: {
-    fontSize: sp(13),
-    fontFamily: FONTS.medium,
+    fontSize: sp(15),
+    fontFamily: FONTS.bold,
+    letterSpacing: -0.3,
+    color: AUTH_A.text,
     marginBottom: sf(4),
   },
   underlineRow: {

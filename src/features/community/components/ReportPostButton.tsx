@@ -253,7 +253,7 @@ export default function ReportPostButton({
               editable={!submitLock.isSubmitting}
               multiline
               placeholder="신고 내용을 자세히 알려 주세요."
-              placeholderTextColor={'#6B7280'}
+              placeholderTextColor={'#646B78'}
               accessibilityLabel="신고 상세 내용"
             />
           </EdgeScrollView>

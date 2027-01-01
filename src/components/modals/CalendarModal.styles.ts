@@ -6,11 +6,11 @@ export const COLORS = {
   primaryLight: '#E8EDFF',
   white: '#FFFFFF',
   text: '#1A1A1A',
-  subtext: '#666666',
-  subtextMuted: '#666666',
-  placeholder: '#6B7280',
+  subtext: '#646B78',
+  subtextMuted: '#646B78',
+  placeholder: '#646B78',
   border: '#E5E7EB',
-  danger: '#DC2626',
+  danger: '#CF2020',
   weekendBlue: '#2563EB',
 };
 

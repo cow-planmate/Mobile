@@ -215,14 +215,14 @@ const styles = StyleSheet.create({
     fontSize: normalize(14),
     lineHeight: normalize(20),
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    color: '#646B78',
   },
   aloneHint: {
     textAlign: 'center',
     fontSize: normalize(12),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   inviteButton: {
     height: normalize(56),

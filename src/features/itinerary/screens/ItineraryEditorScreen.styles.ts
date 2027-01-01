@@ -25,17 +25,17 @@ export const COLORS = {
   background: '#FFFFFF',
   card: '#FFFFFF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textMuted: '#6B7280',
+  textSecondary: '#646B78',
+  textMuted: '#646B78',
   textLabel: '#4B5563',
-  placeholder: '#6B7280',
+  placeholder: '#646B78',
   border: '#E5E7EB',
   borderLight: '#F3F4F6',
   borderStrong: '#D1D5DB',
   white: '#FFFFFF',
   surface: '#F8F9FA',
   pageGround: '#F1F3F5',
-  danger: '#DC2626',
+  danger: '#CF2020',
 };
 
 export const FONTS = {
@@ -501,7 +501,7 @@ export const styles = StyleSheet.create({
   timeLabelText: {
     position: 'absolute',
     marginTop: normalize(-8),
-    color: '#6B7280',
+    color: '#646B78',
     fontSize: normalize(12),
     fontFamily: FONTS.semibold,
     fontVariant: ['tabular-nums'],
@@ -509,9 +509,9 @@ export const styles = StyleSheet.create({
     paddingLeft: normalize(12),
     textAlign: 'left',
   },
-  // 15분 글자는 정각보다 한 단계 옅게. 투명도는 대비를 깎으므로 쓰지 않고 색과 굵기로 낮춘다(대비 5.4:1).
+  // 15분 글자는 정각보다 한 단계 옅게. 투명도는 대비를 깎으므로 쓰지 않고 색과 굵기로 낮춘다(대비 4.8:1).
   minuteLabel: {
-    color: '#5B6472',
+    color: '#646B78',
     fontFamily: FONTS.medium,
   },
   // 정각은 진하고 굵게. 15분 글자(회색)와 한눈에 갈린다.

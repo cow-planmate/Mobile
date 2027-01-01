@@ -200,7 +200,7 @@ const PlaceMapModal = React.memo(
               accessibilityLabel="닫기"
               hitSlop={8}
             >
-              <X size={normalize(16)} color={'#6B7280'} strokeWidth={1.5} />
+              <X size={normalize(16)} color={'#646B78'} strokeWidth={1.5} />
             </Touch>
           </View>
           <KakaoMapView places={mapPlaces} style={plStyles.mapModalMap} />
@@ -859,7 +859,7 @@ export default function PlaceRecommendationList({
             <View style={plStyles.searchField}>
               <Search
                 size={normalize(18)}
-                color={'#6B7280'}
+                color={'#646B78'}
                 strokeWidth={2}
                 style={plStyles.searchIcon}
               />
@@ -871,7 +871,7 @@ export default function PlaceRecommendationList({
                 // 자판만 내린 칸은 초점이 남아 있어 다시 눌러도 onFocus가 오지 않는다.
                 onPressIn={onInputFocus}
                 placeholder="장소 이름을 입력하세요"
-                placeholderTextColor={'#6B7280'}
+                placeholderTextColor={'#646B78'}
                 returnKeyType="search"
                 style={plStyles.searchInput}
                 autoCorrect={false}
@@ -903,7 +903,7 @@ export default function PlaceRecommendationList({
               // 자판만 내린 칸은 초점이 남아 있어 다시 눌러도 onFocus가 오지 않는다.
               onPressIn={onInputFocus}
               placeholder="장소 이름을 입력하세요"
-              placeholderTextColor={'#6B7280'}
+              placeholderTextColor={'#646B78'}
               returnKeyType="done"
               style={plStyles.searchInput}
               autoCorrect={false}
@@ -1287,7 +1287,7 @@ const plStyles = StyleSheet.create({
   filterSubText: {
     fontSize: normalize(12),
     fontFamily: FONTS.regular,
-    color: '#666666',
+    color: '#646B78',
   },
   filterToggle: {
     width: normalize(44),

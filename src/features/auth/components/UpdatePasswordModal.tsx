@@ -72,9 +72,9 @@ const PasswordInput = ({
           }
         >
           {isPasswordVisible ? (
-            <EyeOff size={normalize(20)} color="#6B7280" />
+            <EyeOff size={normalize(20)} color="#646B78" />
           ) : (
-            <Eye size={normalize(20)} color="#6B7280" />
+            <Eye size={normalize(20)} color="#646B78" />
           )}
         </Touch>
       }
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   requirementText: {
     fontSize: normalize(13),
     fontFamily: FONTS.medium,
-    color: '#6B7280',
+    color: '#646B78',
   },
   requirementMet: { color: '#15803D' },
   mismatchRow: {

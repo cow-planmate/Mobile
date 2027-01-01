@@ -120,7 +120,7 @@ describe('CalendarModal', () => {
       ).color;
     expect(colorOf(dayLabel(2026, 8, 9))).toBe('#D1D5DB');
     expect(colorOf(dayLabel(2026, 7, 31))).toBe('#D1D5DB');
-    expect(colorOf(dayLabel(2026, 9, 1))).toBe('#6B7280');
+    expect(colorOf(dayLabel(2026, 9, 1))).toBe('#646B78');
     act(() => tree.unmount());
   });
 

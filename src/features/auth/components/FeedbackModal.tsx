@@ -111,7 +111,7 @@ export default function FeedbackModal({
           value={content}
           onChangeText={setContent}
           placeholder={'불편한 점이나\n개선 아이디어를 적어 주세요'}
-          placeholderTextColor={'#6B7280'}
+          placeholderTextColor={'#646B78'}
           multiline
           textAlignVertical="top"
           maxLength={FEEDBACK_MAX_LENGTH}

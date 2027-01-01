@@ -293,7 +293,7 @@ const s = StyleSheet.create({
     backgroundColor: '#1344FF',
   },
   buttonDestructive: {
-    backgroundColor: '#DC2626',
+    backgroundColor: '#CF2020',
   },
   buttonText: {
     fontSize: normalize(16),
@@ -301,7 +301,7 @@ const s = StyleSheet.create({
     color: '#1A1A1A',
   },
   buttonTextDestructive: {
-    color: '#DC2626',
+    color: '#CF2020',
   },
   buttonTextAction: {
     color: '#FFFFFF',

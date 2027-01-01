@@ -159,7 +159,7 @@ export default function EmailVerifyFields({
               accessibilityLabel="인증번호 6자리"
             />
             {isVerified ? (
-              <Check size={sf(20)} color={AUTH_A.primary} strokeWidth={2.4} />
+              <Check size={sf(20)} color={AUTH_A.success} strokeWidth={2.4} />
             ) : isVerifying ? (
               <Spinner color={AUTH_A.primary} />
             ) : (
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     fontSize: sp(16),
-    fontFamily: FONTS.medium,
+    fontFamily: FONTS.regular,
     color: AUTH_A.text,
     includeFontPadding: false,
   },
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     fontSize: sp(13),
     lineHeight: sp(18),
     fontFamily: FONTS.semibold,
-    color: AUTH_A.primary,
+    color: AUTH_A.success,
   },
   resendRow: {
     flexDirection: 'row',

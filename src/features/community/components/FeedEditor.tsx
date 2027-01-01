@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
     paddingBottom: normalize(6),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Medium',
-    color: '#DC2626',
+    color: '#CF2020',
   },
   surface: {
     // 글자가 테두리에 붙지 않게 다른 입력칸과 같은 좌우 여백을 두고 위아래도 띄운다.

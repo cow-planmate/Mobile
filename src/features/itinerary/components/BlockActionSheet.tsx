@@ -83,7 +83,7 @@ export default function BlockActionSheet({
           const color = action.disabled
             ? '#9CA3AF'
             : action.destructive
-            ? '#DC2626'
+            ? '#CF2020'
             : '#4B5563';
           const Icon = action.icon;
           const EndIcon =
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     color: '#1A1A1A',
   },
   labelDanger: {
-    color: '#DC2626',
+    color: '#CF2020',
   },
   labelDisabled: {
     color: '#9CA3AF',
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   description: {
     fontFamily: fontFamily.regular,
     fontSize: normalize(13),
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
 });

@@ -79,7 +79,7 @@ const BackTopBar = ({
             <Text numberOfLines={1} style={[styles.title, styles.titleShrink]}>
               {title}
             </Text>
-            <ChevronRight size={16} color={'#6B7280'} />
+            <ChevronRight size={16} color={'#646B78'} />
           </Touch>
         ) : (
           <Text numberOfLines={1} style={styles.title}>

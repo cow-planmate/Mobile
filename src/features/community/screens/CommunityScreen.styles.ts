@@ -4,8 +4,8 @@ import { normalize } from '../../../utils/normalize';
 export const COLORS = {
   primary: '#1344FF',
   text: '#1A1A1A',
-  textSecondary: '#666666',
-  textTertiary: '#6B7280',
+  textSecondary: '#646B78',
+  textTertiary: '#646B78',
   border: '#E5E7EB',
   background: '#FFFFFF',
   surface: '#F8F9FA',
@@ -70,7 +70,7 @@ export const styles = StyleSheet.create({
   toggleText: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-SemiBold',
-    color: '#6B7280',
+    color: '#646B78',
   },
   toggleTextOn: {
     fontFamily: 'Pretendard-Bold',

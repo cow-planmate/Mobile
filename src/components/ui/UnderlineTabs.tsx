@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Bold',
-    color: '#666666',
+    color: '#646B78',
   },
   labelCompact: {
     fontSize: normalize(14),
@@ -191,16 +191,16 @@ const styles = StyleSheet.create({
   containerPlain: {
     borderBottomWidth: 0,
   },
-  // 고르지 않은 탭은 흰 바탕 위라 textMuted로도 대비(4.8:1)가 된다.
+  // 고르지 않은 탭은 흰 바탕 위라 textMuted로도 대비(5.4:1)가 된다.
   labelPlain: {
     fontSize: normalize(16),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
   },
   labelMono: {
     fontSize: normalize(15),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
   },
   labelActivePlain: {
     fontFamily: 'Pretendard-Bold',
@@ -209,6 +209,6 @@ const styles = StyleSheet.create({
   count: {
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
-    color: '#6B7280',
+    color: '#646B78',
   },
 });

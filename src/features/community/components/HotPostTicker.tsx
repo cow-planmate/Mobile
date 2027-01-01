@@ -121,7 +121,7 @@ export default function HotPostTicker({
       accessibilityRole="button"
       accessibilityLabel={`지금 뜨는 글: ${label}`}
     >
-      <Flame size={normalize(18)} color={'#DC2626'} strokeWidth={2.2} />
+      <Flame size={normalize(18)} color={'#CF2020'} strokeWidth={2.2} />
       <Text style={styles.badge}>인기</Text>
       <View style={styles.window}>
         <Animated.View style={{ transform: [{ translateY: offset }] }}>
@@ -137,7 +137,7 @@ export default function HotPostTicker({
           ))}
         </Animated.View>
       </View>
-      <ChevronRight size={normalize(18)} color={'#6B7280'} strokeWidth={2} />
+      <ChevronRight size={normalize(18)} color={'#646B78'} strokeWidth={2} />
     </Touch>
   );
 }
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   badge: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Bold',
-    color: '#DC2626',
+    color: '#CF2020',
   },
   rankBox: {
     width: normalize(24),

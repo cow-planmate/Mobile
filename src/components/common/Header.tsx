@@ -260,7 +260,7 @@ const Header: React.FC<HeaderProps> = ({
                   uri={email ? gravatarUrl(email, 100) : null}
                   style={styles.avatarImage}
                   accessible={false}
-                  fallback={<UserIcon size={normalize(14)} color={'#6B7280'} />}
+                  fallback={<UserIcon size={normalize(14)} color={'#646B78'} />}
                 />
               </View>
             </Touch>
@@ -313,7 +313,7 @@ const Header: React.FC<HeaderProps> = ({
                   uri={email ? gravatarUrl(email, 80) : null}
                   style={styles.avatarImage}
                   accessible={false}
-                  fallback={<UserIcon size={normalize(18)} color={'#6B7280'} />}
+                  fallback={<UserIcon size={normalize(18)} color={'#646B78'} />}
                 />
               </View>
               <View style={styles.accountTextGroup}>
@@ -339,7 +339,7 @@ const Header: React.FC<HeaderProps> = ({
               accessibilityLabel="마이페이지"
             >
               <Text style={styles.menuText}>마이페이지</Text>
-              <ChevronRight size={normalize(16)} color={'#6B7280'} />
+              <ChevronRight size={normalize(16)} color={'#646B78'} />
             </Touch>
 
             <Touch
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: normalize(5),
     right: normalize(3),
-    backgroundColor: '#DC2626',
+    backgroundColor: '#CF2020',
     borderRadius: 10,
     minWidth: 20,
     height: 20,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     marginTop: normalize(2),
     fontSize: normalize(12),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   menuItem: {
     flexDirection: 'row',
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontSize: normalize(15),
-    color: '#DC2626',
+    color: '#CF2020',
     fontFamily: 'Pretendard-Medium',
   },
 });

@@ -29,7 +29,7 @@ export default function PostTypeBadges({
 
   return (
     <View style={styles.status} accessible accessibilityLabel={label}>
-      <Icon size={normalize(15)} color={color} strokeWidth={2.2} />
+      <Icon size={normalize(14)} color={color} strokeWidth={2.2} />
       <Text style={[styles.label, { color }]}>{label}</Text>
     </View>
   );
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   label: {
-    fontSize: normalize(13),
+    fontSize: normalize(12),
     fontFamily: 'Pretendard-Bold',
   },
 });

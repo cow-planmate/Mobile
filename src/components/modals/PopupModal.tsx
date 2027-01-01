@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     marginTop: normalize(2),
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   headerRight: {
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   doneButtonTextDisabled: {
-    color: '#666666',
+    color: '#4B5563',
   },
   title: {
     ...{
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(14),
     fontFamily: 'Pretendard-Medium',
     letterSpacing: 0,
-    color: '#6B7280',
+    color: '#646B78',
     fontVariant: ['tabular-nums'],
   },
   // 시안: 배경 없는 X. 눌리는 자리는 44.

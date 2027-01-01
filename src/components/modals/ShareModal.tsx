@@ -458,7 +458,7 @@ export default function ShareModal({
             <TextInput
               style={[styles.input, isNicknameFocused && styles.inputFocused]}
               placeholder="닉네임을 입력하세요"
-              placeholderTextColor={'#6B7280'}
+              placeholderTextColor={'#646B78'}
               accessibilityLabel="초대할 사람 닉네임"
               value={nickname}
               onChangeText={setNickname}
@@ -570,14 +570,14 @@ const styles = StyleSheet.create({
   sectionMeta: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Medium',
-    color: '#6B7280',
+    color: '#646B78',
   },
   sectionDescription: {
     marginTop: normalize(2),
     fontSize: normalize(13),
     lineHeight: normalize(19),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   statusBody: {
     flex: 1,
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
   linkPlaceholderText: {
     fontSize: normalize(13),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   actionRow: {
     flexDirection: 'row',

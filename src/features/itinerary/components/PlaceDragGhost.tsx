@@ -92,7 +92,7 @@ export default function PlaceDragGhost({
         </View>
         {blocked ? (
           <View style={styles.blockedRow}>
-            <CircleAlert size={14} color="#DC2626" strokeWidth={2} />
+            <CircleAlert size={14} color="#CF2020" strokeWidth={2} />
             <Text
               style={styles.blockedText}
               numberOfLines={1}
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     zIndex: 900,
   },
   rootBlocked: {
-    borderColor: '#DC2626',
+    borderColor: '#CF2020',
   },
   metaRow: {
     flexDirection: 'row',
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 12,
     fontFamily: FONTS.bold,
-    color: '#DC2626',
+    color: '#CF2020',
   },
   name: {
     marginTop: 3,

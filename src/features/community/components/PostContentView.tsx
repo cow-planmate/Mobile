@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     minWidth: normalize(18),
     fontSize: normalize(16),
     lineHeight: normalize(26),
-    color: '#666666',
+    color: '#646B78',
     fontFamily: 'Pretendard-Regular',
   },
   listText: {
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     lineHeight: normalize(26),
   },
   checked: {
-    color: '#6B7280',
+    color: '#646B78',
     textDecorationLine: 'line-through',
   },
 
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   quoteText: {
     fontSize: normalize(16),
     lineHeight: normalize(26),
-    color: '#666666',
+    color: '#646B78',
   },
 
   codeBlock: {
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   caption: {
     marginTop: normalize(5),
     fontSize: normalize(12),
-    color: '#6B7280',
+    color: '#646B78',
     fontFamily: 'Pretendard-Regular',
     textAlign: 'center',
   },

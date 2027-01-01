@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     fontSize: normalize(13),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
-    color: '#6B7280',
+    color: '#646B78',
   },
   section: { marginTop: normalize(18) },
   sectionTitle: {

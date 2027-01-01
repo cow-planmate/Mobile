@@ -747,7 +747,7 @@ const mapStyles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: '#646B78',
     fontFamily: 'Pretendard-Medium',
   },
   emptyHint: {
