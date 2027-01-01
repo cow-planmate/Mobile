@@ -131,6 +131,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: normalize(8),
     paddingHorizontal: normalize(12),
+    paddingVertical: normalize(8),
     minHeight: normalize(44),
     borderRadius: normalize(12),
     borderWidth: 1,
@@ -140,6 +141,7 @@ export const styles = StyleSheet.create({
   promptText: {
     flex: 1,
     fontSize: normalize(14),
+    lineHeight: normalize(20),
     fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },

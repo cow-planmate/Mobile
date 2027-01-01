@@ -986,8 +986,8 @@ export default function ChatbotWindow({
                 accessibilityRole="button"
                 accessibilityLabel={prompt}
               >
-                <Text style={styles.promptText} numberOfLines={1}>
-                  {prompt}
+                <Text style={styles.promptText} numberOfLines={2}>
+                  {keepWords(prompt)}
                 </Text>
                 <ChevronRight
                   size={normalize(14)}
