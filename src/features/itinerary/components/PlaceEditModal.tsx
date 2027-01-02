@@ -39,7 +39,8 @@ interface PlaceEditModalProps {
   /** 다음 일차가 있으면 자정을 넘기는 시간(종료가 시작보다 이름)을 이어 넣을 수 있다. */
   hasNextDay?: boolean;
   onClose: () => void;
-  onSave: (updatedPlace: any) => void;
+  /** false를 주면 아직 저장하지 않은 것이라 창을 닫지 않는다. */
+  onSave: (updatedPlace: any) => boolean | void;
   onDelete: (placeId: string) => void;
   /** 장소가 어떤 곳인지 보는 길. 열쇠를 모르는 장소(직접 추가)에는 주지 않는다. */
   onShowDetail?: () => void;
@@ -185,14 +186,14 @@ export default function PlaceEditModal({
           {
             text: '이어서 넣기',
             onPress: () => {
-              onSave({
+              const isSaved = onSave({
                 ...place,
                 memo,
                 startTime: `${toClock(start)}:00`,
                 endTime: '24:00:00',
                 overnightEndTime: `${toClock(end)}:00`,
               });
-              onClose();
+              if (isSaved !== false) onClose();
             },
           },
         ],
@@ -216,13 +217,13 @@ export default function PlaceEditModal({
 
     // 자리에 맞춰 바뀌는 시간은 저장하는 쪽에서 같은 규칙으로 정하므로 고른 시간을 그대로 넘긴다.
     const save = () => {
-      onSave({
+      const isSaved = onSave({
         ...place,
         memo,
         startTime: `${toClock(saved.start)}:00`,
         endTime: `${toClock(saved.end)}:00`,
       });
-      onClose();
+      if (isSaved !== false) onClose();
     };
     if (adjusted || saved.start !== start || saved.end !== end) {
       const placed = adjusted ?? saved;

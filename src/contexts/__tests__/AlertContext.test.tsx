@@ -140,6 +140,27 @@ describe('대화상자', () => {
     expect(retry.background).toBe(BLUE);
   });
 
+  it('backOnlyCloses면 뒤로 가기가 어느 버튼도 대신 누르지 않는다', async () => {
+    const onPress = jest.fn();
+    const tree = open({
+      title: '다시 넣을까요?',
+      message: '설명',
+      note: '함께 바뀌는 것',
+      backOnlyCloses: true,
+      buttons: [
+        { text: '넣지 않고 닫기', onPress },
+        { text: '다시 넣기', onPress },
+      ],
+    });
+    expect(textOf(tree)).toContain('함께 바뀌는 것');
+    await act(async () => {
+      tree.root.findByType(Modal).props.onRequestClose();
+    });
+    expect(onPress).not.toHaveBeenCalled();
+    expect(tree.root.findByType(Modal).props.visible).toBe(false);
+    act(() => tree.unmount());
+  });
+
   it('뒤로 가기는 잃는 동작을 대신 누르지 않는다', async () => {
     const discard = jest.fn();
     const cancel = jest.fn();

@@ -44,6 +44,7 @@ import {
 } from '../../../utils/timeUtils';
 import { isTempPlaceId, toLocalTime } from '../utils/planSyncPayload';
 import type { TimeTableDtoPayload } from '../utils/planSyncPayload';
+import { previewSave, toEndMinutes } from '../utils/placeEditTime';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
 import { showToastAfterClose } from '../../../utils/toast';
 import {
@@ -630,7 +631,12 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     };
   }, [resetPlaces]);
 
+  const selectedDayIdRef = useRef<number | undefined>(undefined);
+  selectedDayIdRef.current = days[selectedDayIndex]?.timetableId;
+  const editingDayIdRef = useRef<number | undefined>(undefined);
+
   const handleOpenDetail = useCallback((place: Place) => {
+    editingDayIdRef.current = selectedDayIdRef.current;
     setEditingPlace(place);
     setPlaceEditModalVisible(true);
   }, []);
@@ -759,9 +765,79 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     [days, selectedDayIndex],
   );
 
+  // 묻는 창이 떠 있는 동안에도 일정은 바뀐다. 누른 순간의 일정으로 다시 판단한다.
+  const handlePlaceSaveRef = useRef<
+    (savedPlace: any, readd?: boolean) => boolean | void
+  >(() => {});
+
   const handlePlaceSave = useCallback(
-    (savedPlace: any) => {
+    (savedPlace: any, readd = false): boolean | void => {
       const livePlace = findLivePlace(editingPlace);
+      const today = days[selectedDayIndex];
+      // 그 일차까지 지워졌으면 넣을 곳이 없다. 묻지 않고 저장하지 못했다고 알린다.
+      if (
+        !livePlace &&
+        today &&
+        today.timetableId === editingDayIdRef.current
+      ) {
+        const { overnightEndTime, startTime, memo } = savedPlace;
+        const endTime = overnightEndTime ? '24:00' : savedPlace.endTime;
+        if (!readd) {
+          const { shifted } = previewSave(
+            [...today.places, editingPlace as Place],
+            editingPlace.id,
+            timeToMinutes(startTime),
+            toEndMinutes(endTime),
+            overnightEndTime
+              ? 24 * 60
+              : timeToMinutes(today.endTime || DEFAULT_DAY_END),
+            timeToMinutes(today.startTime || DEFAULT_DAY_START),
+          );
+          const others =
+            shifted.length > 1 ? ` 외 ${shifted.length - 1}곳` : '';
+          showAlert({
+            title: '장소를 다시 넣고 저장할까요?',
+            message:
+              '수정하는 사이 다른 사람이 이 장소를 삭제했어요.\n넣지 않으면 수정한 내용은 사라져요.',
+            note: shifted[0]
+              ? `다시 넣으면 ${shifted[0].name}${others} 시간도 함께 바뀌어요.`
+              : undefined,
+            backOnlyCloses: true,
+            buttons: [
+              {
+                text: '넣지 않고 닫기',
+                onPress: () => {
+                  setPlaceEditModalVisible(false);
+                  setEditingPlace(null);
+                },
+              },
+              {
+                text: '다시 넣기',
+                onPress: () => handlePlaceSaveRef.current(savedPlace, true),
+              },
+            ],
+          });
+          return false;
+        }
+        if (overnightEndTime) {
+          continueOnNextDay(editingPlace, overnightEndTime, memo, startTime);
+        }
+        addPlaceToDay(selectedDayIndex, {
+          ...editingPlace,
+          id: editingPlace.placeRefId,
+          memo,
+          startTime: normalizeTime(startTime),
+          endTime: normalizeTime(endTime),
+        });
+        setPlaceEditModalVisible(false);
+        setEditingPlace(null);
+        showToastAfterClose({
+          type: 'success',
+          text1: '장소를 다시 넣었어요',
+          position: 'top',
+        });
+        return;
+      }
       if (!livePlace) {
         setPlaceEditModalVisible(false);
         setEditingPlace(null);
@@ -820,13 +896,16 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     },
     [
       updatePlaceDetails,
+      addPlaceToDay,
       continueOnNextDay,
       findLivePlace,
+      showAlert,
       days,
       selectedDayIndex,
       editingPlace,
     ],
   );
+  handlePlaceSaveRef.current = handlePlaceSave;
 
   const handleSaveTripName = useCallback(async () => {
     setIsEditingTripName(false);

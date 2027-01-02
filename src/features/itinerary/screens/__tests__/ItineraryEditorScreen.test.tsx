@@ -1167,7 +1167,11 @@ describe('ItineraryEditorScreen Component', () => {
   });
 
   describe('창을 연 사이 장소가 바뀌었을 때', () => {
-    const openThenChange = async (place: any, places: any[]) => {
+    const openThenChange = async (
+      place: any,
+      places: any[],
+      timetableId?: number,
+    ) => {
       mockItineraryEditor.days = [{ ...mockDays[0], places: [place] }];
       mockItineraryEditor.selectedDay = mockItineraryEditor.days[0];
       const navigation = {
@@ -1189,7 +1193,7 @@ describe('ItineraryEditorScreen Component', () => {
           .findByType(ItineraryEditorScreenView)
           .props.onOpenDetail(place),
       );
-      mockItineraryEditor.days = [{ ...mockDays[0], places }];
+      mockItineraryEditor.days = [{ ...mockDays[0], places, timetableId }];
       await act(async () => tree.update(screen()));
       mockItinerary.updatePlaceDetails.mockClear();
       mockItineraryEditor.handleDeletePlace.mockClear();
@@ -1198,19 +1202,97 @@ describe('ItineraryEditorScreen Component', () => {
     };
     const place = mockDays[0].places[0];
 
-    it('다른 사람이 지운 장소는 저장하지 못했다고 알린다', async () => {
-      const tree = await openThenChange(place, []);
-      await act(async () =>
-        tree.root
+    const save = async (tree: renderer.ReactTestRenderer, changes: any) => {
+      let result!: boolean | void;
+      await act(async () => {
+        result = tree.root
           .findByType(PlaceEditModal)
-          .props.onSave({ ...place, memo: '메모', overnightEndTime: '01:00' }),
+          .props.onSave({ ...place, ...changes });
+      });
+      return result;
+    };
+    const press = (index: number) =>
+      act(async () => mockShowAlert.mock.calls.at(-1)![0].buttons[index].onPress());
+    beforeEach(() => {
+      mockShowAlert.mockClear();
+      mockItinerary.addPlaceToDay.mockClear();
+    });
+
+    it('다른 사람이 지운 장소는 다시 넣을지 묻고 고친 내용으로 넣는다', async () => {
+      const other = {
+        ...place,
+        id: '9',
+        name: '자매국수',
+        startTime: '10:00:00',
+        endTime: '11:00:00',
+      };
+      const tree = await openThenChange(place, [other]);
+      expect(await save(tree, { memo: '메모' })).toBe(false);
+      expect(mockShowAlert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: '장소를 다시 넣고 저장할까요?',
+          note: '다시 넣으면 자매국수 시간도 함께 바뀌어요.',
+          backOnlyCloses: true,
+        }),
       );
-      expect(mockItinerary.updatePlaceDetails).not.toHaveBeenCalled();
+      // 묻는 동안 고치던 창은 그대로 둔다.
+      expect(tree.root.findAllByType(PlaceEditModal)).toHaveLength(1);
       expect(mockItinerary.addPlaceToDay).not.toHaveBeenCalled();
+      await press(1);
+      expect(mockItinerary.addPlaceToDay).toHaveBeenCalledWith(
+        0,
+        expect.objectContaining({
+          name: place.name,
+          memo: '메모',
+          startTime: '09:30',
+          endTime: '10:30',
+        }),
+      );
+      expect(showToastAfterClose).toHaveBeenCalledWith(
+        expect.objectContaining({ text1: '장소를 다시 넣었어요' }),
+      );
+      expect(tree.root.findAllByType(PlaceEditModal)).toHaveLength(0);
+      await act(async () => tree.unmount());
+    });
+
+    it('겹치는 장소가 없으면 안내 줄이 없고, 넣지 않으면 창만 닫는다', async () => {
+      const tree = await openThenChange(place, []);
+      await save(tree, { memo: '메모' });
+      expect(mockShowAlert.mock.calls.at(-1)![0].note).toBeUndefined();
+      await press(0);
+      expect(mockItinerary.addPlaceToDay).not.toHaveBeenCalled();
+      expect(tree.root.findAllByType(PlaceEditModal)).toHaveLength(0);
+      await act(async () => tree.unmount());
+    });
+
+    it('묻는 사이 장소가 돌아왔으면 새로 넣지 않고 그 장소에 저장한다', async () => {
+      const tree = await openThenChange(place, []);
+      await save(tree, { memo: '메모' });
+      mockItineraryEditor.days = [{ ...mockDays[0], places: [place] }];
+      await act(async () =>
+        tree.update(
+          <ItineraryEditorScreen
+            {...(tree.root.findByType(ItineraryEditorScreen).props as any)}
+          />,
+        ),
+      );
+      await press(1);
+      expect(mockItinerary.addPlaceToDay).not.toHaveBeenCalled();
+      expect(mockItinerary.updatePlaceDetails).toHaveBeenCalledWith(
+        0,
+        place.id,
+        { memo: '메모' },
+      );
+      await act(async () => tree.unmount());
+    });
+
+    it('일차까지 지워졌으면 다른 날에 넣지 않고 저장하지 못했다고 알린다', async () => {
+      const tree = await openThenChange(place, [], 999);
+      await save(tree, { memo: '메모' });
+      expect(mockShowAlert).not.toHaveBeenCalled();
       expect(showToastAfterClose).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'error', text1: '저장하지 못했어요' }),
       );
-      expect(tree.root.findAllByType(PlaceEditModal)).toHaveLength(0);
       await act(async () => tree.unmount());
     });
 

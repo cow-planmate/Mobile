@@ -29,8 +29,12 @@ interface AlertOptions {
   /** 무슨 일인지 말하는 문장. "오류", "알림"처럼 뜻 없는 제목은 쓰지 않는다. */
   title: string;
   message?: string;
+  /** 실행하면 함께 바뀌는 것. 설명 아래에 조금 띄워 진하게 쓴다. */
+  note?: string;
   /** 그만두는 버튼을 먼저, 실행하는 버튼을 마지막에 둔다. */
   buttons?: AlertButton[];
+  /** 어느 버튼을 눌러도 바뀌는 것이 있을 때. 뒤로 가기는 버튼을 대신 누르지 않고 창만 닫는다. */
+  backOnlyCloses?: boolean;
 }
 
 interface AlertContextType {
@@ -175,8 +179,10 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
         onRequestClose={() =>
           // 그만두는 버튼이 없으면 잃는 동작을 대신 누르지 않고 닫기만 한다.
           handlePress(
-            buttons.find(b => b.style === 'cancel') ??
-              buttons.slice(0, 1).find(b => b.style !== 'destructive'),
+            options?.backOnlyCloses
+              ? undefined
+              : buttons.find(b => b.style === 'cancel') ??
+                  buttons.slice(0, 1).find(b => b.style !== 'destructive'),
           )
         }
       >
@@ -189,6 +195,9 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
               </Text>
               {options?.message ? (
                 <Text style={s.message}>{options.message}</Text>
+              ) : null}
+              {options?.note ? (
+                <Text style={[s.message, s.note]}>{options.note}</Text>
               ) : null}
             </View>
 
@@ -272,6 +281,10 @@ const s = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
     color: '#4B5563',
     lineHeight: normalize(23),
+  },
+  note: {
+    marginTop: normalize(8),
+    color: '#1A1A1A',
   },
   buttonRow: {
     flexDirection: 'row',
