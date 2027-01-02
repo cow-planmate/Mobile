@@ -10,7 +10,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import EditorCoachmark from '../EditorCoachmark';
 import CoachmarkGesture from '../CoachmarkGesture';
 import TutorialLauncher from '../TutorialLauncher';
-import { CoachmarkProvider, useCoachmarkTarget } from '../CoachmarkContext';
+import {
+  CoachmarkProvider,
+  useCoachmarkTarget,
+  useCoachmarkTour,
+} from '../CoachmarkContext';
 import {
   EDITOR_COACHMARK_STEPS,
   type CoachmarkTargetId,
@@ -95,6 +99,13 @@ function FakeTarget({
       ) => cb(20, top, 60, 40),
     });
   }, [attach, top]);
+  return null;
+}
+
+/** 시간표가 블록을 끄는 중이라고 알리는 것을 흉내 낸다. */
+function FakeBlockMove({ isMoving }: { isMoving: boolean }) {
+  const setBlockMoving = useCoachmarkTour()?.setBlockMoving;
+  useEffect(() => setBlockMoving?.(isMoving), [setBlockMoving, isMoving]);
   return null;
 }
 
@@ -794,6 +805,38 @@ describe('EditorCoachmark', () => {
       place('p1', '10:00', '11:30'),
       place('p2', '13:00', '14:00'),
     ]);
+    expect(visibleTexts(tree)).toContain('체크리스트');
+  });
+
+  it('블록을 끄는 동안에는 시범을 멈추고 시간표를 밝혔다가, 그대로 놓으면 블록을 다시 짚는다', async () => {
+    const targets = (isMoving: boolean) => (
+      <>
+        <FakeTarget id="timeline" top={100} />
+        <FakeTarget id="timelineBlock" top={110} />
+        <FakeTarget id="checklist" top={200} />
+        <FakeBlockMove isMoving={isMoving} />
+      </>
+    );
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderTour(targets(false), [place('p1')]);
+    });
+    await settle(tree);
+    await openTour(tree);
+    const holeTop = ringTops(tree);
+    expect(holeTop).toHaveLength(1);
+    expect(tree.root.findAllByType(CoachmarkGesture)).toHaveLength(1);
+
+    await setPlaces(tree, targets(true), [place('p1')]);
+    expect(ringTops(tree)).not.toEqual(holeTop);
+    expect(tree.root.findAllByType(CoachmarkGesture)).toHaveLength(0);
+
+    await setPlaces(tree, targets(false), [place('p1')]);
+    expect(ringTops(tree)).toEqual(holeTop);
+    expect(tree.root.findAllByType(CoachmarkGesture)).toHaveLength(1);
+
+    await setPlaces(tree, targets(true), [place('p1')]);
+    await setPlaces(tree, targets(false), [place('p1', '10:00', '11:30')]);
     expect(visibleTexts(tree)).toContain('체크리스트');
   });
 

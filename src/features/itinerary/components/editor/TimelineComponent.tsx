@@ -326,6 +326,14 @@ const TimelineComponent = React.memo(
       );
 
       const isItemDragging = draggingPlaceId !== null;
+
+      // 사용법을 보며 블록을 끄는 동안에는 시범이 멈추도록 알린다.
+      const isBlockMoving = isTourRunning && (isItemDragging || !!seamPreview);
+      const setBlockMoving = tour?.setBlockMoving;
+      useEffect(() => {
+        setBlockMoving?.(isBlockMoving);
+      }, [setBlockMoving, isBlockMoving]);
+
       const handleItemDragStart = useCallback(
         (placeId?: string) => {
           setDraggingPlaceId(placeId || 'active');

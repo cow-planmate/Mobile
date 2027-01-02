@@ -74,6 +74,9 @@ interface CoachmarkTour {
    */
   activeTarget: CoachmarkTargetId | null;
   setActiveTarget: (target: CoachmarkTargetId | null) => void;
+  /** 시간표의 블록을 옮기거나 늘리는 중인지. 그동안에는 시범을 멈춘다. */
+  isBlockMoving: boolean;
+  setBlockMoving: (isMoving: boolean) => void;
   /**
    * 손가락이 떨어질 때마다 그 손가락이 '닿기 시작한' 자리를 알려 준다.
    * 돌려주는 함수를 부르면 그만 듣는다.
@@ -94,6 +97,8 @@ export function CoachmarkProvider({ children }: { children: React.ReactNode }) {
   const [activeTarget, setActiveTarget] = useState<CoachmarkTargetId | null>(
     null,
   );
+
+  const [isBlockMoving, setBlockMoving] = useState(false);
 
   const openTour = useCallback(() => setIsRunning(true), []);
   const closeTour = useCallback(() => setIsRunning(false), []);
@@ -139,8 +144,10 @@ export function CoachmarkProvider({ children }: { children: React.ReactNode }) {
       watchTouch,
       activeTarget,
       setActiveTarget,
+      isBlockMoving,
+      setBlockMoving,
     }),
-    [isRunning, openTour, closeTour, watchTouch, activeTarget],
+    [isRunning, openTour, closeTour, watchTouch, activeTarget, isBlockMoving],
   );
 
   const hostNode = useRef<MeasurableNode | null>(null);

@@ -124,6 +124,8 @@ export default function EditorCoachmark({
     index: number;
     rect: CoachmarkRect;
     extraRect: CoachmarkRect | null;
+    /** 장소를 놓거나 블록을 끄는 동안 대신 밝힐 시간표. */
+    handlingRect: CoachmarkRect | null;
     /** 안내가 그려지는 판의 크기. 창 높이는 상태바만큼 짧아 아래가 잘린다. */
     host: CoachmarkRect | null;
   } | null>(null);
@@ -139,7 +141,7 @@ export default function EditorCoachmark({
   const revealed = useRef<number | null>(null);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [probe, setProbe] = useState(0);
-  /** 놓는 동안의 모습인 단계. 놓고 나서 다음 단계가 그려질 때까지 이어 간다. */
+  /** 놓거나 끄는 동안의 모습인 단계. 놓고 나서 다음 단계가 그려질 때까지 이어 간다. */
   const [placingIndex, setPlacingIndex] = useState<number | null>(null);
   const showsPlacing = placingIndex === index;
 
@@ -252,18 +254,34 @@ export default function EditorCoachmark({
       measureTarget(
         step.lightAlso ? registry?.resolve(step.lightAlso) ?? null : null,
       ),
-    ]).then(([measured, host, alsoMeasured]) => {
+      measureTarget(
+        step.practice === 'timeChanged'
+          ? registry?.resolve('timeline') ?? null
+          : null,
+      ),
+      measureTarget(registry?.resolve('placeSheet') ?? null),
+    ]).then(([measured, host, alsoMeasured, timelineMeasured, sheet]) => {
       if (!alive) return;
       const local = toHostRect(measured, host);
       const also = toHostRect(alsoMeasured, host);
       const hostWidth = host?.width ?? width;
       const hostHeight = host?.height ?? height;
       if (local && isRectVisible(local, hostWidth, hostHeight)) {
+        const extraRect =
+          also && isRectVisible(also, hostWidth, hostHeight) ? also : null;
+        // 시간표는 장소 패널 뒤까지 깔려 있어, 보이는 데까지만 밝힌다.
+        const timeline = toHostRect(timelineMeasured, host);
+        const sheetTop = toHostRect(sheet, host)?.y ?? hostHeight;
         setView({
           index,
           rect: local,
-          extraRect:
-            also && isRectVisible(also, hostWidth, hostHeight) ? also : null,
+          extraRect,
+          handlingRect: timeline
+            ? {
+                ...timeline,
+                height: Math.min(timeline.height, sheetTop - timeline.y),
+              }
+            : extraRect,
           host,
         });
         return;
@@ -334,13 +352,16 @@ export default function EditorCoachmark({
   }, [isRunning, viewIndex, placingIndex]);
 
   /**
-   * 놓는 동안에는 시간표 전체를 밝힌다. 놓지 않고 그만두면 목록을 다시 펴고
-   * 처음처럼 짚는다.
+   * 장소를 놓거나 블록을 끄는 동안에는 시간표 전체를 밝힌다. 놓지 않고 그만두면
+   * 목록을 다시 펴고 처음처럼 짚는다.
    */
-  const lightsPlacing = practice === 'placeAdded';
+  const isHandling =
+    practice === 'placeAdded'
+      ? isPlacing
+      : practice === 'timeChanged' && !!tour?.isBlockMoving;
   useEffect(() => {
-    if (!isRunning || !lightsPlacing) return;
-    if (isPlacing) {
+    if (!isRunning || !practice) return;
+    if (isHandling) {
       setPlacingIndex(index);
       return;
     }
@@ -351,7 +372,7 @@ export default function EditorCoachmark({
       setProbe(value => value + 1);
     }, ADVANCE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [isRunning, lightsPlacing, isPlacing, showsPlacing, isDone, index]);
+  }, [isRunning, practice, isHandling, showsPlacing, isDone, index]);
 
   /**
    * 아직 해보지 않았을 때 적어 두는 권유.
@@ -475,8 +496,8 @@ export default function EditorCoachmark({
   if (!shown) return null;
   // 넘어가는 중에 한 번 더 눌러도 한 단계씩만 간다 - 보이는 단계와 다르면 막는다.
   const isSettled = view.index === index;
-  // 놓는 동안에는 시범을 멈추고, 카드와 빈 시간과 취소가 있는 시간표를 통째로 밝힌다.
-  const placingRect = placingIndex === view.index ? view.extraRect : null;
+  // 놓거나 끄는 동안에는 시범을 멈추고, 카드와 빈 시간과 취소가 있는 시간표를 통째로 밝힌다.
+  const placingRect = placingIndex === view.index ? view.handlingRect : null;
 
   return (
     <CoachmarkOverlay
