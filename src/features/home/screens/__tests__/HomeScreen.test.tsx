@@ -336,6 +336,15 @@ describe('HomeScreen - Pre-save Itinerary Flow', () => {
         departure: 'SEOUL',
       }),
     );
+
+    // 돌아왔을 때 또 만들지 않게 칸은 비고, 만든 일정은 줄로 남는다.
+    const after = renderer!.root.findByType(
+      require('../HomeScreen.view').HomeScreenView,
+    ).props;
+    expect(after.destination).toBe('');
+    expect(after.dateText).toBe('');
+    expect(after.paxText).toBe('');
+    expect(after.createdPlan.destination).toBe('제주도');
   });
 
   it('does not navigate when the create response has no plan id', async () => {

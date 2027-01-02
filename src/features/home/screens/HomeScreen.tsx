@@ -30,10 +30,8 @@ import {
 import type { PendingInvitation } from '../../../api/trips';
 import { showToastAfterClose } from '../../../utils/toast';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  formatDateLocal,
-  formatMonthDayWeekday,
-} from '../../../utils/timeUtils';
+import { formatDateLocal } from '../../../utils/timeUtils';
+import { formatPeriod } from '../utils/formatPeriod';
 import {
   USER_PROFILE_QUERY_KEY,
   UserProfile,
@@ -58,6 +56,7 @@ import {
 import { NotificationGuide, useNotificationCount } from '../../notification';
 import { FRIEND_REQUESTS_QUERY_KEY, SOCIAL_QUERY_KEY } from '../../social';
 import { useResumableDraft } from '../hooks/useResumableDraft';
+import { useCreatedPlan } from '../hooks/useCreatedPlan';
 import { retryButtons } from '../../../utils/retryButtons';
 type HomeScreenProps = NativeStackScreenProps<AppStackParamList, 'Home'>;
 
@@ -80,6 +79,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
   // 비회원이 기기에 두고 간 임시 일정. 남아 있는 동안 첫 화면에서 이어 할 수 있다.
   const resumableDraft = useResumableDraft(navigation);
+  const { createdPlan, rememberCreatedPlan } = useCreatedPlan(navigation);
 
   const { isSubmitting: isCreating, runExclusive: runCreateExclusive } =
     useSubmitLock();
@@ -312,13 +312,8 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
     return text;
   };
 
-  const getDateText = () => {
-    if (!startDate || !endDate) return '';
-    // 입력 줄 한 칸에 들어가도록 연도를 빼고 요일을 붙인다. 12.19(토) ~ 12.21(월)
-    const start = formatMonthDayWeekday(startDate);
-    const end = formatMonthDayWeekday(endDate);
-    return start === end ? start : `${start} ~ ${end}`;
-  };
+  const getDateText = () =>
+    startDate && endDate ? formatPeriod(startDate, endDate) : '';
 
   // 로그인하지 않은 사람은 서버에 만들지 않고 기기에 임시 일정을 두고 편집 화면을 연다.
   const startGuestDraft = async () => {
@@ -468,6 +463,21 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           adults: adults ?? 1,
           children: children ?? 0,
         });
+
+        // 돌아왔을 때 같은 내용으로 또 만들지 않게 칸을 비우고, 만든 일정은 줄로 남긴다.
+        rememberCreatedPlan({
+          planId: newPlanId,
+          destination,
+          startDate: formatDateLocal(start),
+          endDate: formatDateLocal(end),
+        });
+        setDestination('');
+        setDestinationSido('');
+        setTravelId(0);
+        setStartDate(null);
+        setEndDate(null);
+        setAdults(null);
+        setChildren(null);
       } catch (error) {
         console.error('일정 생성 준비 실패:', error);
 
@@ -569,6 +579,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         onCreateItinerary={handleCreateItinerary}
         isCreating={isCreating}
         resumableDraft={resumableDraft}
+        createdPlan={createdPlan}
       />
       <NotificationGuide enabled={!!user && IS_FCM_RUNTIME_ENABLED} />
       <Modal

@@ -110,17 +110,35 @@ const InputRow = ({
   );
 };
 
-/** 작성하던 임시 일정으로 돌아가는 줄. 글자를 키우면 버튼을 아랫줄로 내린다. */
-const DraftRow = ({ draft }: { draft: ResumableDraft }) => {
+type PlanRowProps = {
+  title: string;
+  description: string;
+  actionLabel: string;
+  actionA11yLabel: string;
+  onAction: () => void;
+  closeA11yLabel: string;
+  onClose: () => void;
+};
+
+/** 작성하던 일정이나 방금 만든 일정으로 가는 줄. 글자를 키우면 버튼을 아랫줄로 내린다. */
+const PlanRow = ({
+  title,
+  description,
+  actionLabel,
+  actionA11yLabel,
+  onAction,
+  closeA11yLabel,
+  onClose,
+}: PlanRowProps) => {
   const isLargeText = useTextScale() > 1;
-  const resumeButton = (
+  const actionButton = (
     <Touch
       style={[styles.pickButton, isLargeText && styles.draftResumeLargeText]}
-      onPress={draft.onResume}
+      onPress={onAction}
       accessibilityRole="button"
-      accessibilityLabel={`작성하던 ${draft.destination} 일정 이어서 만들기`}
+      accessibilityLabel={actionA11yLabel}
     >
-      <Text style={styles.pickButtonText}>이어서 만들기</Text>
+      <Text style={styles.pickButtonText}>{actionLabel}</Text>
     </Touch>
   );
 
@@ -129,24 +147,32 @@ const DraftRow = ({ draft }: { draft: ResumableDraft }) => {
       <View style={styles.draftRow}>
         <View style={styles.draftText}>
           <Text style={styles.draftTitle} numberOfLines={1}>
-            {`작성하던 ${draft.destination} 일정`}
+            {title}
           </Text>
-          <Text style={styles.draftCount}>{`${draft.placeCount}곳 담음`}</Text>
+          <Text style={styles.draftCount}>{description}</Text>
         </View>
-        {!isLargeText && resumeButton}
+        {!isLargeText && actionButton}
         <Touch
           style={styles.draftDiscard}
-          onPress={draft.onDiscard}
+          onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="작성하던 일정 버리기"
+          accessibilityLabel={closeA11yLabel}
         >
           <CloseIcon size={normalize(20)} color="#4B5563" strokeWidth={2} />
         </Touch>
       </View>
-      {isLargeText && resumeButton}
+      {isLargeText && actionButton}
     </View>
   );
 };
+
+/** 이 화면에서 방금 만든 일정. */
+export interface CreatedPlan {
+  destination: string;
+  dateText: string;
+  onOpen: () => void;
+  onClose: () => void;
+}
 
 export interface HomeScreenViewProps {
   nickname?: string;
@@ -183,6 +209,8 @@ export interface HomeScreenViewProps {
   isCreating?: boolean;
   /** 기기에 남아 있는 임시 일정. 있으면 고르는 칸 위에 이어 하는 줄을 보여 준다. */
   resumableDraft?: ResumableDraft | null;
+  /** 방금 만든 일정. 만들고 돌아왔을 때 고르는 칸 위에서 바로 열 수 있게 한다. */
+  createdPlan?: CreatedPlan | null;
   variant?: 'option1' | 'option2' | 'option3' | 'option4';
 }
 
@@ -219,6 +247,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   onSelectSpot,
   isCreating = false,
   resumableDraft,
+  createdPlan,
 }: HomeScreenViewProps) => {
   const flatListRef = useRef<FlatList>(null);
   const heroIndexRef = useRef(0);
@@ -588,7 +617,28 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
           </View>
         )}
 
-        {resumableDraft && <DraftRow draft={resumableDraft} />}
+        {resumableDraft && (
+          <PlanRow
+            title={`작성하던 ${resumableDraft.destination} 일정`}
+            description={`${resumableDraft.placeCount}곳 담음`}
+            actionLabel="이어서 만들기"
+            actionA11yLabel={`작성하던 ${resumableDraft.destination} 일정 이어서 만들기`}
+            onAction={resumableDraft.onResume}
+            closeA11yLabel="작성하던 일정 버리기"
+            onClose={resumableDraft.onDiscard}
+          />
+        )}
+        {createdPlan && (
+          <PlanRow
+            title={`방금 만든 ${createdPlan.destination} 일정`}
+            description={createdPlan.dateText}
+            actionLabel="일정 보기"
+            actionA11yLabel={`방금 만든 ${createdPlan.destination} 일정 보기`}
+            onAction={createdPlan.onOpen}
+            closeA11yLabel="방금 만든 일정 줄 닫기"
+            onClose={createdPlan.onClose}
+          />
+        )}
 
         <View style={styles.formCard}>
           <View>
