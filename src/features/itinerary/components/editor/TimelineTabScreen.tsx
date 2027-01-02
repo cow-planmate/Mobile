@@ -11,6 +11,7 @@ import WeatherHeader from '../weather/WeatherHeader';
 import { styles } from '../../screens/ItineraryEditorScreen.styles';
 import { useScreenReaderOn } from '../../../../hooks/useScreenReaderOn';
 import { normalize } from '../../../../utils/normalize';
+import { keepWords } from '../../../../utils/keepWords';
 import { formatDateLocal } from '../../../../utils/timeUtils';
 import OfflineBand from './OfflineBand';
 import PlaceTimeModal from './PlaceTimeModal';
@@ -128,8 +129,11 @@ const TimelineTabScreen = React.memo(() => {
           ]}
         >
           <View style={styles.pendingPlaceBanner}>
-            <Text style={styles.pendingPlaceBannerText}>
-              '{pendingPlace.name}' 놓을 자리를 눌러 주세요
+            <Text
+              style={styles.pendingPlaceBannerText}
+              accessibilityLabel={`'${pendingPlace.name}' 놓을 자리를 눌러 주세요`}
+            >
+              '{pendingPlace.name}' {keepWords('놓을 자리를 눌러 주세요')}
             </Text>
             <Touch
               accessibilityRole="button"

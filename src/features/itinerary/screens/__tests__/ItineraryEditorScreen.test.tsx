@@ -1635,7 +1635,7 @@ describe('웹과 맞춘 일정 편집 문구', () => {
   it('놓을 자리 안내가 이름 뒤에 조사를 붙이지 않는다', () => {
     const source = readEditorViewSource();
 
-    expect(source).toContain("'{pendingPlace.name}' 놓을 자리를 눌러 주세요");
+    expect(source).toContain("'{pendingPlace.name}' {keepWords('놓을 자리를 눌러 주세요')}");
     // 폰에는 클릭이 없고, '우도'을처럼 받침을 안 보는 조사도 쓰지 않는다.
     expect(source).not.toContain('클릭해 주세요');
     expect(source).not.toContain("'을 배치할");
