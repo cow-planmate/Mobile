@@ -1096,6 +1096,21 @@ describe('ItineraryEditorScreen Component', () => {
       expect.objectContaining({ name: '새 장소', startTime: '12:00:00' }),
     );
     expect(pending()).toBeNull();
+
+    // 목록에서 꾹 눌러 끄는 동안에도 있던 장소는 회색이고, 놓으면 돌아온다.
+    const TimelineItem = require('../../components/TimelineItem').default;
+    const muted = () =>
+      tree!.root.findAllByType(TimelineItem).map(node => node.props.isMuted);
+    expect(muted()).not.toContain(true);
+    act(() =>
+      tree!.root
+        .findByType(RecommendationList)
+        .props.onPickUpPlace(place, 300, 100),
+    );
+    expect(muted().length).toBeGreaterThan(0);
+    expect(muted()).not.toContain(false);
+    act(() => tree!.root.findByType(RecommendationList).props.onCancelPickUp());
+    expect(muted()).not.toContain(true);
     act(() => tree!.unmount());
   });
 

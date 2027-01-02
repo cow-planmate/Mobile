@@ -363,6 +363,10 @@ const TimelineComponent = React.memo(
         return () => clearTimeout(timer);
       }, [isHeldGone, seamDelta, handleItemDragEnd]);
 
+      // 놓는 동안 있던 장소는 회색으로 둔다. 목록에서 꾹 눌러 끌 때도 같고,
+      // 놓는 순간 풀려 새로 들어간 장소까지 회색으로 보이지 않는다.
+      const isMuted = isPlacing || (isDragging && !!pendingPlace);
+
       return (
         <View style={styles.tabContentContainer}>
           {/* 안내가 '여기에 놓으라'고 밝힐 자리. 날씨 카드가 떠 있는 만큼은
@@ -516,7 +520,7 @@ const TimelineComponent = React.memo(
                       placedStartTime={placed?.startTime}
                       placedEndTime={placed?.endTime}
                       onTimePreview={setTimePreview}
-                      isMuted={isPlacing}
+                      isMuted={isMuted}
                     />
                   );
                 })}
@@ -525,7 +529,7 @@ const TimelineComponent = React.memo(
                 {seams
                   .filter(
                     ({ upper, lower, boundary }) =>
-                      !isPlacing &&
+                      !isMuted &&
                       !activePreview?.isMove &&
                       !activePreview?.places.some(
                         p =>
