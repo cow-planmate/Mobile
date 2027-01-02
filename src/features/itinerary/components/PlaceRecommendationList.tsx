@@ -824,7 +824,11 @@ export default function PlaceRecommendationList({
       return (
         <EmptyState
           title="장소 이름으로 찾아 보세요"
-          description="두 글자 이상 입력해 주세요."
+          description={
+            searchQuery.trim().length < 2
+              ? '두 글자 이상 입력해 주세요.'
+              : '키보드의 검색을 눌러 주세요.'
+          }
           style={plStyles.empty}
         />
       );

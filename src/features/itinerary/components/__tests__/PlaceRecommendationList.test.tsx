@@ -181,8 +181,11 @@ describe('PlaceRecommendationList pagination', () => {
   it('찾아보기 전에는 없다고 하지 않고, 찾은 뒤에만 알린다', async () => {
     mockSearchPlacesByKeyword.mockResolvedValue({ places: [] });
     const tree = openSearch();
+    type(tree, '성');
+    expect(shown(tree)).toContain('두 글자 이상 입력해 주세요.');
     type(tree, '성산일추봉');
     expect(shown(tree)).not.toContain('찾는 장소가 없어요');
+    expect(shown(tree)).toContain('키보드의 검색을 눌러 주세요.');
 
     await search(tree);
     expect(shown(tree)).toContain('찾는 장소가 없어요');
