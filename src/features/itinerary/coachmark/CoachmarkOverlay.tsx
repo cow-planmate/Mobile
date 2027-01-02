@@ -210,7 +210,10 @@ export default function CoachmarkOverlay({
   const tipAwayTop =
     alsoHole && alsoHole.height > 0 && tipHeight > 0
       ? Math.max(EDGE, alsoHole.y - TIP_GAP - tipHeight)
-      : Math.min(FAR_TOP, winHeight / 3);
+      : Math.max(
+          EDGE,
+          Math.min(FAR_TOP, winHeight / 3, hole.y - TIP_GAP - tipHeight),
+        );
   const tipTop = step.tipAway
     ? holeAtBottom
       ? tipAwayTop

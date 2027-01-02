@@ -8,6 +8,7 @@ import { Path } from 'react-native-svg';
 import renderer, { act } from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import EditorCoachmark from '../EditorCoachmark';
+import CoachmarkGesture from '../CoachmarkGesture';
 import TutorialLauncher from '../TutorialLauncher';
 import { CoachmarkProvider, useCoachmarkTarget } from '../CoachmarkContext';
 import {
@@ -108,11 +109,12 @@ const tourTree = (
   children: React.ReactNode,
   enabled: boolean = true,
   places: ReturnType<typeof place>[] = [],
+  isPlacing = false,
 ) => (
   <CoachmarkProvider>
     {children}
     <TutorialLauncher />
-    <EditorCoachmark enabled={enabled} places={places} />
+    <EditorCoachmark enabled={enabled} places={places} isPlacing={isPlacing} />
   </CoachmarkProvider>
 );
 
@@ -153,20 +155,17 @@ const setPlaces = async (
 };
 
 /** 짚은 자리를 두르는 흰 테두리가 놓인 곳. */
+const ringTops = (tree: renderer.ReactTestRenderer): number[] =>
+  tree.root
+    .findAllByType(View)
+    .map(node => Object.assign({}, ...[node.props.style].flat()))
+    .filter(style => style.borderColor === 'rgba(255, 255, 255, 0.95)')
+    .map(style => style.top);
+
 const ringTop = (tree: renderer.ReactTestRenderer) => {
-  const ring = tree.root.find(node => {
-    if (node.type !== View) return false;
-    const style = Array.isArray(node.props.style)
-      ? node.props.style
-      : [node.props.style];
-    return style.some(
-      entry => entry?.borderColor === 'rgba(255, 255, 255, 0.95)',
-    );
-  });
-  const style = Array.isArray(ring.props.style)
-    ? Object.assign({}, ...ring.props.style)
-    : ring.props.style;
-  return style.top;
+  const tops = ringTops(tree);
+  expect(tops).toHaveLength(1);
+  return tops[0];
 };
 
 /** '1 / 3'처럼 조각으로 나뉘어 들어온 children도 한 줄로 이어 붙인다. */
@@ -720,6 +719,47 @@ describe('EditorCoachmark', () => {
     await settle(tree);
     await openTour(tree);
 
+    await setPlaces(tree, targets, [place('p1')]);
+    expect(visibleTexts(tree)).toContain('체크리스트');
+  });
+
+  it('장소를 놓는 동안에는 시범을 멈추고 시간표를 밝혔다가, 그만두면 목록을 다시 짚는다', async () => {
+    const targets = (
+      <>
+        <FakeTarget id="placeSheet" top={300} />
+        <FakeTarget id="timeline" top={100} />
+        <FakeTarget id="checklist" top={200} />
+      </>
+    );
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderTour(targets);
+    });
+    await settle(tree);
+    await openTour(tree);
+    expect(ringTops(tree)).toEqual([300, 100]);
+    expect(tree.root.findAllByType(CoachmarkGesture)).toHaveLength(1);
+
+    const setPlacing = async (isPlacing: boolean) => {
+      await act(async () => {
+        tree.update(tourTree(targets, true, [], isPlacing));
+        await Promise.resolve();
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+    };
+    await setPlacing(true);
+    expect(ringTops(tree)).toEqual([100]);
+    expect(tree.root.findAllByType(CoachmarkGesture)).toHaveLength(0);
+
+    await setPlacing(false);
+    expect(ringTops(tree)).toEqual([300, 100]);
+    expect(tree.root.findAllByType(CoachmarkGesture)).toHaveLength(1);
+
+    await setPlacing(true);
     await setPlaces(tree, targets, [place('p1')]);
     expect(visibleTexts(tree)).toContain('체크리스트');
   });

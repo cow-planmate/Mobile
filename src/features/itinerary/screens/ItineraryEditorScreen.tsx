@@ -1404,6 +1404,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
       <EditorCoachmark
         enabled={isCoachmarkReady}
         places={coachmarkPlaces}
+        isPlacing={!!pendingPlace}
         onRevealTarget={revealCoachmarkTarget}
       />
     </CoachmarkProvider>

@@ -63,6 +63,11 @@ interface EditorCoachmarkProps {
    */
   places?: readonly CoachmarkPlaceTime[];
   /**
+   * 고른 장소를 시간표에 놓는 중인지. 놓는 동안에는 목록이 접혀 짚을 것이 없고,
+   * 기다리는 카드·빈 시간·취소를 모두 누를 수 있어야 한다.
+   */
+  isPlacing?: boolean;
+  /**
    * 짚을 것이 화면 밖으로 밀려나 있을 때, 그것을 다시 보이게 해 달라는 부탁.
    *
    * 시간표는 장소를 담으면 담은 자리로 굴러간다. 그러면 안내가 짚으려던 첫
@@ -96,6 +101,7 @@ const timeMap = (places: readonly CoachmarkPlaceTime[]) =>
 export default function EditorCoachmark({
   enabled,
   places = EMPTY_PLACES,
+  isPlacing = false,
   onRevealTarget,
 }: EditorCoachmarkProps) {
   const registry = useCoachmarkRegistry();
@@ -133,6 +139,9 @@ export default function EditorCoachmark({
   const revealed = useRef<number | null>(null);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [probe, setProbe] = useState(0);
+  /** 놓는 동안의 모습인 단계. 놓고 나서 다음 단계가 그려질 때까지 이어 간다. */
+  const [placingIndex, setPlacingIndex] = useState<number | null>(null);
+  const showsPlacing = placingIndex === index;
 
   const isRunning = !!tour?.isRunning;
   const closeTour = tour?.closeTour;
@@ -316,6 +325,34 @@ export default function EditorCoachmark({
     if (done) setIsDone(true);
   }, [isRunning, practice, index, places, isDone]);
 
+  // 다음 단계가 그려졌거나 안내를 닫았으면 놓는 동안의 모습을 접는다.
+  const viewIndex = view?.index;
+  useEffect(() => {
+    if (!isRunning || (viewIndex !== undefined && viewIndex !== placingIndex)) {
+      setPlacingIndex(null);
+    }
+  }, [isRunning, viewIndex, placingIndex]);
+
+  /**
+   * 놓는 동안에는 시간표 전체를 밝힌다. 놓지 않고 그만두면 목록을 다시 펴고
+   * 처음처럼 짚는다.
+   */
+  const lightsPlacing = practice === 'placeAdded';
+  useEffect(() => {
+    if (!isRunning || !lightsPlacing) return;
+    if (isPlacing) {
+      setPlacingIndex(index);
+      return;
+    }
+    if (!showsPlacing || isDone) return;
+    const timer = setTimeout(() => {
+      revealed.current = null;
+      setPlacingIndex(null);
+      setProbe(value => value + 1);
+    }, ADVANCE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isRunning, lightsPlacing, isPlacing, showsPlacing, isDone, index]);
+
   /**
    * 아직 해보지 않았을 때 적어 두는 권유.
    *
@@ -391,8 +428,9 @@ export default function EditorCoachmark({
   const setActiveTarget = tour?.setActiveTarget;
   useEffect(() => {
     if (!setActiveTarget) return;
-    setActiveTarget(isRunning ? step?.target ?? null : null);
-  }, [setActiveTarget, isRunning, step]);
+    // 놓는 동안에는 비워 두었다가, 그만두면 다시 알려 접힌 목록을 펴게 한다.
+    setActiveTarget(isRunning && !showsPlacing ? step?.target ?? null : null);
+  }, [setActiveTarget, isRunning, step, showsPlacing]);
 
   useEffect(
     () => () => {
@@ -437,14 +475,16 @@ export default function EditorCoachmark({
   if (!shown) return null;
   // 넘어가는 중에 한 번 더 눌러도 한 단계씩만 간다 - 보이는 단계와 다르면 막는다.
   const isSettled = view.index === index;
+  // 놓는 동안에는 시범을 멈추고, 카드와 빈 시간과 취소가 있는 시간표를 통째로 밝힌다.
+  const placingRect = placingIndex === view.index ? view.extraRect : null;
 
   return (
     <CoachmarkOverlay
-      step={shown}
+      step={placingRect ? { ...shown, demo: undefined } : shown}
       index={view.index}
       total={plan.length}
-      rect={view.rect}
-      extraRect={view.extraRect}
+      rect={placingRect ?? view.rect}
+      extraRect={placingRect ? null : view.extraRect}
       hostSize={view.host}
       practiceHint={isSettled ? practiceHint : shownHint.current}
       onNext={isSettled ? handleNext : noop}
