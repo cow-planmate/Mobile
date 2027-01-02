@@ -29,7 +29,7 @@ const render = (places: unknown[], onSelect = jest.fn()) => {
     tree = renderer.create(
       <PlaceTimeModal
         visible
-        placeName="해녀박물관"
+        place={{ id: 'p', name: '해녀박물관', type: '관광지' } as any}
         day={
           {
             dayNumber: 1,
@@ -43,35 +43,44 @@ const render = (places: unknown[], onSelect = jest.fn()) => {
       />,
     );
   });
-  const labels = [
+  const label = (pattern: RegExp) => [
     ...new Set(
       tree.root
-        .findAll(node => /넣기$/.test(node.props.accessibilityLabel ?? ''))
-        .map(node => node.props.accessibilityLabel),
+        .findAll(node => pattern.test(node.props.accessibilityLabel ?? ''))
+        .map(node => node.props.accessibilityLabel as string),
     ),
   ];
-  return { tree, labels };
+  const press = (name: string) =>
+    act(() =>
+      tree.root
+        .findAll(
+          node =>
+            node.props.accessibilityLabel === name &&
+            typeof node.props.onPress === 'function',
+        )[0]
+        .props.onPress(),
+    );
+  return { tree, label, press };
 };
 
 describe('넣을 시간 창', () => {
-  it('짧은 빈 시간과 앞 장소를 함께 알려 주고, 누르면 그 시간을 넘긴다', () => {
+  it('빈 시간을 앞 장소별로 묶고, 고른 시간에 넣는다', () => {
     const onSelect = jest.fn();
-    const { tree, labels } = render(
+    const { tree, label, press } = render(
       [
         place('자매국수', '09:00:00', '11:00:00'),
         place('광치기해변', '11:15:00', '12:00:00'),
       ],
       onSelect,
     );
-    expect(labels).toEqual([
-      '11:00부터 11:15까지, 빈 시간이 15분뿐이라 짧게 넣어요, 넣기',
-      '12:00부터 13:00까지, 광치기해변 바로 다음, 넣기',
+    expect(label(/비어 있어요$/)).toEqual([
+      '자매국수 다음, 15분 비어 있어요',
+      '광치기해변 다음, 1시간 비어 있어요',
     ]);
-    act(() =>
-      tree.root
-        .findAllByProps({ accessibilityLabel: labels[1] })[0]
-        .props.onPress(),
-    );
+    // 처음에는 맨 앞 시간이 골라져 있다.
+    expect(label(/넣기$/)).toEqual(['11:00부터 11:15까지 넣기']);
+    press('12:00부터 13:00까지');
+    press('12:00부터 13:00까지 넣기');
     expect(onSelect.mock.calls[0].map((t: string) => t.slice(0, 5))).toEqual([
       '12:00',
       '13:00',
@@ -80,8 +89,8 @@ describe('넣을 시간 창', () => {
   });
 
   it('빈 시간이 없으면 안내를 보인다', () => {
-    const { tree, labels } = render([place('섭지코지', '09:00:00', '13:00:00')]);
-    expect(labels).toEqual([]);
+    const { tree, label } = render([place('섭지코지', '09:00:00', '13:00:00')]);
+    expect(label(/넣기$/)).toEqual([]);
     expect(
       tree.root
         .findAllByType(Text)

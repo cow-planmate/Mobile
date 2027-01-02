@@ -180,7 +180,7 @@ const TimelineTabScreen = React.memo(() => {
       {selectedDay && (
         <PlaceTimeModal
           visible={isPlacing && isScreenReaderOn}
-          placeName={pendingPlace?.name ?? ''}
+          place={pendingPlace}
           day={selectedDay}
           onSelect={(startTime, endTime) =>
             onPlaceAt?.(pendingPlace, startTime, endTime)
