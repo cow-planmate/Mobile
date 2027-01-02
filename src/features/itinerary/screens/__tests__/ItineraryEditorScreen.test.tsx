@@ -11,6 +11,10 @@ import {
 import axios from 'axios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+jest.mock('../../../../utils/toast', () => ({
+  ...jest.requireActual('../../../../utils/toast'),
+  showToastAfterClose: jest.fn(),
+}));
 jest.mock('../../components/PlaceDetailSheet', () => () => null);
 jest.mock('@react-navigation/material-top-tabs', () => {
   const React = require('react');
@@ -264,6 +268,8 @@ function ItineraryEditorScreen(
 }
 import EditAccessGate from '../../components/EditAccessGate';
 import PlaceEditModal from '../../components/PlaceEditModal';
+import { createTempPlaceId } from '../../utils/planSyncPayload';
+import { showToastAfterClose } from '../../../../utils/toast';
 import PlaceDetailSheet from '../../components/PlaceDetailSheet';
 import { Day } from '../../contexts/ItineraryContext';
 
@@ -303,6 +309,7 @@ jest.mock('../../../../contexts/WebSocketContext', () => ({
 const mockItinerary = {
   updatePlaceMemo: jest.fn(),
   updatePlaceDetails: jest.fn(),
+  addPlaceToDay: jest.fn(),
   settleOfflineOverlaps: jest.fn(),
   captureLocalEdits: () => ({ days: [], unsent: [], messages: [] }),
   restoreLocalEdits: () => false,
@@ -1156,6 +1163,80 @@ describe('ItineraryEditorScreen Component', () => {
     });
     await act(async () => {
       tree!.unmount();
+    });
+  });
+
+  describe('창을 연 사이 장소가 바뀌었을 때', () => {
+    const openThenChange = async (place: any, places: any[]) => {
+      mockItineraryEditor.days = [{ ...mockDays[0], places: [place] }];
+      mockItineraryEditor.selectedDay = mockItineraryEditor.days[0];
+      const navigation = {
+        addListener: jest.fn(() => jest.fn()),
+        goBack: jest.fn(),
+        navigate: jest.fn(),
+        setParams: jest.fn(),
+      } as any;
+      const route = { params: { planId: 'plan-123' } } as any;
+      const screen = () => (
+        <ItineraryEditorScreen route={route} navigation={navigation} />
+      );
+      let tree!: renderer.ReactTestRenderer;
+      await act(async () => {
+        tree = renderer.create(screen());
+      });
+      await act(async () =>
+        tree.root
+          .findByType(ItineraryEditorScreenView)
+          .props.onOpenDetail(place),
+      );
+      mockItineraryEditor.days = [{ ...mockDays[0], places }];
+      await act(async () => tree.update(screen()));
+      mockItinerary.updatePlaceDetails.mockClear();
+      mockItineraryEditor.handleDeletePlace.mockClear();
+      (showToastAfterClose as jest.Mock).mockClear();
+      return tree;
+    };
+    const place = mockDays[0].places[0];
+
+    it('다른 사람이 지운 장소는 저장하지 못했다고 알린다', async () => {
+      const tree = await openThenChange(place, []);
+      await act(async () =>
+        tree.root
+          .findByType(PlaceEditModal)
+          .props.onSave({ ...place, memo: '메모', overnightEndTime: '01:00' }),
+      );
+      expect(mockItinerary.updatePlaceDetails).not.toHaveBeenCalled();
+      expect(mockItinerary.addPlaceToDay).not.toHaveBeenCalled();
+      expect(showToastAfterClose).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'error', text1: '저장하지 못했어요' }),
+      );
+      expect(tree.root.findAllByType(PlaceEditModal)).toHaveLength(0);
+      await act(async () => tree.unmount());
+    });
+
+    it('이미 지워진 장소를 또 삭제하면 되돌리기를 주지 않는다', async () => {
+      const tree = await openThenChange(place, []);
+      await act(async () =>
+        tree.root.findByType(PlaceEditModal).props.onDelete(place.id),
+      );
+      expect(mockItineraryEditor.handleDeletePlace).toHaveBeenCalledWith(
+        place.id,
+      );
+      await act(async () => tree.unmount());
+    });
+
+    it('그사이 서버 번호를 받은 장소는 새 번호로 저장한다', async () => {
+      const added = { ...place, id: createTempPlaceId(), placeRefId: '100' };
+      const tree = await openThenChange(added, [{ ...added, id: '77' }]);
+      await act(async () =>
+        tree.root
+          .findByType(PlaceEditModal)
+          .props.onSave({ ...added, memo: '메모' }),
+      );
+      expect(mockItinerary.updatePlaceDetails).toHaveBeenCalledWith(0, '77', {
+        memo: '메모',
+      });
+      await act(async () => tree.unmount());
     });
   });
 

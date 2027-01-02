@@ -42,9 +42,10 @@ import {
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
 } from '../../../utils/timeUtils';
-import { toLocalTime } from '../utils/planSyncPayload';
+import { isTempPlaceId, toLocalTime } from '../utils/planSyncPayload';
 import type { TimeTableDtoPayload } from '../utils/planSyncPayload';
 import { getDisplayErrorMessage } from '../../../utils/errorHandler';
+import { showToastAfterClose } from '../../../utils/toast';
 import {
   buildScheduleEditSync,
   mergeScheduleEditDays,
@@ -740,8 +741,39 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     ],
   );
 
+  /** 창을 연 뒤 다른 사람이 지웠으면 없다. 서버 번호를 받기 전에 연 장소는 새 번호로 찾는다. */
+  const findLivePlace = useCallback(
+    (place: Place) => {
+      const places = days[selectedDayIndex]?.places ?? [];
+      return (
+        places.find(p => p.id === place.id) ??
+        (isTempPlaceId(place.id)
+          ? places.find(
+              p =>
+                p.placeRefId === place.placeRefId &&
+                p.startTime === place.startTime,
+            )
+          : undefined)
+      );
+    },
+    [days, selectedDayIndex],
+  );
+
   const handlePlaceSave = useCallback(
-    (updatedPlace: any) => {
+    (savedPlace: any) => {
+      const livePlace = findLivePlace(editingPlace);
+      if (!livePlace) {
+        setPlaceEditModalVisible(false);
+        setEditingPlace(null);
+        showToastAfterClose({
+          type: 'error',
+          text1: '저장하지 못했어요',
+          text2: '다른 사람이 이 장소를 삭제했어요',
+          position: 'top',
+        });
+        return;
+      }
+      const updatedPlace = { ...savedPlace, id: livePlace.id };
       // 자정을 넘기는 장소: 오늘은 24:00까지, 나머지는 다음 일차 00:00부터 이어 넣는다.
       if (updatedPlace.overnightEndTime) {
         if (!days[selectedDayIndex + 1]) return;
@@ -789,6 +821,7 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     [
       updatePlaceDetails,
       continueOnNextDay,
+      findLivePlace,
       days,
       selectedDayIndex,
       editingPlace,
@@ -1303,7 +1336,12 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
             setEditingPlace(null);
           }}
           onSave={handlePlaceSave}
-          onDelete={handleDeletePlaceWithUndo}
+          onDelete={placeId => {
+            const livePlace = findLivePlace(editingPlace);
+            // 이미 지워진 장소면 되돌리기를 주지 않는다. 누르면 내가 그전에 한 편집이 취소된다.
+            if (livePlace) handleDeletePlaceWithUndo(livePlace.id);
+            else handleDeletePlace(placeId);
+          }}
           onShowDetail={
             editingPlace?.placeRefId
               ? () => {
