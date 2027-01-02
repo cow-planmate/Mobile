@@ -37,3 +37,18 @@ describe('updateNickname', () => {
     expect(AsyncStorage.setItem).not.toHaveBeenCalled();
   });
 });
+
+describe('updateProfileImage', () => {
+  it('사진을 바꾸거나 지우면 화면과 기기에 저장한 값을 함께 바꾼다', async () => {
+    useAuthStore.setState({ user });
+    for (const profileImageUrl of ['https://img.test/a.jpg', '']) {
+      await useAuthStore.getState().updateProfileImage(profileImageUrl);
+      const next = { ...user, profileImageUrl };
+      expect(useAuthStore.getState().user).toEqual(next);
+      expect(AsyncStorage.setItem).toHaveBeenLastCalledWith(
+        'user',
+        JSON.stringify(next),
+      );
+    }
+  });
+});

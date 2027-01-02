@@ -50,6 +50,7 @@ describe('Auth Store - Social Login & Complete', () => {
       userId: '3f6c1b7e-0000-4000-8000-000000000001',
       nickname: '소셜가입자',
       email: 'social@example.com',
+      profileImageUrl: '',
     });
     expect(AsyncStorage.multiSet).toHaveBeenCalled();
   });
@@ -97,6 +98,7 @@ describe('Auth Store - Social Login & Complete', () => {
       userId: 'user-1',
       nickname: '구글회원',
       email: 'google@example.com',
+      profileImageUrl: '',
     });
     expect(useAuthStore.getState().lastLoginMethod).toBe('google');
     expect(AsyncStorage.multiSet).toHaveBeenCalled();
@@ -169,6 +171,7 @@ describe('Auth Store - Social Login & Complete', () => {
       userId: 456,
       nickname: '소셜가입완료',
       email: 'social@example.com',
+      profileImageUrl: '',
     });
     expect(AsyncStorage.multiSet).toHaveBeenCalled();
   });
@@ -181,6 +184,7 @@ describe('Auth Store - Social Login & Complete', () => {
         userId: 789,
         nickname: '일반가입자',
         email: 'user@example.com',
+        profileImageUrl: 'https://img.test/me.jpg',
       },
     };
 
@@ -202,6 +206,7 @@ describe('Auth Store - Social Login & Complete', () => {
       userId: 789,
       nickname: '일반가입자',
       email: 'user@example.com',
+      profileImageUrl: 'https://img.test/me.jpg',
     });
     expect(AsyncStorage.multiSet).toHaveBeenCalled();
   });

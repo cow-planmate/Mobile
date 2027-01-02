@@ -1,13 +1,14 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import Header from '../Header';
+import FallbackImage from '../FallbackImage';
 import { useProfileLoginSheetStore } from '../../../store/useProfileLoginSheetStore';
 import { Modal, StyleSheet } from 'react-native';
 import { normalize } from '../../../utils/normalize';
 
 const mockLogout = jest.fn();
 const mockDisconnect = jest.fn();
-let mockUser: { userId: string } | null = { userId: 'u1' };
+let mockUser: { userId: string; profileImageUrl?: string } | null = { userId: 'u1' };
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
@@ -77,6 +78,25 @@ describe('Header Component', () => {
       tree.root.findByProps({ accessibilityLabel: '로그인' }).props.onPress(),
     );
     expect(useProfileLoginSheetStore.getState().visible).toBe(true);
+    act(() => tree.unmount());
+  });
+
+  it.each([
+    ['https://img.test/me.jpg', 'https://img.test/me.jpg'],
+    ['', 'mock-avatar-url'],
+  ])('올린 사진이 %p이면 위쪽 그림으로 %s를 쓴다', async (saved, shown) => {
+    mockUser = { userId: 'u1', profileImageUrl: saved };
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <Header
+          email="a@b.c"
+          onNotificationPress={jest.fn()}
+          onNavigateProfile={jest.fn()}
+        />,
+      );
+    });
+    expect(tree.root.findByType(FallbackImage).props.uri).toBe(shown);
     act(() => tree.unmount());
   });
 

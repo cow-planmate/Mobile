@@ -30,6 +30,7 @@ const mockShowAlert = jest.fn();
 const mockDisconnect = jest.fn();
 const mockClearSession = jest.fn();
 const mockUpdateNickname = jest.fn();
+const mockUpdateProfileImage = jest.fn();
 const mockRevokeRefreshToken = jest.fn();
 const mockSetQueryData = jest.fn();
 const mockInvalidateQueries = jest.fn();
@@ -61,6 +62,7 @@ jest.mock('../../../../store/useAuthStore', () => ({
       selector({
         user: { userId: 'user-1' },
         updateNickname: mockUpdateNickname,
+        updateProfileImage: mockUpdateProfileImage,
       }),
     {
       getState: () => ({

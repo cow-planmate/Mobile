@@ -24,6 +24,7 @@ import { useWebSocket } from '../../contexts/WebSocketContext';
 import { normalize } from '../../utils/normalize';
 import { FIXED_SLOT_TEXT_SCALE, useTextScale } from '../../utils/textScale';
 import gravatarUrl from '../../utils/gravatarUrl';
+import { resolveAvatarUrl } from '../../features/community/utils/avatar';
 import FallbackImage from './FallbackImage';
 import Logo from './Logo';
 import { TOP_BAR_METRICS } from './BackTopBar';
@@ -55,6 +56,10 @@ const Header: React.FC<HeaderProps> = ({
   const navigation = useNavigation<any>();
   const logout = useAuthStore(state => state.logout);
   const user = useAuthStore(state => state.user);
+  // 올린 사진이 있으면 그것을, 없으면 이메일로 만든 그림을 쓴다.
+  const avatarUri =
+    resolveAvatarUrl(user?.profileImageUrl) ??
+    (email ? gravatarUrl(email, 100) : null);
   const { data: unreadMessages = 0 } = useUnreadMessageCount(!!user);
   const openLoginSheet = useProfileLoginSheetStore(state => state.open);
   const { disconnect } = useWebSocket();
@@ -257,7 +262,7 @@ const Header: React.FC<HeaderProps> = ({
                 ]}
               >
                 <FallbackImage
-                  uri={email ? gravatarUrl(email, 100) : null}
+                  uri={avatarUri}
                   style={styles.avatarImage}
                   accessible={false}
                   fallback={<UserIcon size={normalize(14)} color={'#646B78'} />}
@@ -310,7 +315,7 @@ const Header: React.FC<HeaderProps> = ({
             <View style={styles.accountInfo}>
               <View style={styles.accountAvatar}>
                 <FallbackImage
-                  uri={email ? gravatarUrl(email, 80) : null}
+                  uri={avatarUri}
                   style={styles.avatarImage}
                   accessible={false}
                   fallback={<UserIcon size={normalize(18)} color={'#646B78'} />}

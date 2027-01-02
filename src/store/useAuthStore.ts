@@ -23,6 +23,8 @@ export interface User {
   userId: string;
   nickname: string;
   email: string;
+  /** 올린 프로필 사진. 없으면 빈 값이고, 이 값을 저장하기 전에 로그인한 기기에는 아예 없다. */
+  profileImageUrl?: string;
 }
 
 export type LoginMethod = 'email' | 'google';
@@ -40,6 +42,8 @@ interface AuthState {
   setUser: (user: User | null) => void;
   /** 닉네임이 바뀌었을 때 화면과 기기에 저장해 둔 로그인 정보를 함께 고친다. */
   updateNickname: (nickname: string) => Promise<void>;
+  /** 프로필 사진이 바뀌었을 때 화면과 기기에 저장해 둔 로그인 정보를 함께 고친다. */
+  updateProfileImage: (profileImageUrl: string) => Promise<void>;
 
   initialize: () => Promise<void>;
 
@@ -102,7 +106,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (Number.isFinite(receivedAtMs)) {
           observeAccessToken(token, receivedAtMs);
         }
-        set({ user: JSON.parse(userJson) });
+        const savedUser: User = JSON.parse(userJson);
+        set({ user: savedUser });
+        // 사진 주소를 저장하기 전에 로그인한 기기는 한 번만 받아 채운다.
+        if (savedUser.profileImageUrl === undefined) {
+          axios
+            .get(resolveApiUrl('/api/user/profile'))
+            .then(({ data }) => {
+              if (get().user?.userId !== savedUser.userId) return undefined;
+              return get().updateProfileImage(data?.profileImageUrl || '');
+            })
+            .catch(() => {});
+        }
       }
       if (lastMethod === 'email' || lastMethod === 'google') {
         set({ lastLoginMethod: lastMethod });
@@ -142,6 +157,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         userId,
         nickname,
         email: userEmail,
+        profileImageUrl,
       } = data;
 
       if (accessToken && refreshToken && userId) {
@@ -150,6 +166,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           userId,
           nickname: nickname || '사용자',
           email: userEmail || email,
+          profileImageUrl: profileImageUrl || '',
         };
 
         await setRefreshToken(refreshToken);
@@ -193,6 +210,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         userId,
         nickname: nickname || '사용자',
         email: email || '',
+        profileImageUrl: response.data.profileImageUrl || '',
       };
 
       const receivedAtMs = Date.now();
@@ -245,6 +263,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         userId: login.userId,
         nickname: login.nickname || '사용자',
         email: login.email || '',
+        profileImageUrl: login.profileImageUrl || '',
       };
 
       const receivedAtMs = Date.now();
@@ -284,6 +303,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           userId,
           nickname: nickname || '사용자',
           email: email || data.email || '',
+          profileImageUrl: response.data.profileImageUrl || '',
         };
 
         await setRefreshToken(refreshToken);
@@ -320,6 +340,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await AsyncStorage.setItem('user', JSON.stringify(nextUser));
     } catch (error) {
       console.error('Failed to save nickname:', error);
+    }
+  },
+
+  updateProfileImage: async profileImageUrl => {
+    const { user } = get();
+    if (!user || user.profileImageUrl === profileImageUrl) return;
+
+    const nextUser = { ...user, profileImageUrl };
+    set({ user: nextUser });
+    try {
+      await AsyncStorage.setItem('user', JSON.stringify(nextUser));
+    } catch (error) {
+      console.error('Failed to save profile image:', error);
     }
   },
 

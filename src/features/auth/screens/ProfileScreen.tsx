@@ -86,12 +86,19 @@ export default function ProfileScreen({ route }: any) {
   }, [refetch]);
   const authUser = useAuthStore(state => state.user);
   const updateNickname = useAuthStore(state => state.updateNickname);
+  const updateProfileImage = useAuthStore(state => state.updateProfileImage);
   const nickname = data?.name;
+  const profileImageUrl = data?.profileImageUrl;
 
   // 상단바 메뉴는 로그인할 때 저장한 닉네임을 쓴다. 여기서 바꾸거나 웹에서 바꾼 이름을 맞춰 둔다.
   useEffect(() => {
     if (nickname) void updateNickname(nickname);
   }, [nickname, updateNickname]);
+
+  // 사진도 같은 이유로 맞춰 둔다. 지웠으면 빈 값이 온다.
+  useEffect(() => {
+    if (profileImageUrl !== undefined) void updateProfileImage(profileImageUrl);
+  }, [profileImageUrl, updateProfileImage]);
 
   const [isThemeModalVisible, setThemeModalVisible] = useState(false);
   const [isPasswordModalVisible, setPasswordModalVisible] = useState(false);
@@ -360,9 +367,9 @@ export default function ProfileScreen({ route }: any) {
 
     setIsProfileImageUpdating(true);
     try {
-      const profileImageUrl = await uploadProfileImage(selected.file);
+      const uploadedUrl = await uploadProfileImage(selected.file);
       await FastImage.clearMemoryCache();
-      patchProfile({ profileImageUrl });
+      patchProfile({ profileImageUrl: uploadedUrl });
       Toast.show({
         type: 'success',
         text1: '프로필 사진을 변경했어요',
