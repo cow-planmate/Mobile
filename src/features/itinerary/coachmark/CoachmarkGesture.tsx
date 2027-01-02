@@ -44,9 +44,11 @@ const BLOCK = CATEGORY_COLORS[0];
 
 /** 손가락 자국의 지름. 진짜 손끝만 하게 둔다 - 더 크면 짚은 것을 가린다. */
 const DOT = 30;
-/** 들려 가는 카드의 크기. */
+/** 들려 가는 카드의 크기. 실제로 끌 때 손끝 위에 뜨는 카드와 같다. */
 const CARD_W = 210;
-const CARD_H = 58;
+const CARD_H = 64;
+/** 카드 아랫변과 손끝 가운데 사이. 카드가 손가락에 가리지 않게 띄운다. */
+const CARD_LIFT = 21;
 
 /** 한 바퀴에 걸리는 시간(ms). 눌렀다 끌고 놓고 쉬는 데까지다. */
 const CYCLE_MS = 2900;
@@ -190,6 +192,17 @@ export default function CoachmarkGesture({
     inputRange: [0, PRESS_IN, DRAG_TO, DRAG_TO + 0.06],
     outputRange: [0, 1, 1, 0],
   });
+  /** 놓을 자리는 시간표에 가까워지면 나타나고, 놓는 순간 블록으로 바뀐다. */
+  const landingOpacity = progress.interpolate({
+    inputRange: [
+      0,
+      DRAG_FROM + (DRAG_TO - DRAG_FROM) * 0.5,
+      DRAG_FROM + (DRAG_TO - DRAG_FROM) * 0.7,
+      DRAG_TO,
+      DRAG_TO + 0.06,
+    ],
+    outputRange: [0, 0, 1, 1, 0],
+  });
   const droppedOpacity = progress.interpolate({
     inputRange: [0, DRAG_TO, DRAG_TO + 0.06, FADE_FROM, FADE_TO],
     outputRange: [0, 0, 1, 1, 0],
@@ -197,24 +210,21 @@ export default function CoachmarkGesture({
 
   const cardAt = {
     left: start.left + DOT / 2 - CARD_W / 2,
-    top: start.top + DOT / 2 - CARD_H / 2,
+    top: start.top + DOT / 2 - CARD_LIFT - CARD_H,
   };
 
-  // 늘어나는 자리는 아래를 붙박아 둔 채 위로 자란다. 높이를 직접 바꾸는 대신
-  // 눌러 편 비율을 쓰고, 줄어든 만큼 내려 밀어 아랫변을 제자리에 둔다 -
-  // 그래야 네이티브 쪽에서 그려져 끊기지 않는다.
+  // 늘어나는 자리는 점선 상자를 제 크기로 그려 두고 잘린 창 안에서 밀어 보인다.
+  // 높이를 눌러 펴면 점선과 모서리가 함께 찌그러진다.
   const grow = Math.abs(trip.dy);
 
   return (
     <>
-      {/* 끈 만큼 옅게 늘어난다. 진하게 칠하면 흉내가 진짜 블록처럼 보여
-          어느 쪽이 지금 것인지 흐려진다. */}
+      {/* 끈 만큼 늘어날 자리. 장소를 놓을 자리와 같은 점선 상자로 보여 준다. */}
       {demo.kind === 'grow' && (
         <Animated.View
           pointerEvents="none"
           style={[
             styles.grow,
-            trip.dy < 0 ? styles.growUp : styles.growDown,
             {
               left: rect.x,
               top: trip.dy < 0 ? rect.y - grow : rect.y + rect.height,
@@ -222,25 +232,44 @@ export default function CoachmarkGesture({
               height: grow,
               opacity: progress.interpolate({
                 inputRange: [0, PRESS_IN, FADE_FROM, FADE_TO],
-                outputRange: [0, 0.45, 0.45, 0],
+                outputRange: [0, 1, 1, 0],
               }),
-              transform: [
-                {
-                  translateY: progress.interpolate({
-                    inputRange: travel.inputRange,
-                    outputRange: travel.gone.map(
-                      gone =>
-                        ((trip.dy < 0 ? 1 : -1) * (grow * (1 - gone))) / 2,
-                    ),
-                  }),
-                },
-                {
-                  scaleY: progress.interpolate({
-                    inputRange: travel.inputRange,
-                    outputRange: travel.gone,
-                  }),
-                },
-              ],
+            },
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.landing,
+              styles.fill,
+              {
+                transform: [
+                  {
+                    translateY: progress.interpolate({
+                      inputRange: travel.inputRange,
+                      outputRange: travel.gone.map(
+                        gone => (trip.dy < 0 ? 1 : -1) * grow * (1 - gone),
+                      ),
+                    }),
+                  },
+                ],
+              },
+            ]}
+          />
+        </Animated.View>
+      )}
+
+      {/* 놓을 자리. 실제로 끌 때와 같은 점선 상자다. */}
+      {demo.kind === 'carry' && !!trip.drop && (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.landing,
+            {
+              left: trip.drop.x,
+              top: trip.drop.y,
+              width: trip.drop.width,
+              height: trip.drop.height,
+              opacity: landingOpacity,
             },
           ]}
         />
@@ -264,11 +293,11 @@ export default function CoachmarkGesture({
             { opacity: droppedOpacity },
           ]}
         >
-          <View style={styles.droppedBar} />
-          <View style={styles.droppedLines}>
-            <View style={styles.droppedLine} />
-            <View style={[styles.droppedLine, styles.lineShort]} />
+          <View style={styles.badgeRow}>
+            <View style={styles.badge} />
+            <View style={styles.timeLine} />
           </View>
+          <View style={[styles.nameLine, styles.droppedName]} />
         </Animated.View>
       )}
 
@@ -281,16 +310,15 @@ export default function CoachmarkGesture({
             cardAt,
             {
               opacity: carriedOpacity,
-              // 손에 들려 살짝 기운다. moving과 한 묶음이어야 둘 다 걸린다.
-              transform: [...moving.transform, { rotate: '-2deg' }],
             },
+            moving,
           ]}
         >
-          <View style={styles.cardThumb} />
-          <View style={styles.cardLines}>
-            <View style={styles.cardLine} />
-            <View style={[styles.cardLine, styles.lineShort]} />
+          <View style={styles.badgeRow}>
+            <View style={styles.badge} />
+            <View style={[styles.timeLine, styles.cardTime]} />
           </View>
+          <View style={[styles.nameLine, styles.cardName]} />
         </Animated.View>
       )}
 
@@ -374,79 +402,73 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: CARD_W,
     height: CARD_H,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    justifyContent: 'center',
+    gap: 9,
     paddingHorizontal: 10,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
     backgroundColor: COLORS.white,
-    elevation: 8,
   },
-  cardThumb: {
-    width: 38,
-    height: 38,
-    borderRadius: 8,
-    backgroundColor: COLORS.border,
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
-  cardLines: {
-    flex: 1,
-    gap: 7,
+  badge: {
+    width: 40,
+    height: 18,
+    borderRadius: 6,
+    backgroundColor: BLOCK.badgeBg,
   },
-  cardLine: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.border,
-  },
-  lineShort: {
-    width: '55%',
-  },
-  // 놓이는 블록은 시간표의 진짜 블록과 같은 모양이다 - 흰 면에 갈래 색 막대 하나.
-  dropped: {
-    position: 'absolute',
-    width: CARD_W,
-    height: CARD_H,
-    borderRadius: TIMELINE_BLOCK_RADIUS,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.white,
-    elevation: 4,
-  },
-  droppedBar: {
-    position: 'absolute',
-    left: 12,
-    top: 13,
-    width: 3,
-    height: 30,
-    borderRadius: 2,
-    backgroundColor: BLOCK.border,
-  },
-  droppedLines: {
-    gap: 7,
-    paddingTop: 14,
-    paddingLeft: 26,
-    paddingRight: 24,
-  },
-  droppedLine: {
+  timeLine: {
+    width: 84,
     height: 8,
     borderRadius: 4,
     backgroundColor: COLORS.borderStrong,
   },
-  grow: {
+  cardTime: {
+    backgroundColor: '#B8C7FF',
+  },
+  nameLine: {
+    height: 10,
+    borderRadius: 4,
+    backgroundColor: COLORS.borderStrong,
+  },
+  cardName: {
+    width: '62%',
+  },
+  droppedName: {
+    width: '46%',
+  },
+  // 놓이는 블록은 시간표의 진짜 블록과 같은 모양이다.
+  dropped: {
     position: 'absolute',
+    width: CARD_W,
+    height: CARD_H,
+    gap: 9,
+    padding: 12,
+    borderRadius: TIMELINE_BLOCK_RADIUS,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     backgroundColor: COLORS.white,
   },
-  growUp: {
-    borderTopWidth: 2,
-    borderTopColor: BLOCK.border,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
+  landing: {
+    position: 'absolute',
+    borderRadius: 12,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: COLORS.primary,
+    backgroundColor: '#DBE3FA',
   },
-  growDown: {
-    borderBottomWidth: 2,
-    borderBottomColor: BLOCK.border,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
+  fill: {
+    left: 0,
+    top: 0,
+    width: '100%',
+    height: '100%',
+  },
+  grow: {
+    position: 'absolute',
+    overflow: 'hidden',
   },
 });
