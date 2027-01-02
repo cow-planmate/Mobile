@@ -910,6 +910,8 @@ export const styles = StyleSheet.create({
   editorBody: {
     flex: 1,
     minHeight: 0,
+    // 끄는 동안 아래로 밀어 내린 시트가 휴대폰 아래쪽 버튼 자리에 비치지 않게 자른다.
+    overflow: 'hidden',
   },
   editorTimeline: {
     flex: 1,
