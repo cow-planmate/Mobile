@@ -135,7 +135,7 @@ export const EDITOR_COACHMARK_STEPS: readonly CoachmarkStep[] = [
   {
     target: 'placeSheet',
     title: '장소 담기',
-    body: '갈래를 고르고 장소를 꾹 눌러 시간표에 놓아요. 손잡이를 끌면 목록이 넓어져요.',
+    body: '장소를 누르고 카드를 시간표에 끌어다 놓아요. 꾹 눌러 바로 끌어도 돼요.',
     shape: 'rounded',
     padding: 0,
     // 장소 한 줄을 꾹 눌러 시간표에 놓는 데까지. 말풍선은 위로 치워 둔다 -
