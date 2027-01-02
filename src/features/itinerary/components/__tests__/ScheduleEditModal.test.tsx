@@ -81,13 +81,13 @@ describe('ScheduleEditModal', () => {
   it('처음에는 저장 버튼이 꺼져 있다', () => {
     const { button, texts } = mount();
     expect(button('변경 저장').props.disabled).toBe(true);
-    expect(texts()).toContain('1월 9일(토)까지');
+    expect(texts()).toContain('장소 2곳');
   });
 
   it('일수를 바꿔도 버튼을 누르기 전에는 저장하지 않는다', () => {
     const { press, onConfirm, texts } = mount();
-    press('하루 늘리기');
-    expect(texts()).toContain('1월 10일(일)까지');
+    press('하루 추가');
+    expect(texts()).toContain('새로 추가');
     expect(onConfirm).not.toHaveBeenCalled();
     press('4박 5일로 변경');
     expect(onConfirm).toHaveBeenCalledTimes(1);
@@ -97,15 +97,15 @@ describe('ScheduleEditModal', () => {
 
   it('줄였다가 다시 늘리면 원래 일정으로 돌아온다', () => {
     const { press, button } = mount();
-    press('하루 줄이기');
-    press('하루 늘리기');
+    press('마지막 날 빼기');
+    press('하루 추가');
     expect(button('변경 저장').props.disabled).toBe(true);
   });
 
   it('장소가 있는 날이 사라지면 저장 전에 한 번 더 묻는다', () => {
     const { press, onConfirm, texts } = mount();
-    press('하루 줄이기');
-    expect(texts()).toContain('4일차 장소 2곳 삭제');
+    press('마지막 날 빼기');
+    expect(texts()).toContain('장소 2곳 삭제');
     press('2박 3일로 변경');
     expect(onConfirm).not.toHaveBeenCalled();
     const { title, message, buttons } = mockShowAlert.mock.calls[0][0];
@@ -115,12 +115,25 @@ describe('ScheduleEditModal', () => {
     expect(savedDates(onConfirm)).toHaveLength(3);
   });
 
+  it('빠지는 날은 목록에 남고, 되돌리면 그 날까지 되살아난다', () => {
+    const { press, button, onConfirm } = mount();
+    press('마지막 날 빼기');
+    press('마지막 날 빼기');
+    press('마지막 날 빼기');
+    expect(() => button('2일차 시간 바꾸기')).toThrow();
+    press('3일차 되돌리기');
+    button('3일차 시간 바꾸기');
+    button('4일차 되돌리기');
+    press('2박 3일로 변경');
+    act(() => mockShowAlert.mock.calls[0][0].buttons[1].onPress());
+    expect(savedDates(onConfirm)).toHaveLength(3);
+  });
+
   it('일수는 1일과 14일에서 멈춘다', () => {
     const one = mount([day(6)]);
-    expect(one.button('하루 줄이기').props.disabled).toBe(true);
+    expect(one.button('마지막 날 빼기').props.disabled).toBe(true);
     const full = mount(Array.from({ length: 14 }, (_, i) => day(i + 1)));
-    expect(full.button('하루 늘리기').props.disabled).toBe(true);
-    expect(full.texts()).toContain('최대 14일까지 만들 수 있어요');
+    expect(full.button('최대 14일').props.disabled).toBe(true);
   });
 
   it('출발일을 고르면 전체 날짜가 함께 옮겨진다', () => {
@@ -160,9 +173,8 @@ describe('ScheduleEditModal', () => {
     expect(button('변경 저장').props.disabled).toBe(true);
   });
 
-  it('시작을 고르면 이어서 종료를 고르고, 완료해야 반영된다', () => {
+  it('시작을 고르면 이어서 종료를 고르고, 목록에 바로 반영된다', () => {
     const { press, turn, texts, onConfirm } = mount();
-    press('하루 시간 바꾸기');
     press('1일차 시간 바꾸기');
     expect(texts()).toContain('1일차 시작 시간');
     turn('시', 'increment');
@@ -171,7 +183,7 @@ describe('ScheduleEditModal', () => {
     turn('시', 'increment', 4);
     press('시간 선택');
     expect(texts()).toContain('10:00 ~ 24:00');
-    press('완료');
+    expect(texts()).toContain('장소 없음 · 시간 변경');
     press('하루 시간 변경');
     expect(onConfirm.mock.calls[0][0][0]).toMatchObject({
       startTime: '10:00:00',
@@ -181,7 +193,6 @@ describe('ScheduleEditModal', () => {
 
   it('검증에 걸린 시간은 화면에도 남기지 않는다', () => {
     const { press, turn, texts } = mount();
-    press('하루 시간 바꾸기');
     press('1일차 시간 바꾸기');
     turn('시', 'decrement', 10);
     press('시간 선택');
@@ -194,7 +205,6 @@ describe('ScheduleEditModal', () => {
 
   it('5분 단위가 아닌 시각도 그대로 열린다', () => {
     const { tree, press } = mount([{ ...day(6), startTime: '09:07:00' }]);
-    press('하루 시간 바꾸기');
     press('1일차 시간 바꾸기');
     const minute = tree.root.findAll(
       n => n.props.accessibilityLabel === '분' && n.props.accessibilityValue,
@@ -204,7 +214,6 @@ describe('ScheduleEditModal', () => {
 
   it('돌려서 멈춘 자리의 시각을 쓴다', () => {
     const { tree, press, texts } = mount([day(6)]);
-    press('하루 시간 바꾸기');
     press('1일차 시간 바꾸기');
     const wheel = tree.root
       .findAll(
@@ -224,7 +233,7 @@ describe('ScheduleEditModal', () => {
 
   it('누르는 곳은 44 이상이다', () => {
     const { button } = mount();
-    ['하루 줄이기', '하루 늘리기', '출발일 바꾸기', '변경 저장'].forEach(
+    ['마지막 날 빼기', '하루 추가', '출발일 바꾸기', '변경 저장'].forEach(
       label => {
         const style = StyleSheet.flatten(button(label).props.style);
         expect(style.height ?? style.minHeight).toBeGreaterThanOrEqual(
@@ -255,7 +264,7 @@ describe('이미 최대 일수를 넘긴 일정', () => {
     const { press, onConfirm } = mount(
       Array.from({ length: 16 }, (_, i) => day(i + 1)),
     );
-    press('하루 줄이기');
+    press('마지막 날 빼기');
     press('14박 15일로 변경');
     expect(onConfirm.mock.calls[0][0]).toHaveLength(15);
   });
@@ -268,7 +277,6 @@ describe('장소보다 좁힌 하루 시간', () => {
         { id: 'a', name: '해녀의집', startTime: '09:30', endTime: '10:30' },
       ]),
     ]);
-    press('하루 시간 바꾸기');
     press('1일차 시간 바꾸기');
     turn('시', 'increment', 2);
     press('시간 선택');
@@ -293,7 +301,7 @@ describe('창을 연 동안 다른 사람이 고친 장소', () => {
       withId(1, 6),
       withId(2, 7),
     ]);
-    press('하루 줄이기');
+    press('마지막 날 빼기');
     act(() => {
       tree.update(
         <ScheduleEditModal
@@ -305,7 +313,7 @@ describe('창을 연 동안 다른 사람이 고친 장소', () => {
       );
     });
 
-    expect(texts()).toContain('2일차 장소 1곳 삭제');
+    expect(texts()).toContain('장소 1곳 삭제');
     press(`${formatTripLength(1)}로 변경`);
     expect(onConfirm).not.toHaveBeenCalled();
     expect(mockShowAlert.mock.calls[0][0].title).toBe('2일차를 삭제할까요?');
@@ -316,8 +324,8 @@ describe('창을 연 동안 다른 사람이 고친 장소', () => {
       withId(1, 6),
       withId(2, 7, [{ id: 'old' }]),
     ]);
-    press('하루 줄이기');
-    expect(texts()).toContain('2일차 장소 1곳 삭제');
+    press('마지막 날 빼기');
+    expect(texts()).toContain('장소 1곳 삭제');
     act(() => {
       tree.update(
         <ScheduleEditModal
@@ -329,6 +337,6 @@ describe('창을 연 동안 다른 사람이 고친 장소', () => {
       );
     });
 
-    expect(texts()).not.toContain('2일차 장소 1곳 삭제');
+    expect(texts()).not.toContain('장소 1곳 삭제');
   });
 });

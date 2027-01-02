@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Touch from '../../../components/ui/Touch';
 import Plus from 'lucide-react-native/dist/esm/icons/plus';
 import Minus from 'lucide-react-native/dist/esm/icons/minus';
@@ -8,7 +8,6 @@ import PopupModal from '../../../components/common/PopupModal';
 import { normalize } from '../../../utils/normalize';
 import { useAlert } from '../../../contexts/AlertContext';
 import { keepWords } from '../../../utils/keepWords';
-import { useTextScale } from '../../../utils/textScale';
 import { formatShortMonthDayWeekday } from '../../../utils/timeUtils';
 import {
   applyPeriodDraft,
@@ -22,7 +21,7 @@ import {
   toPeriodDays,
   withCurrentPlaces,
 } from '../utils/scheduleEditDraft';
-import DayTimesSheet from './scheduleEdit/DayTimesSheet';
+import DayList from './scheduleEdit/DayList';
 import DepartureDateSheet from './scheduleEdit/DepartureDateSheet';
 import SheetButton from './scheduleEdit/SheetButton';
 
@@ -39,9 +38,7 @@ type ScheduleEditModalProps = {
   onConfirm: (days: (PeriodDay & { dayNumber: number })[]) => void;
 };
 
-type Step = 'main' | 'start' | 'times';
-
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+type Step = 'main' | 'start';
 
 const emptyDraft = (count: number): PeriodDraft => ({
   shift: 0,
@@ -57,10 +54,10 @@ export default function ScheduleEditModal({
   onConfirm,
 }: ScheduleEditModalProps) {
   const { showAlert } = useAlert();
-  const isLargeText = useTextScale() > 1;
   const [opened, setOpened] = useState(() => toPeriodDays(initialDays));
   const initial = withCurrentPlaces(opened, initialDays);
   const [draft, setDraft] = useState(() => emptyDraft(initialDays.length));
+  const [notices, setNotices] = useState<Record<number, string | null>>({});
   const [step, setStep] = useState<Step>('main');
 
   const initialDaysRef = useRef(initialDays);
@@ -71,10 +68,16 @@ export default function ScheduleEditModal({
     if (!visible) return;
     setOpened(toPeriodDays(initialDaysRef.current));
     setDraft(emptyDraft(initialDaysRef.current.length));
+    setNotices({});
     setStep('main');
   }, [visible]);
 
-  const days = applyPeriodDraft(initial, draft);
+  // 빠지는 날도 줄을 그어 남겨 두므로 목록은 저장할 날보다 길 수 있다.
+  const rows = applyPeriodDraft(initial, {
+    ...draft,
+    count: Math.max(draft.count, initial.length),
+  });
+  const days = rows.slice(0, draft.count);
   if (initial.length === 0 || days.length === 0) return null;
 
   const start = days[0].date;
@@ -113,21 +116,14 @@ export default function ScheduleEditModal({
   };
 
   const startNote = changes.start
-    ? `${changes.count ? '' : '날짜만 '}${Math.abs(shift)}일 ${
+    ? `${changes.count || changes.times ? '' : '날짜만 '}${Math.abs(shift)}일 ${
         shift > 0 ? '뒤로' : '앞으로'
       } 옮겨요`
-    : '옮기면 전체 일정이 함께 움직여요';
-
-  const countNote = removed
-    ? `${removed.label} 장소 ${removed.placeCount}곳 삭제`
-    : count >= MAX_TRIP_DAYS
-    ? `최대 ${MAX_TRIP_DAYS}일까지 만들 수 있어요`
-    : `${end.getMonth() + 1}월 ${end.getDate()}일(${
-        WEEKDAYS[end.getDay()]
-      })까지`;
+    : '전체 일정이 함께 움직여요';
 
   const isMin = count <= 1;
   const isMax = count >= MAX_TRIP_DAYS;
+  const addLabel = isMax ? `최대 ${MAX_TRIP_DAYS}일` : '하루 추가';
 
   return (
     <>
@@ -146,38 +142,31 @@ export default function ScheduleEditModal({
           />
         }
       >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-        >
+        <View style={styles.content}>
           <Touch
-            style={[styles.row, isLargeText && styles.rowLargeText]}
+            style={styles.startCard}
             onPress={() => setStep('start')}
             accessibilityRole="button"
             accessibilityLabel={`출발일 바꾸기, ${formatShortMonthDayWeekday(
               start,
             )}`}
           >
-            <View style={styles.rowText}>
-              <Text style={styles.rowTitle}>출발일</Text>
+            <View style={styles.startText}>
+              <Text style={styles.startTitle}>출발일</Text>
               <Text style={[styles.note, changes.start && styles.noteChanged]}>
-                {isLargeText ? keepWords(startNote) : startNote}
+                {keepWords(startNote)}
               </Text>
             </View>
-            {changes.start ? (
-              <View style={styles.movedDate}>
+            <View style={styles.startDate}>
+              {changes.start && (
                 <Text style={styles.oldDate}>
                   {formatShortMonthDayWeekday(initial[0].date)}
                 </Text>
-                <Text style={styles.newDate}>
-                  {formatShortMonthDayWeekday(start)}
-                </Text>
-              </View>
-            ) : (
+              )}
               <Text style={styles.date}>
                 {formatShortMonthDayWeekday(start)}
               </Text>
-            )}
+            </View>
             <ChevronRight
               size={normalize(18)}
               color="#646B78"
@@ -185,77 +174,60 @@ export default function ScheduleEditModal({
             />
           </Touch>
 
-          <View style={[
-              styles.row,
-              styles.divided,
-              isLargeText && styles.rowLargeText,
-            ]}>
-            <View style={styles.rowText}>
-              <Text style={styles.rowTitle}>여행 일수</Text>
-              <Text
-                style={[
-                  styles.note,
-                  (changes.count || isMax) && styles.noteChanged,
-                  removed && styles.noteDanger,
-                ]}
-              >
-                {countNote}
+          <DayList
+            rows={rows}
+            count={count}
+            initial={initial}
+            notices={notices}
+            onChangeTimes={(index, times, notice) => {
+              setDraft(prev => ({
+                ...prev,
+                times: { ...prev.times, [index]: times },
+              }));
+              setNotices(prev => ({ ...prev, [index]: notice }));
+            }}
+            onRestore={restored =>
+              setDraft(prev => ({ ...prev, count: restored }))
+            }
+          />
+
+          <View style={styles.countButtons}>
+            <Touch
+              style={[styles.countButton, isMin && styles.countButtonOff]}
+              onPress={() => changeCount(-1)}
+              disabled={isMin}
+              accessibilityRole="button"
+              accessibilityLabel="마지막 날 빼기"
+              accessibilityState={{ disabled: isMin }}
+            >
+              <Minus
+                size={normalize(16)}
+                color={isMin ? '#8A919C' : '#1A1A1A'}
+                strokeWidth={2.2}
+              />
+              <Text style={[styles.countText, isMin && styles.countTextOff]}>
+                마지막 날 빼기
               </Text>
-            </View>
-            <View style={styles.counter}>
-              <Touch
-                style={[styles.counterButton, isMin && styles.counterButtonOff]}
-                onPress={() => changeCount(-1)}
-                disabled={isMin}
-                accessibilityRole="button"
-                accessibilityLabel="하루 줄이기"
-                accessibilityState={{ disabled: isMin }}
-              >
-                <Minus
-                  size={normalize(16)}
-                  color={isMin ? '#B8BFC9' : '#1A1A1A'}
-                  strokeWidth={2.2}
-                />
-              </Touch>
-              <Text style={styles.count}>{count}일</Text>
-              <Touch
-                style={[styles.counterButton, isMax && styles.counterButtonOff]}
-                onPress={() => changeCount(1)}
-                disabled={isMax}
-                accessibilityRole="button"
-                accessibilityLabel="하루 늘리기"
-                accessibilityState={{ disabled: isMax }}
-              >
-                <Plus
-                  size={normalize(16)}
-                  color={isMax ? '#B8BFC9' : '#1A1A1A'}
-                  strokeWidth={2.2}
-                />
-              </Touch>
-            </View>
+            </Touch>
+            <Touch
+              style={[styles.countButton, isMax && styles.countButtonOff]}
+              onPress={() => changeCount(1)}
+              disabled={isMax}
+              accessibilityRole="button"
+              accessibilityLabel={addLabel}
+              accessibilityState={{ disabled: isMax }}
+            >
+              <Plus
+                size={normalize(16)}
+                color={isMax ? '#8A919C' : '#1A1A1A'}
+                strokeWidth={2.2}
+              />
+              <Text style={[styles.countText, isMax && styles.countTextOff]}>
+                {addLabel}
+              </Text>
+            </Touch>
           </View>
-
-          <Touch
-            style={[
-              styles.row,
-              styles.divided,
-              isLargeText && styles.rowLargeText,
-            ]}
-            onPress={() => setStep('times')}
-            accessibilityRole="button"
-            accessibilityLabel="하루 시간 바꾸기"
-          >
-            <View style={styles.rowText}>
-              <Text style={styles.rowTitle}>하루 시간</Text>
-              <Text style={styles.note}>일차마다 시작하고 마치는 시간</Text>
-            </View>
-            <ChevronRight
-              size={normalize(18)}
-              color="#646B78"
-              strokeWidth={2}
-            />
-          </Touch>
-        </ScrollView>
+        </View>
       </PopupModal>
 
       <DepartureDateSheet
@@ -273,48 +245,39 @@ export default function ScheduleEditModal({
           setStep('main');
         }}
       />
-
-      <DayTimesSheet
-        visible={visible && step === 'times'}
-        days={days}
-        onClose={() => setStep('main')}
-        onDone={times => {
-          setDraft(prev => ({ ...prev, times: { ...prev.times, ...times } }));
-          setStep('main');
-        }}
-      />
     </>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
+    flexShrink: 1,
     paddingHorizontal: normalize(16),
-    paddingBottom: normalize(18),
   },
-  row: {
-    minHeight: normalize(72),
+  startCard: {
+    minHeight: normalize(64),
+    marginBottom: normalize(4),
+    paddingVertical: normalize(8),
+    paddingLeft: normalize(16),
+    paddingRight: normalize(12),
+    borderRadius: normalize(14),
+    backgroundColor: '#F1F3F5',
     flexDirection: 'row',
     alignItems: 'center',
     gap: normalize(8),
   },
-  rowLargeText: { paddingVertical: normalize(10) },
-  divided: {
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-  },
-  rowText: {
+  startText: {
     flex: 1,
     minWidth: 0,
+    gap: normalize(1),
   },
-  rowTitle: {
+  startTitle: {
     fontSize: normalize(16),
     lineHeight: normalize(22),
     fontFamily: 'Pretendard-Bold',
     color: '#1A1A1A',
   },
   note: {
-    marginTop: normalize(2),
     fontSize: normalize(13),
     lineHeight: normalize(18),
     fontFamily: 'Pretendard-Regular',
@@ -325,17 +288,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Bold',
     color: '#1344FF',
   },
-  noteDanger: {
-    fontFamily: 'Pretendard-Bold',
-    color: '#CF2020',
-  },
-  date: {
-    fontSize: normalize(15),
-    fontFamily: 'Pretendard-SemiBold',
-    fontVariant: ['tabular-nums'],
-    color: '#1A1A1A',
-  },
-  movedDate: { alignItems: 'flex-end' },
+  startDate: { alignItems: 'flex-end' },
   oldDate: {
     fontSize: normalize(13),
     lineHeight: normalize(18),
@@ -344,34 +297,41 @@ const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
     color: '#646B78',
   },
-  newDate: {
-    marginTop: normalize(2),
+  date: {
     fontSize: normalize(16),
     lineHeight: normalize(22),
     fontFamily: 'Pretendard-Bold',
     fontVariant: ['tabular-nums'],
     color: '#1A1A1A',
   },
-  counter: {
+  countButtons: {
+    flexDirection: 'row',
+    gap: normalize(8),
+    paddingTop: normalize(10),
+    paddingBottom: normalize(12),
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+  },
+  countButton: {
+    flex: 1,
+    height: normalize(44),
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: normalize(12),
+    backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: normalize(8),
-  },
-  counterButton: {
-    width: normalize(44),
-    height: normalize(44),
-    borderRadius: normalize(22),
-    backgroundColor: '#F1F3F5',
-    alignItems: 'center',
     justifyContent: 'center',
+    gap: normalize(6),
   },
-  counterButtonOff: { backgroundColor: '#F8F9FA' },
-  count: {
-    minWidth: normalize(40),
-    textAlign: 'center',
-    fontSize: normalize(18),
-    fontFamily: 'Pretendard-Bold',
-    fontVariant: ['tabular-nums'],
+  countButtonOff: {
+    borderColor: '#E5E7EB',
+    backgroundColor: '#F8F9FA',
+  },
+  countText: {
+    fontSize: normalize(15),
+    fontFamily: 'Pretendard-SemiBold',
     color: '#1A1A1A',
   },
+  countTextOff: { color: '#8A919C' },
 });
