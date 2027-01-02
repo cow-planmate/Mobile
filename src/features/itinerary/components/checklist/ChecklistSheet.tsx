@@ -106,7 +106,7 @@ export default function ChecklistSheet({
   const showError = useCallback((error: unknown) => {
     Toast.show({
       type: 'error',
-      text1: '체크리스트를 저장하지 못했어요',
+      text1: '준비물을 저장하지 못했어요',
       text2: getChecklistErrorMessage(error),
       position: 'top',
     });
@@ -216,7 +216,7 @@ export default function ChecklistSheet({
         if (!failed) return;
         Toast.show({
           type: 'error',
-          text1: '체크리스트를 불러오지 못했어요',
+          text1: '준비물을 불러오지 못했어요',
           text2: getChecklistErrorMessage(failed.error),
           position: 'top',
         });
@@ -232,7 +232,7 @@ export default function ChecklistSheet({
   const body = useMemo(() => {
     if (isLoading) {
       return (
-        <Skeleton label="체크리스트를 불러오는 중">
+        <Skeleton label="준비물을 불러오는 중">
           {SKELETON_WIDTHS.map(width => (
             <View
               key={width}
@@ -424,7 +424,7 @@ export default function ChecklistSheet({
     <PopupModal
       visible={visible}
       onClose={onClose}
-      title="체크리스트"
+      title="준비물"
       titleSize="small"
       compactHeader
       size="fixed"
@@ -433,7 +433,7 @@ export default function ChecklistSheet({
     >
       {isError ? (
         <View style={styles.stateBox}>
-          <Text style={styles.stateTitle}>체크리스트를 불러오지 못했어요</Text>
+          <Text style={styles.stateTitle}>준비물을 불러오지 못했어요</Text>
           <Text style={styles.stateText}>
             인터넷 연결을 확인하고 다시 시도해 주세요.
           </Text>

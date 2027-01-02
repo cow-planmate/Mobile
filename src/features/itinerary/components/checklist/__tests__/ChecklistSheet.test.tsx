@@ -137,7 +137,7 @@ describe('ChecklistSheet', () => {
 
     expect(Toast.show).toHaveBeenCalledWith({
       type: 'error',
-      text1: '체크리스트를 저장하지 못했어요',
+      text1: '준비물을 저장하지 못했어요',
       text2: '순서 변경에 실패했습니다.',
       position: 'top',
     });
@@ -298,7 +298,7 @@ describe('ChecklistSheet', () => {
     const texts = component!.root
       .findAll(n => (n.type as unknown) === 'Text')
       .map(n => n.props.children);
-    expect(texts).toContain('체크리스트');
+    expect(texts).toContain('준비물');
   });
 
   it('보기 화면에서는 체크와 추가만 된다', () => {

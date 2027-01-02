@@ -53,6 +53,6 @@ export const BACKEND_ERROR_MESSAGES: Record<string, string> = {
 
   PLACE_001: '외부 관광정보를 불러오지 못했어요.',
 
-  CHECKLIST_001: '체크리스트 항목을 찾을 수 없어요.',
+  CHECKLIST_001: '준비물을 찾을 수 없어요.',
   CHECKLIST_002: '본인이 만든 항목만 수정할 수 있어요.',
 };

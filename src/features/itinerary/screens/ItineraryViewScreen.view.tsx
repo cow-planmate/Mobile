@@ -191,7 +191,7 @@ export default function ItineraryViewScreenView({
           </ToolbarIconButton>
           <ToolbarIconButton
             onPress={() => setChecklistVisible(true)}
-            label="체크리스트"
+            label="준비물"
             caption="준비물"
           >
             <ListChecks size={20} color="#4B5563" strokeWidth={1.75} />

@@ -45,7 +45,7 @@ describe('useLoginPromptStore', () => {
 
   it.each([
     ['share', '로그인하면 일정을 공유할 수 있어요'],
-    ['checklist', '로그인하면 체크리스트를 쓸 수 있어요'],
+    ['checklist', '로그인하면 준비물을 적을 수 있어요'],
     ['chatbot', '로그인하면 AI 챗봇을 쓸 수 있어요'],
     ['route', '로그인하면 이동 경로를 볼 수 있어요'],
   ] as const)(

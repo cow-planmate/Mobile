@@ -324,11 +324,11 @@ const ItineraryCardItem = React.memo(function ItineraryCardItem({
           accessibilityState={{ disabled: isEditMode }}
           accessibilityLabel={
             checklistItems.length > 0
-              ? `체크리스트 ${checklistItems.length}개 중 ${completedCount}개 완료, 눌러서 열기`
-              : '체크리스트 열기'
+              ? `준비물 ${checklistItems.length}개 중 ${completedCount}개 완료, 눌러서 열기`
+              : '준비물 열기'
           }
         >
-          <Text style={styles.planChecklistLabel}>체크리스트</Text>
+          <Text style={styles.planChecklistLabel}>준비물</Text>
           {/* 이 화면은 체크리스트를 새로 부르지 않는다. 받아 둔 항목이 없으면 개수를 말하지 않는다. */}
           {checklistItems.length > 0 && (
             <>

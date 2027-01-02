@@ -164,7 +164,7 @@ describe('ProfileScreenView 탭', () => {
     delete mockChecklists.invited;
     expect(body).not.toContain('0/0');
     expect(body).toContain('2/4');
-    expect(body).toContain('체크리스트 열기');
+    expect(body).toContain('준비물 열기');
     expect(body).toContain('나의 일정');
     expect(body).toContain('초대받은 일정');
     act(() => tree!.unmount());

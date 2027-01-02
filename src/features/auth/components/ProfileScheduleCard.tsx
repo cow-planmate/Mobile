@@ -80,7 +80,7 @@ const PlanTile = React.memo(function PlanTile({
         <View
           style={styles.progress}
           accessible
-          accessibilityLabel={`체크리스트 ${items.length}개 중 ${done}개 완료`}
+          accessibilityLabel={`준비물 ${items.length}개 중 ${done}개 완료`}
         >
           <View style={styles.track}>
             <View style={[styles.fill, { width: `${percent}%` }]} />
@@ -89,7 +89,7 @@ const PlanTile = React.memo(function PlanTile({
         </View>
       ) : (
         <Text style={styles.noChecklist}>
-          {isKnown ? '체크리스트가 비어 있어요' : ' '}
+          {isKnown ? '아직 준비물이 없어요' : ' '}
         </Text>
       )}
     </Touch>

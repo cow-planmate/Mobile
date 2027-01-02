@@ -40,11 +40,11 @@ describe('ProfileScheduleCard 여행 중', () => {
 describe('ProfileScheduleCard 체크리스트 문구', () => {
   it('불러온 적이 없으면 비어 있다고 하지 않는다', () => {
     mockData = undefined;
-    expect(shown()).not.toContain('체크리스트가 비어 있어요');
+    expect(shown()).not.toContain('아직 준비물이 없어요');
   });
 
   it('불러왔는데 항목이 없을 때만 비어 있다고 한다', () => {
     mockData = [];
-    expect(shown()).toContain('체크리스트가 비어 있어요');
+    expect(shown()).toContain('아직 준비물이 없어요');
   });
 });
