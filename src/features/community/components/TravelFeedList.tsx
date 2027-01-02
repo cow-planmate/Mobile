@@ -199,7 +199,15 @@ const CardAvatar = ({ uri, name }: { uri: string; name: string }) => (
 
 /** 화면 읽기가 제목만 읽으면 어디를 다녀온 누구의 글인지 알 수 없다. */
 const feedLabel = (item: TravelFeedItem) =>
-  [item.title, item.location, item.duration, item.author]
+  [
+    item.title,
+    item.location,
+    item.duration,
+    item.author,
+    `추천 ${item.likes}`,
+    `댓글 ${item.comments}`,
+    `가져감 ${item.forks}`,
+  ]
     .filter(Boolean)
     .join(', ');
 

@@ -178,8 +178,10 @@ describe('게시글 한 줄', () => {
     const labels = tree.root
       .findAll(node => typeof node.props.accessibilityLabel === 'string')
       .map(node => node.props.accessibilityLabel as string);
-    expect(labels).toContain('댓글 6개');
-    expect(labels.some(label => label.startsWith('댓글 0'))).toBe(false);
+    expect(labels).toContain(
+      '댓글 있음, 한서준, 3시간 전, 추천 4, 댓글 6개',
+    );
+    expect(labels.some(label => label.includes('댓글 0'))).toBe(false);
 
     const texts = allText(tree);
     expect(texts).toContain('6');
@@ -226,7 +228,7 @@ describe('게시글 한 줄', () => {
     const labels = tree.root
       .findAll(node => typeof node.props.accessibilityLabel === 'string')
       .map(node => node.props.accessibilityLabel as string);
-    expect(labels).toEqual(expect.arrayContaining(['추천 42', '댓글 12개']));
+    expect(labels).toContain('글 1, 한서준, 3시간 전, 추천 42, 댓글 12개');
 
     const rows = tree.root.findAll(
       node =>

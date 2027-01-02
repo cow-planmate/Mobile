@@ -181,7 +181,7 @@ export default function PlaceTimeModal({
             </Text>
           </View>
           <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text style={styles.name} numberOfLines={isLargeText ? 2 : 1}>
               {shownPlace.name}
             </Text>
             <Text style={styles.dayText}>{`${dayNumber}일차에 넣어요`}</Text>

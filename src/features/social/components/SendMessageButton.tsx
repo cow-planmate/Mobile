@@ -42,7 +42,8 @@ export default function SendMessageButton({
   return compact ? (
     <Touch
       onPress={open}
-      hitSlop={6}
+      // 글자가 작아 누르는 곳을 댓글 동작 줄 높이만큼 넓힌다.
+      hitSlop={{ top: 12, bottom: 12, left: 6, right: 12 }}
       accessibilityRole="button"
       accessibilityLabel={`${target.author}님에게 쪽지 보내기`}
     >

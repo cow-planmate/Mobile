@@ -49,7 +49,17 @@ const PostListItem = React.memo(function PostListItem({
       style={styles.row}
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={[item.title, item.author, item.createdAt]
+      accessibilityLabel={[
+        item.title,
+        item.author,
+        item.createdAt,
+        category === 'qna'
+          ? item.isAnswered
+            ? '답변완료'
+            : '답변대기'
+          : `추천 ${item.likes.toLocaleString()}`,
+        item.comments > 0 && `댓글 ${item.comments}개`,
+      ]
         .filter(Boolean)
         .join(', ')}
     >
@@ -68,21 +78,13 @@ const PostListItem = React.memo(function PostListItem({
               <Text style={styles.meta}>{item.createdAt}</Text>
             ) : null}
             {category !== 'qna' ? (
-              <View
-                style={styles.stat}
-                accessible
-                accessibilityLabel={`추천 ${item.likes.toLocaleString()}`}
-              >
+              <View style={styles.stat}>
                 <ThumbsUp {...iconProps} />
                 <Text style={styles.meta}>{formatCount(item.likes)}</Text>
               </View>
             ) : null}
             {item.comments > 0 ? (
-              <View
-                style={styles.stat}
-                accessible
-                accessibilityLabel={`댓글 ${item.comments}개`}
-              >
+              <View style={styles.stat}>
                 <MessageCircle {...iconProps} />
                 <Text style={styles.meta}>{formatCount(item.comments)}</Text>
               </View>

@@ -257,7 +257,11 @@ export default function PostDetailScreen() {
                 <Text style={styles.metaAuthor}>{post.author}</Text>
               </Touch>
               <Text style={styles.metaText}>· {post.createdAt}</Text>
-              <View style={styles.metaViews}>
+              <View
+                style={styles.metaViews}
+                accessible
+                accessibilityLabel={`조회 ${post.views.toLocaleString()}`}
+              >
                 <Eye size={normalize(13)} color="#646B78" />
                 <Text style={styles.metaText}>
                   {post.views.toLocaleString()}
