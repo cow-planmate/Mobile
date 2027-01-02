@@ -42,6 +42,10 @@ type FeedCreateRoute = RouteProp<FeedStackParamList, 'FeedCreate'>;
 /** 편집기는 열리면서 빈 문단을 넣는 등 HTML을 다듬는다. 내용이 같은지 견줄 모양으로 바꾼다. */
 const comparableHtml = (html: string) => blocksToHtml(htmlToBlocks(html));
 
+/** 표기가 2027.01.02와 2027-01-02로 섞여 와서 숫자만 견준다. 날짜가 없으면 0이다. */
+const dateOrder = (date?: string) =>
+  Number((date ?? '').replace(/\D/g, '').slice(0, 8));
+
 export default function FeedCreateScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<FeedStackParamList>>();
@@ -145,7 +149,11 @@ export default function FeedCreateScreen() {
   const isHydrating = isEditMode && hydratedPostId.current !== postId;
 
   const ownedPlans = useMemo(
-    () => (profile?.myPlans ?? []).filter(plan => !plan.isShared),
+    () =>
+      // 최근 일정부터. 날짜를 모르는 일정은 맨 아래에 둔다.
+      (profile?.myPlans ?? [])
+        .filter(plan => !plan.isShared)
+        .sort((a, b) => dateOrder(b.startDate) - dateOrder(a.startDate)),
     [profile?.myPlans],
   );
 

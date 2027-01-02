@@ -687,6 +687,24 @@ describe('웹에 맞춘 여행기 쓰기 화면', () => {
     act(() => tree.unmount());
   });
 
+  it('내 일정은 최근 것부터 보여 주고 날짜 없는 일정은 맨 아래에 둔다', () => {
+    mockRouteParams.postId = undefined;
+    const saved = mockUserProfileData.myPlans;
+    mockUserProfileData.myPlans = [
+      { planId: 1, planName: '가을', startDate: '2026.09.15' },
+      { planId: 2, planName: '날짜 없음' },
+      { planId: 3, planName: '새해', startDate: '2027-01-02' },
+      { planId: 4, planName: '겨울', startDate: '2026.12.22' },
+    ];
+    const tree = render();
+    const names = tree.root
+      .findAll(node => Array.isArray(node.props.filteredPlans))[0]
+      .props.filteredPlans.map((plan: any) => plan.planName);
+    expect(names).toEqual(['새해', '겨울', '가을', '날짜 없음']);
+    act(() => tree.unmount());
+    mockUserProfileData.myPlans = saved;
+  });
+
   it('고른 일정을 못 불러오면 창에서 바로 다시 불러온다', async () => {
     mockRouteParams.postId = undefined;
     mockShowAlert.mockClear();
