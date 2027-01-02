@@ -302,6 +302,23 @@ function KakaoMapView(
       color: #FFFFFF;
       background: ${ROUTE_COLOR};
     }
+    .marker-numbers {
+      display: flex;
+      flex-shrink: 0;
+      gap: 3px;
+    }
+    .marker-more {
+      color: #4B5563;
+      background: #F1F3F5;
+    }
+    .marker-group .marker-name {
+      color: #4B5563;
+    }
+    .marker-measure {
+      position: absolute;
+      visibility: hidden;
+      pointer-events: none;
+    }
     .marker-name {
       min-width: 0;
       overflow: hidden;
@@ -415,6 +432,56 @@ function KakaoMapView(
       var url = String(value == null ? '' : value).trim();
       return /^https?:\\/\\//i.test(url) ? url : '';
     };
+    // 같은 장소를 여러 번 가면 아무리 확대해도 겹치므로 한 이름표로 합친다.
+    window.__mergeSpots = function(places) {
+      var byKey = {};
+      var spots = [];
+      places.forEach(function(place) {
+        var key = Number(place.lat).toFixed(5) + ',' + Number(place.lng).toFixed(5);
+        var spot = byKey[key];
+        if (!spot) {
+          spot = byKey[key] = { place: place, orders: [], names: [] };
+          spots.push(spot);
+        }
+        spot.orders.push(place.order);
+        if (spot.names.indexOf(place.name) < 0) spot.names.push(place.name);
+      });
+      return spots;
+    };
+    // 화면에서 겹치는 이름표끼리 모은다. 모은 이름표가 또 다른 것과 겹치면 함께 모은다.
+    // items: 동그라미 가운데(x, y)와 이름표 너비, 번호 개수
+    window.__groupSpots = function(items, widthOfGroup, screenWidth) {
+      var groups = items.map(function(item, index) {
+        return { members: [index], x: item.x, y: item.y, left: item.x - 17, right: item.x - 17 + item.width };
+      });
+      function join(a, b) {
+        var members = a.members.concat(b.members).sort(function(m, n) { return m - n; });
+        var xs = members.map(function(m) { return items[m].x; });
+        var ys = members.map(function(m) { return items[m].y; });
+        var x = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
+        var y = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+        var width = widthOfGroup(members);
+        var left = x - width / 2;
+        // 화면 안에 있는 것은 이름표가 화면 끝에서 잘리지 않게 안쪽으로 민다.
+        if (x >= 0 && x <= screenWidth) {
+          left = Math.max(12, Math.min(left, screenWidth - 12 - width));
+        }
+        return { members: members, x: x, y: y, left: left, right: left + width };
+      }
+      for (var i = 0; i < groups.length; i++) {
+        for (var j = i + 1; j < groups.length; j++) {
+          var a = groups[i];
+          var b = groups[j];
+          if (Math.abs(a.y - b.y) < 34 && a.left < b.right && b.left < a.right) {
+            groups.splice(j, 1);
+            groups[i] = join(a, b);
+            i = -1;
+            break;
+          }
+        }
+      }
+      return groups;
+    };
   </script>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_APP_KEY}&libraries=services&autoload=false"></script>
   <script>
@@ -432,17 +499,21 @@ function KakaoMapView(
       };
       var map = new kakao.maps.Map(container, options);
 
-      var markerOverlays = [];
-      var clickMarkers = [];
+      var spotMarkers = [];
+      var groupOverlays = [];
+      var groupKey = '';
+      var regroup = function() {};
       var openInfo = null;
       var segmentLines = [];
       var padding = null;
 
       function clearPlaceOverlays() {
-        markerOverlays.forEach(function(o) { o.setMap(null); });
-        markerOverlays = [];
-        clickMarkers.forEach(function(m) { m.setMap(null); });
-        clickMarkers = [];
+        spotMarkers.forEach(function(spot) { spot.show(false); });
+        spotMarkers = [];
+        groupOverlays.forEach(function(o) { o.setMap(null); });
+        groupOverlays = [];
+        groupKey = '';
+        regroup = function() {};
         closePlaceInfo();
       }
 
@@ -462,6 +533,52 @@ function KakaoMapView(
         if (moveX || moveY) map.panBy(-moveX, -moveY);
       }
 
+      var MAX_NUMBERS = 4;
+      function createLabel(orders, name, label) {
+        var content = document.createElement('button');
+        content.className = 'marker-wrap';
+        content.type = 'button';
+        content.setAttribute('aria-label', label);
+        content.innerHTML = '<span class="marker-pill"><span class="marker-numbers"></span><span class="marker-name"></span></span>';
+        var shown = orders.length > MAX_NUMBERS + 1 ? orders.slice(0, MAX_NUMBERS) : orders;
+        var texts = shown.map(String);
+        if (shown.length < orders.length) texts.push('+' + (orders.length - shown.length));
+        texts.forEach(function(text) {
+          var number = document.createElement('span');
+          number.className = 'marker-number' + (text[0] === '+' ? ' marker-more' : '');
+          number.textContent = text;
+          content.querySelector('.marker-numbers').appendChild(number);
+        });
+        content.querySelector('.marker-name').textContent = name;
+        return content;
+      }
+
+      function measureLabel(content) {
+        var box = document.createElement('div');
+        box.className = 'marker-measure';
+        box.appendChild(content.cloneNode(true));
+        document.body.appendChild(box);
+        var width = box.querySelector('.marker-pill').offsetWidth;
+        document.body.removeChild(box);
+        return width;
+      }
+
+      function centerBounds(bounds, top, bottom) {
+        var projection = map.getProjection();
+        var sw = projection.containerPointFromCoords(bounds.getSouthWest());
+        var ne = projection.containerPointFromCoords(bounds.getNorthEast());
+        var centerX = (sw.x + ne.x) / 2 - (container.clientWidth - 140 + 40) / 2;
+        var centerY = (sw.y + ne.y) / 2 - (container.clientHeight - bottom + top) / 2;
+        // 가장 멀리 봐도 다 안 들어가면 위쪽 막대에 가리지 않게 위부터 맞춘다.
+        if (sw.y - ne.y > container.clientHeight - top - bottom) centerY = ne.y - top;
+        if (Math.abs(centerX) > 8 || Math.abs(centerY) > 8) {
+          map.setCenter(projection.coordsFromContainerPoint(new kakao.maps.Point(
+            container.clientWidth / 2 + centerX,
+            container.clientHeight / 2 + centerY
+          )));
+        }
+      }
+
       window.__setPlaces = function(places) {
         clearPlaceOverlays();
         places = places || [];
@@ -473,17 +590,14 @@ function KakaoMapView(
 
         var bounds = new kakao.maps.LatLngBounds();
 
-        places.forEach(function(place) {
+        var spots = window.__mergeSpots(places);
+        spots.forEach(function(spot) {
+          var place = spot.place;
           var position = new kakao.maps.LatLng(place.lat, place.lng);
           bounds.extend(position);
 
-          var markerContent = document.createElement('button');
-          markerContent.className = 'marker-wrap';
-          markerContent.type = 'button';
-          markerContent.setAttribute('aria-label', place.order + '번 장소 ' + place.name);
-          markerContent.innerHTML = '<span class="marker-pill"><span class="marker-number"></span><span class="marker-name"></span></span>';
-          markerContent.querySelector('.marker-number').textContent = place.order;
-          markerContent.querySelector('.marker-name').textContent = place.name;
+          var label = spot.orders.join('번, ') + '번 장소 ' + spot.names.join(', ');
+          var markerContent = createLabel(spot.orders, spot.names.join(', '), label);
           var customOverlay = new kakao.maps.CustomOverlay({
             position: position,
             content: markerContent,
@@ -491,8 +605,6 @@ function KakaoMapView(
             yAnchor: 0.5,
             zIndex: 10
           });
-          customOverlay.setMap(map);
-          markerOverlays.push(customOverlay);
 
           var safePlaceUrl = window.__safeUrl(place.placeUrl);
           var infoContent = document.createElement('div');
@@ -523,11 +635,10 @@ function KakaoMapView(
           var marker = new kakao.maps.Marker({
             position: position,
             map: map,
-            title: place.order + '번 장소 ' + place.name
+            title: label
           });
           // 만들 때 준 0은 무시되어 핀이 그대로 보이므로 따로 숨긴다.
           marker.setOpacity(0);
-          clickMarkers.push(marker);
 
           var openPlaceInfo = function() {
             closePlaceInfo();
@@ -537,7 +648,90 @@ function KakaoMapView(
           };
           markerContent.addEventListener('click', openPlaceInfo);
           kakao.maps.event.addListener(marker, 'click', openPlaceInfo);
+
+          spotMarkers.push({
+            orders: spot.orders,
+            position: position,
+            width: measureLabel(markerContent),
+            show: function(visible) {
+              customOverlay.setMap(visible ? map : null);
+              marker.setMap(visible ? map : null);
+              // 모인 이름표로 숨으면 열려 있던 설명도 함께 닫는다.
+              if (!visible && openInfo === infoOverlay) closePlaceInfo();
+            }
+          });
         });
+
+        function createGroup(members) {
+          var orders = [];
+          members.forEach(function(m) { orders = orders.concat(spotMarkers[m].orders); });
+          orders.sort(function(a, b) { return a - b; });
+          var content = createLabel(
+            orders,
+            '크게 보기',
+            orders.join('번, ') + '번 장소가 모여 있어요. 크게 보기'
+          );
+          content.className += ' marker-group';
+          return content;
+        }
+
+        // 이름표가 겹치면 번호만 한 이름표에 모은다. 확대하거나 줄일 때마다 다시 살핀다.
+        regroup = function() {
+          var projection = map.getProjection();
+          var items = spotMarkers.map(function(spot) {
+            var point = projection.containerPointFromCoords(spot.position);
+            return { x: point.x, y: point.y, width: spot.width };
+          });
+          // 가장 크게 본 상태에서는 더 펼칠 수 없으므로 모으지 않는다.
+          var groups = map.getLevel() <= 1
+            ? items.map(function(item, index) { return { members: [index] }; })
+            : window.__groupSpots(items, function(members) {
+                return measureLabel(createGroup(members));
+              }, container.clientWidth);
+          var nextKey = groups.map(function(group) {
+            return group.members.join('-') +
+              (group.members.length > 1 ? ':' + Math.round(group.left - group.x) : '');
+          }).join('/');
+          if (nextKey === groupKey) return;
+          groupKey = nextKey;
+
+          groupOverlays.forEach(function(o) { o.setMap(null); });
+          groupOverlays = [];
+          groups.forEach(function(group) {
+            var isAlone = group.members.length === 1;
+            group.members.forEach(function(m) { spotMarkers[m].show(isAlone); });
+            if (isAlone) return;
+
+            var content = createGroup(group.members);
+            content.querySelector('.marker-pill').style.left = (17 + group.left - group.x) + 'px';
+            content.addEventListener('click', function() { zoomToGroup(group.members); });
+            var overlay = new kakao.maps.CustomOverlay({
+              position: projection.coordsFromContainerPoint(new kakao.maps.Point(group.x, group.y)),
+              content: content,
+              xAnchor: 0.5,
+              yAnchor: 0.5,
+              zIndex: 11,
+              clickable: true
+            });
+            overlay.setMap(map);
+            groupOverlays.push(overlay);
+          });
+        };
+
+        function zoomToGroup(members) {
+          var top = padding ? padding.top : 32;
+          var bottom = padding ? padding.bottom : 32;
+          var groupBounds = new kakao.maps.LatLngBounds();
+          members.forEach(function(m) { groupBounds.extend(spotMarkers[m].position); });
+          var before = map.getLevel();
+          if (container.clientHeight - top - bottom >= 80) {
+            map.setBounds(groupBounds, top, 140, bottom, 40);
+          }
+          // 눌렀는데 그대로면 안 되므로 적어도 한 단계는 확대한다.
+          if (map.getLevel() >= before) map.setLevel(before - 1);
+          centerBounds(groupBounds, top, bottom);
+          regroup();
+        }
 
         window.__fitPlaces = function() {
           var top = padding ? padding.top : 32;
@@ -549,27 +743,19 @@ function KakaoMapView(
             map.setBounds(bounds, top, 140, bottom, 40);
             // 아주 멀리 떨어진 장소는 지도가 여백을 어긋나게 계산해 화면 밖으로 밀린다.
             // 정해진 배율에서 보이는 자리 가운데로 다시 맞춘다.
-            var projection = map.getProjection();
-            var sw = projection.containerPointFromCoords(bounds.getSouthWest());
-            var ne = projection.containerPointFromCoords(bounds.getNorthEast());
-            var centerX = (sw.x + ne.x) / 2 - (container.clientWidth - 140 + 40) / 2;
-            var centerY = (sw.y + ne.y) / 2 - (container.clientHeight - bottom + top) / 2;
-            // 가장 멀리 봐도 다 안 들어가면 위쪽 막대에 가리지 않게 위부터 맞춘다.
-            if (sw.y - ne.y > container.clientHeight - top - bottom) centerY = ne.y - top;
-            if (Math.abs(centerX) > 8 || Math.abs(centerY) > 8) {
-              map.setCenter(projection.coordsFromContainerPoint(new kakao.maps.Point(
-                container.clientWidth / 2 + centerX,
-                container.clientHeight / 2 + centerY
-              )));
-            }
+            centerBounds(bounds, top, bottom);
           } else {
             map.setLevel(3);
             map.setCenter(new kakao.maps.LatLng(places[0].lat, places[0].lng));
             map.panBy(0, (bottom - top) / 2);
           }
+          regroup();
         };
         window.__fitPlaces();
+        regroup();
       };
+
+      kakao.maps.event.addListener(map, 'zoom_changed', function() { regroup(); });
 
       window.__setPadding = function(top, bottom) {
         padding = { top: top, bottom: bottom };

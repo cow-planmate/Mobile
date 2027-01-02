@@ -56,6 +56,60 @@ describe('지도 정보 창에 넣는 글', () => {
   });
 });
 
+describe('겹치는 이름표', () => {
+  const at = (x: number, y: number, width = 110) => ({ x, y, width });
+  const group = (items: any[]) =>
+    loadHelpers()
+      .__groupSpots(items, (members: number[]) => 60 + members.length * 30, 360)
+      .map((g: any) => g.members);
+
+  it('같은 자리를 두 번 가면 번호를 한 이름표에 모은다', () => {
+    const place = (order: number, name: string, lat: number) => ({
+      order,
+      name,
+      lat,
+      lng: 127,
+    });
+    const spots = loadHelpers().__mergeSpots([
+      place(1, '미술관', 35.1),
+      place(2, '식당', 35.2),
+      place(3, '미술관', 35.1),
+    ]);
+    expect(spots.map((spot: any) => [spot.orders, spot.names])).toEqual([
+      [[1, 3], ['미술관']],
+      [[2], ['식당']],
+    ]);
+  });
+
+  it('겹치는 것만 모으고 떨어진 것은 그대로 둔다', () => {
+    expect(group([at(60, 100), at(90, 110), at(100, 300)])).toEqual([
+      [0, 1],
+      [2],
+    ]);
+    expect(group([at(60, 100), at(60, 140)])).toEqual([[0], [1]]);
+  });
+
+  it('모은 이름표가 다른 것과 또 겹치면 함께 모은다', () => {
+    // 둘을 모아 가운데로 옮기면 아래쪽 셋째와 새로 겹친다.
+    expect(group([at(60, 100), at(60, 130), at(60, 148)])).toEqual([[0, 1, 2]]);
+  });
+
+  it('모은 이름표는 화면 끝에서 잘리지 않는다', () => {
+    const [left] = loadHelpers().__groupSpots(
+      [at(20, 100), at(24, 100)],
+      () => 180,
+      360,
+    );
+    expect(left.left).toBe(12);
+    const [right] = loadHelpers().__groupSpots(
+      [at(340, 100), at(345, 100)],
+      () => 180,
+      360,
+    );
+    expect(right.right).toBe(348);
+  });
+});
+
 it('목록이 새로 만들어져도 내용이 같으면 지도에 다시 보내지 않는다', () => {
   const list = (name = '장소') => [
     { id: '1', name, latitude: 37.5, longitude: 127 } as any,
