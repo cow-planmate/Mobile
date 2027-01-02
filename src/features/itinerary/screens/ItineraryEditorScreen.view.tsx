@@ -33,11 +33,15 @@ import PlaceRecommendationList, {
   type PlaceTab,
 } from '../components/PlaceRecommendationList';
 import PlaceDragGhost from '../components/PlaceDragGhost';
+import PendingPlaceCard, {
+  PENDING_CARD_HEIGHT,
+} from '../components/editor/PendingPlaceCard';
 import { findDropSlot } from '../utils/dropSlot';
 import { Day } from '../contexts/ItineraryContext';
 import { PLAN_NAME_MAX_LENGTH, SimpleWeatherInfo } from '../../../api/trips';
 import ChatbotWindow from '../components/chatbot/ChatbotWindow';
 import { useScreenInsets } from '../../../hooks/useScreenInsets';
+import { useScreenReaderOn } from '../../../hooks/useScreenReaderOn';
 import {
   styles,
   COLORS,
@@ -103,6 +107,8 @@ const claimTouch = () => true;
 
 const FLOATING_BUTTON_SIZE = normalize(48);
 const FLOATING_BUTTON_BOTTOM_OFFSET = 14;
+/** 기다리는 장소 카드와 시트 사이의 틈. */
+const PENDING_CARD_GAP = normalize(12);
 
 export interface ItineraryEditorScreenViewProps {
   /** 저장된 장소를 아직 받는 중인가. 받기 전에는 빈 날인지 알 수 없다. */
@@ -161,7 +167,6 @@ export interface ItineraryEditorScreenViewProps {
   previewEndTime?: string | null;
   setPreviewStartTime?: (time: string | null) => void;
   setPreviewEndTime?: (time: string | null) => void;
-  onConfirmPlacement?: () => void;
   onCancelPlacement?: () => void;
   /** 끌어놓기로 시간까지 정해진 장소를 바로 담는다 */
   onPlaceAt?: (
@@ -218,11 +223,11 @@ export default function ItineraryEditorScreenView({
   previewEndTime,
   setPreviewStartTime,
   setPreviewEndTime,
-  onConfirmPlacement,
   onCancelPlacement,
   onPlaceAt,
 }: ItineraryEditorScreenViewProps) {
   const screenInsets = useScreenInsets(true);
+  const isScreenReaderOn = useScreenReaderOn();
   // 요청이 겹치면 받는 중 표시가 일정보다 먼저 꺼진다. 날짜가 와야 다 받은 것이다.
   const isPlanPending = isPlanLoading || !selectedDay;
 
@@ -342,6 +347,9 @@ export default function ItineraryEditorScreenView({
     Place,
     'startTime' | 'endTime'
   > | null>(null);
+  /** 집은 것이 아래에서 기다리던 카드인가. 목록에서 집었을 때와 달리 띠를 그대로 둔다. */
+  const [isCardDragging, setCardDragging] = useState(false);
+  const isCardDraggingRef = useRef(false);
   const [dropBlocked, setDropBlocked] = useState(false);
   // 손끝에 들린 카드가 따라갈 자리. 손이 움직일 때마다 다시 그리면 목록이
   // 통째로 다시 그려지므로 상태 대신 공유값으로 둔다.
@@ -372,6 +380,8 @@ export default function ItineraryEditorScreenView({
   /** 굴리는 동안 손끝이 머무는 자리. */
   const dragPointY = useRef(0);
   const autoScrollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  /** 가장자리에서 집었을 때 집자마자 굴러가지 않게 잠가 둔다. */
+  const autoScrollReady = useRef(true);
 
   /**
    * 가장자리 판정은 재어 둔 화면 크기를 읽어야 해서 아래쪽에서 만들어진다.
@@ -434,17 +444,19 @@ export default function ItineraryEditorScreenView({
       pendingPlace,
       previewStartTime,
       previewEndTime,
-      setPreviewStartTime,
-      setPreviewEndTime,
-      onConfirmPlacement,
       onCancelPlacement,
       onPlaceAt,
       isDragging: !!draggingPlace,
+      isCardDragging,
       gridRef: gridViewRef,
       onTimelineScrollY: handleTimelineScrollY,
       requestAutoScroll,
       getTimelineScrollY,
-      sheetInset: SHEET_HANDLE_HEIGHT + sheetRest,
+      sheetInset:
+        SHEET_HANDLE_HEIGHT +
+        sheetRest +
+        // 마지막 시간대도 기다리는 카드 위로 올려 볼 수 있게 한다.
+        (pendingPlace ? PENDING_CARD_HEIGHT + PENDING_CARD_GAP : 0),
       onItemDragStart: handleTimelineItemDragStart,
       onItemDragEnd: handleTimelineItemDragEnd,
     };
@@ -466,12 +478,10 @@ export default function ItineraryEditorScreenView({
     pendingPlace,
     previewStartTime,
     previewEndTime,
-    setPreviewStartTime,
-    setPreviewEndTime,
-    onConfirmPlacement,
     onCancelPlacement,
     onPlaceAt,
     draggingPlace,
+    isCardDragging,
     sheetRest,
     handleTimelineItemDragStart,
     handleTimelineItemDragEnd,
@@ -648,8 +658,8 @@ export default function ItineraryEditorScreenView({
   }, []);
 
   /**
-   * 장소를 짧게 누르면 놓을 자리 고르기로 이어진다. 시트가 시간표를 가리고
-   * 있으면(끝까지 올렸거나 검색 중) 접어서 놓을 자리가 보이게 한다.
+   * 장소를 짧게 누르면 시트를 접고, 그 장소가 아래에서 카드로 기다린다.
+   * 화면 읽기에서는 카드 대신 시간을 고르는 창이 뜨므로 가릴 때만 접는다.
    */
   const handlePressPlace = useCallback(
     (place: Omit<Place, 'startTime' | 'endTime'>) => {
@@ -657,11 +667,16 @@ export default function ItineraryEditorScreenView({
       sheetBeforeInput.current = null;
       fillSheetRef.current = false;
       Keyboard.dismiss();
-      if (placeTab === '검색' || sheetHeightRef.current > snapPoints()[1]) {
+      if (
+        !isScreenReaderOn ||
+        placeTab === '검색' ||
+        sheetHeightRef.current > snapPoints()[1]
+      ) {
+        sheetTouched.current = true;
         setSheetHeight(0);
       }
     },
-    [handleAddPlace, placeTab, setSheetHeight, snapPoints],
+    [handleAddPlace, isScreenReaderOn, placeTab, setSheetHeight, snapPoints],
   );
 
   const measureGrid = useCallback(() => {
@@ -682,7 +697,8 @@ export default function ItineraryEditorScreenView({
   const hasTopBand =
     !!connectionNotice ||
     Boolean(selectedDay && weatherMap && weatherMap[selectedDayDateStr]);
-  const hasPlacementBand = !!pendingPlace && !draggingPlace;
+  const hasPlacementBand =
+    !!pendingPlace && (!draggingPlace || isCardDragging);
   /**
    * 3단계는 날씨 띠(또는 연결 끊김 안내)가 있으면 그 바로 밑, 없으면 일차 탭 바로 밑(8px)까지 올라온다.
    * 놓을 자리 안내 띠가 있으면 취소가 가려지지 않게 그 밑까지만 올라온다.
@@ -830,10 +846,11 @@ export default function ItineraryEditorScreenView({
    * 떠 있어 블록의 연필·X와 자리가 겹친다. 끌던 카드를 그 위에 놓으면 놓을
    * 자리를 고른 것이 아니라 사용법이나 도우미가 열려 버린다.
    */
-  const floatingPointerEvents =
-    draggingPlace ||
+  const isSheetHigh =
     sheetRest >
-      (bodyHeight.current - SHEET_HANDLE_HEIGHT - sheetTopGap || 400) * 0.7
+    (bodyHeight.current - SHEET_HANDLE_HEIGHT - sheetTopGap || 400) * 0.7;
+  const floatingPointerEvents =
+    draggingPlace || isSheetHigh
       ? ('none' as const)
       : ('box-none' as const);
 
@@ -964,9 +981,14 @@ export default function ItineraryEditorScreenView({
       place: Omit<Place, 'startTime' | 'endTime'>,
       absoluteY: number,
       absoluteX: number,
+      fromCard = false,
     ) => {
       draggingRef.current = place;
+      isCardDraggingRef.current = fromCard;
+      // 카드는 시간표 아래 가장자리에서 집힌다. 한 번 벗어난 뒤에만 저절로 굴린다.
+      autoScrollReady.current = !fromCard;
       setDraggingPlace(place);
+      setCardDragging(fromCard);
       // 카드는 집힌 자리에서 그대로 떠오른다 - 튀어 들어오면 어디서 온 것인지
       // 알 수 없다.
       dragX.value = absoluteX;
@@ -1029,9 +1051,11 @@ export default function ItineraryEditorScreenView({
 
       const needsScroll = autoScrollStep(absoluteY) !== 0;
       if (!needsScroll) {
+        autoScrollReady.current = true;
         stopAutoScroll();
         return;
       }
+      if (!autoScrollReady.current) return;
       if (autoScrollTimer.current !== null) return;
 
       autoScrollTimer.current = setInterval(() => {
@@ -1053,20 +1077,36 @@ export default function ItineraryEditorScreenView({
     ],
   );
 
+  const finishDrag = useCallback(() => {
+    isCardDraggingRef.current = false;
+    setDraggingPlace(null);
+    setCardDragging(false);
+  }, []);
+
   const restoreSheet = useCallback(() => {
     stopAutoScroll();
     draggingRef.current = null;
     // 카드는 오므라들며 사라진 뒤에 치운다. 곧바로 지우면 놓은 자리에서
     // 툭 없어져 무엇이 어디로 갔는지 남지 않는다.
     dragLift.value = withTiming(0, { duration: 180 }, done => {
-      if (done) runOnJS(setDraggingPlace)(null);
+      if (done) runOnJS(finishDrag)();
     });
     setDropBlocked(false);
     sheetShift.value = withTiming(0, {
       duration: 260,
       easing: Easing.out(Easing.cubic),
     });
-  }, [sheetShift, dragLift, stopAutoScroll]);
+  }, [sheetShift, dragLift, stopAutoScroll, finishDrag]);
+
+  /** 놓지 못했을 때. 카드를 끌던 중이면 장소를 버리지 않고 카드로 되돌린다. */
+  const dropFailed = useCallback(() => {
+    if (!isCardDraggingRef.current) {
+      onCancelPlacement?.();
+      return;
+    }
+    setPreviewStartTime?.(null);
+    setPreviewEndTime?.(null);
+  }, [onCancelPlacement, setPreviewStartTime, setPreviewEndTime]);
 
   const handleDropPlace = useCallback(
     (absoluteY: number, absoluteX: number) => {
@@ -1075,22 +1115,22 @@ export default function ItineraryEditorScreenView({
       const slot = previewAt(absoluteY);
       const place = draggingRef.current;
       if (slot === null || !place) {
-        onCancelPlacement?.();
+        dropFailed();
       } else {
         // handleAddPlace는 pendingPlace만 세우는 자리라 여기서는 쓰지 않는다.
         onPlaceAt?.(place, minutesToTime(slot.start), minutesToTime(slot.end));
       }
       restoreSheet();
     },
-    [previewAt, onPlaceAt, onCancelPlacement, restoreSheet, dragX, dragY],
+    [previewAt, onPlaceAt, dropFailed, restoreSheet, dragX, dragY],
   );
 
   useEffect(() => stopAutoScroll, [stopAutoScroll]);
 
   const handleCancelPickUp = useCallback(() => {
-    onCancelPlacement?.();
+    dropFailed();
     restoreSheet();
-  }, [onCancelPlacement, restoreSheet]);
+  }, [dropFailed, restoreSheet]);
 
   // 끄는 도중 목록이 새 함수를 받으면 행이 다시 그려진다. 최신 함수는 ref로 두고
   // 목록에는 바뀌지 않는 껍데기만 넘긴다.
@@ -1110,6 +1150,11 @@ export default function ItineraryEditorScreenView({
   const onPickUpStable = useCallback(
     (place: Omit<Place, 'startTime' | 'endTime'>, y: number, x: number) =>
       dragCallbacks.current.pickUp(place, y, x),
+    [],
+  );
+  const onCardPickUpStable = useCallback(
+    (place: Omit<Place, 'startTime' | 'endTime'>, y: number, x: number) =>
+      dragCallbacks.current.pickUp(place, y, x, true),
     [],
   );
   const onDragStable = useCallback(
@@ -1139,7 +1184,7 @@ export default function ItineraryEditorScreenView({
       </ToolbarIconButton>
       <ToolbarIconButton
         onPress={onOpenChecklist}
-        label="체크리스트"
+        label="준비물"
         caption="준비물"
       >
         <ListChecks color={'#4B5563'} size={20} strokeWidth={1.75} />
@@ -1407,7 +1452,7 @@ export default function ItineraryEditorScreenView({
             창이 떠 있는 동안에는 이 단추도 치운다. 창이 이 자리까지 내려와
             겹치고, 닫기는 창 머릿줄의 X가 맡는다.
 
-            장소 놓을 자리를 고르거나 끄는 동안에도 치운다. "여기에 놓기"를 가린다. */}
+            장소를 놓는 동안에도 치운다. 기다리는 카드와 겹친다. */}
           {!isChatbotOpen && !pendingPlace && !draggingPlace && (
             <Animated.View
               pointerEvents={floatingPointerEvents}
@@ -1435,6 +1480,28 @@ export default function ItineraryEditorScreenView({
                   </Text>
                 </View>
               </Touch>
+            </Animated.View>
+          )}
+
+          {/* 짧게 누른 장소가 기다리는 카드. 끄는 동안 떼어 내면 잡고 있던 손이
+              끊기므로 감추기만 한다. */}
+          {hasPlacementBand && pendingPlace && !isScreenReaderOn && (
+            <Animated.View
+              pointerEvents={isSheetHigh ? 'none' : 'box-none'}
+              style={[
+                styles.pendingCardContainer,
+                { bottom: SHEET_HANDLE_HEIGHT + PENDING_CARD_GAP },
+                floatingAssistAnimStyle,
+              ]}
+            >
+              <PendingPlaceCard
+                place={pendingPlace}
+                isHidden={isCardDragging}
+                onPickUp={onCardPickUpStable}
+                onDrag={onDragStable}
+                onDrop={onDropStable}
+                onCancel={onCancelStable}
+              />
             </Animated.View>
           )}
 

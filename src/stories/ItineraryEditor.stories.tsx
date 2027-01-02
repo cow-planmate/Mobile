@@ -69,7 +69,6 @@ function EditorStory({
             previewEndTime={null}
             setPreviewStartTime={noop}
             setPreviewEndTime={noop}
-            onConfirmPlacement={noop}
             onCancelPlacement={noop}
           />
         </PlacesProvider>

@@ -184,19 +184,6 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
     [handleAddPlace],
   );
 
-  const handleConfirmPlacement = useCallback(() => {
-    if (pendingPlace && previewStartTime && previewEndTime) {
-      handleAddPlace({
-        ...pendingPlace,
-        startTime: previewStartTime,
-        endTime: previewEndTime,
-      } as any);
-      setPendingPlace(null);
-      setPreviewStartTime(null);
-      setPreviewEndTime(null);
-    }
-  }, [pendingPlace, previewStartTime, previewEndTime, handleAddPlace]);
-
   const handleCancelPlacement = useCallback(() => {
     setPendingPlace(null);
     setPreviewStartTime(null);
@@ -1203,7 +1190,6 @@ export default function ItineraryEditorScreen({ route, navigation }: Props) {
         previewEndTime={previewEndTime}
         setPreviewStartTime={setPreviewStartTime}
         setPreviewEndTime={setPreviewEndTime}
-        onConfirmPlacement={handleConfirmPlacement}
         onCancelPlacement={handleCancelPlacement}
         selectedDay={selectedDay}
         isScheduleEditVisible={isScheduleEditVisible}

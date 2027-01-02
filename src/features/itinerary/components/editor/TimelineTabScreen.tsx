@@ -1,4 +1,11 @@
-import React, { useContext, useLayoutEffect, useRef } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Text, View } from 'react-native';
 import Touch from '../../../../components/ui/Touch';
 import Animated, {
@@ -54,6 +61,15 @@ const TimelineTabScreen = React.memo(() => {
 
   const isScreenReaderOn = useScreenReaderOn();
 
+  // 이미 장소가 있는 시간을 눌렀다는 안내. 다른 장소를 고르거나 다시 끌면 지운다.
+  const [isBusyPressed, setBusyPressed] = useState(false);
+  const showBusyNotice = useCallback(() => setBusyPressed(true), []);
+  const waitingPlace = state?.pendingPlace;
+  const isStateDragging = state?.isDragging;
+  useEffect(() => {
+    setBusyPressed(false);
+  }, [waitingPlace, isStateDragging, dayNumber]);
+
   if (!state) return null;
   const {
     timelineScrollRef,
@@ -67,12 +83,10 @@ const TimelineTabScreen = React.memo(() => {
     pendingPlace,
     previewStartTime,
     previewEndTime,
-    setPreviewStartTime,
-    setPreviewEndTime,
-    onConfirmPlacement,
     onCancelPlacement,
     onPlaceAt,
     isDragging,
+    isCardDragging,
     gridRef,
     onTimelineScrollY,
     requestAutoScroll,
@@ -88,9 +102,9 @@ const TimelineTabScreen = React.memo(() => {
     connectionNotice || (selectedDay && currentWeather)
       ? WEATHER_BAND_HEIGHT
       : 0;
-  // 끄는 동안에는 띄우지 않는다. 이미 끌고 있는 손에 '눌러 주세요'는 맞지 않고,
-  // 띠가 끼어들며 시간표가 밀려 놓이는 자리가 어긋난다.
-  const isPlacing = !!pendingPlace && !isDragging;
+  // 목록에서 꾹 눌러 끄는 동안에는 띄우지 않는다. 띠가 끼어들며 시간표가 밀려
+  // 놓이는 자리가 어긋난다. 기다리던 카드를 끌 때는 이미 떠 있던 띠를 그대로 둔다.
+  const isPlacing = !!pendingPlace && (!isDragging || isCardDragging);
   // 화면 읽기로는 시간표의 빈 곳을 짚을 수 없어, 넣을 시간을 목록에서 고르게 한다.
   const showPlacementBand = isPlacing && !isScreenReaderOn;
 
@@ -131,9 +145,19 @@ const TimelineTabScreen = React.memo(() => {
           <View style={styles.pendingPlaceBanner}>
             <Text
               style={styles.pendingPlaceBannerText}
-              accessibilityLabel={`'${pendingPlace.name}' 놓을 자리를 눌러 주세요`}
+              accessibilityLabel={
+                isBusyPressed
+                  ? '이미 장소가 있어요. 빈 시간에 놓아 주세요'
+                  : `'${pendingPlace.name}' 넣을 시간에 끌어다 놓아 주세요`
+              }
             >
-              '{pendingPlace.name}' {keepWords('놓을 자리를 눌러 주세요')}
+              {isBusyPressed ? (
+                keepWords('이미 장소가 있어요. 빈 시간에 놓아 주세요')
+              ) : (
+                <>
+                  '{pendingPlace.name}' {keepWords('넣을 시간에 끌어다 놓아 주세요')}
+                </>
+              )}
             </Text>
             <Touch
               accessibilityRole="button"
@@ -169,9 +193,11 @@ const TimelineTabScreen = React.memo(() => {
           pendingPlace={pendingPlace}
           previewStartTime={previewStartTime}
           previewEndTime={previewEndTime}
-          setPreviewStartTime={setPreviewStartTime}
-          setPreviewEndTime={setPreviewEndTime}
-          onConfirmPlacement={onConfirmPlacement}
+          isPlacing={showPlacementBand}
+          onPlaceAt={(startTime, endTime) =>
+            onPlaceAt?.(pendingPlace, startTime, endTime)
+          }
+          onPressBusy={showBusyNotice}
           isDragging={isDragging}
           gridRef={gridRef}
           onScrollY={onTimelineScrollY}

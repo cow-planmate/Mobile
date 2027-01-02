@@ -51,9 +51,12 @@ const TimelineComponent = React.memo(
       pendingPlace?: Omit<Place, 'startTime' | 'endTime'> | null;
       previewStartTime?: string | null;
       previewEndTime?: string | null;
-      setPreviewStartTime?: (time: string | null) => void;
-      setPreviewEndTime?: (time: string | null) => void;
-      onConfirmPlacement?: () => void;
+      /** 짧게 누른 장소를 놓는 중인가. 있던 장소는 회색으로 두고 눌러도 열지 않는다. */
+      isPlacing?: boolean;
+      /** 빈 시간을 눌렀을 때. 그 자리에 바로 담는다. */
+      onPlaceAt?: (startTime: string, endTime: string) => void;
+      /** 이미 장소가 있는 시간을 눌렀을 때. */
+      onPressBusy?: () => void;
       /** 눈금판 자체의 화면 좌표를 재기 위한 ref. 여백·스크롤을 추측하지 않는다 */
       gridRef?: React.RefObject<View | null>;
       /**
@@ -64,7 +67,7 @@ const TimelineComponent = React.memo(
       /** 블록을 끌 때도 가장자리에서 저절로 굴린다. 시간표와 같은 자를 쓴다. */
       requestAutoScroll?: (pointY: number) => number;
       getScrollY?: () => number;
-      /** 끌어놓는 중이면 확인·취소 버튼 없이 점선만 그린다 */
+      /** 끌어놓는 중인가. 시간표의 손가락 스크롤을 멈춘다. */
       isDragging?: boolean;
       onItemDragStart?: () => void;
       onItemDragEnd?: () => void;
@@ -82,9 +85,9 @@ const TimelineComponent = React.memo(
         pendingPlace,
         previewStartTime,
         previewEndTime,
-        setPreviewStartTime,
-        setPreviewEndTime,
-        onConfirmPlacement,
+        isPlacing = false,
+        onPlaceAt,
+        onPressBusy,
         gridRef,
         onScrollY,
         requestAutoScroll,
@@ -383,26 +386,31 @@ const TimelineComponent = React.memo(
               // 빈 곳을 눌러 자리를 고르는 바탕이라 버튼으로 읽히지 않게 한다.
               accessible={false}
               onPress={evt => {
-                if (!pendingPlace || !setPreviewStartTime || !setPreviewEndTime)
-                  return;
+                if (!isPlacing || isDragging) return;
                 const clickY = evt.nativeEvent.locationY;
                 const minutes =
                   (clickY - GRID_TOP_OFFSET) / MINUTE_HEIGHT + offsetMinutes;
+                const busy = (selectedDay?.places ?? []).map(place => ({
+                  start: timeToMinutes(place.startTime),
+                  end: timeToMinutes(place.endTime),
+                }));
+                if (busy.some(b => minutes >= b.start && minutes < b.end)) {
+                  onPressBusy?.();
+                  return;
+                }
                 const snappedMinutes = Math.floor(minutes / 15) * 15;
                 // 끌어서 놓을 때와 같은 규칙으로, 빈 시간이 짧으면 그만큼만 잡는다.
                 const slot = findDropSlot(
                   snappedMinutes,
                   60,
-                  (selectedDay?.places ?? []).map(place => ({
-                    start: timeToMinutes(place.startTime),
-                    end: timeToMinutes(place.endTime),
-                  })),
+                  busy,
                   { min: minStartMinutes, max: maxEndMinutes },
                 );
-                if (!slot) return;
-
-                setPreviewStartTime(minutesToTime(slot.start));
-                setPreviewEndTime(minutesToTime(slot.end));
+                if (!slot) {
+                  onPressBusy?.();
+                  return;
+                }
+                onPlaceAt?.(minutesToTime(slot.start), minutesToTime(slot.end));
               }}
             >
               <View
@@ -508,6 +516,7 @@ const TimelineComponent = React.memo(
                       placedStartTime={placed?.startTime}
                       placedEndTime={placed?.endTime}
                       onTimePreview={setTimePreview}
+                      isMuted={isPlacing}
                     />
                   );
                 })}
@@ -516,6 +525,7 @@ const TimelineComponent = React.memo(
                 {seams
                   .filter(
                     ({ upper, lower, boundary }) =>
+                      !isPlacing &&
                       !activePreview?.isMove &&
                       !activePreview?.places.some(
                         p =>
@@ -569,8 +579,6 @@ const TimelineComponent = React.memo(
                   previewStartTime={previewStartTime}
                   previewEndTime={previewEndTime}
                   offsetMinutes={offsetMinutes}
-                  isDragging={isDragging}
-                  onConfirm={onConfirmPlacement}
                 />
               </View>
             </Pressable>

@@ -439,7 +439,6 @@ describe('ItineraryEditorScreenView Component', () => {
             previewEndTime={null}
             setPreviewStartTime={() => {}}
             setPreviewEndTime={() => {}}
-            onConfirmPlacement={() => {}}
             onCancelPlacement={() => {}}
           />
         </View>
@@ -541,7 +540,6 @@ describe('ItineraryEditorScreenView Component', () => {
         previewEndTime={null}
         setPreviewStartTime={() => {}}
         setPreviewEndTime={() => {}}
-        onConfirmPlacement={() => {}}
         onCancelPlacement={() => {}}
       />
     );
@@ -650,7 +648,6 @@ describe('ItineraryEditorScreenView Component', () => {
           previewEndTime={null}
           setPreviewStartTime={() => {}}
           setPreviewEndTime={() => {}}
-          onConfirmPlacement={() => {}}
           onCancelPlacement={() => {}}
         />,
       );
@@ -759,7 +756,6 @@ describe('날짜 탭 스크롤', () => {
             previewEndTime={null}
             setPreviewStartTime={() => {}}
             setPreviewEndTime={() => {}}
-            onConfirmPlacement={() => {}}
             onCancelPlacement={() => {}}
           />
         );
@@ -825,7 +821,6 @@ describe('날짜 탭 스크롤', () => {
         previewEndTime={null}
         setPreviewStartTime={() => {}}
         setPreviewEndTime={() => {}}
-        onConfirmPlacement={() => {}}
         onCancelPlacement={() => {}}
       />
     );
@@ -918,7 +913,6 @@ describe('날짜 탭 스크롤', () => {
             previewEndTime={null}
             setPreviewStartTime={() => {}}
             setPreviewEndTime={() => {}}
-            onConfirmPlacement={() => {}}
             onCancelPlacement={() => {}}
           />
         </React.Profiler>,
@@ -1029,6 +1023,79 @@ describe('ItineraryEditorScreen Component', () => {
     expect(
       tree!.root.findByType(ItineraryEditorScreenView).props.pendingPlace,
     ).toBeNull();
+    act(() => tree!.unmount());
+  });
+
+  it('짧게 누른 장소는 카드로 기다렸다가 끌어 놓거나 빈 시간을 누르면 바로 담긴다', async () => {
+    mockItineraryEditor.days = mockDays;
+    mockItineraryEditor.selectedDay = mockDays[0];
+    const RecommendationList = require('../../components/PlaceRecommendationList');
+    const PendingPlaceCard =
+      require('../../components/editor/PendingPlaceCard').default;
+    const TimelineComponent =
+      require('../../components/editor/TimelineComponent').default;
+    const route = {
+      params: { planId: 'plan-1', destination: '제주', travelId: 1 },
+    } as any;
+    const navigation = {
+      addListener: jest.fn(() => jest.fn()),
+      setParams: jest.fn(),
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+    } as any;
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <ItineraryEditorScreen route={route} navigation={navigation} />,
+      );
+    });
+    tree!.root
+      .findAll(node => jest.isMockFunction(node.instance?.measureInWindow))
+      .forEach(node =>
+        node.instance.measureInWindow.mockImplementation((callback: any) =>
+          callback(0, 100, 400, 600),
+        ),
+      );
+    const place = {
+      ...mockDays[0].places[0],
+      id: 'new-place',
+      name: '새 장소',
+    };
+    const press = () =>
+      act(() =>
+        tree!.root.findByType(RecommendationList).props.onPressPlace(place),
+      );
+    const pending = () =>
+      tree!.root.findByType(ItineraryEditorScreenView).props.pendingPlace;
+
+    press();
+    // 있던 장소는 눌러도 열리지 않게 가라앉는다.
+    expect(tree!.root.findByType(TimelineComponent).props.isPlacing).toBe(true);
+
+    // 시간표 밖에 놓으면 장소를 버리지 않고 카드로 되돌린다.
+    act(() => tree!.root.findByType(PendingPlaceCard).props.onPickUp(place, 300, 100));
+    act(() => tree!.root.findByType(PendingPlaceCard).props.onDrop(0, 100));
+    expect(pending().name).toBe('새 장소');
+    expect(mockItineraryEditor.handleAddPlace).not.toHaveBeenCalled();
+
+    act(() => tree!.root.findByType(PendingPlaceCard).props.onPickUp(place, 300, 100));
+    act(() => {
+      tree!.root.findByType(PendingPlaceCard).props.onDrag(200, 100);
+      tree!.root.findByType(PendingPlaceCard).props.onDrop(200, 100);
+    });
+    expect(mockItineraryEditor.handleAddPlace).toHaveBeenCalledTimes(1);
+    expect(pending()).toBeNull();
+
+    press();
+    act(() =>
+      tree!.root
+        .findByType(TimelineComponent)
+        .props.onPlaceAt('12:00:00', '13:00:00'),
+    );
+    expect(mockItineraryEditor.handleAddPlace).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: '새 장소', startTime: '12:00:00' }),
+    );
+    expect(pending()).toBeNull();
     act(() => tree!.unmount());
   });
 
@@ -1635,7 +1702,7 @@ describe('웹과 맞춘 일정 편집 문구', () => {
   it('놓을 자리 안내가 이름 뒤에 조사를 붙이지 않는다', () => {
     const source = readEditorViewSource();
 
-    expect(source).toContain("'{pendingPlace.name}' {keepWords('놓을 자리를 눌러 주세요')}");
+    expect(source).toContain("'{pendingPlace.name}' {keepWords('넣을 시간에 끌어다 놓아 주세요')}");
     // 폰에는 클릭이 없고, '우도'을처럼 받침을 안 보는 조사도 쓰지 않는다.
     expect(source).not.toContain('클릭해 주세요');
     expect(source).not.toContain("'을 배치할");
@@ -1744,7 +1811,7 @@ describe('일정 편집기 제스처 및 UI 동작 개선', () => {
     expect(source).not.toContain('exitTranslateX');
     expect(source).toContain('exitTranslateY');
     expect(source).toContain('Easing.bezier(0.25, 1, 0.5, 1)');
-    expect(source).toContain("pointerEvents={isDeleting ? 'none' : 'auto'}");
+    expect(source).toContain("pointerEvents={isDeleting || isMuted ? 'none' : 'auto'}");
     expect(source).toContain('isDeletingRef.current');
   });
 

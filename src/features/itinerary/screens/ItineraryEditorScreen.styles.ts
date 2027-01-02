@@ -773,6 +773,13 @@ export const styles = StyleSheet.create({
     gap: normalize(10),
     zIndex: 30,
   },
+  /** 짧게 누른 장소가 기다리는 카드 자리. 시트 높이를 따라 움직인다. */
+  pendingCardContainer: {
+    position: 'absolute',
+    left: normalize(16),
+    right: normalize(16),
+    zIndex: 30,
+  },
   // AI 도우미는 주력 기능이라 완료 버튼과 같은 파란 면 원으로 세운다. 원과
   // 말풍선은 그대로 두고, 작은 "AI" 배지로 무슨 기능인지 글자로 알린다.
   floatingChatButton: {
@@ -842,67 +849,7 @@ export const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderRadius: normalize(12),
     backgroundColor: 'rgba(19, 68, 255, 0.11)',
-    flexDirection: 'row',
-    // 놓은 뒤의 블록과 같은 자리에 글자가 오게 위에 붙인다.
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    paddingTop: normalize(8),
-    paddingLeft: normalize(10),
-    paddingRight: normalize(8),
     zIndex: 200,
-  },
-  /** 15분 자리. 시간과 단추만 한 줄로 둔다. */
-  previewBannerCompact: {
-    alignItems: 'center',
-    paddingTop: 0,
-    paddingRight: normalize(4),
-  },
-  previewBannerInfo: {
-    flex: 1,
-    minWidth: 0,
-    paddingTop: normalize(2),
-    marginRight: normalize(8),
-  },
-  previewBannerMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: normalize(6),
-  },
-  previewBannerName: {
-    marginTop: normalize(3),
-    fontSize: normalize(14),
-    lineHeight: normalize(20),
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-    letterSpacing: -0.3,
-  },
-  previewBannerTime: {
-    flexShrink: 1,
-    fontSize: normalize(12),
-    fontFamily: FONTS.bold,
-    color: COLORS.primary,
-    fontVariant: ['tabular-nums'],
-  },
-  previewBannerActionButton: {
-    height: normalize(44),
-    paddingHorizontal: normalize(14),
-    borderRadius: normalize(12),
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.primary,
-  },
-  previewBannerActionButtonCompact: {
-    height: normalize(26),
-    paddingHorizontal: normalize(12),
-    borderRadius: normalize(8),
-  },
-  previewBannerActionTextCompact: {
-    fontSize: normalize(13),
-  },
-  previewBannerActionText: {
-    fontSize: normalize(14),
-    fontFamily: FONTS.bold,
-    color: COLORS.white,
   },
 
   dayTabsFadeOverlay: {

@@ -23,13 +23,12 @@ export const EditorStateContext = createContext<{
   pendingPlace: any;
   previewStartTime: any;
   previewEndTime: any;
-  setPreviewStartTime: any;
-  setPreviewEndTime: any;
-  onConfirmPlacement: any;
   onCancelPlacement?: () => void;
   /** 시간까지 정해진 장소를 바로 담는다. */
   onPlaceAt?: (place: any, startTime: string, endTime: string) => void;
   isDragging: boolean;
+  /** 아래에서 기다리던 장소 카드를 끄는 중인가. 이때는 안내 띠와 시간표를 그대로 둔다. */
+  isCardDragging: boolean;
   gridRef: React.RefObject<View | null>;
   onTimelineScrollY: (offsetY: number) => void;
   requestAutoScroll: (pointY: number) => number;

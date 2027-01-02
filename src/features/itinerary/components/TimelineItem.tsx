@@ -59,6 +59,8 @@ type TimelineItemProps = {
   resizeTime?: { startTime: string; endTime: string } | null;
   /** 다른 블록에 밀려 바뀔 시간. 테두리 없이 파란 시간으로만 알린다. */
   pushedTime?: { startTime: string; endTime: string } | null;
+  /** 다른 장소를 놓는 중. 회색으로 가라앉히고 메뉴를 감춘다. */
+  isMuted?: boolean;
 };
 
 /** 카드와 완성 화면이 같은 기준으로 갈래를 정하도록 한곳에 둔다. */
@@ -102,6 +104,7 @@ const TimelineItem = React.memo(function TimelineItem({
   isTourRunning = false,
   resizeTime = null,
   pushedTime = null,
+  isMuted = false,
 }: TimelineItemProps) {
   const isDeleteDisabled = isTourAnchor && isTourRunning;
   const actionsTarget = useCoachmarkTarget(
@@ -201,6 +204,7 @@ const TimelineItem = React.memo(function TimelineItem({
         style={[
           styles.card,
           isCompact && styles.cardCompact,
+          isMuted && styles.cardMuted,
           resizeTime && styles.cardResizing,
           resizeTime && isCompact && styles.cardResizingCompact,
         ]}
@@ -223,7 +227,7 @@ const TimelineItem = React.memo(function TimelineItem({
             {isCompact ? (
               <View style={styles.compactRow}>
                 <Text
-                  style={styles.nameTextCompact}
+                  style={[styles.nameTextCompact, isMuted && styles.textMuted]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
                 >
@@ -265,6 +269,7 @@ const TimelineItem = React.memo(function TimelineItem({
                   <Text
                     style={[
                       styles.metaText,
+                      isMuted && styles.textMuted,
                       liveTime && styles.metaTextResizing,
                     ]}
                     numberOfLines={1}
@@ -272,7 +277,10 @@ const TimelineItem = React.memo(function TimelineItem({
                     {timeRange}
                   </Text>
                 </View>
-                <Text style={styles.nameText} numberOfLines={1}>
+                <Text
+                  style={[styles.nameText, isMuted && styles.textMuted]}
+                  numberOfLines={1}
+                >
                   {item.name}
                 </Text>
                 {!!item.memo?.trim() && (
@@ -285,7 +293,7 @@ const TimelineItem = React.memo(function TimelineItem({
           </View>
         </Touch>
 
-        {!isReadOnly && (
+        {!isReadOnly && !isMuted && (
           <View
             ref={actionsTarget}
             style={[

@@ -1,6 +1,4 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text } from 'react-native';
-import Touch from '../../../../components/ui/Touch';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -8,15 +6,7 @@ import Animated, {
   withTiming,
   Easing,
 } from 'react-native-reanimated';
-import {
-  CATEGORY_NAMES,
-  resolveCategoryId,
-  type Place,
-} from '../TimelineItem';
-import {
-  CATEGORY_COLORS,
-  styles as itemStyles,
-} from '../TimelineItem.styles';
+import type { Place } from '../TimelineItem';
 import {
   styles,
   MINUTE_HEIGHT,
@@ -24,7 +14,6 @@ import {
   GRID_TOP_OFFSET,
 } from '../../screens/ItineraryEditorScreen.styles';
 import { timeToMinutes } from '../../../../utils/timeUtils';
-import { FIXED_SLOT_TEXT_SCALE } from '../../../../utils/textScale';
 import { PREVIEW_SPRING_CONFIG } from './editorConstants';
 
 interface AnimatedPlacementPreviewProps {
@@ -32,8 +21,6 @@ interface AnimatedPlacementPreviewProps {
   previewStartTime?: string | null;
   previewEndTime?: string | null;
   offsetMinutes: number;
-  isDragging?: boolean;
-  onConfirm?: () => void;
 }
 
 const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
@@ -43,8 +30,6 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
       previewStartTime,
       previewEndTime,
       offsetMinutes,
-      isDragging = false,
-      onConfirm,
     }) => {
       const startMin = previewStartTime
         ? timeToMinutes(previewStartTime)
@@ -116,90 +101,13 @@ const AnimatedPlacementPreview: React.FC<AnimatedPlacementPreviewProps> =
       if (!pendingPlace) return null;
       if (targetTop === null) return null;
 
-      const categoryId = resolveCategoryId(pendingPlace);
-      const color =
-        CATEGORY_COLORS[categoryId as keyof typeof CATEGORY_COLORS] ||
-        CATEGORY_COLORS[4];
-      const isCompact =
-        startMin !== null && endMin !== null && endMin - startMin < 30;
-      const timeText = (
-        <Text
-          style={styles.previewBannerTime}
-          numberOfLines={1}
-          maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-        >
-          {previewStartTime?.slice(0, 5)} ~ {previewEndTime?.slice(0, 5)}
-        </Text>
-      );
-
+      // 이름과 시간은 손끝의 카드가 보여 준다.
       return (
         <Animated.View
-          style={[
-            styles.previewBanner,
-            isCompact && styles.previewBannerCompact,
-            animatedStyle,
-          ]}
-          pointerEvents={isDragging ? 'none' : 'box-none'}
-        >
-          {/* 끄는 동안 이름과 시간은 손끝의 카드가 보여 준다. */}
-          {!isDragging && (
-            <>
-              {isCompact ? (
-                // 한 줄뿐이라 정하고 있는 시간만 둔다. 이름은 위쪽 안내 띠에 있다.
-                timeText
-              ) : (
-                <View style={styles.previewBannerInfo}>
-                  <View style={styles.previewBannerMetaRow}>
-                    <View
-                      style={[
-                        itemStyles.badge,
-                        { backgroundColor: color.badgeBg },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          itemStyles.badgeText,
-                          { color: color.badgeText },
-                        ]}
-                        maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-                      >
-                        {CATEGORY_NAMES[categoryId] || pendingPlace.type}
-                      </Text>
-                    </View>
-                    {timeText}
-                  </View>
-                  <Text
-                    style={styles.previewBannerName}
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-                  >
-                    {pendingPlace.name}
-                  </Text>
-                </View>
-              )}
-              <Touch
-                onPress={onConfirm}
-                style={[
-                  styles.previewBannerActionButton,
-                  isCompact && styles.previewBannerActionButtonCompact,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="여기에 놓기"
-                hitSlop={isCompact ? 10 : 8}
-              >
-                <Text
-                  style={[
-                    styles.previewBannerActionText,
-                    isCompact && styles.previewBannerActionTextCompact,
-                  ]}
-                  maxFontSizeMultiplier={FIXED_SLOT_TEXT_SCALE}
-                >
-                  여기에 놓기
-                </Text>
-              </Touch>
-            </>
-          )}
-        </Animated.View>
+          testID="placement-preview"
+          style={[styles.previewBanner, animatedStyle]}
+          pointerEvents="none"
+        />
       );
     },
   );

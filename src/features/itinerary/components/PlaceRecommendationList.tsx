@@ -227,7 +227,7 @@ export const PLACE_PICK_UP_MS = 350;
 /**
  * 꾹 눌러 집는 장소 한 줄.
  *
- * 짧게 누르면 놓을 자리 고르기, 0.35초 누르면 집힌다. 집힌 뒤로는 손가락의 화면 좌표를
+ * 짧게 누르면 아래에서 기다리는 카드가 되고, 0.35초 누르면 집힌다. 집힌 뒤로는 손가락의 화면 좌표를
  * 그대로 넘겨, 어디에 놓을지는 시간표를 아는 쪽에서 계산한다.
  */
 const PickUpPlaceRow = React.memo(function PickUpPlaceRow({
@@ -320,7 +320,7 @@ interface PlaceRecommendationListProps {
   onSelectTab?: (tab: PlaceTab) => void;
   hideTabs?: boolean;
 
-  /** 짧게 누르기 — 시간표에서 놓을 자리 고르기 */
+  /** 짧게 누르기 — 시트를 접고 그 장소를 끌어 놓을 카드로 세운다 */
   onPressPlace?: (place: Omit<Place, 'startTime' | 'endTime'>) => void;
   /**
    * 꾹 눌러 집기 — 이후 onDragPlace/onDropPlace가 화면 좌표로 이어진다.
@@ -420,7 +420,7 @@ export default function PlaceRecommendationList({
     }
 
     const placeId = `custom_${Date.now()}`;
-    // 목록의 장소를 누를 때처럼 시트를 접어 놓을 자리가 보이게 한다.
+    // 목록의 장소를 누를 때처럼 시트를 접고 끌어 놓을 카드로 세운다.
     (onPressPlace ?? onAddPlace)({
       id: placeId,
       placeRefId: placeId,
@@ -834,7 +834,7 @@ export default function PlaceRecommendationList({
       return (
         <EmptyState
           title="목록에 없는 장소를 넣어 보세요"
-          description="추가한 뒤 시간표에서 놓을 자리를 눌러 주세요."
+          description="추가한 뒤 시간표에 끌어다 놓아 주세요."
           style={plStyles.empty}
         />
       );
@@ -915,7 +915,7 @@ export default function PlaceRecommendationList({
           </View>
           {searchResults.length > 0 && !!onPressPlace && (
             <Text style={plStyles.searchGuide}>
-              장소를 누르면 시간표에서 놓을 자리를 골라요
+              장소를 골라 시간표에 끌어다 놓아요
             </Text>
           )}
         </>

@@ -61,6 +61,7 @@ const DraggableTimelineItem = React.memo(
     placedStartTime,
     placedEndTime,
     onTimePreview,
+    isMuted = false,
   }: {
     place: Place;
     offsetMinutes: number;
@@ -123,6 +124,8 @@ const DraggableTimelineItem = React.memo(
         isMove: boolean;
       } | null,
     ) => void;
+    /** 다른 장소를 놓는 중. 회색으로 두고 누르는 것은 시간표가 받는다. */
+    isMuted?: boolean;
   }) => {
     const blockTarget = useCoachmarkTarget('timelineBlock', isTourAnchor);
     const MIN_TOP_PX =
@@ -747,7 +750,7 @@ const DraggableTimelineItem = React.memo(
         <Animated.View
           ref={blockTarget}
           style={animatedStyle}
-          pointerEvents={isDeleting ? 'none' : 'auto'}
+          pointerEvents={isDeleting || isMuted ? 'none' : 'auto'}
         >
           <GestureDetector gesture={panGestureMove}>
             <Animated.View style={styles.flex1}>
@@ -763,13 +766,15 @@ const DraggableTimelineItem = React.memo(
                 isTourRunning={isTourRunning}
                 resizeTime={shownTime}
                 pushedTime={pushedTime}
+                isMuted={isMuted}
               />
             </Animated.View>
           </GestureDetector>
 
           {/* 1칸(15분) 카드는 상단 핸들을 숨겨 카드 전체 이동 및 텍스트 시인성 확보 */}
           {/* 잡은 손잡이는 끝까지 남긴다. 도중에 없애면 끌기가 끊겨 저장되지 않는다. */}
-          {((!isCompact && !hideTopHandle) || heldEdge === 'top') && (
+          {((!isCompact && !hideTopHandle && !isMuted) ||
+            heldEdge === 'top') && (
             <GestureDetector gesture={panGestureResizeTop}>
               <Animated.View style={styles.resizeHandleTop}>
                 <Animated.View style={topHandleStyle}>
@@ -787,7 +792,7 @@ const DraggableTimelineItem = React.memo(
             </GestureDetector>
           )}
 
-          {(!hideBottomHandle || heldEdge === 'bottom') && (
+          {((!hideBottomHandle && !isMuted) || heldEdge === 'bottom') && (
             <GestureDetector gesture={panGestureResizeBottom}>
               <Animated.View
                 style={[

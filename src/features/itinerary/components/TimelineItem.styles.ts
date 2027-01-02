@@ -89,6 +89,14 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
   },
+  // 다른 장소를 놓는 동안. 누를 수 없다는 것을 색과 사라진 손잡이·메뉴로 알린다.
+  cardMuted: {
+    backgroundColor: '#E5E7EB',
+    borderColor: '#D9DDE3',
+  },
+  textMuted: {
+    color: '#4B5563',
+  },
   // 15분 칸처럼 낮은 블록은 한 줄로 가운데에 놓는다.
   cardCompact: {
     alignItems: 'center',
